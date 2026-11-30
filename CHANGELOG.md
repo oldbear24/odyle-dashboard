@@ -2,6 +2,20 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 1.10.0 · 2026-11-30
+
+### New
+- **Daevanion points.** Every node of a build's boards costs its points as in the game (gray 1, green 2, blue 3, orange 4). Each board and the build's header show the points spent of what the board takes to fill, and the Daevanion tab the totals of the Daevanion points the first four boards share and of Ariel's and Azphel's own.
+- **One soul binding list for stats and skills.** In a slot's editor, each soul binding line is a stat or a skill the item raises, picked from one list for every slot: the stats the slot's items roll, the skills they were seen raising, then the class's other active and passive skills.
+
+### Changed
+- A build's Daevanion boards work like the game's: a node opens only next to the start or an open node, and closing a node closes the nodes that hang on it. Nodes the open ones do not reach yet are dimmed and say why when pressed.
+- A skill's − and + set what skill points give it, up to level 10 (a stigma with its shards up to 20), and its **Level** beside them adds what the build's gear and open nodes give, as the game shows it.
+
+### Fixed
+- **Copy to builds** no longer counts a skill's levels from gear and Daevanion twice: the build keeps what the character's skill points gave, and shows the same level as the character.
+- A build's nodes that no longer connect to the board's start no longer show as open.
+
 ## 1.9.0 · 2026-11-27
 
 ### New

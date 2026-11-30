@@ -384,6 +384,26 @@
   color: #b6c9bc;
   white-space: nowrap;
 }
+/* The level a skill has, what the gear and the open nodes add included. */
+.build-skill-total {
+  display: inline-grid;
+  justify-items: center;
+  min-width: 40px;
+  line-height: 1.1;
+}
+.build-skill-total small {
+  font-size: 9.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.build-skill-total b {
+  font-size: 15px;
+  color: #e0ece3;
+}
+.build-skill-total.is-raised b {
+  color: var(--mint);
+}
 .build-stepper {
   display: inline-flex;
   align-items: center;
@@ -444,9 +464,66 @@
   }
 }
 
-/* A board whose nodes open and close when pressed. */
+/* A board whose nodes open and close when pressed: those that may open next are ringed, those the
+   open nodes do not reach yet dimmed. */
 .armory-node.is-toggle {
   cursor: pointer;
+}
+.armory-node.is-next .armory-node-face {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--mint) 70%, transparent);
+  color: #c8d6ce;
+}
+.armory-node.is-locked {
+  cursor: not-allowed;
+}
+.armory-node.is-locked .armory-node-face {
+  opacity: 0.45;
+}
+.armory-node.is-locked:hover .armory-node-face,
+.armory-node.is-locked:focus .armory-node-face {
+  opacity: 0.8;
+}
+.armory-legend .is-next {
+  border-style: dashed;
+  border-color: var(--mint);
+}
+/* The points spent of each pool (the Daevanion points the first boards share, Ariel's, Azphel's). */
+.build-pools {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.build-pool {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff10;
+  background: #121916;
+}
+.build-pool.is-active {
+  border-color: #3c6b4d;
+}
+.build-pool > span:first-child {
+  font-size: 11.5px;
+  color: #b6c9bc;
+}
+.build-pool b {
+  font-size: 15px;
+  color: #e0ece3;
+}
+.build-pool small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.build-pool .armory-track {
+  grid-column: 1 / -1;
 }
 .build-board-tools {
   display: flex;
@@ -559,8 +636,12 @@ dialog.build-dialog {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 0 10px;
 }
-.build-picks legend {
+.build-picks legend,
+.build-picks-hint {
   grid-column: 1 / -1;
+}
+.build-picks-hint {
+  margin: 0 0 6px;
 }
 .build-pick {
   margin: 0 0 6px;

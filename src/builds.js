@@ -1,9 +1,16 @@
 // Builds (/builds): characters a player puts together by clicking, from what the armory keeps of a
 // class (backend/odyle/buildcatalog.go): the gear slot by slot (item, enchantment, exceed level,
-// stones, soul binding, the skills it raises), the skills with their levels and which are on the
+// stones, soul binding lines of stats or skills), the skills with their levels and which are on the
 // skill bar, and the open nodes of each Daevanion board, with notes. A build is a plan of its own
 // (backend/odyle/builds.go): it changes nothing of a character and none of a character's values is
-// typed in. Builds have no limits of the game (points, skill bar slots) to keep.
+// typed in.
+//
+// A build keeps to the game's rules as a build planner does: a Daevanion node opens only next to
+// the board's start or an open node, and closing one closes those it held on; each node costs its
+// points (gray 1, green 2, blue 3, orange 4), counted per board and per pool (the Daevanion points
+// the first four boards share, Ariel's and Azphel's own). A skill's level is what skill points take
+// it to (up to 10; a stigma with its shards up to 20), and what the gear and the open nodes add
+// comes on top. How many points a character has and the skill bar's slots are not limited.
 //
 // A build is drawn as an armory profile (buildProfile), so the armory's tiles, item cards, gear
 // summary and where its stats come from show it as they show a character. Pure functions: the page
@@ -29,6 +36,7 @@ import {
 } from './armory.js';
 import { tileMeters, tileLabel, gearSummaryStrip, statSourcesPanel, skillBoostPanel } from './armorydetail.js';
 import { boardNodes, boardSummary } from './armoryboard.js';
+import { skillBoostTotals } from './armorystats.js';
 
 // The limits a plan keeps within (backend/odyle/builds.go).
 export const planLimits = {
@@ -42,6 +50,62 @@ export const planLimits = {
   skillLevel: 50,
 };
 export const buildSlots = [...armourSlots, ...accessorySlots, ...arcanaSlots, ...companionSlots];
+
+// The level skill points take an active or passive skill to, and the level a stigma's shards take
+// it to (higher where the armory has seen one higher). The gear and the open nodes add to it.
+export const skillPointLevel = 10;
+export const stigmaLevel = 20;
+
+// The most a skill of the plan is set to: an active or passive skill what skill points give, a
+// stigma what its shards give, another skill the most of these and of what the armory saw.
+export function skillCap(skill) {
+  const seen = Math.min(planLimits.skillLevel, Number(skill?.maxLevel) || 0);
+  if (skill?.category === 'Active' || skill?.category === 'Passive') return skillPointLevel;
+  if (skill?.category === 'Dp') return Math.max(stigmaLevel, seen);
+  return Math.max(skillPointLevel, seen);
+}
+
+// ---------------------------------------------------------------- Daevanion rules
+
+// What a node costs to open, by its grade (the game's gray, green, blue and orange nodes: PLAYNC
+// names them Common, Rare, Legend and Unique). The start is free.
+const nodeCosts = { common: 1, rare: 2, legend: 3, epic: 3, unique: 4 };
+export const nodeCost = n => (n?.t === 'Start' ? 0 : nodeCosts[String(n?.g || '').toLowerCase()] || 1);
+
+// The points a board spends: Ariel's and Azphel's crystals of their own, the other boards the
+// Daevanion points they share.
+export const boardPool = board =>
+  /ariel/i.test(board?.name || '') ? 'ariel' : /azphel/i.test(board?.name || '') ? 'azphel' : 'daevanion';
+
+const cellOf = n => `${n.r},${n.c}`;
+const besides = cell => {
+  const [r, c] = cell.split(',').map(Number);
+  return [`${r - 1},${c}`, `${r + 1},${c}`, `${r},${c - 1}`, `${r},${c + 1}`];
+};
+
+// The cells of a catalog board that the open ones (a set of "row,column") reach from its start, one
+// step up, down or sideways at a time, the start's own included. A board whose start the catalog
+// does not know keeps every open node it knows.
+export function reachedNodes(board, open) {
+  const nodes = board?.nodes || [],
+    known = new Set(nodes.map(cellOf)),
+    starts = nodes.filter(n => n.t === 'Start').map(cellOf);
+  if (!starts.length) return new Set([...open].filter(cell => known.has(cell)));
+  const reached = new Set(starts),
+    queue = [...starts];
+  while (queue.length)
+    for (const next of besides(queue.shift()))
+      if (open.has(next) && known.has(next) && !reached.has(next)) {
+        reached.add(next);
+        queue.push(next);
+      }
+  return reached;
+}
+
+// Whether a closed node may open: one next to the start or a node the start reaches (any, on a
+// board whose start the catalog does not know).
+const openable = (board, reached, cell) =>
+  !(board?.nodes || []).some(n => n.t === 'Start') || besides(cell).some(next => reached.has(next));
 
 // The catalog's slot of a piece of gear: two earrings, rings, bracelets and runes share one.
 export const catalogSlot = slot => /^(Earring|Ring|Bracelet|Rune)\d$/.exec(slot)?.[1] || slot;
@@ -160,11 +224,17 @@ export function gearOf(entry, catalog) {
   };
 }
 
-// A Daevanion board of the catalog with the nodes the plan opens (its start always open), and
-// what they give as PLAYNC's pages sum it up.
+// A Daevanion board of the catalog with the nodes the plan opens that its start reaches (the start
+// always open), the closed ones that may open next (a), the points they cost of all the board's
+// nodes cost, and what they give as PLAYNC's pages sum it up.
 export function boardOf(board, open) {
-  const nodes = (board.nodes || []).map(n => ({ ...n, o: n.t === 'Start' || open.has(`${n.r},${n.c}`) }));
+  const reached = reachedNodes(board, open);
+  const nodes = (board.nodes || []).map(n => {
+    const o = n.t === 'Start' || reached.has(cellOf(n));
+    return { ...n, o, a: !o && openable(board, reached, cellOf(n)) };
+  });
   const opened = nodes.filter(n => n.o && n.t !== 'Start');
+  const points = list => list.reduce((sum, n) => sum + nodeCost(n), 0);
   const effects = n =>
     String(n.e || '')
       .split(/,\s+/)
@@ -176,14 +246,30 @@ export function boardOf(board, open) {
     icon: board.icon || '',
     total: board.total || nodes.filter(n => n.t !== 'Start').length,
     open: opened.length,
+    pool: boardPool(board),
+    points: points(opened),
+    cost: points(nodes),
     nodes,
     statEffects: opened.filter(n => n.t === 'Stat').flatMap(effects),
     skillEffects: opened.filter(n => n.t === 'SkillLevel').flatMap(effects),
   };
 }
 
+// The points a build's boards spend, per pool in the game's order (the Daevanion points first),
+// each of what its boards' nodes cost together.
+export function poolPoints(boards) {
+  const pools = new Map(['daevanion', 'ariel', 'azphel'].map(pool => [pool, { pool, points: 0, cost: 0 }]));
+  for (const b of boards || []) {
+    const row = pools.get(b.pool || 'daevanion');
+    row.points += b.points || 0;
+    row.cost += b.cost || 0;
+  }
+  return [...pools.values()].filter(r => r.cost);
+}
+
 // A build as an armory profile: its gear with details, every skill of the class at the level the
-// plan gives it (0: not learned), and the class's boards with the plan's nodes open.
+// plan gives it (base, 0: not learned) and with what the gear and the open nodes add (level, as
+// PLAYNC lists a character's), and the class's boards with the plan's nodes open.
 export function buildProfile(build, catalog) {
   const plan = normalPlan(build?.plan);
   let gear = plan.gear.filter(g => buildSlots.includes(g.slot)).map(g => gearOf(g, catalog));
@@ -202,35 +288,33 @@ export function buildProfile(build, catalog) {
         }
       : g,
   );
-  const planned = new Map(plan.skills.map(s => [s.name, s]));
-  const skills = (catalog?.skills || []).map(s => {
-    const p = planned.get(s.name),
-      level = p ? clamp(p.level, 0, planLimits.skillLevel) : 0;
+  const opened = new Map(plan.boards.map(b => [Number(b.id), new Set(b.nodes)]));
+  const boards = (catalog?.boards || []).map(b => boardOf(b, opened.get(Number(b.id)) || new Set()));
+  // A learned skill's level: what the plan gives it, within what skill points (a stigma's shards)
+  // give, and what the gear and the open nodes add on top.
+  const planned = new Map(plan.skills.map(s => [s.name, s])),
+    boosts = new Map(skillBoostTotals({ gear, boards }).map(r => [r.name, r]));
+  const skillOf = (s, p) => {
+    const cap = skillCap(s),
+      base = p ? clamp(p.level, 0, cap) : 0,
+      boost = boosts.get(s.name) || { gear: 0, boards: 0, total: 0 };
     return {
       name: s.name,
       category: s.category || '',
       icon: s.icon || '',
       needLevel: s.needLevel || 0,
-      maxLevel: s.maxLevel || 0,
-      level,
-      acquired: level > 0,
+      maxLevel: cap,
+      base,
+      gearLevels: boost.gear,
+      boardLevels: boost.boards,
+      level: base ? base + boost.total : 0,
+      acquired: base > 0,
       equipped: Boolean(p?.bar),
     };
-  });
+  };
+  const skills = (catalog?.skills || []).map(s => skillOf(s, planned.get(s.name)));
   for (const s of plan.skills)
-    if (!skills.some(k => k.name === s.name))
-      skills.push({
-        name: s.name,
-        category: '',
-        icon: '',
-        needLevel: 0,
-        maxLevel: s.level,
-        level: s.level,
-        acquired: s.level > 0,
-        equipped: Boolean(s.bar),
-      });
-  const opened = new Map(plan.boards.map(b => [Number(b.id), new Set(b.nodes)]));
-  const boards = (catalog?.boards || []).map(b => boardOf(b, opened.get(Number(b.id)) || new Set()));
+    if (!skills.some(k => k.name === s.name)) skills.push(skillOf({ name: s.name, maxLevel: s.level }, s));
   return {
     name: build?.name || '',
     class: build?.class || '',
@@ -245,13 +329,32 @@ export function buildProfile(build, catalog) {
 
 // ---------------------------------------------------------------- Changes to a plan
 
-// A board's node opened or closed (a start node stays open).
-export function toggleNode(plan, boardId, cell) {
+// A node of a catalog board opened or closed, as the game lets it: a closed node opens next to the
+// start or an open node (else the plan stays as it was); closing one closes the nodes the start no
+// longer reaches without it. The start stays open, and the board keeps only nodes the start reaches.
+export function toggleNode(plan, board, cell) {
   const p = normalPlan(plan),
-    id = Number(boardId);
-  const board = p.boards.find(b => Number(b.id) === id) || { id, nodes: [] };
-  const nodes = board.nodes.includes(cell) ? board.nodes.filter(n => n !== cell) : [...board.nodes, cell];
+    id = Number(board?.id);
+  const had = p.boards.find(b => Number(b.id) === id)?.nodes || [],
+    reached = reachedNodes(board, new Set(had)),
+    node = (board?.nodes || []).find(n => cellOf(n) === cell);
+  if (!node || node.t === 'Start') return p;
+  let open = reached;
+  if (reached.has(cell)) {
+    reached.delete(cell);
+    open = reachedNodes(board, reached);
+  } else if (openable(board, reached, cell)) open = new Set([...reached, cell]);
+  else return p;
+  const starts = new Set(board.nodes.filter(n => n.t === 'Start').map(cellOf));
+  const nodes = [...had, cell].filter((c, i, all) => open.has(c) && !starts.has(c) && all.indexOf(c) === i);
   return { ...p, boards: [...p.boards.filter(b => Number(b.id) !== id), ...(nodes.length ? [{ id, nodes }] : [])] };
+}
+
+// Whether a closed node of a catalog board may open in the plan now.
+export function canOpen(plan, board, cell) {
+  const had = normalPlan(plan).boards.find(b => Number(b.id) === Number(board?.id))?.nodes || [],
+    reached = reachedNodes(board, new Set(had));
+  return !reached.has(cell) && openable(board, reached, cell);
 }
 
 // Every node of a catalog board opened, or none.
@@ -262,13 +365,14 @@ export function fillBoard(plan, board, open) {
   return { ...p, boards: [...p.boards.filter(b => Number(b.id) !== id), ...(nodes.length ? [{ id, nodes }] : [])] };
 }
 
-// A skill's level or place on the skill bar changed: on the bar, a skill not learned is learned
-// (level 1); at level 0 it leaves the bar. A skill at level 0 off the bar leaves the plan.
-export function setSkill(plan, name, change) {
+// A skill's level or place on the skill bar changed, its level within cap (skillCap of the
+// catalog's skill): on the bar, a skill not learned is learned (level 1); at level 0 it leaves the
+// bar. A skill at level 0 off the bar leaves the plan.
+export function setSkill(plan, name, change, cap = planLimits.skillLevel) {
   const p = normalPlan(plan),
     was = p.skills.find(s => s.name === name) || { name, level: 0, bar: false };
   const next = { ...was, ...change };
-  next.level = clamp(next.level, 0, planLimits.skillLevel);
+  next.level = clamp(next.level, 0, Math.min(cap, planLimits.skillLevel));
   if ('bar' in change && change.bar && next.level === 0) next.level = 1;
   if (next.level === 0) next.bar = false;
   const others = p.skills.filter(s => s.name !== name);
@@ -282,7 +386,8 @@ export function setGear(plan, slot, entry) {
 }
 
 // The slot editor's choices as a plan entry (null for an empty slot): the item, its enchantment,
-// exceed level and pet level within its limits, and the stones, soul binding and skills chosen.
+// exceed level and pet level within its limits, the stones, and the soul binding's lines, its
+// stats and the skills it raises kept apart as the plan keeps them.
 export function slotEntry(choice, catalog, slot) {
   if (!choice.item) return null;
   const [name, grade = ''] = String(choice.item).split('|');
@@ -291,6 +396,13 @@ export function slotEntry(choice, catalog, slot) {
   const parts = (text, keys) => {
     const values = String(text).split('|');
     return Object.fromEntries(keys.map((k, i) => [k, values[i] || '']));
+  };
+  const lines = (choice.lines || []).filter(Boolean),
+    kind = k => lines.filter(l => l.startsWith(`${k}|`)).map(l => l.slice(k.length + 1));
+  choice = {
+    ...choice,
+    sub: [...(choice.sub || []), ...kind('stat')],
+    skills: [...(choice.skills || []), ...kind('skill')],
   };
   return {
     slot,
@@ -340,14 +452,21 @@ export function planFromProfile(answer) {
       };
     })
     .filter((g, i, all) => all.findIndex(o => o.slot === g.slot) === i);
+  // PLAYNC lists a skill's level with what the gear and the open nodes add: the plan keeps what
+  // skill points (a stigma's shards) gave it.
+  const boosts = new Map(skillBoostTotals(p).map(r => [r.name, r.total]));
   const skills = (p.skills || [])
     .filter(s => s.name && (s.acquired || s.equipped))
-    .map(s => ({ name: short(s.name, 80), level: clamp(s.level, 0, planLimits.skillLevel), bar: Boolean(s.equipped) }))
+    .map(s => ({
+      name: short(s.name, 80),
+      level: clamp((Number(s.level) || 0) - (boosts.get(s.name) || 0), 1, skillCap({ ...s, maxLevel: s.level })),
+      bar: Boolean(s.equipped),
+    }))
     .filter((s, i, all) => all.findIndex(o => o.name === s.name) === i)
     .slice(0, 160);
   const boards = (p.boards || [])
     .filter(b => b.id && (b.nodes || []).some(n => n.o && n.t !== 'Start'))
-    .map(b => ({ id: Number(b.id), nodes: b.nodes.filter(n => n.o && n.t !== 'Start').map(n => `${n.r},${n.c}`) }));
+    .map(b => ({ id: Number(b.id), nodes: b.nodes.filter(n => n.o && n.t !== 'Start').map(cellOf) }));
   return {
     name: short(t("{name}'s build", { name: p.name || '' }), 60),
     class: p.class || '',
@@ -391,12 +510,13 @@ export function buildGap(build, character) {
   for (const b of build.boards) {
     const other = theirs.get(Number(b.id)),
       open = new Set((other?.nodes || []).filter(n => n.o).map(n => `${n.r},${n.c}`));
-    const missing = b.nodes.filter(n => n.o && n.t !== 'Start' && !open.has(`${n.r},${n.c}`));
+    const missing = b.nodes.filter(n => n.o && n.t !== 'Start' && !open.has(cellOf(n)));
     if (missing.length)
       boards.push({
         id: b.id,
         name: b.name,
         missing: missing.length,
+        points: missing.reduce((sum, n) => sum + nodeCost(n), 0),
         nodes: missing,
         known: Boolean(other?.nodes?.length),
       });
@@ -497,33 +617,28 @@ const skillGroups = () => [
   ['Dp', t('Stigma skills')],
 ];
 
-// The skills of the class: each with its level and whether it is on the skill bar, and what the
-// build's gear and boards add to it; in a build its player edits, buttons that change them.
+// The skills of the class: each with the level skill points (a stigma's shards) give it, what the
+// build's gear and open nodes add, the level that makes, and whether it is on the skill bar; in a
+// build its player edits, buttons that change the first and the last.
 function skillsTab(p, images, editable) {
-  const boosts = new Map();
-  const add = (name, key, n) => {
-    const row = boosts.get(name) || { gear: 0, boards: 0 };
-    row[key] += n;
-    boosts.set(name, row);
-  };
-  for (const g of p.gear) for (const s of g.detail?.subSkills || []) add(s.name, 'gear', Number(s.level) || 0);
-  for (const b of p.boards)
-    for (const e of b.skillEffects || []) {
-      const m = String(e).match(/^(.*?)\s*\+(\d+)$/);
-      if (m) add(m[1], 'boards', Number(m[2]));
-    }
   const row = s => {
-    const extra = boosts.get(s.name);
+    const extra = s.gearLevels + s.boardLevels;
     const more = [
-      extra?.gear ? t('+{n} from gear', { n: extra.gear }) : '',
-      extra?.boards ? t('+{n} from Daevanion', { n: extra.boards }) : '',
+      s.gearLevels ? t('+{n} from gear', { n: s.gearLevels }) : '',
+      s.boardLevels ? t('+{n} from Daevanion', { n: s.boardLevels }) : '',
     ].filter(Boolean);
-    const state = !s.level ? t('Not learned') : s.equipped ? t('On the skill bar') : t('Learned');
+    const state = !s.base ? t('Not learned') : s.equipped ? t('On the skill bar') : t('Learned');
+    const points =
+      s.category === 'Dp'
+        ? t('stigma level {n} of {max}', { n: s.base, max: s.maxLevel })
+        : t('skill points {n} of {max}', { n: s.base, max: s.maxLevel });
     const art = `<span class="armory-icon is-skill${imageUrl(images, s.icon) ? '' : ' is-empty'}" aria-hidden="true">${picture(images, s.icon)}</span>`;
+    // The level the skill has, with what the gear and nodes add (they count once it is learned).
+    const total = `<span class="build-skill-total${extra ? ' is-raised' : ''}" title="${esc([points, ...more].join(' · '))}"><small>${t('Level')}</small><b>${number(s.level)}</b></span>`;
     const controls = editable
-      ? `<span class="build-stepper" role="group" aria-label="${esc(t('Level of {name}', { name: s.name }))}"><button type="button" class="build-step" data-build-level="${esc(s.name)}" data-step="-1" aria-label="${esc(t('Lower {name}', { name: s.name }))}" ${s.level <= 0 ? 'disabled' : ''}>−</button><b>${number(s.level)}</b><button type="button" class="build-step" data-build-level="${esc(s.name)}" data-step="1" aria-label="${esc(t('Raise {name}', { name: s.name }))}" ${s.level >= planLimits.skillLevel ? 'disabled' : ''}>+</button></span><button type="button" class="button secondary build-bar" data-build-bar="${esc(s.name)}" aria-pressed="${s.equipped}">${s.equipped ? icon('tick') + ' ' : ''}${s.category === 'Dp' ? t('Chosen') : t('On the bar')}</button>`
-      : `<b class="build-level">${esc(t('Level {level}', { level: s.level }))}</b>`;
-    return `<li class="build-skill${s.equipped ? ' is-equipped' : ''}${s.level ? '' : ' is-locked'}">${art}<span class="build-skill-text"><strong>${esc(s.name)}</strong><small>${esc([state, s.maxLevel ? t('up to level {n} seen', { n: s.maxLevel }) : '', ...more].filter(Boolean).join(' · '))}</small></span>${controls}</li>`;
+      ? `<span class="build-stepper" role="group" aria-label="${esc(t('Level of {name}', { name: s.name }))}"><button type="button" class="build-step" data-build-level="${esc(s.name)}" data-step="-1" aria-label="${esc(t('Lower {name}', { name: s.name }))}" ${s.base <= 0 ? 'disabled' : ''}>−</button><b>${number(s.base)}</b><button type="button" class="build-step" data-build-level="${esc(s.name)}" data-step="1" aria-label="${esc(t('Raise {name}', { name: s.name }))}" ${s.base >= s.maxLevel ? 'disabled' : ''}>+</button></span>${total}<button type="button" class="button secondary build-bar" data-build-bar="${esc(s.name)}" aria-pressed="${s.equipped}">${s.equipped ? icon('tick') + ' ' : ''}${s.category === 'Dp' ? t('Chosen') : t('On the bar')}</button>`
+      : total;
+    return `<li class="build-skill${s.equipped ? ' is-equipped' : ''}${s.base ? '' : ' is-locked'}">${art}<span class="build-skill-text"><strong>${esc(s.name)}</strong><small>${esc([state, s.base ? points : '', ...(s.base ? more : more.map(m => t('{boost} once learned', { boost: m })))].filter(Boolean).join(' · '))}</small></span>${controls}</li>`;
   };
   const groups = skillGroups()
     .map(([category, title]) => [title, p.skills.filter(s => s.category === category)])
@@ -532,7 +647,8 @@ function skillsTab(p, images, editable) {
   if (others.length) groups.push([t('Other skills'), others]);
   if (!groups.length)
     return `<section class="armory-panel"><p class="armory-empty">${t('The armory knows no skill of this class yet.')}</p></section>`;
-  return `${skillBoostPanel(p)}${groups.map(([title, list]) => `<section class="armory-panel"><div class="section-heading"><h2>${esc(title)} <span>${number(list.filter(s => s.equipped).length)} ${esc(t('on the bar'))} · ${number(list.filter(s => s.level).length)} / ${number(list.length)}</span></h2></div><ul class="build-skills">${list.map(row).join('')}</ul></section>`).join('')}`;
+  const rules = `<p class="armory-note">${icon('info')}<span>${esc(t('As in the game, skill points take a skill to level {points} and a stigma goes up to level {stigma} with its shards; what the gear and the open Daevanion nodes add comes on top.', { points: skillPointLevel, stigma: stigmaLevel }))}</span></p>`;
+  return `${editable ? rules : ''}${skillBoostPanel(p)}${groups.map(([title, list]) => `<section class="armory-panel"><div class="section-heading"><h2>${esc(title)} <span>${number(list.filter(s => s.equipped).length)} ${esc(t('on the bar'))} · ${number(list.filter(s => s.base).length)} / ${number(list.length)}</span></h2></div><ul class="build-skills">${list.map(row).join('')}</ul></section>`).join('')}`;
 }
 
 const nodeValue = s => `+${number(Math.round(s.value * 10) / 10)}${s.percent ? '%' : ''}`;
@@ -546,9 +662,15 @@ function daevanionTab(p, images, chosen, editable) {
   if (!p.boards.length)
     return `<section class="armory-panel"><p class="armory-empty">${t('The armory knows no Daevanion board of this class yet: it learns them from the profiles players open.')}</p></section>`;
   const board = p.boards.find(b => String(b.id) === String(chosen)) || p.boards[0];
+  const pts = (n, of) => t('{n} / {of} points', { n: number(n), of: number(of) });
   const pick = b =>
-    `<button type="button" class="armory-board-pick${b === board ? ' is-active' : ''}" data-build-board="${esc(b.id)}" aria-pressed="${b === board}">${picture(images, b.icon, 'armory-board-art')}<span><strong>${esc(b.name)}</strong><small>${number(b.open)} / ${number(b.total)}</small></span><span class="armory-track"><i style="width:${percent(b.open, b.total)}%"></i></span></button>`;
-  const nodes = boardNodes(board, p.skills);
+    `<button type="button" class="armory-board-pick${b === board ? ' is-active' : ''}" data-build-board="${esc(b.id)}" aria-pressed="${b === board}">${picture(images, b.icon, 'armory-board-art')}<span><strong>${esc(b.name)}</strong><small>${esc(pts(b.points, b.cost))}</small></span><span class="armory-track"><i style="width:${percent(b.points, b.cost)}%"></i></span></button>`;
+  // Each node as the armory draws it, with whether it may open next and what it costs.
+  const nodes = boardNodes(board, p.skills).map((n, i) => ({
+    ...n,
+    available: Boolean(board.nodes[i]?.a),
+    cost: nodeCost(board.nodes[i]),
+  }));
   const top = Math.min(...nodes.map(n => n.row)),
     left = Math.min(...nodes.map(n => n.col));
   const rows = nodes.length ? Math.max(...nodes.map(n => n.row)) - top + 1 : 1,
@@ -570,13 +692,17 @@ function daevanionTab(p, images, chosen, editable) {
       row = n.row - top + 1;
     return `${col <= cols / 3 ? ' is-west' : col > cols - cols / 3 ? ' is-east' : ''}${row > rows - rows / 3 ? ' is-south' : ''}`;
   };
+  const where = n => (n.open ? t('Open') : n.available ? t('Can open next') : t('Not connected yet'));
   const tip = n =>
-    `<div class="armory-tip armory-node-tip" role="tooltip"><header class="${gradeClass(n.grade)}">${n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<div><strong>${esc(what(n))}</strong><small>${esc(n.kind === 'start' ? board.name : [gradeName(n.grade), n.open ? t('Open') : t('Closed')].filter(Boolean).join(' · '))}</small></div></header></div>`;
-  // A node is a toggle where the player edits (role button, pressed while open); the arrow keys
-  // move between nodes (app/armory.js), so the board is one stop of the Tab key.
+    `<div class="armory-tip armory-node-tip" role="tooltip"><header class="${gradeClass(n.grade)}">${n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<div><strong>${esc(what(n))}</strong><small>${esc(n.kind === 'start' ? board.name : [gradeName(n.grade), tn(n.cost, '{n} point', '{n} points'), editable ? where(n) : n.open ? t('Open') : t('Closed')].filter(Boolean).join(' · '))}</small></div></header></div>`;
+  // A node is a toggle where the player edits (role button, pressed while open); one the open
+  // nodes do not reach yet is shown locked and says so when pressed. The arrow keys move between
+  // nodes (app/armory.js), so the board is one stop of the Tab key.
   const node = (n, i) => {
-    const toggle = editable && n.kind !== 'start';
-    return `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${toggle ? ' is-toggle' : ''}${side(n)}" ${toggle ? `role="button" aria-pressed="${n.open}" data-build-node="${n.row},${n.col}"` : 'role="listitem"'} tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" aria-label="${esc(`${toggle && n.stats.length ? faceText(n) + ': ' : ''}${what(n)}, ${n.open ? t('open') : t('closed')}`)}">${face(n)}${tip(n)}</div>`;
+    const toggle = editable && n.kind !== 'start',
+      locked = toggle && !n.open && !n.available;
+    const state = n.open ? t('open') : toggle ? (locked ? t('not connected yet') : t('can open next')) : t('closed');
+    return `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${toggle ? ' is-toggle' : ''}${locked ? ' is-locked' : ''}${toggle && n.available ? ' is-next' : ''}${side(n)}" ${toggle ? `role="button" aria-pressed="${n.open}"${locked ? ' aria-disabled="true"' : ''} data-build-node="${n.row},${n.col}"` : 'role="listitem"'} tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" aria-label="${esc(`${toggle && n.stats.length ? faceText(n) + ': ' : ''}${what(n)}${n.kind === 'start' ? '' : `, ${tn(n.cost, '{n} point', '{n} points')}`}, ${state}`)}">${face(n)}${tip(n)}</div>`;
   };
   const summary = boardSummary(nodes);
   const count = r =>
@@ -596,8 +722,19 @@ function daevanionTab(p, images, chosen, editable) {
   const tools = editable
     ? `<div class="build-board-tools"><button type="button" class="button secondary" data-build-fill="${esc(board.id)}">${t('Open every node')}</button><button type="button" class="button secondary" data-build-clear="${esc(board.id)}" ${board.open ? '' : 'disabled'}>${t('Close every node')}</button></div>`
     : '';
-  return `<section class="armory-panel"><div class="section-heading"><h2>${t('Daevanion')} <span>${number(open)} / ${number(total)}</span></h2></div><div class="armory-board-picks">${p.boards.map(pick).join('')}</div></section>
-<section class="armory-panel armory-board build-board"><div class="armory-board-view"><div><h3>${esc(board.name)} <span>${number(board.open)} / ${number(board.total)} · ${percent(board.open, board.total)} %</span></h3>${editable ? `<p class="build-hint">${t('Press a node to open or close it. Points are not counted: plan freely.')}</p>` : ''}<div class="armory-board-scroll"><div class="armory-board-grid" style="--cols:${cols};grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},auto)" role="${editable ? 'group' : 'list'}" data-build-grid="${esc(board.id)}" aria-label="${esc(t('{name}: {open} of {total} nodes open', { name: board.name, open: number(board.open), total: number(board.total) }))}">${nodes.map(node).join('')}</div></div><p class="armory-legend"><span class="is-open"></span>${t('Open')}<span></span>${t('Closed')}</p>${tools}</div><aside class="armory-board-effects"><h3>${t('Board effect')}</h3>${list(t('Stat effect'), statRows) + list(t('Skill effect'), skillRows) || `<p class="armory-empty">${t('No effect yet.')}</p>`}</aside></div></section>`;
+  // The points spent of each pool: the Daevanion points the first boards share, Ariel's, Azphel's.
+  const poolNames = { daevanion: t('Daevanion points'), ariel: t('Ariel points'), azphel: t('Azphel points') };
+  const pools = poolPoints(p.boards)
+    .map(
+      r =>
+        `<li class="build-pool${r.pool === board.pool ? ' is-active' : ''}"><span>${esc(poolNames[r.pool])}</span><b>${number(r.points)}</b><small>${esc(t('of {n}', { n: number(r.cost) }))}</small><span class="armory-track" aria-hidden="true"><i style="width:${percent(r.points, r.cost)}%"></i></span></li>`,
+    )
+    .join('');
+  const legend = editable
+    ? `<span class="is-open"></span>${t('Open')}<span class="is-next"></span>${t('Can open next')}<span class="is-locked"></span>${t('Not connected yet')}`
+    : `<span class="is-open"></span>${t('Open')}<span></span>${t('Closed')}`;
+  return `<section class="armory-panel"><div class="section-heading"><h2>${t('Daevanion')} <span>${esc(t('{open} of {total} nodes', { open: number(open), total: number(total) }))}</span></h2></div>${pools ? `<ul class="build-pools">${pools}</ul>` : ''}<div class="armory-board-picks">${p.boards.map(pick).join('')}</div></section>
+<section class="armory-panel armory-board build-board"><div class="armory-board-view"><div><h3>${esc(board.name)} <span>${esc(pts(board.points, board.cost))} · ${esc(t('{open} of {total} nodes', { open: number(board.open), total: number(board.total) }))}</span></h3>${editable ? `<p class="build-hint">${t('As in the game, a node opens next to the start or an open node, and closing one closes the nodes that hang on it. Each costs its points: gray 1, green 2, blue 3, orange 4.')}</p>` : ''}<div class="armory-board-scroll"><div class="armory-board-grid" style="--cols:${cols};grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},auto)" role="${editable ? 'group' : 'list'}" data-build-grid="${esc(board.id)}" aria-label="${esc(t('{name}: {open} of {total} nodes open', { name: board.name, open: number(board.open), total: number(board.total) }))}">${nodes.map(node).join('')}</div></div><p class="armory-legend">${legend}</p>${tools}</div><aside class="armory-board-effects"><h3>${t('Board effect')}</h3>${list(t('Stat effect'), statRows) + list(t('Skill effect'), skillRows) || `<p class="armory-empty">${t('No effect yet.')}</p>`}</aside></div></section>`;
 }
 
 // What a character still needs of the build (buildGap): the character it was made from, or one
@@ -643,7 +780,7 @@ function compareTab(p, view) {
   });
   const boardRows = gap.boards.map(b => {
     const summary = sumNodes(b.nodes);
-    return `<li><strong>${esc(b.name)}</strong> <span>${esc(tn(b.missing, '{n} node to open', '{n} nodes to open'))}</span>${summary ? `<small>${esc(summary)}</small>` : ''}${b.known ? '' : `<small>${t("PLAYNC did not list this board's nodes for the character: its open nodes may be fewer than these.")}</small>`}</li>`;
+    return `<li><strong>${esc(b.name)}</strong> <span>${esc(`${tn(b.missing, '{n} node to open', '{n} nodes to open')} · ${tn(b.points, '{n} point', '{n} points')}`)}</span>${summary ? `<small>${esc(summary)}</small>` : ''}${b.known ? '' : `<small>${t("PLAYNC did not list this board's nodes for the character: its open nodes may be fewer than these.")}</small>`}</li>`;
   });
   const skillRows = gap.skills.map(
     s =>
@@ -697,7 +834,9 @@ export function buildPage(build, view = {}) {
   const path = key => (shared ? sharedPath(build.code, key) : buildPath(build.id, key));
   const plan = normalPlan(build.plan);
   const nodes = p.boards.reduce((n, b) => n + b.open, 0),
-    total = p.boards.reduce((n, b) => n + b.total, 0);
+    total = p.boards.reduce((n, b) => n + b.total, 0),
+    points = p.boards.reduce((n, b) => n + b.points, 0),
+    cost = p.boards.reduce((n, b) => n + b.cost, 0);
   const enchantable = p.gear.filter(g => g.detail?.maxEnchant);
   const metrics = [
     [t('Items'), number(p.gear.length), t('of {n} slots', { n: buildSlots.length })],
@@ -708,11 +847,13 @@ export function buildPage(build, view = {}) {
           t('on average'),
         ]
       : null,
-    [
-      t('Daevanion'),
-      total ? `${percent(nodes, total)} %` : number(nodes),
-      t('{open} of {total} nodes', { open: number(nodes), total: number(total) }),
-    ],
+    cost
+      ? [
+          t('Daevanion'),
+          number(points),
+          `${t('of {total} points', { total: number(cost) })} · ${tn(nodes, '{n} node', '{n} nodes')}`,
+        ]
+      : [t('Daevanion'), number(nodes), t('{open} of {total} nodes', { open: number(nodes), total: number(total) })],
     [t('Skill bar'), number(p.skills.filter(s => s.equipped).length), t('skills on it')],
   ].filter(Boolean);
   const from = plan.from?.name
@@ -758,9 +899,10 @@ export function buildPage(build, view = {}) {
 
 // ---------------------------------------------------------------- The slot editor
 
-// What a slot's editor shows chosen at first: the build's entry there.
+// What a slot's editor shows chosen at first: the build's entry there. Its soul binding is one list
+// of lines, each a stat ("stat|Combat Speed|13%") or a skill it raises ("skill|Bolt|2").
 export function slotChoice(entry) {
-  if (!entry) return { item: '', enchant: 0, exceed: 0, level: 0, stones: [], gods: [], sub: [], skills: [] };
+  if (!entry) return { item: '', enchant: 0, exceed: 0, level: 0, stones: [], gods: [], lines: [] };
   return {
     item: itemKey(entry),
     enchant: entry.enchant || 0,
@@ -768,8 +910,10 @@ export function slotChoice(entry) {
     level: entry.level || 0,
     stones: (entry.stones || []).map(s => `${s.name}|${s.value || ''}|${s.grade || ''}`),
     gods: (entry.gods || []).map(s => `${s.name}|${s.grade || ''}`),
-    sub: (entry.sub || []).map(l => `${l.name}|${l.value}`),
-    skills: (entry.skills || []).map(s => `${s.name}|${s.level}`),
+    lines: [
+      ...(entry.sub || []).map(l => `stat|${l.name}|${l.value}`),
+      ...(entry.skills || []).map(s => `skill|${s.name}|${s.level}`),
+    ],
   };
 }
 
@@ -850,8 +994,25 @@ export function slotDetails(slot, catalog, choice) {
         many('god', godSlots, godList, choice.gods, n => t('Theostone slot {n}', { n }), t('Empty slot')),
       )
     : '';
-  // Soul binding: each stat the slot's items roll at the lowest, usual and highest value seen.
-  const rolled = [];
+  const soul = soulBinding(slot, catalog, item, choice.lines || []);
+  const facts = [
+    item.itemLevel ? t('item level {n}', { n: number(item.itemLevel) }) : '',
+    item.set ? t('Set: {name}', { name: item.set.name }) : '',
+    item.sources?.length ? `${t('How to obtain')}: ${item.sources.join(', ')}` : '',
+  ].filter(Boolean);
+  return `${facts.length ? `<p class="build-item-facts">${esc(facts.join(' · '))}</p>` : ''}${fields.length ? `<div class="build-levels">${fields.join('')}</div>` : ''}${stones}${gods}${soul}`;
+}
+
+// The soul binding's lines, the same for every slot: each line a stat or a skill the item raises,
+// chosen from one list. The stats are those the slot's items roll, at the lowest, usual and highest
+// value seen; the skills those the slot's items were seen raising at the levels seen, then the
+// class's other active and passive skills up to the most any item raises one. The lines are
+// PLAYNC's count of stats, one more (a weapon rolls one more than the count says) and the skills
+// it raises (four on an arcana), or the lines chosen where they are more.
+function soulBinding(slot, catalog, item, chosen) {
+  const s = slotOf(catalog, slot),
+    arcana = /^Arcana/.test(slot);
+  const stats = [];
   for (const r of s?.rolled || [])
     for (const [v, how] of [
       [r.value, t('usual')],
@@ -859,39 +1020,54 @@ export function slotDetails(slot, catalog, choice) {
       [r.low, t('lowest seen')],
     ]) {
       const text = `${Math.round(v * 100) / 100}${r.percent ? '%' : ''}`;
-      if (!rolled.some(([value]) => value === `${r.name}|${text}`))
-        rolled.push([`${r.name}|${text}`, `${r.name} ${text} (${how})`]);
+      if (!stats.some(([value]) => value === `stat|${r.name}|${text}`))
+        stats.push([`stat|${r.name}|${text}`, `${r.name} ${text} (${how})`]);
     }
-  // A weapon rolls one line more than PLAYNC's count says, so one more is offered.
-  const subCount = Math.min(
-    planLimits.sub,
-    Math.max((item.subCount || 0) + (rolled.length ? 1 : 0), choice.sub.length),
+  const raised = s?.boosts || [];
+  const seen = raised.flatMap(b =>
+    range(1, Math.max(1, b.high || b.level || 1)).map(n => [`skill|${b.name}|${n}`, `${b.name} +${n}`]),
   );
-  const sub = subCount
-    ? group(
-        t('Soul binding'),
-        many('sub', subCount, rolled, choice.sub, n => t('Soul binding stat {n}', { n }), t('None')),
-      )
-    : '';
-  // Skills the slot's items raise (an arcana's, a soul binding's), each at the levels seen.
-  const boosts = [];
-  for (const b of s?.boosts || [])
-    for (const n of range(1, Math.max(1, b.high || b.level || 1))) boosts.push([`${b.name}|${n}`, `${b.name} +${n}`]);
-  const raises = boosts.length
-    ? Math.min(planLimits.skills, Math.max(/^Arcana/.test(slot) ? 4 : 1, choice.skills.length))
-    : 0;
-  const skills = raises
-    ? group(
-        t('Skills it raises'),
-        many('skill', raises, boosts, choice.skills, n => t('Raised skill {n}', { n }), t('None')),
-      )
-    : '';
-  const facts = [
-    item.itemLevel ? t('item level {n}', { n: number(item.itemLevel) }) : '',
-    item.set ? t('Set: {name}', { name: item.set.name }) : '',
-    item.sources?.length ? `${t('How to obtain')}: ${item.sources.join(', ')}` : '',
-  ].filter(Boolean);
-  return `${facts.length ? `<p class="build-item-facts">${esc(facts.join(' · '))}</p>` : ''}${fields.length ? `<div class="build-levels">${fields.join('')}</div>` : ''}${stones}${gods}${sub}${skills}`;
+  const binds = stats.length || seen.length || item.subCount || arcana;
+  const top = Math.max(
+    1,
+    ...(catalog?.slots || []).flatMap(x => x.boosts || []).map(b => Number(b.high || b.level) || 1),
+  );
+  const others = binds
+    ? (catalog?.skills || [])
+        .filter(k => ['Active', 'Passive'].includes(k.category) && !raised.some(b => b.name === k.name))
+        .flatMap(k => range(1, top).map(n => [`skill|${k.name}|${n}`, `${k.name} +${n}`]))
+    : [];
+  const count = Math.min(
+    planLimits.sub + planLimits.skills,
+    Math.max(
+      (item.subCount || 0) + (stats.length ? 1 : 0) + (seen.length || others.length ? (arcana ? 4 : 1) : 0),
+      chosen.length,
+    ),
+  );
+  if (!count) return '';
+  const all = [...stats, ...seen, ...others];
+  const labelOf = value => {
+    const [kind, name, amount] = value.split('|');
+    return kind === 'skill' ? `${name} +${amount}` : `${name} ${amount || ''}`.trim();
+  };
+  const group = (label, list, value) =>
+    list.length
+      ? `<optgroup label="${esc(label)}">${list.map(([v, l]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`
+      : '';
+  const line = i => {
+    const value = chosen[i] || '';
+    const kept =
+      value && !all.some(([v]) => v === value)
+        ? `<option value="${esc(value)}" selected>${esc(labelOf(value))}</option>`
+        : '';
+    return `<label class="build-pick"><span class="sr-only">${esc(t('Soul binding line {n}', { n: i + 1 }))}</span><select name="line"><option value="">${esc(t('None'))}</option>${kept}${group(t('Stats'), stats, value)}${group(t('Skills seen on this slot'), seen, value)}${group(t('Other skills of the class'), others, value)}</select></label>`;
+  };
+  return `<fieldset class="build-picks"><legend>${t('Soul binding')}</legend><p class="build-hint build-picks-hint">${t('Each line holds a stat or a skill the item raises.')}</p>${range(
+    0,
+    count - 1,
+  )
+    .map(line)
+    .join('')}</fieldset>`;
 }
 
 // The editor of one slot: every item the armory saw there for the class (filterable), then the
