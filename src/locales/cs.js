@@ -2518,15 +2518,12 @@ export default {
   'Raise {name}': 'Zvýšit {name}',
   Chosen: 'Vybráno',
   'On the bar': 'Na liště',
-  'up to level {n} seen': 'nejvýš viděná úroveň {n}',
   'The armory knows no skill of this class yet.': 'Zbrojnice zatím nezná žádnou dovednost tohoto povolání.',
   'on the bar': 'na liště',
   'The armory knows no Daevanion board of this class yet: it learns them from the profiles players open.':
     'Zbrojnice zatím nezná žádnou desku Daevanion tohoto povolání: učí se je z profilů, které hráči otevírají.',
   'Open every node': 'Otevřít všechny uzly',
   'Close every node': 'Zavřít všechny uzly',
-  'Press a node to open or close it. Points are not counted: plan freely.':
-    'Kliknutím uzel otevřeš nebo zavřeš. Body se nepočítají: plánuj volně.',
   'What a character still needs': 'Co postavě ještě chybí',
   'Compare the build with the character it was made from, or with a character you bookmarked in the armory.':
     'Porovnej build s postavou, ze které vznikl, nebo s postavou, kterou máš ve zbrojnici v záložkách.',
@@ -2574,8 +2571,6 @@ export default {
   usual: 'obvyklá',
   'highest seen': 'nejvyšší viděná',
   'lowest seen': 'nejnižší viděná',
-  'Soul binding stat {n}': 'Statistika spoutání duše {n}',
-  'Raised skill {n}': 'Zvýšená dovednost {n}',
   'Filter items': 'Hledat předmět',
   Item: 'Předmět',
   'No item in this slot': 'V tomto slotu nic',
@@ -2628,4 +2623,29 @@ export default {
   'Send a new name or plan, share (true or false) or remove: true.':
     'Pošli nový název nebo plán, share (true nebo false) nebo remove: true.',
   'You can keep up to 50 builds. Delete one first.': 'Můžeš mít nejvýš 50 buildů. Nejdřív nějaký smaž.',
+  // Builds that keep to the game's rules (1.10.0).
+  'stigma level {n} of {max}': 'úroveň stigmatu {n} z {max}',
+  'skill points {n} of {max}': 'body dovedností {n} z {max}',
+  '{boost} once learned': '{boost}, až se ji naučíš',
+  'As in the game, skill points take a skill to level {points} and a stigma goes up to level {stigma} with its shards; what the gear and the open Daevanion nodes add comes on top.':
+    'Jako ve hře: body dovedností zvednou dovednost na úroveň {points} a stigma jde se střepy až na úroveň {stigma}; co přidá výbava a otevřené uzly Daevanionu, se přičte navíc.',
+  '{n} / {of} points': '{n} / {of} bodů',
+  'Can open next': 'Lze otevřít',
+  'can open next': 'lze otevřít',
+  'Not connected yet': 'Zatím nenapojený',
+  'not connected yet': 'zatím nenapojený',
+  'Daevanion points': 'Body Daevanionu',
+  'Ariel points': 'Body Ariel',
+  'Azphel points': 'Body Azphel',
+  'As in the game, a node opens next to the start or an open node, and closing one closes the nodes that hang on it. Each costs its points: gray 1, green 2, blue 3, orange 4.':
+    'Jako ve hře: uzel se otevře jen vedle startu nebo otevřeného uzlu a zavřením uzlu se zavřou i ty, které na něm visí. Každý stojí své body: šedý 1, zelený 2, modrý 3, oranžový 4.',
+  'of {total} points': 'z {total} bodů',
+  'Soul binding line {n}': 'Řádek spoutání duše {n}',
+  'Skills seen on this slot': 'Dovednosti viděné na tomto slotu',
+  'Other skills of the class': 'Další dovednosti povolání',
+  'Each line holds a stat or a skill the item raises.':
+    'Každý řádek nese statistiku, nebo dovednost, kterou předmět zvyšuje.',
+  '{n} point|{n} points': ['{n} bod', '{n} body', '{n} bodů'],
+  'Open a node next to it first: a node opens next to the start or an open node.':
+    'Nejdřív otevři uzel vedle něj: uzel se otevře jen vedle startu nebo otevřeného uzlu.',
 };

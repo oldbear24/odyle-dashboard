@@ -301,6 +301,13 @@ const catalog = () => {
   return c && !c.error ? c : null;
 };
 const slotTitle = slot => buildsPart.loaded()?.slotLabel(slot) || slot;
+// The most a skill of the build is set to (builds.js, skillCap): the catalog's skill, or one the
+// plan keeps that the catalog no longer lists.
+const skillCap = name => {
+  const part = buildsPart.loaded(),
+    kept = plan().skills.find(s => s.name === name);
+  return part.skillCap(catalog()?.skills.find(s => s.name === name) || { name, maxLevel: kept?.level || 0 });
+};
 
 // The slot editor: the build's entry there, what the player picks since.
 let editing = '';
@@ -313,8 +320,7 @@ function readSlot(form) {
     level: data.get('level'),
     stones: data.getAll('stone'),
     gods: data.getAll('god'),
-    sub: data.getAll('sub'),
-    skills: data.getAll('skill'),
+    lines: data.getAll('line'),
   };
 }
 function openSlot(slot) {
@@ -346,13 +352,18 @@ document.addEventListener('input', e => {
   }
 });
 
-// A node of the board opens or closes when pressed (it is no button: its card is inside it).
+// A node of the board opens or closes when pressed (it is no button: its card is inside it), as
+// the game lets it: one the open nodes do not reach yet says so instead.
 function toggleAt(node) {
   const grid = node.closest('[data-build-grid]'),
-    part = buildsPart.loaded();
-  if (!grid || !part || !editable()) return;
+    part = buildsPart.loaded(),
+    shown = catalog()?.boards.find(b => String(b.id) === grid?.dataset.buildGrid);
+  if (!grid || !part || !shown || !editable()) return;
   const cell = node.dataset.buildNode;
-  change(part.toggleNode(plan(), grid.dataset.buildGrid, cell), `[data-build-node="${cell}"]`);
+  const open = node.getAttribute('aria-pressed') === 'true';
+  if (node.getAttribute('aria-disabled') === 'true' || !(open || part.canOpen(plan(), shown, cell)))
+    return toast(t('Open a node next to it first: a node opens next to the start or an open node.'));
+  change(part.toggleNode(plan(), shown, cell), `[data-build-node="${cell}"]`);
   const fresh = document.querySelector(`[data-build-node="${cell}"]`);
   if (fresh) {
     for (const n of fresh.parentElement.querySelectorAll(':scope > .armory-node')) n.tabIndex = -1;
@@ -391,18 +402,24 @@ onData({
         `[data-build-fill="${CSS.escape(el.dataset.buildClear)}"]`,
       );
   },
+  // A skill's level steps within what skill points (a stigma's shards) give it.
   buildLevel: el => {
-    const name = el.dataset.buildLevel,
-      was = plan().skills.find(s => s.name === name)?.level || 0;
+    const part = buildsPart.loaded(),
+      name = el.dataset.buildLevel,
+      cap = skillCap(name),
+      was = Math.min(cap, plan().skills.find(s => s.name === name)?.level || 0);
     change(
-      buildsPart.loaded().setSkill(plan(), name, { level: was + Number(el.dataset.step) }),
+      part.setSkill(plan(), name, { level: was + Number(el.dataset.step) }, cap),
       `[data-build-level="${CSS.escape(name)}"][data-step="${el.dataset.step}"]`,
     );
   },
   buildBar: el => {
     const name = el.dataset.buildBar,
       bar = Boolean(plan().skills.find(s => s.name === name)?.bar);
-    change(buildsPart.loaded().setSkill(plan(), name, { bar: !bar }), `[data-build-bar="${CSS.escape(name)}"]`);
+    change(
+      buildsPart.loaded().setSkill(plan(), name, { bar: !bar }, skillCap(name)),
+      `[data-build-bar="${CSS.escape(name)}"]`,
+    );
   },
   // A card's copy button on the list: the copy joins the list, the original stays as it was.
   buildCopy: async el => {

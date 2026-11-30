@@ -8,7 +8,14 @@ import {
   gearOf,
   buildProfile,
   toggleNode,
+  canOpen,
   fillBoard,
+  nodeCost,
+  boardPool,
+  boardOf,
+  poolPoints,
+  reachedNodes,
+  skillCap,
   setSkill,
   setGear,
   slotEntry,
@@ -32,12 +39,15 @@ const catalog = {
       id: 71,
       name: 'Nezekan',
       icon: 'nez.png',
-      total: 3,
+      total: 4,
+      // The start in the middle: the attack node and the skill node touch it, the boss node the
+      // attack node, the HP node the skill node.
       nodes: [
+        { r: 2, c: 3, g: 'Rare', t: 'Stat', e: 'Boss Attack +3, Boss Defense +30' },
         { r: 3, c: 3, g: 'Unique', t: 'Stat', e: 'Attack +3' },
-        { r: 3, c: 4, g: 'Rare', t: 'Stat', e: 'Boss Attack +3, Boss Defense +30' },
-        { r: 4, c: 3, g: 'Rare', t: 'SkillLevel', e: 'Bolt +1' },
-        { r: 8, c: 8, g: 'None', t: 'Start', n: 'Nezekan - Start' },
+        { r: 3, c: 4, g: 'None', t: 'Start', n: 'Nezekan - Start' },
+        { r: 4, c: 4, g: 'Rare', t: 'SkillLevel', e: 'Bolt +1' },
+        { r: 5, c: 4, g: 'Legend', t: 'Stat', e: 'HP +100' },
       ],
     },
   ],
@@ -155,7 +165,7 @@ const plan = {
     { name: 'Bolt', level: 13, bar: true },
     { name: 'Old Skill', level: 4, bar: false },
   ],
-  boards: [{ id: 71, nodes: ['3,3', '3,4', '4,3'] }],
+  boards: [{ id: 71, nodes: ['3,3', '2,3', '4,4'] }],
   notes: 'Rotation',
 };
 
@@ -234,20 +244,28 @@ test('a build shows as an armory profile: items with their stats at the levels c
   assert.deepEqual(attack.by.stones, { low: 10, high: 10 });
   assert.deepEqual(attack.by.sets, { low: 50, high: 50 });
   assert.ok(rows.some(r => r.name === 'Boss Defense' && r.by.boards.high === 30));
-  // Every skill of the class, at the plan's level (0: not learned), and the plan's others.
+  // Every skill of the class at what skill points give it (0: not learned; an active skill up to
+  // 10, the plan's 13 kept within it) and what the gear and the open nodes add, and the plan's others.
   assert.deepEqual(
-    p.skills.map(s => [s.name, s.level, s.acquired, s.equipped]),
+    p.skills.map(s => [s.name, s.base, s.gearLevels, s.boardLevels, s.level, s.acquired, s.equipped]),
     [
-      ['Bolt', 13, true, true],
-      ['Heal', 0, false, false],
-      ['Old Skill', 4, true, false],
+      ['Bolt', 10, 2, 1, 13, true, true],
+      ['Heal', 0, 0, 0, 0, false, false],
+      ['Old Skill', 4, 0, 0, 4, true, false],
     ],
   );
   const board = p.boards[0];
   assert.equal(board.open, 3);
   assert.equal(board.nodes.find(n => n.t === 'Start').o, true);
-  assert.deepEqual(board.statEffects, ['Attack +3', 'Boss Attack +3', 'Boss Defense +30']);
+  assert.deepEqual(board.statEffects, ['Boss Attack +3', 'Boss Defense +30', 'Attack +3']);
   assert.deepEqual(board.skillEffects, ['Bolt +1']);
+  // Its points: the orange node 4, the green ones 2 each, of the 11 all of them cost; the HP node
+  // beside the open skill node may open next.
+  assert.deepEqual([board.pool, board.points, board.cost], ['daevanion', 8, 11]);
+  assert.deepEqual(
+    board.nodes.filter(n => n.a).map(n => `${n.r},${n.c}`),
+    ['5,4'],
+  );
   // Without a catalog (still loading) the gear keeps its names.
   assert.deepEqual(
     buildProfile({ plan }, null).gear.map(g => g.detail),
@@ -256,15 +274,63 @@ test('a build shows as an armory profile: items with their stats at the levels c
   assert.deepEqual(normalPlan(null), { gear: [], skills: [], boards: [], notes: '' });
 });
 
+test("Daevanion nodes cost their grade's points and open as the game lets them", () => {
+  const board = catalog.boards[0];
+  assert.deepEqual(
+    ['Common', 'Rare', 'Legend', 'Epic', 'Unique', 'Mythic', ''].map(g => nodeCost({ g, t: 'Stat' })),
+    [1, 2, 3, 3, 4, 1, 1],
+  );
+  assert.equal(nodeCost({ g: 'None', t: 'Start' }), 0);
+  assert.deepEqual(
+    ['Nezekan', 'Triniel', 'Ariel', 'Azphel', ''].map(name => boardPool({ name })),
+    ['daevanion', 'daevanion', 'ariel', 'azphel', 'daevanion'],
+  );
+  // The start reaches the open nodes it touches and those they touch: not the boss node alone.
+  assert.deepEqual([...reachedNodes(board, new Set(['2,3', '4,4']))].sort(), ['3,4', '4,4']);
+  assert.equal(boardOf(board, new Set(['2,3'])).open, 0);
+  // A board whose start the armory has not seen keeps every open node it knows.
+  const loose = { id: 5, nodes: [{ r: 1, c: 1, g: 'Common', t: 'Stat' }] };
+  assert.deepEqual([...reachedNodes(loose, new Set(['1,1', '9,9']))], ['1,1']);
+  assert.deepEqual(toggleNode({}, loose, '1,1').boards, [{ id: 5, nodes: ['1,1'] }]);
+  // The pools: the Daevanion points the first boards share, then Ariel's and Azphel's own.
+  assert.deepEqual(
+    poolPoints([
+      { pool: 'azphel', points: 4, cost: 232 },
+      { pool: 'daevanion', points: 8, cost: 134 },
+      { pool: 'daevanion', points: 2, cost: 168 },
+    ]),
+    [
+      { pool: 'daevanion', points: 10, cost: 302 },
+      { pool: 'azphel', points: 4, cost: 232 },
+    ],
+  );
+});
+
 test('a plan changes by clicking: nodes, whole boards, skills and slots', () => {
-  let p = toggleNode(plan, 71, '3,3');
-  assert.deepEqual(p.boards, [{ id: 71, nodes: ['3,4', '4,3'] }]);
-  p = toggleNode(p, '71', '3,3');
-  assert.deepEqual(p.boards, [{ id: 71, nodes: ['3,4', '4,3', '3,3'] }]);
-  assert.deepEqual(toggleNode({}, 5, '1,1').boards, [{ id: 5, nodes: ['1,1'] }]);
-  assert.deepEqual(toggleNode({ boards: [{ id: 5, nodes: ['1,1'] }] }, 5, '1,1').boards, []);
-  assert.deepEqual(fillBoard({}, catalog.boards[0], true).boards, [{ id: 71, nodes: ['3,3', '3,4', '4,3'] }]);
-  assert.deepEqual(fillBoard(plan, catalog.boards[0], false).boards, []);
+  const board = catalog.boards[0];
+  // Closing the attack node closes the boss node that hangs on it; the boss node cannot open
+  // until the attack node is open again.
+  let p = toggleNode(plan, board, '3,3');
+  assert.deepEqual(p.boards, [{ id: 71, nodes: ['4,4'] }]);
+  assert.equal(canOpen(p, board, '2,3'), false);
+  assert.deepEqual(toggleNode(p, board, '2,3'), p);
+  assert.equal(canOpen(p, board, '3,3'), true);
+  p = toggleNode(p, board, '3,3');
+  assert.deepEqual(p.boards, [{ id: 71, nodes: ['4,4', '3,3'] }]);
+  p = toggleNode(p, board, '2,3');
+  assert.deepEqual(p.boards, [{ id: 71, nodes: ['4,4', '3,3', '2,3'] }]);
+  // A node away from the start stays closed; the start and nodes the board lacks do nothing.
+  assert.deepEqual(toggleNode({}, board, '5,4').boards, []);
+  assert.deepEqual(toggleNode({}, board, '4,4').boards, [{ id: 71, nodes: ['4,4'] }]);
+  assert.deepEqual(toggleNode({ boards: [{ id: 71, nodes: ['4,4'] }] }, board, '4,4').boards, []);
+  assert.deepEqual(toggleNode(plan, board, '3,4'), normalPlan(plan));
+  assert.deepEqual(toggleNode(plan, board, '9,9'), normalPlan(plan));
+  // A change leaves behind the nodes the start no longer reached.
+  assert.deepEqual(toggleNode({ boards: [{ id: 71, nodes: ['2,3'] }] }, board, '4,4').boards, [
+    { id: 71, nodes: ['4,4'] },
+  ]);
+  assert.deepEqual(fillBoard({}, board, true).boards, [{ id: 71, nodes: ['2,3', '3,3', '4,4', '5,4'] }]);
+  assert.deepEqual(fillBoard(plan, board, false).boards, []);
   // On the bar, a skill not learned is learned; at level 0 it leaves the bar and the plan.
   assert.deepEqual(setSkill({}, 'Heal', { bar: true }).skills, [{ name: 'Heal', level: 1, bar: true }]);
   assert.deepEqual(
@@ -276,6 +342,19 @@ test('a plan changes by clicking: nodes, whole boards, skills and slots', () => 
     false,
   );
   assert.equal(setSkill(plan, 'Bolt', { level: 99 }).skills.find(s => s.name === 'Bolt').level, 50);
+  // Within what skill points give an active or passive skill, and a stigma's shards.
+  assert.equal(setSkill(plan, 'Bolt', { level: 11 }, 10).skills.find(s => s.name === 'Bolt').level, 10);
+  assert.deepEqual(
+    [
+      { category: 'Active', maxLevel: 15 },
+      { category: 'Passive' },
+      { category: 'Dp', maxLevel: 3 },
+      { category: 'Dp', maxLevel: 25 },
+      { maxLevel: 12 },
+      {},
+    ].map(skillCap),
+    [10, 10, 20, 25, 12, 10],
+  );
   assert.deepEqual(
     setGear(plan, 'Ring1', null).gear.map(g => g.slot),
     ['MainHand', 'SubHand'],
@@ -292,21 +371,26 @@ test("the slot editor offers the slot's items and what goes with the one chosen,
     level: 0,
     stones: ['Attack|+10|Unique'],
     gods: ['Fury|Epic'],
-    sub: ['Combat Speed|13%'],
-    skills: ['Bolt|2'],
+    lines: ['stat|Combat Speed|13%', 'skill|Bolt|2'],
   });
   const html = slotEditor('MainHand', catalog, choice, '/img/');
   assert.match(html, /value="Rod A\|Unique" checked/);
   assert.match(html, /worn by 7/);
-  // Enchantment up to its limit, exceed, two stone slots, a theostone, soul binding (one more line
-  // than PLAYNC's count) and a raised skill.
+  // Enchantment up to its limit, exceed, two stone slots, a theostone, and the soul binding's lines
+  // (PLAYNC's count, one more, and one for a skill), each a stat or a skill from one list.
   assert.equal((html.match(/name="enchant"/g) || []).length, 1);
   assert.match(html, /<option value="15" selected>\+15<\/option>/);
   assert.equal((html.match(/name="stone"/g) || []).length, 2);
   assert.equal((html.match(/name="god"/g) || []).length, 1);
-  assert.equal((html.match(/name="sub"/g) || []).length, 5);
-  assert.match(html, /Combat Speed 13% \(highest seen\)/);
-  assert.match(html, /<option value="Bolt\|3"/);
+  assert.equal((html.match(/name="line"/g) || []).length, 6);
+  assert.doesNotMatch(html, /name="sub"|name="skill"/);
+  assert.equal((html.match(/<optgroup label="Stats">/g) || []).length, 6);
+  assert.match(html, /<option value="stat\|Combat Speed\|13%" selected>Combat Speed 13% \(highest seen\)<\/option>/);
+  assert.match(html, /<optgroup label="Skills seen on this slot"><option value="skill\|Bolt\|1" >Bolt \+1/);
+  assert.match(html, /<option value="skill\|Bolt\|2" selected>Bolt \+2<\/option>/);
+  // The class's other active and passive skills, up to the most an item raises one.
+  assert.match(html, /<optgroup label="Other skills of the class">[^]*value="skill\|Heal\|3"/);
+  assert.doesNotMatch(html, /skill\|Heal\|4/);
   assert.match(slotDetails('MainHand', catalog, slotChoice(null)), /stays empty/);
   // An earring (no stones known) offers no stone slots; the pair shares the slot's items.
   assert.match(slotEditor('Earring2', catalog, slotChoice(null)), /value="Ear X\|Legend"/);
@@ -319,8 +403,7 @@ test("the slot editor offers the slot's items and what goes with the one chosen,
       level: null,
       stones: ['Attack|+10|Unique', ''],
       gods: ['Fury|Epic'],
-      sub: ['Combat Speed|9%', ''],
-      skills: ['Bolt|3'],
+      lines: ['skill|Bolt|3', 'stat|Combat Speed|9%', ''],
     },
     catalog,
     'MainHand',
@@ -365,17 +448,20 @@ test('a build made from an armory profile takes its gear, learned skills and ope
         { slot: 'Costume', name: 'Not a slot', grade: 'Rare' },
       ],
       skills: [
-        { name: 'Bolt', level: 13, acquired: true, equipped: true },
-        { name: 'Heal', level: 0, acquired: false, equipped: false },
+        { name: 'Bolt', category: 'Active', level: 13, acquired: true, equipped: true },
+        { name: 'Heal', category: 'Passive', level: 0, acquired: false, equipped: false },
+        { name: 'Absolution', category: 'Dp', level: 22, acquired: true, equipped: true },
       ],
       boards: [
         {
           id: 71,
           nodes: [
-            { r: 8, c: 8, t: 'Start', o: true },
+            { r: 3, c: 4, t: 'Start', o: true },
             { r: 3, c: 3, t: 'Stat', o: true },
-            { r: 3, c: 4, t: 'Stat' },
+            { r: 4, c: 4, t: 'SkillLevel', o: true },
+            { r: 2, c: 3, t: 'Stat' },
           ],
+          skillEffects: ['Bolt +1'],
         },
         { id: 72, nodes: [{ r: 8, c: 8, t: 'Start', o: true }] },
       ],
@@ -409,8 +495,16 @@ test('a build made from an armory profile takes its gear, learned skills and ope
       skills: [],
     },
   ]);
-  assert.deepEqual(made.plan.skills, [{ name: 'Bolt', level: 13, bar: true }]);
-  assert.deepEqual(made.plan.boards, [{ id: 71, nodes: ['3,3'] }]);
+  // PLAYNC's 13 holds the rod's +2 and the board's +1: skill points gave Bolt 10. A stigma's level
+  // is its own.
+  assert.deepEqual(made.plan.skills, [
+    { name: 'Bolt', level: 10, bar: true },
+    { name: 'Absolution', level: 22, bar: true },
+  ]);
+  assert.deepEqual(made.plan.boards, [{ id: 71, nodes: ['3,3', '4,4'] }]);
+  // As a build, the skill has the level the character has.
+  const again = buildProfile(made, catalog);
+  assert.equal(again.skills.find(s => s.name === 'Bolt').level, 13);
   assert.deepEqual(made.plan.from, { region: 'eu', serverId: 2304, characterId: answer.characterId, name: 'Kai' });
 });
 
@@ -427,8 +521,8 @@ test('compared with a character, a build lists the items to get, the levels and 
         id: 71,
         nodes: [
           { r: 3, c: 3, o: true },
-          { r: 3, c: 4 },
-          { r: 4, c: 3 },
+          { r: 2, c: 3 },
+          { r: 4, c: 4 },
         ],
       },
     ],
@@ -443,8 +537,8 @@ test('compared with a character, a build lists the items to get, the levels and 
     ],
   );
   assert.deepEqual(
-    gap.boards.map(b => [b.id, b.missing, b.known]),
-    [[71, 2, true]],
+    gap.boards.map(b => [b.id, b.missing, b.points, b.known]),
+    [[71, 2, 4, true]],
   );
   assert.deepEqual(gap.skills, [
     { name: 'Bolt', icon: 'bolt.png', want: 13, have: 10, bar: true },
@@ -506,10 +600,31 @@ test('the pages: the list with a form for a new build, a build its player edits,
   const skills = buildPage(build, { editable: true, catalog, tab: 'skills', signedIn: true });
   assert.match(skills, /data-build-bar="Bolt" aria-pressed="true"/);
   assert.match(skills, /data-build-level="Heal" data-step="-1" aria-label="Lower Heal" disabled/);
+  // Bolt is at the 10 skill points give, its level 13 with the gear's and the board's.
+  assert.match(skills, /data-build-level="Bolt" data-step="1" aria-label="Raise Bolt" disabled/);
+  assert.match(
+    skills,
+    /build-skill-total is-raised" title="skill points 10 of 10 · \+2 from gear · \+1 from Daevanion"><small>Level<\/small><b>13<\/b>/,
+  );
   const boards = buildPage(build, { editable: true, catalog, tab: 'daevanion', signedIn: true });
   assert.match(boards, /role="button" aria-pressed="true" data-build-node="3,3"/);
+  // The HP node beside the open skill node may open next; points per board and per pool.
+  assert.match(boards, /is-toggle is-next[^"]*" role="button" aria-pressed="false" data-build-node="5,4"/);
+  assert.match(boards, /8 \/ 11 points/);
+  assert.match(boards, /<li class="build-pool is-active"><span>Daevanion points<\/span><b>8<\/b><small>of 11<\/small>/);
   assert.match(boards, /data-build-fill="71"/);
-  assert.doesNotMatch(boards, /data-build-node="8,8"/, 'the start node stays open');
+  // With no node open, those beside the start may open and the others are locked.
+  const empty = buildPage(
+    { ...build, plan: { ...plan, boards: [] } },
+    { editable: true, catalog, tab: 'daevanion', signedIn: true },
+  );
+  assert.match(empty, /is-next[^"]*" role="button" aria-pressed="false" data-build-node="3,3"/);
+  assert.match(empty, /is-locked[^"]*" role="button" aria-pressed="false" aria-disabled="true" data-build-node="2,3"/);
+  assert.match(empty, /aria-label="[^"]*: Boss Attack \+3, Boss Defense \+30, 2 points, not connected yet"/);
+  assert.doesNotMatch(boards, /data-build-node="3,4"/, 'the start node stays open');
+  // Among the board's buttons, the start is one always pressed that does not change.
+  assert.match(boards, /is-start[^"]*" role="button" aria-pressed="true" aria-disabled="true" tabindex/);
+  assert.match(buildPage(build, { catalog, tab: 'daevanion' }), /is-start[^"]*" role="listitem"/);
 
   const shared = { name: 'Boss build', class: 'Chanter', plan, code: 'ABCDEFGHJKLMNPQR' };
   const reader = buildPage(shared, { catalog, signedIn: true });

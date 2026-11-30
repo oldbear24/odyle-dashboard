@@ -304,6 +304,7 @@ before(async () => {
         nodeList: [
           { row: 1, col: 1, grade: 'Unique', type: 'Stat', open: 1, effectList: [{ desc: 'Combat Speed +1.5%' }] },
           { row: 1, col: 2, grade: 'Rare', type: 'SkillLevel', open: 0, effectList: [{ desc: 'Bolt +1' }] },
+          { row: 2, col: 1, grade: 'None', type: 'Start', open: 0, name: 'Nezekan - Start' },
         ],
         openStatEffectList: [{ desc: 'Combat Speed +1.5%' }],
         openSkillEffectList: [],
@@ -1478,6 +1479,7 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
           [
             [0, 'SPD\n+1.5%'],
             [-1, '+1'],
+            [-1, ''],
           ],
         );
         await nodes.first().click();
@@ -2537,6 +2539,22 @@ test('a build is copied from an armory profile, edited by clicking, shared with 
     await shot(page, 'build-daevanion');
     await page.keyboard.press('Enter');
     await page.locator('[data-build-node="1,2"][aria-pressed="false"]').waitFor();
+    // As in the game: closing the node next to the start closes the one beyond it, which cannot
+    // open on its own; each node costs its points (orange 4, green 2).
+    await node.click();
+    await page.locator('[data-build-node="1,2"][aria-pressed="true"]').waitFor();
+    assert.match(await page.locator('.build-pools').innerText(), /Daevanion points\s+6\s+of 6/);
+    await page.locator('[data-build-node="1,1"]').click();
+    await page.locator('[data-build-node="1,2"][aria-pressed="false"][aria-disabled="true"]').waitFor();
+    await until(async () => JSON.stringify((await planOf(id)).plan.boards) === '[]');
+    await node.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(
+      await toast(page).innerText(),
+      'Open a node next to it first: a node opens next to the start or an open node.',
+    );
+    await page.locator('[data-build-node="1,1"]').click();
+    await page.locator('[data-build-node="1,2"][aria-pressed="false"]:not([aria-disabled])').waitFor();
 
     // Skills: a stigma chosen is learned at level 1, and a level more.
     await page.locator('.armory-tabs a', { hasText: 'Skills' }).click();
