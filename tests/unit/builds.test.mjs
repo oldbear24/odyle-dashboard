@@ -622,6 +622,9 @@ test('the pages: the list with a form for a new build, a build its player edits,
   assert.match(empty, /is-locked[^"]*" role="button" aria-pressed="false" aria-disabled="true" data-build-node="2,3"/);
   assert.match(empty, /aria-label="[^"]*: Boss Attack \+3, Boss Defense \+30, 2 points, not connected yet"/);
   assert.doesNotMatch(boards, /data-build-node="3,4"/, 'the start node stays open');
+  // Among the board's buttons, the start is one always pressed that does not change.
+  assert.match(boards, /is-start[^"]*" role="button" aria-pressed="true" aria-disabled="true" tabindex/);
+  assert.match(buildPage(build, { catalog, tab: 'daevanion' }), /is-start[^"]*" role="listitem"/);
 
   const shared = { name: 'Boss build', class: 'Chanter', plan, code: 'ABCDEFGHJKLMNPQR' };
   const reader = buildPage(shared, { catalog, signedIn: true });

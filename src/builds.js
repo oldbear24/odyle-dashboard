@@ -695,14 +695,15 @@ function daevanionTab(p, images, chosen, editable) {
   const where = n => (n.open ? t('Open') : n.available ? t('Can open next') : t('Not connected yet'));
   const tip = n =>
     `<div class="armory-tip armory-node-tip" role="tooltip"><header class="${gradeClass(n.grade)}">${n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<div><strong>${esc(what(n))}</strong><small>${esc(n.kind === 'start' ? board.name : [gradeName(n.grade), tn(n.cost, '{n} point', '{n} points'), editable ? where(n) : n.open ? t('Open') : t('Closed')].filter(Boolean).join(' · '))}</small></div></header></div>`;
-  // A node is a toggle where the player edits (role button, pressed while open); one the open
-  // nodes do not reach yet is shown locked and says so when pressed. The arrow keys move between
+  // A node is a toggle where the player edits (role button, pressed while open; the start always
+  // pressed, never changed); one the open nodes do not reach yet is shown locked and says so when
+  // pressed. The arrow keys move between
   // nodes (app/armory.js), so the board is one stop of the Tab key.
   const node = (n, i) => {
     const toggle = editable && n.kind !== 'start',
       locked = toggle && !n.open && !n.available;
     const state = n.open ? t('open') : toggle ? (locked ? t('not connected yet') : t('can open next')) : t('closed');
-    return `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${toggle ? ' is-toggle' : ''}${locked ? ' is-locked' : ''}${toggle && n.available ? ' is-next' : ''}${side(n)}" ${toggle ? `role="button" aria-pressed="${n.open}"${locked ? ' aria-disabled="true"' : ''} data-build-node="${n.row},${n.col}"` : 'role="listitem"'} tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" aria-label="${esc(`${toggle && n.stats.length ? faceText(n) + ': ' : ''}${what(n)}${n.kind === 'start' ? '' : `, ${tn(n.cost, '{n} point', '{n} points')}`}, ${state}`)}">${face(n)}${tip(n)}</div>`;
+    return `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${toggle ? ' is-toggle' : ''}${locked ? ' is-locked' : ''}${toggle && n.available ? ' is-next' : ''}${side(n)}" ${toggle ? `role="button" aria-pressed="${n.open}"${locked ? ' aria-disabled="true"' : ''} data-build-node="${n.row},${n.col}"` : editable ? 'role="button" aria-pressed="true" aria-disabled="true"' : 'role="listitem"'} tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" aria-label="${esc(`${toggle && n.stats.length ? faceText(n) + ': ' : ''}${what(n)}${n.kind === 'start' ? '' : `, ${tn(n.cost, '{n} point', '{n} points')}`}, ${state}`)}">${face(n)}${tip(n)}</div>`;
   };
   const summary = boardSummary(nodes);
   const count = r =>
