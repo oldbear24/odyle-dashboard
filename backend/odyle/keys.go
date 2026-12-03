@@ -123,7 +123,12 @@ func gameKeys(e *core.RequestEvent) error {
 			if _, err := app.DB().NewQuery("UPDATE characters SET keys = {:keys} WHERE id = {:id}").Bind(dbx.Params{"keys": c.GetString("keys"), "id": c.Id}).Execute(); err != nil {
 				return nil, err
 			}
-			afterCommit(app, func(root core.App) { tellCharacter(root, c, true, true) })
+			// The character as it is after the commit: a reading saved meanwhile is not taken back.
+			afterCommit(app, func(root core.App) {
+				if record, err := root.FindRecordById("characters", c.Id); err == nil {
+					tellCharacter(root, viewOf[Character](record), true, true)
+				}
+			})
 		}
 		return map[string]any{"keys": stored, "serverNow": at}, nil
 	})
