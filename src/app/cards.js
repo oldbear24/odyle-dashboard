@@ -8,6 +8,7 @@ import { link } from '../routes.js';
 import { clockOf, clockLine, capMismatch, capLevel } from '../clock.js';
 import { placeButton } from '../placeline.js';
 import { pvpButton } from '../pvpline.js';
+import { keysLine } from '../keysline.js';
 import { frameClass } from '../looks.js';
 import { character as readinessOf } from '../readiness.js';
 import { statusReason } from '../partyview.js';
@@ -110,8 +111,9 @@ export function card(c, index, counted = null, cost = state.room?.cost || state.
   const where = [c.server, regionLabel(c.region)].filter(Boolean).join(' ');
   const meta = [classOf(c), where].filter(Boolean).map(esc).join(' · '),
     clock = known && clockOf(c, now, state.clockRules);
-  // Where the character was last seen, when its player shares it (places.js).
-  const place = demo ? '' : placeButton(c, state.gameMaps, now) + pvpButton(c);
+  // Where the character was last seen, when its player shares it (places.js), its PvP counts
+  // and the game keys the reader saw (keysline.js).
+  const place = demo ? '' : placeButton(c, state.gameMaps, now) + pvpButton(c) + keysLine(c, now);
   const counts = counted?.has(c.id)
     ? `<span class="counts-for" title="${esc(t('Counts for {name}', { name: c.displayName }))}">${icon('diamond')}${t('counts')}</span>`
     : '';

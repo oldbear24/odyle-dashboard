@@ -37,6 +37,7 @@ var shown = map[string][]string{
 	"game-group":      {"sessionId", "characterId", "adapter"},
 	"pvp":             {"sessionId", "characterId", "adapter"},
 	"teammates":       {"sessionId", "characterId", "adapter"},
+	"keys":            {"sessionId", "characterId", "adapter"},
 	"build":           {"id", "name", "class", "share", "remove"},
 	"invalidate":      {"sessionId", "characterId"},
 	"character":       {"characterName", "server", "region"},
@@ -53,7 +54,7 @@ var shown = map[string][]string{
 
 // Requests of the Windows app (source "app"); everything else comes from the dashboard
 // ("web"). Character saves come from both, and count as the app's.
-var appKinds = map[string]bool{"session": true, "report": true, "heartbeat": true, "location": true, "game-group": true, "pvp": true, "teammates": true, "invalidate": true, "character": true, "pair": true, "desktop-sign-in": true, "unpair": true}
+var appKinds = map[string]bool{"session": true, "report": true, "heartbeat": true, "location": true, "game-group": true, "pvp": true, "teammates": true, "keys": true, "invalidate": true, "character": true, "pair": true, "desktop-sign-in": true, "unpair": true}
 
 func details(packet *object, kind string, b body) {
 	for _, f := range shown[kind] {

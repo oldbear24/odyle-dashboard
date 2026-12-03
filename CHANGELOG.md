@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 1.11.0 · 2026-12-03
+
+### New
+- **Game keys next to Odyle.** Each character's row, in your rooms and under **Rooms & characters**, shows the keys the Windows app read from the game: the Shugo Festival keys as the game shows them (`3+3` is 3 keys plus 3 from items) and the Dimensional Invasion keys, like `Shugo 3+3 · Invasion 6`. Hover the line to see when each count last changed. Party members see the keys of the characters you share with them, just like their Odyle. A character without counts shows no line; the counts come only from the game and cannot be typed in.
+- For server operators: the new `POST /api/odyle/keys` action stores the counts on the character as `keys`, which room snapshots, realtime news, the account's own characters and the data export carry.
+
 ## 1.10.0 · 2026-11-30
 
 ### New

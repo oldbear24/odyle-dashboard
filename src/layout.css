@@ -1724,6 +1724,16 @@ dialog .place-off {
 .pvp-line:hover .pvp-count {
   text-decoration: underline;
 }
+/* Game keys: the counts the reader saw, on a character's row (keysline.js) */
+.place-line.keys-line {
+  display: flex;
+  width: fit-content;
+  cursor: default;
+}
+.keys-line .keys-counts {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .pvp-figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
