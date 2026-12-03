@@ -196,3 +196,43 @@ func TestKeysOfACharacterWithoutCounts(t *testing.T) {
 		stored["shugo"] = keyCount{Base: 1}
 	}
 }
+
+// Windows 1.3.0 read the keys from the wrong counters: its counts are answered as taken and never stored,
+// while 1.3.1's are.
+func TestKeysOfTheAppThatReadTheWrongCounters(t *testing.T) {
+	app := newTestApp(t)
+	player := newUser(t, app, "Festive")
+	auth, session := pairedReader(t, app, player)
+	c := saved(t, app, "characters", map[string]any{"user": player.Id, "characterName": "Festive", "server": "Lumiel", "region": "GLOBAL_EU", "value": 120, "confirmed": true})
+	send := func() map[string]any {
+		t.Helper()
+		return ask(t, app, http.MethodPost, "/api/odyle/keys", auth, `{"sessionId":"`+session.Id+`","characterId":"`+c.Id+`","adapter":"global-reference-v2","keys":{"shugo":{"base":3,"bonus":3}}}`, http.StatusOK)
+	}
+	stored := func() string {
+		t.Helper()
+		record, err := app.FindRecordById("characters", c.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return record.GetString("keys")
+	}
+	for _, version := range []string{"1.3.0", "1.3.0.0"} {
+		session.Set("appVersion", version)
+		if err := app.Save(session); err != nil {
+			t.Fatal(err)
+		}
+		if answer := send(); answer["ignored"] != true || stored() != "null" && stored() != "" {
+			t.Fatalf("%s: %v, stored %s", version, answer, stored())
+		}
+	}
+	session.Set("appVersion", "1.3.1")
+	if err := app.Save(session); err != nil {
+		t.Fatal(err)
+	}
+	if answer := send(); answer["ignored"] != nil || !strings.Contains(stored(), `"base":3`) {
+		t.Fatalf("1.3.1: %v, stored %s", answer, stored())
+	}
+	if !wrongKeysApp("1.3.0") || wrongKeysApp("1.3.1") || wrongKeysApp("") || wrongKeysApp("1.2.2") {
+		t.Fatal("wrongKeysApp")
+	}
+}
