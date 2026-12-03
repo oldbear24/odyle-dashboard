@@ -2648,4 +2648,16 @@ export default {
   '{n} point|{n} points': ['{n} bod', '{n} body', '{n} bodů'],
   'Open a node next to it first: a node opens next to the start or an open node.':
     'Nejdřív otevři uzel vedle něj: uzel se otevře jen vedle startu nebo otevřeného uzlu.',
+  // Game keys (keysline.js and the backend's keys.go)
+  Shugo: 'Shugo',
+  Invasion: 'Invaze',
+  'Shugo Festival keys': 'Klíče Shugo festivalu',
+  'Dimensional Invasion keys': 'Klíče Dimenzionální invaze',
+  'Keys of {name} as the game last showed them': 'Klíče postavy {name}, jak je hra naposledy ukázala',
+  '{label}: {count} · changed {age}': '{label}: {count} · změna {age}',
+  '{base} + {bonus} from items': '{base} + {bonus} z předmětů',
+  'Key counts must be whole numbers from 0 to 1000.': 'Počty klíčů musí být celá čísla od 0 do 1000.',
+  'Send at least one key count the game showed: shugo or invasion.':
+    'Pošli aspoň jeden počet klíčů, který hra ukázala: shugo nebo invasion.',
+  'This packet adapter is not accepted.': 'Tento adaptér paketů server nepřijímá.',
 };

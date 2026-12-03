@@ -378,7 +378,7 @@ func tellCharacter(app core.App, c *Character, rooms, owner bool) {
 
 // characterFields are the fields of a character clients show; a change to any other
 // (the portrait job's portraitCheckedAt, say) is not news.
-var characterFields = []string{"characterName", "server", "region", "serverId", "value", "confirmed", "valid", "source", "parserVersion", "lastReadingAt", "lastSeenAt", "portrait", "parts", "regenTick", "naturalMax", "answeredCap", "level", "className", "officialId", "officialRegion", "officialServerId", "odyleLocked", "main", "location", "gameGroup", "pvp"}
+var characterFields = []string{"characterName", "server", "region", "serverId", "value", "confirmed", "valid", "source", "parserVersion", "lastReadingAt", "lastSeenAt", "portrait", "parts", "regenTick", "naturalMax", "answeredCap", "level", "className", "officialId", "officialRegion", "officialServerId", "odyleLocked", "main", "location", "gameGroup", "pvp", "keys"}
 
 func visiblyChanged(c *core.Record) bool { return changed(c, characterFields...) }
 
