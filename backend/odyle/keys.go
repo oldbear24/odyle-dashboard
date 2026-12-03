@@ -21,6 +21,10 @@ var keyNames = []string{"shugo", "invasion"}
 // keyMax bounds each number of a count.
 const keyMax = 1000
 
+// wrongKeysApp is the Windows app whose key counts are not stored: 1.3.0 read them from counters that are
+// not the keys (fixed in 1.3.1). The version is the one its reader session reported.
+func wrongKeysApp(version string) bool { return version == "1.3.0" || version == "1.3.0.0" }
+
 // keyCount is one stored count: base and bonus as the game showed them, and at, when the game
 // first showed these numbers (a count sent again unchanged keeps its at, like lastReadingAt).
 type keyCount struct {
@@ -109,6 +113,11 @@ func gameKeys(e *core.RequestEvent) error {
 			return nil, err
 		}
 		at, stored, changed := now(), keysOf(c), false
+		// Windows 1.3.0 read the keys from the wrong counters (80000001 and 90000004 are per-character
+		// counters of something else): its counts are answered as taken, so it does not retry, and never stored.
+		if wrongKeysApp(session.AppVersion()) {
+			return map[string]any{"keys": stored, "serverNow": at, "ignored": true}, nil
+		}
 		for name, count := range read {
 			if was, ok := stored[name]; ok && was.Base == count.Base && was.Bonus == count.Bonus {
 				continue
