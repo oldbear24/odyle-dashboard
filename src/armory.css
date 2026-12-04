@@ -1273,7 +1273,8 @@ i.armory-stone-art {
     justify-content: flex-start;
   }
   .armory-board-view {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): the board scrolls inside its column rather than widen the page. */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
@@ -2435,4 +2436,207 @@ i.armory-stone-art {
   min-height: 32px;
   padding: 6px 12px;
   font-size: 12px;
+}
+/* How many of the next step (or the strongest) open each node (armory.js daevanionTab): the share
+   under each node, a dashed ring where most of them open a node this character does not, and the
+   share in the warm colour where few of them open one it does. */
+.armory-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.armory-board-head h3 {
+  margin: 0;
+}
+.armory-board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.armory-share-toggle {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff12;
+  color: #9fb0a5;
+  background: #0e1412;
+  cursor: pointer;
+}
+.armory-share-toggle:hover {
+  color: #e3ece6;
+}
+.armory-share-toggle[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #b5f2cd55;
+  background: #1d2b24;
+}
+.armory-share-toggle:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.armory-board-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.armory-board-note .armory-spinner {
+  flex: none;
+}
+.armory-node-share {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 1px 4px 2px;
+  border-radius: 999px;
+  border: 1px solid #ffffff2a;
+  background: #0b100e;
+  color: #c9d3ce;
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-size: clamp(7px, 16cqi, 9.5px);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.armory-node-share.is-most {
+  color: var(--mint);
+  border-color: #b5f2cd66;
+}
+.armory-node-share.is-few {
+  color: #fbd47a;
+  border-color: #fbd47a66;
+}
+.armory-node.is-most {
+  outline: 2px dashed var(--mint);
+  outline-offset: 0;
+  border-radius: 7px;
+}
+.armory-node.is-most:focus-visible {
+  outline-style: solid;
+  outline-offset: 1px;
+}
+.armory-node-share-tip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff12;
+  font-size: 12px;
+}
+.armory-node-share-tip b {
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-size: 18px;
+  color: var(--mint);
+}
+.armory-node-share-tip .armory-track,
+.armory-node-share-tip small {
+  grid-column: 1 / -1;
+}
+.armory-node-share-tip small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.armory-legend .is-most {
+  border: 0;
+  background: transparent;
+  outline: 2px dashed var(--mint);
+  outline-offset: -1px;
+}
+.armory-legend .is-few {
+  background: #fbd47a;
+  border-color: #fbd47a;
+}
+.armory-board-shares {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #141c18;
+}
+.armory-board-shares h3 {
+  margin: 0;
+}
+.armory-board-shares p {
+  margin: 0;
+  font-size: 12px;
+  color: #cfe2d5;
+}
+.armory-board-shares h4 {
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+.armory-board-shares h4.is-most {
+  color: var(--mint);
+}
+.armory-board-shares h4.is-few {
+  color: #fbd47a;
+}
+.armory-share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.armory-share-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cfe2d5;
+}
+.armory-share-list li > span:nth-child(2) {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.armory-share-list b {
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-weight: 800;
+}
+.armory-share-list .is-most b {
+  color: var(--mint);
+}
+.armory-share-list .is-few b {
+  color: #fbd47a;
+}
+.armory-share-list .is-few .armory-track i {
+  background: #fbd47a;
+}
+.upgrade-board-nodes {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.upgrade-board-nodes > small {
+  text-align: left;
+}
+.upgrade-board-nodes .text-button {
+  margin-top: 0;
+}
+/* The board's rows stay at the top when a neighbour lists nodes, and its chips stay on one line. */
+.upgrade-boards > li {
+  align-content: start;
+}
+.upgrade-board-nodes .upgrade-chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
 }

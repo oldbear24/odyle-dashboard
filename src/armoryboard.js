@@ -90,8 +90,10 @@ export function boardNodes(board, skills = []) {
 const round = n => Math.round(n * 1000) / 1000;
 
 // What a board's nodes give: each stat and skill with how many of its nodes are open of all, and
-// what the open ones add ("Attack Bonus": 7 of 10 nodes, +21), the most nodes first.
-export function boardSummary(nodes) {
+// what the open ones add ("Attack Bonus": 7 of 10 nodes, +21), the most nodes first; with a
+// group's shares (nodeShares), how many of its nodes they open on average (theirs: the nodes'
+// shares summed).
+export function boardSummary(nodes, shares = null) {
   const stats = new Map(),
     skills = new Map();
   for (const n of nodes) {
@@ -105,8 +107,10 @@ export function boardSummary(nodes) {
           open: 0,
           total: 0,
           value: 0,
+          theirs: 0,
         };
       row.total++;
+      row.theirs += nodeShare(shares, n);
       if (n.open) {
         row.open++;
         row.value = round(row.value + s.value);
@@ -115,8 +119,9 @@ export function boardSummary(nodes) {
     }
     if (n.skill) {
       const key = n.skill.name.toLowerCase(),
-        row = skills.get(key) || { name: n.skill.name, of: n.skill.of, open: 0, total: 0, levels: 0 };
+        row = skills.get(key) || { name: n.skill.name, of: n.skill.of, open: 0, total: 0, levels: 0, theirs: 0 };
       row.total++;
+      row.theirs += nodeShare(shares, n);
       if (n.open) {
         row.open++;
         row.levels += n.skill.levels;
@@ -149,4 +154,35 @@ export function nodeStep(nodes, from, key) {
     }
   });
   return best;
+}
+
+// How many of a group opened each node (the Upgrade tab's comparison, backend/odyle/upgrades.go):
+// its board of the same name lists the nodes they opened ({ r, c, n }) of those whose open nodes
+// Odyle knows (known). Under shareLeast of them, no share is shown. Above mostShare of them open a
+// node the character does not; under fewShare a node it does.
+export const shareLeast = 10,
+  mostShare = 0.6,
+  fewShare = 0.25;
+// The group's board of the same name, or null.
+export const groupBoard = (board, reference) =>
+  (board && (reference?.boards || []).find(b => b.name === board.name)) || null;
+// Each node's share ("row,col" → 0 to 1; 0 for one none opened), or null while too few are known.
+export function nodeShares(ref) {
+  if (!ref || (ref.known || 0) < shareLeast) return null;
+  const out = new Map();
+  for (const n of ref.nodes || []) out.set(`${n.r},${n.c}`, Math.min(1, n.n / ref.known));
+  return out;
+}
+export const nodeShare = (shares, node) => shares?.get(`${node.row},${node.col}`) || 0;
+// A node as a list names it: its effects, or the skill it raises.
+export const nodeLabel = n => n.effects.join(', ') || n.name;
+// The nodes most of them open that the character does not (the most opened first), and those it
+// opened that few of them do (the least first); the start never.
+export function shareLists(nodes, shares) {
+  if (!shares) return { missing: [], rare: [] };
+  const rated = nodes.filter(n => n.kind !== 'start').map(n => ({ node: n, share: nodeShare(shares, n) }));
+  return {
+    missing: rated.filter(r => !r.node.open && r.share >= mostShare).sort((a, b) => b.share - a.share),
+    rare: rated.filter(r => r.node.open && r.share < fewShare).sort((a, b) => a.share - b.share),
+  };
 }

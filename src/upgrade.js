@@ -12,6 +12,7 @@
 //   - the long-term goal: the best item a few of the group wear there.
 // The plan sorts these into quick wins, new gear, enchanting, polish and goals; the arcana's sets
 // are looked at together. Pure: no page, no requests, no texts.
+import { boardNodes, nodeShares, shareLists, nodeLabel } from './armoryboard.js';
 
 // Fewer of the group than this and the tab says the armory knows too few to compare with.
 export const upgradeLeast = 3;
@@ -425,10 +426,17 @@ export function upgradePlan(profile, reference) {
   }
   // Its place: where its combat power puts it among them.
   const place = powers.filter(p => p > power).length + 1;
+  // Each board with the nodes most of them open that the character does not (the three most
+  // opened), named by its own board's nodes once enough of theirs are known.
   const boards = (reference.boards || [])
     .map(b => {
       const mine = (profile.boards || []).find(x => x.name === b.name);
-      return { ...b, mine: mine?.open || 0, gap: b.open - (mine?.open || 0) };
+      const missing = mine?.nodes?.length
+        ? shareLists(boardNodes(mine, profile.skills || []), nodeShares(b))
+            .missing.slice(0, 3)
+            .map(m => ({ label: nodeLabel(m.node), share: m.share }))
+        : [];
+      return { ...b, id: mine?.id ?? null, mine: mine?.open || 0, gap: b.open - (mine?.open || 0), missing };
     })
     .sort((a, b) => b.gap - a.gap);
   const skills = (reference.skills || [])

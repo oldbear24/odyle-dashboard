@@ -2,6 +2,13 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 1.12.0 · 2026-12-04
+
+### New
+- **See which Daevanion nodes others take.** In the armory's Daevanion tab, each node shows how many of the characters a step above yours (or the strongest of your class) opened it. A dashed ring marks a node most of them take that you have not opened, and a share in gold marks one you opened that few of them take. Hover a node to see how many of them opened it; beside the board, **What they take** lists the nodes you are missing most and the ones few others pick. The stat and skill lists say how many of those nodes they open on average. Turn it off with **How many take it**; the choice of whom to compare with is the same as on the Upgrade tab.
+- **The Upgrade tab names the nodes to open first.** Each Daevanion board lists up to three nodes most of your group opened and you did not, with **Show on the board** to jump to them, and the step for a board behind theirs names them too.
+- Shares appear once Odyle knows which nodes at least 10 of the group opened. The armory now reads every character's boards when it reads their gear, so more characters count as it goes; server operators can press **Refresh every character** under Server status to get there sooner.
+
 ## 1.11.1 · 2026-12-03
 
 ### Fixed

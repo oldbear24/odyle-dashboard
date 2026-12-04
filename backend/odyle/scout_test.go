@@ -55,14 +55,14 @@ func TestScoutFindsTheStrongestOfEachClass(t *testing.T) {
 	} else if q := st["buildQueue"].([]scoutPending); len(q) != 1 || q[0].Name != "Hero" || q[0].Class != "Chanter" || q[0].CombatPower != 107458 || q[0].Server == "" || q[0].BuiltAt != "" {
 		t.Fatalf("gear to read %+v", q)
 	}
-	// It is in its class's top: the armory's queue reads its gear (info, equipment and the item
-	// pages, no board), with the icons and no portrait; the step searches on meanwhile, and the
-	// character it finds again was checked lately.
+	// It is in its class's top: the armory's queue reads its gear (info, equipment, the item pages
+	// and the page of its board with open nodes), with the icons and no portrait; the step searches
+	// on meanwhile, and the character it finds again was checked lately.
 	if asked, err := scout.step(app); err != nil || !asked || stand.searches.Load() != 2 || len(scout.hits) != 0 {
 		t.Fatalf("build: %v %v, %d searches, hits %+v", asked, err, stand.searches.Load(), scout.hits)
 	}
 	stateOf(app).armory.wait()
-	if stand.lookups.Load() != 2 || stand.details.Load() != 3 {
+	if stand.lookups.Load() != 2 || stand.details.Load() != 4 {
 		t.Fatalf("build: %d info pages, %d others", stand.lookups.Load(), stand.details.Load())
 	}
 	row, _ = rankAt(t, app, id)
@@ -70,6 +70,11 @@ func TestScoutFindsTheStrongestOfEachClass(t *testing.T) {
 	if err := json.Unmarshal([]byte(row.Build), &build); err != nil || row.BuiltAt == "" || row.Portrait != "" || len(build.Gear) != 4 || build.Gear[0].Detail == nil || build.Gear[0].Detail.ItemLevel != 102 ||
 		!strings.HasPrefix(build.Gear[0].Icon, "Icon_") || len(build.Boards[0].Nodes) != 0 {
 		t.Fatalf("built %+v", row)
+	}
+	// The build keeps which of the board's nodes are open, not the nodes; the board with none open
+	// keeps nothing.
+	if bits, ok := readNodeBits(build.Boards[0].OpenNodes); !ok || !bits.has(nodeBit(3, 3)) || bits.has(nodeBit(3, 7)) || bits.has(nodeBit(8, 8)) || build.Boards[1].OpenNodes != "" {
+		t.Fatalf("open nodes %+v", build.Boards)
 	}
 	if countOf(t, app, "armory_profiles") != 0 {
 		t.Fatal("the scout keeps profiles")
