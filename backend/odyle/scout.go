@@ -704,9 +704,10 @@ func checkRank(app core.App, hit scoutHit) (armoryProfile, error) {
 	return p, keepRank(app, hit.region, hit.serverId, hit.characterId, p, false)
 }
 
-// buildRank is the scout's lookup in the armory's queue: it reads a character's gear as a reader's
-// lookup does (info, equipment, each item's page; not the boards', whose open nodes the info page
-// lists) and keeps it as its build, with the icons it names but not its portrait.
+// buildRank is the scout's lookup in the armory's queue: it reads a character's gear and boards as
+// a reader's lookup does (info, equipment, each item's page and, from 1.12.0, the page of each
+// board with open nodes, so the build keeps which are open) and keeps it as its build, with the
+// icons it names but not its portrait.
 func buildRank(app core.App, hit scoutHit, track *armoryTrack) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -733,9 +734,9 @@ func buildRank(app core.App, hit scoutHit, track *armoryTrack) (err error) {
 	if err != nil {
 		return err
 	}
-	items, _ := p.detailed()
-	track.plan(items, 0)
-	if err := detailArmory(&p, j, track, false); err != nil {
+	items, boards := p.detailed()
+	track.plan(items, boards)
+	if err := detailArmory(&p, j, track, true); err != nil {
 		return err
 	}
 	keepArmoryImages(app, &p, track, false)

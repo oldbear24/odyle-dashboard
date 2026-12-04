@@ -71,10 +71,15 @@ function toggleBookmark() {
 // The Upgrade tab's comparison of a profile with other characters of its class
 // (backend/odyle/upgrades.go): its next step or the strongest, as last chosen in this browser.
 // Kept here by profile and group for five minutes; one that did not load is asked for again after
-// half a minute.
+// half a minute. The Daevanion tab shows from it how many of them open each node, unless the
+// reader turned that off (kept in this browser too).
 const armoryUpgrades = new Map(),
-  upgradeGroupKey = 'odyle.armory.upgradeGroup';
-let armoryUpgradeGroup = storage.getItem(upgradeGroupKey) === 'top' ? 'top' : 'next';
+  upgradeGroupKey = 'odyle.armory.upgradeGroup',
+  boardSharesKey = 'odyle.armory.boardShares';
+let armoryUpgradeGroup = storage.getItem(upgradeGroupKey) === 'top' ? 'top' : 'next',
+  armoryBoardShares = storage.getItem(boardSharesKey) !== 'off';
+// Whether the tab on screen shows the comparison.
+const comparing = () => armoryTab === 'upgrade' || (armoryTab === 'daevanion' && armoryBoardShares);
 const upgradeKey = answer =>
   answer?.profile?.class
     ? `${answer.profile.class}|${answer.serverId}|${answer.characterId}|${armoryUpgradeGroup}`
@@ -87,13 +92,7 @@ async function loadUpgrade(ticket) {
   const key = upgradeKey(armoryAnswer),
     kept = armoryUpgrades.get(key),
     since = Date.now() - (kept?.at || 0);
-  if (
-    armoryTab !== 'upgrade' ||
-    !key ||
-    kept?.loading ||
-    (kept?.answer && since < 5 * 60000) ||
-    (kept?.error && since < 30000)
-  )
+  if (!comparing() || !key || kept?.loading || (kept?.answer && since < 5 * 60000) || (kept?.error && since < 30000))
     return;
   armoryUpgrades.set(key, { ...kept, loading: true });
   const { serverId, characterId, profile } = armoryAnswer;
@@ -107,8 +106,7 @@ async function loadUpgrade(ticket) {
   } catch {
     armoryUpgrades.set(key, { at: Date.now(), answer: kept?.answer, error: !kept?.answer });
   }
-  if (ticket === state.navigation && armoryTab === 'upgrade' && upgradeKey(armoryAnswer) === key && !picking())
-    armoryRender();
+  if (ticket === state.navigation && comparing() && upgradeKey(armoryAnswer) === key && !picking()) armoryRender();
 }
 // Whether the Compare picker (compare.js) is open over the page: drawing the page again would
 // close it, so the page is drawn once the picker closes instead (unless that leaves the page).
@@ -164,6 +162,7 @@ export function armoryRender(searching = false) {
           images: armoryImages(),
           upgrade: armoryUpgrade(),
           upgradeGroup: armoryUpgradeGroup,
+          boardShares: armoryBoardShares,
           ai: aiAllowed(),
         })
       : armory.armorySearch(
@@ -573,6 +572,12 @@ onData({
     armoryRender();
     return document.querySelector(`[data-armory-board="${CSS.escape(armoryBoard)}"]`)?.focus();
   },
+  // The Upgrade tab's: a board on the Daevanion tab, with how many of them open each node.
+  armoryBoardShow: el => {
+    if (!armoryAnswer) return;
+    armoryBoard = el.dataset.armoryBoardShow;
+    return go(profilePath(armoryAnswer, 'daevanion'));
+  },
 });
 onAction({
   'armory-refresh': () => armoryPage(state.shown, state.navigation, true),
@@ -581,6 +586,18 @@ onAction({
   'ai-upgrade-plan': () =>
     askAbout(armoryAnswer, t('What should {name} upgrade first?', { name: armoryAnswer?.profile?.name || '' })),
   'armory-bookmark': () => toggleBookmark(),
+  // The Daevanion tab's: how many of the next step (or the strongest) open each node, or not.
+  'armory-board-shares': () => {
+    armoryBoardShares = !armoryBoardShares;
+    try {
+      storage.setItem(boardSharesKey, armoryBoardShares ? 'on' : 'off');
+    } catch {
+      /* storage full or blocked */
+    }
+    armoryRender();
+    loadUpgrade(state.navigation).catch(failure);
+    return document.querySelector('[data-action="armory-board-shares"]')?.focus();
+  },
   'card-flip': () => cardFlip?.(),
   'card-image': async () => {
     if (armoryAnswer?.profile) {

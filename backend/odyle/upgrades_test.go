@@ -84,7 +84,8 @@ func TestUpgradesCompareTheStrongestOfAClass(t *testing.T) {
 	if len(ref.Sets) != 1 || ref.Sets[0].Name != "Primal Vigor" || ref.Sets[0].Players != 1 || ref.Sets[0].Pieces != 2 || ref.Sets[0].Bonuses == nil || len(ref.Sets[0].Bonuses) != 0 {
 		t.Fatalf("sets %+v", ref.Sets)
 	}
-	if len(ref.Boards) != 1 || ref.Boards[0] != (upgradeBoard{Name: "Nezekan", Players: 2, Open: 40, Total: 40}) {
+	// Their builds keep no open nodes (kept before 1.12.0): none known.
+	if b := ref.Boards; len(b) != 1 || b[0].Name != "Nezekan" || b[0].Players != 2 || b[0].Open != 40 || b[0].Total != 40 || b[0].Known != 0 || b[0].Nodes == nil || len(b[0].Nodes) != 0 {
 		t.Fatalf("boards %+v", ref.Boards)
 	}
 	if len(ref.Skills) != 1 || ref.Skills[0] != (upgradeSkill{Name: "Bolt", Category: "Active", Players: 2, Level: 13}) {

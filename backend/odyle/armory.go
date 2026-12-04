@@ -1,6 +1,7 @@
 package odyle
 
 import (
+	"encoding/base64"
 	"errors"
 	"maps"
 	"os"
@@ -232,7 +233,8 @@ type armoryTitle struct {
 }
 
 // A Daevanion board, how many of its nodes are open and, once any is, its nodes by row and
-// column with what the open ones give.
+// column with what the open ones give. A build (armory_ranks, slim) keeps no nodes but which
+// are open, as a bitmap (OpenNodes, nodeBits).
 type armoryBoard struct {
 	Id           int64        `json:"id"`
 	Name         string       `json:"name"`
@@ -242,6 +244,53 @@ type armoryBoard struct {
 	Nodes        []armoryNode `json:"nodes"`
 	StatEffects  []string     `json:"statEffects"`
 	SkillEffects []string     `json:"skillEffects"`
+	OpenNodes    string       `json:"openNodes,omitempty"`
+}
+
+// nodeBits is a board's open nodes, one bit per cell: bit row*16+col (boards are 15 by 15, rows
+// and columns from 1), kept as URL-safe Base64 without padding (43 letters).
+type nodeBits [32]byte
+
+// nodeBit is a cell's bit, or -1 for one off the bitmap.
+func nodeBit(row, col int64) int {
+	if row < 0 || row > 15 || col < 0 || col > 15 {
+		return -1
+	}
+	return int(row*16 + col)
+}
+
+func (b *nodeBits) set(i int)     { b[i/8] |= 1 << (i % 8) }
+func (b nodeBits) has(i int) bool { return b[i/8]&(1<<(i%8)) != 0 }
+func (b nodeBits) String() string { return base64.RawURLEncoding.EncodeToString(b[:]) }
+
+// readNodeBits reads a bitmap nodeBits.String wrote.
+func readNodeBits(text string) (nodeBits, bool) {
+	var b nodeBits
+	raw, err := base64.RawURLEncoding.DecodeString(text)
+	if err != nil || len(raw) != len(b) {
+		return b, false
+	}
+	copy(b[:], raw)
+	return b, true
+}
+
+// openBits is which of the board's nodes are open, and whether that is known: from its nodes
+// (a profile), from its bitmap (a build), or none at all on a board with none open. A board with
+// open nodes but neither (its page was not read, or a build kept before 1.12.0) is not known.
+func (b armoryBoard) openBits() (nodeBits, bool) {
+	var bits nodeBits
+	switch {
+	case len(b.Nodes) > 0:
+		for _, n := range b.Nodes {
+			if i := nodeBit(n.Row, n.Col); n.Open && i >= 0 {
+				bits.set(i)
+			}
+		}
+		return bits, true
+	case b.OpenNodes != "":
+		return readNodeBits(b.OpenNodes)
+	}
+	return bits, b.Open == 0
 }
 
 // A board node: row, column, grade, type (Stat, SkillLevel, Start…), open, and its effect or

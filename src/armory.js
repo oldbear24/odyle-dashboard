@@ -25,7 +25,17 @@ import {
   skillBoostPanel,
 } from './armorydetail.js';
 import { progressPanel, powerChange } from './armoryhistory.js';
-import { boardNodes, boardSummary } from './armoryboard.js';
+import {
+  boardNodes,
+  boardSummary,
+  groupBoard,
+  nodeShares,
+  nodeShare,
+  shareLists,
+  shareLeast,
+  mostShare,
+  fewShare,
+} from './armoryboard.js';
 import { stoneValue } from './armorystats.js';
 
 export const regionNames = () => ({
@@ -493,7 +503,24 @@ const nodeValue = s => `+${number(Math.round(s.value * 10) / 10)}${s.percent ? '
 const nodeCode = (stats, kind = 'armory-node-code') =>
   `<span class="${kind}">${stats[0]?.prefix ? `<small>${esc(stats[0].prefix)}</small>` : ''}<b>${esc(stats.map(s => s.code).join('/'))}</b></span>`;
 
-function daevanionTab(p, images, chosen, loading) {
+// The Upgrade tab's and the Daevanion tab's choice of whom to compare with: the next step or the
+// strongest (app/armory.js keeps it per browser).
+const groupSwitch = group =>
+  `<div class="upgrade-groups" role="group" aria-label="${esc(t('Compare with'))}">${[
+    ['next', t('The next step')],
+    ['top', t('The strongest')],
+  ]
+    .map(
+      ([key, label]) =>
+        `<button type="button" class="${key === group ? 'is-active' : ''}" data-armory-upgrade-group="${key}" aria-pressed="${key === group}">${esc(label)}</button>`,
+    )
+    .join('')}</div>`;
+const sharePercent = share => Math.round(share * 100);
+
+// The Daevanion tab: the boards to pick, the board picked node by node with what its nodes give
+// and, while the reader keeps it on (shares.on), how many of a group of stronger characters of the
+// class open each node (the Upgrade tab's comparison: shares.upgrade, null while it loads).
+function daevanionTab(p, images, chosen, loading, shares = {}) {
   const board = p.boards.find(b => String(b.id) === String(chosen)) || p.boards.find(b => b.open > 0) || p.boards[0];
   const pick = b =>
     `<button type="button" class="armory-board-pick${b === board ? ' is-active' : ''}" data-armory-board="${esc(b.id)}" aria-pressed="${b === board}">${picture(images, b.icon, 'armory-board-art')}<span><strong>${esc(b.name)}</strong><small>${number(b.open)} / ${number(b.total)}</small></span><span class="armory-track"><i style="width:${percent(b.open, b.total)}%"></i></span></button>`;
@@ -508,6 +535,15 @@ function daevanionTab(p, images, chosen, loading) {
     const art = picture(images, skill.of?.icon);
     return `<span class="armory-icon is-skill${kind}${art ? '' : ' is-empty'}" aria-hidden="true">${art}</span>`;
   };
+  // The group's shares of the board's nodes, once enough of their open nodes are known
+  // (armoryboard.js nodeShares): a node most of them open that this one does not is ringed, one it
+  // opened that few of them do has its share in the warm colour.
+  const upgrade = shares.on && shares.upgrade && !shares.upgrade.error ? shares.upgrade : null,
+    ref = groupBoard(board, upgrade),
+    byNode = nodeShares(ref);
+  const shareAt = n => (byNode && n.kind !== 'start' ? nodeShare(byNode, n) : null),
+    shareTone = s => (s >= mostShare ? 'is-most' : s < fewShare ? 'is-few' : ''),
+    groupLabel = upgrade?.group === 'next' ? t('The next step') : t('The strongest');
   // Each node shows what it gives: a skill node the skill's icon, a stat node its letters and value.
   // Its card, on hover or focus, says it in full.
   const face = n =>
@@ -528,7 +564,12 @@ function daevanionTab(p, images, chosen, loading) {
     const facts = skill
       ? `<dl class="armory-facts"><div><dt>${t('Skill level')}</dt><dd>${number(skill.level)}</dd></div>${boosts.get(skill.name) ? `<div><dt>${t('From Daevanion')}</dt><dd>+${number(boosts.get(skill.name))}</dd></div>` : ''}</dl><p class="armory-node-skill">${esc(!skill.acquired ? t('Not learned yet') : skill.equipped ? t('On the skill bar') : t('Learned'))}</p>`
       : '';
-    return `<div class="armory-tip armory-node-tip" role="tooltip"><header class="${gradeClass(n.grade)}">${n.skill ? skillArt(n.skill, ' is-small') : n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<div><strong>${esc(n.effects.length > 1 ? n.stats.map(s => s.name).join(', ') || what(n) : what(n))}</strong><small>${esc(kind)}</small></div></header>${effectLines}${facts}</div>`;
+    const share = shareAt(n);
+    const shared =
+      share === null
+        ? ''
+        : `<div class="armory-node-share-tip"><span>${esc(groupLabel)}</span><b>${sharePercent(share)} %</b><span class="armory-track"><i style="width:${sharePercent(share)}%"></i></span><small>${esc(t('{n} of {total} opened it', { n: number(Math.round(share * ref.known)), total: number(ref.known) }))}</small></div>`;
+    return `<div class="armory-tip armory-node-tip" role="tooltip"><header class="${gradeClass(n.grade)}">${n.skill ? skillArt(n.skill, ' is-small') : n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<div><strong>${esc(n.effects.length > 1 ? n.stats.map(s => s.name).join(', ') || what(n) : what(n))}</strong><small>${esc(kind)}</small></div></header>${effectLines}${facts}${shared}</div>`;
   };
   // The card opens beside the node, away from the board's nearest edge.
   const side = n => {
@@ -536,16 +577,21 @@ function daevanionTab(p, images, chosen, loading) {
       row = n.row - top + 1;
     return `${col <= cols / 3 ? ' is-west' : col > cols - cols / 3 ? ' is-east' : ''}${row > rows - rows / 3 ? ' is-south' : ''}`;
   };
-  // The arrow keys move between nodes (app/armory.js), so the board is one stop of the Tab key.
-  const node = (n, i) =>
-    `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${side(n)}" role="listitem" tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" aria-label="${esc(`${what(n)}, ${n.open ? t('open') : t('closed')}`)}">${face(n)}${tip(n)}</div>`;
+  // The arrow keys move between nodes (app/armory.js), so the board is one stop of the Tab key;
+  // data-node keeps a node's focus through a redraw (the comparison arriving: ui.js keepingDrafts).
+  const node = (n, i) => {
+    const s = shareAt(n),
+      label = `${what(n)}, ${n.open ? t('open') : t('closed')}${s === null ? '' : `, ${t('{p} % of them open it', { p: sharePercent(s) })}`}`;
+    return `<div class="armory-node ${gradeClass(n.grade)} is-${esc(n.kind)}${n.open ? ' is-open' : ''}${s !== null && !n.open && s >= mostShare ? ' is-most' : ''}${side(n)}" role="listitem" tabindex="${i ? -1 : 0}" style="grid-row:${n.row - top + 1};grid-column:${n.col - left + 1}" data-node="${n.row},${n.col}" aria-label="${esc(label)}">${face(n)}${s === null ? '' : `<span class="armory-node-share ${shareTone(s)}" aria-hidden="true">${sharePercent(s)} %</span>`}${tip(n)}</div>`;
+  };
   const grid = nodes.length
     ? `<div class="armory-board-scroll"><div class="armory-board-grid" style="--cols:${cols};grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},auto)" role="list" aria-label="${esc(t('{name}: {open} of {total} nodes open', { name: board.name, open: number(board.open), total: number(board.total) }))}">${nodes.map(node).join('')}</div></div>`
     : `<p class="armory-empty">${!board.open ? t('No node of this board is open yet.') : loading ? t('Odyle is reading this board from PLAYNC…') : t("PLAYNC did not list this board's nodes.")}</p>`;
-  // What the board gives: each stat and skill, how many of its nodes are open and what they add.
-  const summary = boardSummary(nodes);
+  // What the board gives: each stat and skill, how many of its nodes are open and what they add,
+  // and how many of them the group opens on average.
+  const summary = boardSummary(nodes, byNode);
   const count = r =>
-    `<small>${esc(tn(r.total, '{open} of {n} node', '{open} of {n} nodes', { open: number(r.open) }))}</small>`;
+    `<small>${esc(tn(r.total, '{open} of {n} node', '{open} of {n} nodes', { open: number(r.open) }))}${byNode ? ` · ${esc(t('they ~{n}', { n: number(Math.round(r.theirs * 10) / 10) }))}` : ''}</small>`;
   const statRows = summary.stats.map(
     r =>
       `<li class="${r.open ? '' : 'is-none'}">${nodeCode([r], 'armory-node-code is-chip')}<span>${esc(r.name)}${r.open ? ` <b>${nodeValue(r)}</b>` : ''}${count(r)}</span></li>`,
@@ -562,10 +608,67 @@ function daevanionTab(p, images, chosen, loading) {
   const aside = nodes.length
     ? list(t('Stat effect'), statRows) + list(t('Skill effect'), skillRows)
     : effects(t('Stat effect'), board.statEffects) + effects(t('Skill effect'), board.skillEffects);
+  // Beside the board, with the shares: the nodes most of them open that this one does not, and
+  // those it opened that few of them do.
+  const { missing, rare } = shareLists(nodes, byNode);
+  const shareRow = ({ node: n, share }) =>
+    `<li class="${shareTone(share)}">${n.skill ? skillArt(n.skill, ' is-small') : n.stats.length ? nodeCode(n.stats, 'armory-node-code is-chip') : ''}<span>${esc(what(n))}<span class="armory-track"><i style="width:${sharePercent(share)}%"></i></span></span><b>${sharePercent(share)} %</b></li>`;
+  const shareList = (title, tone, items) =>
+    items.length
+      ? `<h4 class="${tone}">${esc(title)}</h4><ul class="armory-share-list">${items.map(shareRow).join('')}</ul>`
+      : '';
+  const shareBox = byNode
+    ? `<div class="armory-board-shares"><h3>${t('What they take')}</h3><p>${esc(t('Open nodes: yours {mine} · their median {theirs}', { mine: number(board.open), theirs: number(ref.open) }))}</p>${shareList(t('Most of them take it, you do not'), 'is-most', missing.slice(0, 5))}${shareList(t('You take it, few of them do'), 'is-few', rare.slice(0, 3))}${missing.length || rare.length ? '' : `<p class="armory-empty">${t('You open what most of them open.')}</p>`}</div>`
+    : '';
+  // Whom the shares are of, or why there are none yet.
+  const of = { class: p.class || t('this class') };
+  const note = !shares.on
+    ? ''
+    : !shares.upgrade
+      ? `<span class="armory-spinner" aria-hidden="true"></span>${esc(shares.group === 'top' ? t('Comparing with the strongest {class} characters the armory keeps…', of) : t('Comparing with the {class} characters a step above…', of))}`
+      : shares.upgrade.error
+        ? esc(t('The comparison did not load. Odyle tries again when you open this tab.'))
+        : !byNode
+          ? esc(
+              t('Odyle knows which nodes {n} of them opened so far; it shows shares from {least}.', {
+                n: number(ref?.known || 0),
+                least: number(shareLeast),
+              }),
+            )
+          : esc(
+              [
+                upgrade.group === 'next'
+                  ? t('Shares of the {n} {class} characters a step above whose open nodes Odyle knows (of {total}).', {
+                      ...of,
+                      n: number(ref.known),
+                      total: number(ref.players),
+                    })
+                  : t('Shares of the {n} strongest {class} characters whose open nodes Odyle knows (of {total}).', {
+                      ...of,
+                      n: number(ref.known),
+                      total: number(ref.players),
+                    }),
+                shares.group === 'next' && upgrade.group !== 'next'
+                  ? t(
+                      'Odyle knows too few {class} characters a step above this one yet, so this compares with the strongest.',
+                      of,
+                    )
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
+  const tools =
+    nodes.length && p.class
+      ? `<div class="armory-board-tools"><button type="button" class="armory-share-toggle" data-action="armory-board-shares" aria-pressed="${Boolean(shares.on)}">${t('How many take it')}</button>${shares.on ? groupSwitch(shares.group === 'top' ? 'top' : 'next') : ''}</div>`
+      : '';
+  const legend = byNode
+    ? `<span class="is-most"></span>${esc(t('At least {p} % of them take it, you do not', { p: sharePercent(mostShare) }))}<span class="is-few"></span>${esc(t('Fewer than {p} % of them take it', { p: sharePercent(fewShare) }))}`
+    : '';
   const open = p.boards.reduce((n, b) => n + b.open, 0),
     total = p.boards.reduce((n, b) => n + b.total, 0);
   return `<section class="armory-panel"><div class="section-heading"><h2>${t('Daevanion')} <span>${number(open)} / ${number(total)}</span></h2></div><div class="armory-board-picks">${p.boards.map(pick).join('')}</div></section>
-<section class="armory-panel armory-board"><div class="armory-board-view"><div><h3>${esc(board.name)} <span>${number(board.open)} / ${number(board.total)} · ${percent(board.open, board.total)} %</span></h3>${grid}<p class="armory-legend"><span class="is-open"></span>${t('Open')}<span></span>${t('Closed')}</p></div><aside class="armory-board-effects"><h3>${t('Board effect')}</h3>${aside || `<p class="armory-empty">${t('No effect yet.')}</p>`}</aside></div></section>${boardTotalsPanel(p)}`;
+<section class="armory-panel armory-board"><div class="armory-board-view"><div><div class="armory-board-head"><h3>${esc(board.name)} <span>${number(board.open)} / ${number(board.total)} · ${percent(board.open, board.total)} %</span></h3>${tools}</div>${note ? `<p class="armory-board-note">${note}</p>` : ''}${grid}<p class="armory-legend"><span class="is-open"></span>${t('Open')}<span></span>${t('Closed')}${legend}</p></div><aside class="armory-board-effects">${shareBox}<h3>${t('Board effect')}</h3>${aside || `<p class="armory-empty">${t('No effect yet.')}</p>`}</aside></div></section>${boardTotalsPanel(p)}`;
 }
 
 function titlesTab(p) {
@@ -793,6 +896,12 @@ function stepBody(images, step) {
           theirs: number(a.board.open),
         }),
       );
+      if (a.board.missing?.length)
+        facts.push(
+          t('First those most of them take: {nodes}', {
+            nodes: a.board.missing.map(m => `${m.label} (${sharePercent(m.share)} %)`).join(', '),
+          }),
+        );
       break;
   }
   return `${visual}${facts.length ? `<ul class="upgrade-reasons">${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
@@ -898,15 +1007,7 @@ function upgradeRow(images, row) {
 // is the backend's comparison (null while it loads), group the one asked for.
 function upgradeTab(answer, p, images, upgrade, group = 'next', ai = false) {
   const of = { class: p.class || t('this class') };
-  const switcher = `<div class="upgrade-groups" role="group" aria-label="${esc(t('Compare with'))}">${[
-    ['next', t('The next step')],
-    ['top', t('The strongest')],
-  ]
-    .map(
-      ([key, label]) =>
-        `<button type="button" class="${key === group ? 'is-active' : ''}" data-armory-upgrade-group="${key}" aria-pressed="${key === group}">${esc(label)}</button>`,
-    )
-    .join('')}</div>`;
+  const switcher = groupSwitch(group);
   // The armory's AI makes a plan of these, for the accounts that may ask it (armoryai.js).
   const askAi = ai
     ? `<button type="button" class="button secondary armory-ai-link" data-action="ai-upgrade-plan">${icon('spark')} ${t('Ask the AI for a plan')}</button>`
@@ -971,7 +1072,7 @@ function upgradeTab(answer, p, images, upgrade, group = 'next', ai = false) {
     ? `<section class="armory-panel"><details class="upgrade-all"><summary><h2>${t('Every slot')} <span>${number(plan.rows.length)}</span></h2></summary><ul class="upgrade-rows">${plan.rows.map(row => upgradeRow(images, row)).join('')}</ul></details></section>`
     : '';
   const boards = plan.boards.length
-    ? `<section class="armory-panel"><div class="section-heading"><h2>${t('Daevanion')}</h2></div><ul class="upgrade-boards">${plan.boards.map(b => `<li class="${b.gap > 0 ? 'is-behind' : ''}"><span><strong>${esc(b.name)}</strong><small>${esc(t('{mine} of {total} nodes · they open {theirs}', { mine: number(b.mine), total: number(b.total), theirs: number(b.open) }))}</small></span><span class="armory-track upgrade-track" role="img" aria-label="${esc(t('{mine} of {total} nodes · they open {theirs}', { mine: number(b.mine), total: number(b.total), theirs: number(b.open) }))}"><i style="width:${percent(b.mine, b.total)}%"></i><b style="left:${percent(b.open, b.total)}%"></b></span></li>`).join('')}</ul><p class="armory-legend"><span class="is-open"></span>${t('Yours')}<span class="is-mark"></span>${t('Their median')}</p></section>`
+    ? `<section class="armory-panel"><div class="section-heading"><h2>${t('Daevanion')}</h2></div><ul class="upgrade-boards">${plan.boards.map(b => `<li class="${b.gap > 0 ? 'is-behind' : ''}"><span><strong>${esc(b.name)}</strong><small>${esc(t('{mine} of {total} nodes · they open {theirs}', { mine: number(b.mine), total: number(b.total), theirs: number(b.open) }))}</small></span><span class="armory-track upgrade-track" role="img" aria-label="${esc(t('{mine} of {total} nodes · they open {theirs}', { mine: number(b.mine), total: number(b.total), theirs: number(b.open) }))}"><i style="width:${percent(b.mine, b.total)}%"></i><b style="left:${percent(b.open, b.total)}%"></b></span>${b.missing.length ? `<div class="upgrade-board-nodes"><small>${t('Most of them take it, you do not')}</small><ul class="upgrade-chips">${b.missing.map(m => `<li><b>${sharePercent(m.share)} %</b> ${esc(m.label)}</li>`).join('')}</ul>${b.id !== null ? `<button type="button" class="text-button" data-armory-board-show="${esc(b.id)}">${t('Show on the board')} ${icon('arrow')}</button>` : ''}</div>` : ''}</li>`).join('')}</ul><p class="armory-legend"><span class="is-open"></span>${t('Yours')}<span class="is-mark"></span>${t('Their median')}</p></section>`
     : '';
   const skills = plan.skills.length
     ? `<section class="armory-panel"><div class="section-heading"><h2>${t('On their skill bars')}</h2></div><ul class="upgrade-skills">${plan.skills.map(s => `<li class="${s.equipped ? 'is-equipped' : s.acquired ? '' : 'is-locked'}"><span class="armory-icon is-skill${imageUrl(images, s.icon) ? '' : ' is-empty'}" aria-hidden="true">${picture(images, s.icon)}</span><span><strong>${esc(s.name)}</strong><small>${esc([t('{n} of {total}, level {level}', { n: number(s.players), total: number(n), level: number(s.level) }), s.equipped ? t('on your bar, level {level}', { level: number(s.mine) }) : s.acquired ? t('learned, not on your bar') : t('Not learned yet')].join(' · '))}</small></span></li>`).join('')}</ul></section>`
@@ -1057,7 +1158,11 @@ export function armoryProfile(answer, now, refreshable, bookmarked = false, view
     tab === 'skills'
       ? skillsTab(profile, images)
       : tab === 'daevanion'
-        ? daevanionTab(profile, images, view.board, loading)
+        ? daevanionTab(profile, images, view.board, loading, {
+            on: view.boardShares,
+            upgrade: view.upgrade,
+            group: view.upgradeGroup,
+          })
         : tab === 'titles'
           ? titlesTab(profile)
           : tab === 'appearance'

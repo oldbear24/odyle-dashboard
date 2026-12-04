@@ -240,3 +240,58 @@ func TestUpgradesCountTheSkillsGearRaises(t *testing.T) {
 		t.Fatalf("gear skills %d %+v", ref.GearPlayers, ref.GearSkills)
 	}
 }
+
+// Which Daevanion nodes the characters opened: per board, how many opened each node, of those whose
+// open nodes are known on all their boards (a profile's nodes, a build's bitmap, or a board with
+// none open). A build kept before 1.12.0 counts toward the median of open nodes, not the nodes.
+func TestUpgradesCountTheNodesTheyOpen(t *testing.T) {
+	node := func(row, col int64, open bool) armoryNode {
+		return armoryNode{Row: row, Col: col, Grade: "Common", Type: "Stat", Open: open, Effect: "HP +100"}
+	}
+	nezekan := func(open ...bool) armoryBoard {
+		b := armoryBoard{Id: 71, Name: "Nezekan", Total: 3, Nodes: []armoryNode{node(8, 8, false), node(3, 3, open[0]), node(3, 4, open[1]), node(15, 15, open[2])}}
+		for _, o := range open {
+			if o {
+				b.Open++
+			}
+		}
+		b.Nodes[0].Type = "Start"
+		return b
+	}
+	none := armoryBoard{Id: 74, Name: "Triniel", Total: 116}
+	profiles := []armoryProfile{
+		{Boards: []armoryBoard{nezekan(true, true, true), {Id: 74, Name: "Triniel", Open: 1, Total: 116, Nodes: []armoryNode{node(2, 2, true)}}}},
+		// A build: which nodes are open as a bitmap, the nodes left out.
+		slimmed(armoryProfile{Boards: []armoryBoard{nezekan(true, false, false), none}}),
+		{Boards: []armoryBoard{nezekan(false, false, false), none}},
+		// Kept before 1.12.0: open nodes, but not which.
+		{Boards: []armoryBoard{{Id: 71, Name: "Nezekan", Open: 2, Total: 3}, none}},
+	}
+	if b := profiles[1].Boards; len(b[0].Nodes) != 0 || len(b[0].OpenNodes) != 43 || b[1].OpenNodes != "" {
+		t.Fatalf("slimmed boards %+v", b)
+	}
+	players := []upgradePlayer{{CombatPower: 4}, {CombatPower: 3}, {CombatPower: 2}, {CombatPower: 1}}
+	ref := compareUpgrades("Assassin", players, profiles, time.Now())
+	if len(ref.Boards) != 2 {
+		t.Fatalf("boards %+v", ref.Boards)
+	}
+	nez, tri := ref.Boards[0], ref.Boards[1]
+	if nez.Name != "Nezekan" || nez.Players != 4 || nez.Known != 3 || fmt.Sprint(nez.Nodes) != "[{3 3 2} {3 4 1} {15 15 1}]" {
+		t.Fatalf("Nezekan %+v", nez)
+	}
+	if tri.Name != "Triniel" || tri.Players != 4 || tri.Known != 3 || fmt.Sprint(tri.Nodes) != "[{2 2 1}]" {
+		t.Fatalf("Triniel %+v", tri)
+	}
+	// A bitmap reads back as written; a cell off the board has no bit, and a bad bitmap is unknown.
+	var bits nodeBits
+	bits.set(nodeBit(15, 15))
+	if back, ok := readNodeBits(bits.String()); !ok || back != bits || nodeBit(16, 1) != -1 || nodeBit(1, -1) != -1 {
+		t.Fatalf("bitmap %v %v", back, ok)
+	}
+	if _, ok := readNodeBits("short"); ok {
+		t.Fatal("a bad bitmap read")
+	}
+	if _, known := (armoryBoard{Open: 3, OpenNodes: "!"}).openBits(); known {
+		t.Fatal("a bad bitmap is known")
+	}
+}

@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statCode, boardNodes, boardSummary, nodeStep } from '../../src/armoryboard.js';
+import {
+  statCode,
+  boardNodes,
+  boardSummary,
+  nodeStep,
+  nodeShares,
+  nodeShare,
+  shareLists,
+  nodeLabel,
+  groupBoard,
+  shareLeast,
+} from '../../src/armoryboard.js';
 
 test('a stat node shows the stat in a few letters, PvE, PvP or Boss above them', () => {
   assert.deepEqual(
@@ -134,4 +145,73 @@ test('the arrow keys move to the nearest node that way, past gaps in its row or 
   assert.equal(step(0, 'End'), 4);
   assert.equal(step(0, 'Enter'), -1);
   assert.equal(nodeStep([], 0, 'Home'), -1);
+});
+
+test('a group opens each node by a share, once enough of their open nodes are known', () => {
+  const nodes = boardNodes(board, skills);
+  assert.equal(nodeShares(null), null);
+  assert.equal(nodeShares({ name: 'Nezekan', known: shareLeast - 1, nodes: [{ r: 6, c: 7, n: 9 }] }), null);
+  const ref = {
+    name: 'Nezekan',
+    known: 20,
+    nodes: [
+      { r: 6, c: 7, n: 20 },
+      { r: 6, c: 9, n: 16 },
+      { r: 7, c: 8, n: 12 },
+      { r: 8, c: 8, n: 20 },
+      { r: 9, c: 7, n: 4 },
+      { r: 10, c: 4, n: 2 },
+    ],
+  };
+  assert.equal(groupBoard({ name: 'Nezekan' }, { boards: [{ name: 'Zikel' }, ref] }), ref);
+  assert.equal(groupBoard({ name: 'Ariel' }, { boards: [ref] }), null);
+  assert.equal(groupBoard(null, { boards: [ref] }), null);
+  const shares = nodeShares(ref);
+  assert.deepEqual(
+    [0, 1, 2].map(i => nodeShare(shares, nodes[i])),
+    [1, 0.8, 0],
+  );
+  assert.equal(nodeShare(null, nodes[0]), 0);
+  // Closed nodes most of them open, the most opened first; open nodes few of them open, the least
+  // first; never the start.
+  const { missing, rare } = shareLists(nodes, shares);
+  assert.deepEqual(
+    missing.map(m => [nodeLabel(m.node), m.share]),
+    [
+      ['Attack Bonus +3', 0.8],
+      ['rending blow +1', 0.6],
+    ],
+  );
+  assert.deepEqual(
+    rare.map(m => [nodeLabel(m.node), m.share]),
+    [
+      ['Attack Bonus +3', 0],
+      ['Rending Blow +1', 0],
+      ['Boss Attack +3, Boss Defense +30', 0],
+      ['Combat Speed +1.5%', 0],
+      ['Zikel Blessing +1', 0],
+      ['HP +1,100', 0.1],
+      ['Combat Speed +1.5%', 0.2],
+    ],
+  );
+  assert.deepEqual(shareLists(nodes, null), { missing: [], rare: [] });
+  // On average they open 1.8 of the three Attack Bonus nodes.
+  const { stats, skills: raised } = boardSummary(nodes, shares);
+  assert.deepEqual(
+    stats.map(s => [s.name, Math.round(s.theirs * 10) / 10]),
+    [
+      ['Attack Bonus', 1.8],
+      ['Combat Speed', 0.2],
+      ['Boss Attack', 0],
+      ['Boss Defense', 0],
+      ['HP', 0.1],
+    ],
+  );
+  assert.deepEqual(
+    raised.map(s => [s.name, s.theirs]),
+    [
+      ['Rending Blow', 0.6],
+      ['Zikel Blessing', 0],
+    ],
+  );
 });

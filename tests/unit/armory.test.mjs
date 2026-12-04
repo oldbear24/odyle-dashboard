@@ -503,11 +503,11 @@ test("a profile's tabs show its skills, Daevanion boards, titles and appearance"
   // icon; its card says it in full. The board is one stop of the Tab key.
   assert.match(
     boards,
-    /<div class="armory-node grade-unique is-stat is-open is-west" role="listitem" tabindex="0" style="grid-row:1;grid-column:1" aria-label="Combat Speed \+1.5%, open"><span class="armory-node-face" aria-hidden="true"><span class="armory-node-code"><b>SPD<\/b><\/span><em>\+1.5%<\/em><\/span><div class="armory-tip armory-node-tip" role="tooltip"><header class="grade-unique"><span class="armory-node-code is-chip"><b>SPD<\/b><\/span><div><strong>Combat Speed \+1.5%<\/strong><small>Unique · Open<\/small><\/div><\/header><\/div><\/div>/,
+    /<div class="armory-node grade-unique is-stat is-open is-west" role="listitem" tabindex="0" style="grid-row:1;grid-column:1" data-node="3,3" aria-label="Combat Speed \+1.5%, open"><span class="armory-node-face" aria-hidden="true"><span class="armory-node-code"><b>SPD<\/b><\/span><em>\+1.5%<\/em><\/span><div class="armory-tip armory-node-tip" role="tooltip"><header class="grade-unique"><span class="armory-node-code is-chip"><b>SPD<\/b><\/span><div><strong>Combat Speed \+1.5%<\/strong><small>Unique · Open<\/small><\/div><\/header><\/div><\/div>/,
   );
   assert.match(
     boards,
-    /<div class="armory-node grade-rare is-skilllevel is-east is-south" role="listitem" tabindex="-1" style="grid-row:2;grid-column:3" aria-label="Bolt \+1, closed"><span class="armory-node-face" aria-hidden="true"><img class="armory-img " src="\/api\/odyle\/armory-images\/ICON_CL_SKILL_001.png"[^>]*><em>\+1<\/em><\/span>/,
+    /<div class="armory-node grade-rare is-skilllevel is-east is-south" role="listitem" tabindex="-1" style="grid-row:2;grid-column:3" data-node="4,5" aria-label="Bolt \+1, closed"><span class="armory-node-face" aria-hidden="true"><img class="armory-img " src="\/api\/odyle\/armory-images\/ICON_CL_SKILL_001.png"[^>]*><em>\+1<\/em><\/span>/,
   );
   assert.match(
     boards,
@@ -1431,4 +1431,113 @@ test('a character found on PLAYNC opens its own profile, else a search by name (
     { ...found, officialId: '../x' },
   ])
     assert.equal(officialPath(c), '', JSON.stringify(c));
+});
+
+test('the Daevanion tab shows how many of the next step or the strongest open each node', () => {
+  const nezekan = { name: 'Nezekan', players: 40, open: 20, total: 40, known: 20, nodes: [] };
+  const group = (board, extra = {}) => ({ ...reference, group: 'next', boards: [board], ...extra });
+  const view = (upgrade, extra = {}) =>
+    armoryProfile(answer(), now, false, false, {
+      images,
+      tab: 'daevanion',
+      boardShares: true,
+      upgradeGroup: 'next',
+      upgrade,
+      ...extra,
+    });
+  // Of 20 whose open nodes are known, 4 opened the character's Combat Speed and 16 the Bolt node
+  // it lacks.
+  const html = view(
+    group({
+      ...nezekan,
+      nodes: [
+        { r: 3, c: 3, n: 4 },
+        { r: 4, c: 5, n: 16 },
+      ],
+    }),
+  );
+  assert.match(
+    html,
+    /<button type="button" class="armory-share-toggle" data-action="armory-board-shares" aria-pressed="true">How many take it<\/button><div class="upgrade-groups"/,
+  );
+  assert.match(html, /data-armory-upgrade-group="next" aria-pressed="true"/);
+  assert.match(
+    html,
+    /<p class="armory-board-note">Shares of the 20 Chanter characters a step above whose open nodes Odyle knows \(of 40\)\.<\/p>/,
+  );
+  assert.match(
+    html,
+    /<div class="armory-node grade-unique is-stat is-open is-west"[^>]*aria-label="Combat Speed \+1.5%, open, 20 % of them open it">.*?<\/span><span class="armory-node-share is-few" aria-hidden="true">20 %<\/span>/,
+  );
+  assert.match(
+    html,
+    /<div class="armory-node grade-rare is-skilllevel is-most is-east is-south"[^>]*aria-label="Bolt \+1, closed, 80 % of them open it">/,
+  );
+  assert.match(
+    html,
+    /<div class="armory-node-share-tip"><span>The next step<\/span><b>80 %<\/b><span class="armory-track"><i style="width:80%"><\/i><\/span><small>16 of 20 opened it<\/small><\/div>/,
+  );
+  assert.match(
+    html,
+    /<div class="armory-board-shares"><h3>What they take<\/h3><p>Open nodes: yours 12 · their median 20<\/p>/,
+  );
+  assert.match(
+    html,
+    /<h4 class="is-most">Most of them take it, you do not<\/h4><ul class="armory-share-list"><li class="is-most">.*?<span>Bolt \+1<span class="armory-track">.*?<b>80 %<\/b><\/li><\/ul>/,
+  );
+  assert.match(
+    html,
+    /<h4 class="is-few">You take it, few of them do<\/h4><ul class="armory-share-list"><li class="is-few">.*?Combat Speed \+1.5%/,
+  );
+  assert.match(html, /<small>1 of 1 node · they ~0.2<\/small>/);
+  assert.match(
+    html,
+    /<span class="is-most"><\/span>At least 60 % of them take it, you do not<span class="is-few"><\/span>Fewer than 25 % of them take it/,
+  );
+  // Too few of them known yet, still loading, not loaded, turned off.
+  const few = view(group({ ...nezekan, known: 5, nodes: [{ r: 3, c: 3, n: 5 }] }));
+  assert.match(few, /Odyle knows which nodes 5 of them opened so far; it shows shares from 10\./);
+  assert.doesNotMatch(few, /armory-node-share|class="armory-board-shares"|is-most/);
+  assert.match(
+    view(null),
+    /<p class="armory-board-note"><span class="armory-spinner" aria-hidden="true"><\/span>Comparing with the Chanter characters a step above…<\/p>/,
+  );
+  assert.match(view({ error: true }), /The comparison did not load\./);
+  const off = view(group(nezekan), { boardShares: false });
+  assert.match(off, /data-action="armory-board-shares" aria-pressed="false">How many take it<\/button><\/div>/);
+  assert.doesNotMatch(off, /armory-board-note|upgrade-groups|armory-node-share/);
+  // The next step asked for, the strongest answered: it says so.
+  assert.match(
+    view(group({ ...nezekan, nodes: [{ r: 3, c: 3, n: 20 }] }, { group: 'top' })),
+    /Shares of the 20 strongest Chanter characters whose open nodes Odyle knows \(of 40\)\. Odyle knows too few Chanter characters a step above this one yet, so this compares with the strongest\./,
+  );
+});
+
+test('the Upgrade tab names the nodes most of them take that the character lacks', () => {
+  const withNodes = {
+    ...reference,
+    boards: [{ name: 'Nezekan', players: 10, open: 30, total: 40, known: 10, nodes: [{ r: 4, c: 5, n: 9 }] }],
+  };
+  const plan = upgradePlan(upgraded, withNodes);
+  assert.deepEqual(
+    plan.boards.map(b => [b.name, b.id, b.missing]),
+    [['Nezekan', 71, [{ label: 'Bolt +1', share: 0.9 }]]],
+  );
+  // Without enough of their open nodes known, or without the character's own nodes: none named.
+  assert.deepEqual(upgradePlan(upgraded, reference).boards[0].missing, []);
+  assert.deepEqual(
+    upgradePlan({ ...upgraded, boards: [{ ...upgraded.boards[0], nodes: [] }] }, withNodes).boards[0].missing,
+    [],
+  );
+  const html = armoryProfile(answer({ profile: upgraded }), now, false, false, {
+    images,
+    tab: 'upgrade',
+    upgrade: withNodes,
+    upgradeGroup: 'top',
+  });
+  assert.match(
+    html,
+    /<div class="upgrade-board-nodes"><small>Most of them take it, you do not<\/small><ul class="upgrade-chips"><li><b>90 %<\/b> Bolt \+1<\/li><\/ul><button type="button" class="text-button" data-armory-board-show="71">Show on the board/,
+  );
+  assert.match(html, /<li>First those most of them take: Bolt \+1 \(90 %\)<\/li>/);
 });

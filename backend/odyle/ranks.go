@@ -28,7 +28,8 @@ const (
 // stats and rolled stats (soul binding) by name and value, the skills it raises (an arcana's four,
 // a soul binding's), stones by name and grade, stone slots,
 // set (with its bonuses on the first of its pieces) and where it comes from; the Daevanion boards'
-// open nodes; the skills on the skill bar. Some 12 KB for a character at the level cap.
+// open nodes (as many as are open, and which: openNodes); the skills on the skill bar. Some 12 KB
+// for a character at the level cap.
 func slimmed(p armoryProfile) armoryProfile {
 	var out armoryProfile
 	if raw, err := json.Marshal(p); err == nil {
@@ -38,11 +39,16 @@ func slimmed(p armoryProfile) armoryProfile {
 	return out
 }
 
-// slim leaves out of a profile what the comparison does not read.
+// slim leaves out of a profile what the comparison does not read. A board keeps which of its
+// nodes are open as a bitmap (openNodes), not its nodes.
 func (p *armoryProfile) slim() {
 	p.Stats, p.Skins, p.Titles, p.Portrait, p.Title, p.TitleGrade, p.Legion = []armoryStat{}, []armorySkin{}, armoryTitles{Equipped: []armoryTitle{}}, "", "", "", ""
 	for i := range p.Boards {
-		p.Boards[i].Icon, p.Boards[i].Nodes, p.Boards[i].StatEffects, p.Boards[i].SkillEffects = "", []armoryNode{}, []string{}, []string{}
+		b := &p.Boards[i]
+		if bits, known := b.openBits(); known && b.Open > 0 {
+			b.OpenNodes = bits.String()
+		}
+		b.Icon, b.Nodes, b.StatEffects, b.SkillEffects = "", []armoryNode{}, []string{}, []string{}
 	}
 	sets := map[string]bool{} // the sets whose bonuses an earlier piece keeps
 	for i := range p.Gear {

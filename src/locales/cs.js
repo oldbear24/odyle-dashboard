@@ -753,6 +753,26 @@ export default {
   'Stat effect': 'Efekt statistik',
   'Skill effect': 'Efekt dovedností',
   'No effect yet.': 'Zatím žádný efekt.',
+  // Armory: how many of the next step or the strongest open each node (Daevanion and Upgrade tabs)
+  'How many take it': 'Kolik % je bere',
+  '{n} of {total} opened it': 'Otevřelo {n} z {total}',
+  '{p} % of them open it': 'otevírá ho {p} % z nich',
+  'they ~{n}': 'oni ~{n}',
+  'What they take': 'Co berou ostatní',
+  'Open nodes: yours {mine} · their median {theirs}': 'Otevřené uzly: tvoje {mine} · jejich medián {theirs}',
+  'Most of them take it, you do not': 'Většina bere, ty ne',
+  'You take it, few of them do': 'Máš, ale málokdo bere',
+  'You open what most of them open.': 'Otevíráš to, co většina z nich.',
+  'Odyle knows which nodes {n} of them opened so far; it shows shares from {least}.':
+    'Odyle zatím ví, které uzly otevřelo {n} z nich; podíly ukáže od {least}.',
+  'Shares of the {n} {class} characters a step above whose open nodes Odyle knows (of {total}).':
+    'Podíly z {n} postav povolání {class} o krok výš, jejichž otevřené uzly Odyle zná (z {total}).',
+  'Shares of the {n} strongest {class} characters whose open nodes Odyle knows (of {total}).':
+    'Podíly z {n} nejsilnějších postav povolání {class}, jejichž otevřené uzly Odyle zná (z {total}).',
+  'At least {p} % of them take it, you do not': 'Aspoň {p} % z nich bere, ty ne',
+  'Fewer than {p} % of them take it': 'Bere méně než {p} % z nich',
+  'First those most of them take: {nodes}': 'Nejdřív ty, které bere nejvíc z nich: {nodes}',
+  'Show on the board': 'Ukázat na desce',
   // Armory: the Upgrade tab (src/upgrade.js)
   Upgrade: 'Upgrade',
   Upgrades: 'Upgrady',

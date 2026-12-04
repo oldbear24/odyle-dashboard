@@ -612,6 +612,15 @@ func (q *aiQuestion) compareWithClass(code string, serverId int, id, group strin
 		return nil, err
 	}
 	delete(out, "combatPowers")
+	// The boards' nodes are rows and columns without names (some 600 of them): the medians of open
+	// nodes say what the AI needs.
+	boards, _ := out["boards"].([]any)
+	for _, b := range boards {
+		if board, ok := b.(map[string]any); ok {
+			delete(board, "nodes")
+			delete(board, "known")
+		}
+	}
 	out["players"] = players
 	if ref.Sample == 0 {
 		out["notes"] = []string{"Odyle has read the gear of no stronger " + class + " character yet."}

@@ -288,12 +288,23 @@ type upgradeSet struct {
 	Bonuses []armorySetBonus `json:"bonuses"`
 }
 
-// A Daevanion board: the median of nodes the characters opened on it, of its total.
+// A Daevanion board: the median of nodes the characters opened on it, of its total, and each node
+// they opened with how many did, of those whose open nodes are known (Known: the builds keep which
+// nodes are open from 1.12.0, and a character counts once they are known on all its boards).
 type upgradeBoard struct {
-	Name    string `json:"name"`
-	Players int    `json:"players"`
-	Open    int64  `json:"open"`
-	Total   int64  `json:"total"`
+	Name    string        `json:"name"`
+	Players int           `json:"players"`
+	Open    int64         `json:"open"`
+	Total   int64         `json:"total"`
+	Known   int           `json:"known"`
+	Nodes   []upgradeNode `json:"nodes"`
+}
+
+// A node of a board: its row and column, and how many of the characters opened it.
+type upgradeNode struct {
+	Row   int64 `json:"r"`
+	Col   int64 `json:"c"`
+	Count int   `json:"n"`
 }
 
 // A skill on the characters' skill bars: how many keep it there, at what level (median).
@@ -571,6 +582,19 @@ type setTally struct {
 type boardTally struct {
 	open  []int64
 	total int64
+	known int        // the characters whose open nodes are known
+	nodes [256]int32 // how many of them opened each node, by its bit (nodeBit)
+}
+
+// list is the nodes any of the characters opened, row by row, with how many did.
+func (b *boardTally) list() []upgradeNode {
+	out := []upgradeNode{}
+	for i, n := range b.nodes {
+		if n > 0 {
+			out = append(out, upgradeNode{Row: int64(i / 16), Col: int64(i % 16), Count: int(n)})
+		}
+	}
+	return out
 }
 
 type skillTally struct {
@@ -648,16 +672,34 @@ func (t *upgradeTally) add(player upgradePlayer, p *armoryProfile) {
 			sum.into.add(name, sum.from.icons[name], total)
 		}
 	}
+	// Which nodes the character opened counts once it is known on every board with any open (a
+	// build kept before 1.12.0 knows none), so its boards with none open count too.
+	nodesKnown := true
+	for _, b := range p.Boards {
+		if _, known := b.openBits(); !known {
+			nodesKnown = false
+		}
+	}
 	for _, b := range p.Boards {
 		if b.Name == "" {
 			continue
 		}
-		if t.boards[b.Name] == nil {
-			t.boards[b.Name] = &boardTally{}
+		bt := t.boards[b.Name]
+		if bt == nil {
+			bt = &boardTally{}
+			t.boards[b.Name] = bt
 			t.boardIds = append(t.boardIds, b.Name)
 		}
-		t.boards[b.Name].open = append(t.boards[b.Name].open, b.Open)
-		t.boards[b.Name].total = max(t.boards[b.Name].total, b.Total)
+		bt.open = append(bt.open, b.Open)
+		bt.total = max(bt.total, b.Total)
+		if bits, _ := b.openBits(); nodesKnown {
+			bt.known++
+			for i := range bt.nodes {
+				if bits.has(i) {
+					bt.nodes[i]++
+				}
+			}
+		}
 	}
 	for _, s := range p.Skills {
 		if !s.Equipped || s.Name == "" {
@@ -702,7 +744,8 @@ func (t *upgradeTally) reference(class, group string, excluded int, at time.Time
 	slices.SortStableFunc(ref.Sets, func(a, b upgradeSet) int { return cmp.Or(b.Players-a.Players, cmp.Compare(b.Pieces, a.Pieces)) })
 	ref.Sets = ref.Sets[:min(8, len(ref.Sets))]
 	for _, name := range t.boardIds {
-		ref.Boards = append(ref.Boards, upgradeBoard{Name: name, Players: len(t.boards[name].open), Open: median(t.boards[name].open), Total: t.boards[name].total})
+		b := t.boards[name]
+		ref.Boards = append(ref.Boards, upgradeBoard{Name: name, Players: len(b.open), Open: median(b.open), Total: b.total, Known: b.known, Nodes: b.list()})
 	}
 	for _, name := range t.skillIds {
 		s := t.skills[name].skill
