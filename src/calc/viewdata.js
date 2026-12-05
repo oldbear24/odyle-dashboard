@@ -30,7 +30,7 @@ function exportPanel(vm) {
   const n = Object.keys(vm.store.characters).length;
   return panel(
     t('Export and import'),
-    `<div class="calc-row">${actionButton('export-char', t('Export this character'))}${actionButton('export-all', t('Export everything'))}${actionButton('import-pick', t('Import a file'))}<input type="file" accept="application/json,.json" data-calc-file hidden></div><p class="calc-note">${esc(t('This browser keeps the calculator for {n} characters, your formula settings and your own entries.', { n }))}</p>`,
+    `<div class="calc-row">${actionButton('export-char', t('Export this character'))}${actionButton('export-all', t('Export everything'))}${actionButton('import-pick', t('Import a file'))}<input type="file" accept="application/json,.json" data-calc-file hidden tabindex="-1" aria-label="${esc(t('Import a file'))}"></div><p class="calc-note">${esc(t('This browser keeps the calculator for {n} characters, your formula settings and your own entries.', { n }))}</p>`,
     {
       note: t(
         'A file keeps the loadouts, parties, bosses, rotations, checks, your own entries and the formula settings. Importing replaces characters and entries of the same name and keeps the rest.',

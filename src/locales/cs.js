@@ -3428,4 +3428,6 @@ export default {
   'Stacking rules of the game': 'Pravidla stohování ve hře',
   'What the skills’ tooltips and patch notes say about buffs that do not stack. The rules above put them in force; a rule the game has not stated is the calculator’s assumption.':
     'Co o buffech, které se nesčítají, říkají popisky dovedností a poznámky k patchům. Uplatňují je pravidla výše; pravidlo, které hra neuvádí, je předpoklad kalkulačky.',
+  'Hits from behind are never parried, so Accuracy adds nothing there. Set the position to the front to see what it is worth.':
+    'Zásahy zezadu se nikdy nevykrývají, takže tam Accuracy nic nepřidá. Pro její hodnotu nastavte pozici zepředu.',
 };

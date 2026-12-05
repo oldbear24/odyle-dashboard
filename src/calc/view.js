@@ -51,7 +51,7 @@ function contextBar(vm) {
     ['front', t('From the front')],
     ['side', t('From the side')],
   ];
-  return `<div class="calc-context" role="group" aria-label="${esc(t('What the calculator works with'))}">
+  return `<div class="calc-context ivory" role="group" aria-label="${esc(t('What the calculator works with'))}">
 <label><span>${t('Loadout')}</span>${selectField('pick.loadout', sheet.active, loadouts, t('Loadout'))}</label>
 <label><span>${t('Boss')}</span>${selectField('pick.boss', sheet.boss?.id || '', bosses, t('Boss'))}</label>
 ${boss && difficulties.length > 1 ? `<label><span>${t('Difficulty')}</span>${selectField('pick.difficulty', sheet.boss.difficulty, difficulties, t('Difficulty'))}</label>` : ''}
@@ -83,7 +83,7 @@ function headline(vm) {
       boss ? `${boss.name}${difficulty?.name ? ' · ' + difficulty.name : ''}` : t('No boss chosen'),
     ],
   ];
-  return `<dl class="calc-headline">${tiles.map(([label, value, small]) => `<div><dt>${esc(label)}</dt><dd><strong>${esc(value)}</strong>${small ? `<small>${esc(small)}</small>` : ''}</dd></div>`).join('')}</dl>`;
+  return `<dl class="calc-headline">${tiles.map(([label, value, small]) => `<div class="ivory"><dt>${esc(label)}</dt><dd><strong>${esc(value)}</strong>${small ? `<small>${esc(small)}</small>` : ''}</dd></div>`).join('')}</dl>`;
 }
 
 function nav(current) {

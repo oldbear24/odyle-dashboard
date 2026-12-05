@@ -170,7 +170,13 @@ function readinessPanel(vm) {
           ? t('Met.')
           : r.gain > 0
             ? t('Closing it adds {p} to the damage.', { p: signedPct(r.percent) })
-            : t('Closing it adds no damage with the formulas used (capped, or the mechanic is off).');
+            : r.id === 'accuracy' &&
+                vm.sheet.situation?.position === 'back' &&
+                !vm.ev.ctx.formulas.block.params.fromBehind
+              ? t(
+                  'Hits from behind are never parried, so Accuracy adds nothing there. Set the position to the front to see what it is worth.',
+                )
+              : t('Closing it adds no damage with the formulas used (capped, or the mechanic is off).');
       const parts = r.parts
         ? t('{stat} {a} · bonus {b} · increase {c} · PvE {d}', {
             stat: statLabel(r.id),

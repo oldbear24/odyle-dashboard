@@ -103,17 +103,17 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.calc-context label,
-.calc-row label,
-.calc-fields label {
+.calc-context label:not(.calc-check),
+.calc-row label:not(.calc-check),
+.calc-fields label:not(.calc-check) {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-.calc-context label > span,
-.calc-row label > span,
-.calc-fields label > span {
+.calc-context label:not(.calc-check) > span,
+.calc-row label:not(.calc-check) > span,
+.calc-fields label:not(.calc-check) > span {
   font-size: 10.5px;
   font-weight: 650;
   letter-spacing: 0.8px;
@@ -973,14 +973,15 @@
   text-transform: none;
   color: var(--ink);
 }
+/* Long expressions wrap (a scrolling box would need a keyboard stop of its own). */
 .calc-expression {
   margin: 6px 0;
-  overflow-x: auto;
 }
 .calc-expression code {
   font-size: 12px;
   color: var(--ink);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .calc-computed {
   align-self: center;
@@ -1012,8 +1013,11 @@
   .calc-context {
     padding: 10px;
   }
-  .calc-context label {
+  .calc-context label:not(.calc-check) {
     flex: 1 1 140px;
+  }
+  .calc-context-checks {
+    flex: 1 1 100%;
   }
   .calc select {
     max-width: 100%;
