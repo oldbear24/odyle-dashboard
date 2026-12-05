@@ -4947,10 +4947,12 @@ test('a failed page load and a refused action show their messages as text', asyn
   const { page, errors, close } = await open(user, '#/room/' + roomId);
   try {
     await page.locator('.room-page h1').waitFor();
-    // The room page's own request fails.
-    await page.route('**/api/odyle/snapshot/*', route =>
-      route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message }) }),
-    );
+    // The room page's own request fails, after the page's 5-second tick (session.js) ran meanwhile:
+    // it once drew the room still waiting for its snapshot, which then hid the failure.
+    await page.route('**/api/odyle/snapshot/*', async route => {
+      await new Promise(resolve => setTimeout(resolve, 6000));
+      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message }) });
+    });
     await page.evaluate(() => {
       location.hash = '#/week';
     });

@@ -84,7 +84,11 @@ function signature() {
     readerNow()?.name ?? null,
   ]);
 }
+// A room still waiting for its first snapshot (openRoom) has nothing to draw: the page before it
+// stays until the snapshot arrives, and a snapshot that fails shows that the page could not load
+// (router.js) instead of an empty room drawn meanwhile by the tick or a closed dialog.
 export function renderDashboard() {
+  if (state.room?.loading) return;
   if (signature() === rendered) updateAges();
   else dashboard();
 }
@@ -394,7 +398,7 @@ export function changedRoom(id, update) {
 export async function openRoom(id, ticket) {
   await leaveRoomTopic();
   clearRoom();
-  state.room = { id };
+  state.room = { id, loading: true }; // the snapshot replaces it (loadRoom)
   rendered = '';
   await refreshRoom();
   if (ticket !== state.navigation) return;
