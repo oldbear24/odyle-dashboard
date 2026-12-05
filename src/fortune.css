@@ -230,6 +230,8 @@ button.fortune-tile:hover {
     0 0 0 1px rgba(232, 196, 106, 0.55),
     0 14px 30px rgba(0, 0, 0, 0.6);
   opacity: 0;
+  /* Hidden from screen readers too until the card turns. */
+  visibility: hidden;
 }
 .tarot-face img {
   display: block;
@@ -249,6 +251,7 @@ button.fortune-tile:hover {
 }
 .fortune-slot.is-open .tarot-face {
   opacity: 1;
+  visibility: visible;
 }
 .slot-caption {
   min-height: 38px;

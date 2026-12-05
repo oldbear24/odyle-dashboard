@@ -260,8 +260,8 @@ func keptReadings(app core.App, userId string, limit int) ([]keptReading, error)
 	return rows, err
 }
 
-// shown is the reading as the page shows it: the chance to 2 decimals (the roll was compared
-// against the exact one) and the score to 3.
+// shown is the reading as the page shows it: the chance to 2 decimals (readings kept before the
+// chance was rounded too) and the score to 3.
 func (r keptReading) shown() keptReading {
 	r.Chance, r.Score = rounded(r.Chance, 2), rounded(r.Score, 3)
 	return r
@@ -343,6 +343,9 @@ func fortuneRead(e *core.RequestEvent) error {
 		if err != nil {
 			return nil, err
 		}
+		if user.GetInt("spins") <= 0 {
+			return nil, badRequest("No readings left. Every character the reader reads brings one a day, and achievements bring more.")
+		}
 		rules, d := readSettings(app).Fortune, deckOf(user)
 		pool := prizePool(d.Owned, rules.Loot)
 		if len(pool) == 0 {
@@ -353,7 +356,9 @@ func fortuneRead(e *core.RequestEvent) error {
 		}
 		cards := drawCards()
 		score := readingScore(cards, rules.Weights)
-		chance := chanceOf(score, rules.Multiplier)
+		// The chance as the page shows it, to 2 decimals like the roll, so a win never reads as a
+		// roll equal to the chance.
+		chance := rounded(chanceOf(score, rules.Multiplier), 2)
 		roll := fateRoll()
 		prize := deckColor{}
 		if roll < chance {

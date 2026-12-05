@@ -3869,7 +3869,26 @@ test('the logo clicked seven times opens the card reading, whose readings win de
     await page.locator('[data-action="fortune-quick"]').click();
     await page.locator('[data-action="fortune-quick"][aria-pressed="true"]').waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('odyle.fortuneQuick')), 'on');
+    // A reading the server refuses gives the button back, with the reason.
+    await page.route(
+      '**/api/odyle/fortune-read',
+      route =>
+        route.fulfill({
+          status: 400,
+          json: {
+            message:
+              'No readings left. Every character the reader reads brings one a day, and achievements bring more.',
+          },
+        }),
+      { times: 1 },
+    );
     await page.locator('[data-action="fortune-read"]').click();
+    await toast(page).filter({ hasText: 'No readings left.' }).waitFor();
+    await page.locator('[data-action="fortune-read"]').waitFor();
+    // The real one: the result shows only once the wheel stops.
+    await page.locator('[data-action="fortune-read"]').click();
+    await page.locator('.fortune-page.is-playing').waitFor();
+    assert.equal(await page.locator('.fortune-history').count(), 0, 'no history before the wheel stops');
     // Five cards turn, the wheel stops and says what came out.
     await page.locator('.fate-outcome:not([hidden])').waitFor({ timeout: 15000 });
     assert.equal(await page.locator('.fortune-slot.is-open').count(), 5);

@@ -144,7 +144,9 @@ const inks = {
   },
 };
 const hex = value => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '');
-const kindOf = id => (id === 'custom' ? 'custom' : deckKinds.find(kind => tables[kind]?.[id]) || '');
+// Own entries only: an id like "constructor" from elsewhere is no colour.
+const has = (kind, id) => Boolean(tables[kind]) && typeof id === 'string' && Object.hasOwn(tables[kind], id);
+const kindOf = id => (id === 'custom' ? 'custom' : deckKinds.find(kind => has(kind, id)) || '');
 const item = id => tables[kindOf(id)]?.[id] || null;
 
 // The name of a catalogue item as players read it, or '' for an unknown id.
@@ -179,7 +181,7 @@ export function catalogVisual(id, custom) {
 // ids fall back to the defaults. A double-line main sets no --deck-main-outer, so its card keeps
 // its face (deck.css).
 export function deckTheme(deck) {
-  const pick = (kind, id) => tables[kind][id] || tables[kind][deckDefaults[kind]];
+  const pick = (kind, id) => (has(kind, id) ? tables[kind][id] : tables[kind][deckDefaults[kind]]);
   const face = pick('face', deck?.face),
     dark = Boolean(face.dark),
     side = dark ? 'd' : 'l',

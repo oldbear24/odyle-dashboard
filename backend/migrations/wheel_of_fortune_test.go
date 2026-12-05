@@ -11,8 +11,9 @@ import (
 // The slot machine's accounts move to the Wheel of Fortune: a reading back for every item they
 // owned (achievement items too), free spins and shards gone, and a deck that owns the defaults and
 // the colour of each achievement they reached. An account that never played starts with the
-// defaults. The rules start at their defaults, and running the conversion again counts nothing
-// twice and keeps rules a superuser saved since.
+// defaults. The rules start at their defaults, with the spins per character read the operator set
+// as readings per character, and running the conversion again counts nothing twice and keeps
+// rules a superuser saved since.
 func TestSlotMachineAccountsMoveToTheWheelOfFortune(t *testing.T) {
 	app := newMigratedApp(t)
 	if err := wheelOfFortuneDown(app); err != nil {
@@ -40,6 +41,9 @@ func TestSlotMachineAccountsMoveToTheWheelOfFortune(t *testing.T) {
 		"cosmetics":    m{"owned": []string{"color-mint", "badge-crate", "frame-runic"}, "equipped": m{"badge": "badge-crate"}, "shards": 2, "started": true, "day": "2026-12-05", "daily": 3},
 		"achievements": m{"counts": m{"spent": 25000}, "unlocked": m{"cube-hunter": "2026-11-01", "odyle-legend": "2026-11-20", "regular": "2026-11-02"}}})
 	newcomer := account("Newcomer", nil)
+	if _, err := app.DB().NewQuery(`UPDATE odyle_settings SET slots = '{"dailySpins":3,"perCharacter":2}'`).Execute(); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := wheelOfFortuneUp(app); err != nil {
 		t.Fatal(err)
@@ -95,7 +99,7 @@ func TestSlotMachineAccountsMoveToTheWheelOfFortune(t *testing.T) {
 	if err := json.Unmarshal([]byte(settings.GetString("fortune")), &rules); err != nil {
 		t.Fatal(err)
 	}
-	if rules.PerCharacter != 1 || rules.Multiplier != 2 || rules.Weights["future"] != 0.30 || rules.Loot["legendary"] != 1 || settings.Collection().Fields.GetByName("slots") != nil {
+	if rules.PerCharacter != 2 || rules.Multiplier != 2 || rules.Weights["future"] != 0.30 || rules.Loot["legendary"] != 1 || settings.Collection().Fields.GetByName("slots") != nil {
 		t.Fatalf("rules %+v", rules)
 	}
 

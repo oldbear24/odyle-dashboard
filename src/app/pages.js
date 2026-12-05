@@ -6,7 +6,7 @@ import { link, address } from '../routes.js';
 import { windowsApp } from '../release.js';
 import { state, storage, leaveRoomTopic, clearRoom } from './state.js';
 import { pb, send } from './server.js';
-import { toast, saveBlob, copyText, badge } from './ui.js';
+import { toast, saveBlob, copyText, badge, keepingDrafts } from './ui.js';
 import { onData, onAction } from './actions.js';
 import { whatsnewPart, privacyPart, timersPart, achievementsPart, weekPart, fortunePart } from './parts.js';
 import { shell, loadWindowsRelease, renderConnection } from './shell.js';
@@ -204,6 +204,8 @@ function achievementNotice(text) {
   achievementTimer = setTimeout(() => el.classList.remove('show'), 8000);
 }
 export async function reachedAchievements(notices) {
+  // A jackpot won in a card reading is told once the wheel has stopped, not before.
+  await fortunePlayed;
   achievementNotice((await achievementsPart()).reachedText(notices));
   if (state.shown === '/achievements') {
     if (!later()) {
@@ -296,7 +298,10 @@ async function weekPicture() {
 // keeps the history; the page plays a reading out (playReading) and then shows it as it lies.
 let fortuneState = null,
   fortuneReading = null,
+  fortuneBefore = null,
+  fortuneOpen = true,
   fortuneBusy = false,
+  fortunePlayed = Promise.resolve(),
   fortuneFailed = false,
   fortuneFound = false,
   logoClicks = [];
@@ -316,6 +321,8 @@ export function fortuneRender() {
       page.fortuneView({
         state: fortuneState,
         reading: fortuneReading,
+        before: fortuneBefore,
+        open: fortuneOpen,
         busy: fortuneBusy,
         quick: fortuneQuick(),
         signedIn: pb.authStore.isValid && !state.demo,
@@ -344,49 +351,69 @@ export async function fortunePage(ticket) {
     throw error;
   }
   if (ticket !== state.navigation) return;
-  fortuneReading = fortuneState.history?.[0] || null;
+  // While a reading plays, it stays the one on the table, face down until it ends.
+  if (!fortuneBusy) {
+    fortuneReading = fortuneState.history?.[0] || null;
+    fortuneBefore = null;
+  }
   fortuneRender();
+}
+// Redraws the page where it is, keeping the scroll, the focus and a half-picked colour; only
+// while the page is still the one shown.
+function fortuneRedraw() {
+  if (state.shown !== '/fortune') return;
+  const scroll = window.scrollY;
+  keepingDrafts(fortuneRender);
+  window.scrollTo(0, scroll);
 }
 async function readFortune() {
   const page = fortunePart.loaded();
   if (!page || fortuneBusy || !fortuneState || fortuneState.readings < 1) return;
+  // A keyboard user who laid the cards gets the button for the next reading back.
+  const focused = document.activeElement?.matches?.('[data-action="fortune-read"]');
   fortuneBusy = true;
+  // Achievements the reading reaches (realtime, maybe before its answer) wait for the wheel.
+  let played;
+  fortunePlayed = new Promise(resolve => (played = resolve));
   fortuneRender();
+  let answer;
   try {
-    const answer = await send('fortune-read');
-    fortuneState = answer;
-    fortuneReading = answer.reading;
-    // The table is drawn with the cards face down, then the reading plays out on it.
-    shell(
-      page.fortuneView({
-        state: answer,
-        reading: answer.reading,
-        open: false,
-        busy: true,
-        quick: fortuneQuick(),
-        name: pb.authStore.record?.displayName || '',
-      }),
-      'fortune',
-    );
-    const root = document.querySelector('.fortune-page');
-    if (root) await page.playReading(root, answer.reading, { quick: fortuneQuick() });
+    answer = await send('fortune-read');
+  } catch (error) {
+    // Nothing was spent: the button comes back, the toast says why.
+    fortuneBusy = false;
+    played();
+    fortuneRedraw();
+    throw error;
+  }
+  fortuneBefore = fortuneState;
+  fortuneState = answer;
+  fortuneReading = answer.reading;
+  fortuneOpen = false;
+  try {
+    // The table is drawn with the cards face down, then the reading plays out on it. Left for
+    // another page meanwhile, the reading waits in the state for the page to come back.
+    if (state.shown === '/fortune') {
+      fortuneRender();
+      const root = document.querySelector('.fortune-page');
+      if (root) await page.playReading(root, answer.reading, { quick: fortuneQuick() });
+    }
   } finally {
     fortuneBusy = false;
+    fortuneOpen = true;
+    played();
   }
   // Drawn again as it lies, with the button for the next reading.
-  if (state.shown === '/fortune') {
-    const scroll = window.scrollY;
-    fortuneRender();
-    window.scrollTo(0, scroll);
-  }
+  fortuneRedraw();
+  if (focused && state.shown === '/fortune')
+    document.querySelector('[data-action="fortune-read"]')?.focus({ preventScroll: true });
 }
+// Whether it was worn: while a reading plays, the collection waits for it to end.
 async function wearFortune(body) {
+  if (fortuneBusy) return false;
   fortuneState = await send('fortune-wear', body);
-  if (state.shown === '/fortune') {
-    const scroll = window.scrollY;
-    fortuneRender();
-    window.scrollTo(0, scroll);
-  }
+  fortuneRedraw();
+  return true;
 }
 document.addEventListener('click', e => {
   if (!e.target.closest?.('a.brand') || !pb.authStore.isValid || state.demo) return;
@@ -405,7 +432,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const data = new FormData(form);
   wearFortune({ custom: { line: data.get('line'), accent: data.get('accent') }, customOn: data.get('on') === 'on' })
-    .then(() => toast(t('Your deck wears your own colours now.')))
+    .then(worn => worn && toast(t('Your deck wears your own colours now.')))
     .catch(() => toast(t('The colours could not be saved. Try again in a moment.')));
 });
 
@@ -413,6 +440,7 @@ document.addEventListener('submit', e => {
 export function forgetPages() {
   fortuneState = null;
   fortuneReading = null;
+  fortuneBefore = null;
   achievementsData = null;
   achievementsNew = 0;
   weekData = null;
@@ -423,8 +451,8 @@ onData(
   {
     fortuneWear: async el => {
       if (!el.dataset.kind) return;
-      await wearFortune({ kind: el.dataset.kind, id: el.dataset.fortuneWear });
-      toast(t('Your deck wears it in your rooms now.'));
+      if (await wearFortune({ kind: el.dataset.kind, id: el.dataset.fortuneWear }))
+        toast(t('Your deck wears it in your rooms now.'));
     },
     weekBack: async el => {
       if (!weekData) return;
@@ -454,7 +482,10 @@ onAction({
     } catch {
       /* storage blocked: stays as it is */
     }
-    if (!fortuneBusy) fortuneRender();
+    // Only the switch and the pace change: no redraw, so a reading playing goes on and the focus stays.
+    const quick = fortuneQuick();
+    document.querySelector('.fortune-page')?.classList.toggle('is-quick', quick);
+    document.querySelector('[data-action="fortune-quick"]')?.setAttribute('aria-pressed', String(quick));
   },
   'week-ready': async () => {
     weekBack = 1;

@@ -71,13 +71,25 @@ func wheelOfFortuneUp(app core.App) error {
 	if err != nil {
 		return err
 	}
+	// The readings per character read keep what the operator set for the slot machine's spins.
+	perCharacter := 1
+	if settings.Fields.GetByName("slots") != nil {
+		var saved struct {
+			PerCharacter *int `json:"perCharacter"`
+		}
+		var raw string
+		if err := app.DB().NewQuery("SELECT COALESCE(CAST(slots AS TEXT), '') FROM odyle_settings LIMIT 1").Row(&raw); err == nil &&
+			json.Unmarshal([]byte(raw), &saved) == nil && saved.PerCharacter != nil && *saved.PerCharacter >= 0 && *saved.PerCharacter <= 10 {
+			perCharacter = *saved.PerCharacter
+		}
+	}
 	settings.Fields.Add(field(&core.JSONField{}, m{"name": "fortune", "maxSize": 2000}))
 	settings.Fields.RemoveByName("slots")
 	if err := app.Save(settings); err != nil {
 		return err
 	}
 	// The defaults (backend/odyle/settings.go defaultFortune), where no rules are saved yet.
-	rules, err := json.Marshal(m{"perCharacter": 1, "multiplier": 2,
+	rules, err := json.Marshal(m{"perCharacter": perCharacter, "multiplier": 2,
 		"weights": m{"past": 0.10, "present": 0.20, "challenge": 0.15, "advice": 0.25, "future": 0.30},
 		"loot":    m{"common": 50, "uncommon": 30, "rare": 15, "epic": 4, "legendary": 1}})
 	if err != nil {

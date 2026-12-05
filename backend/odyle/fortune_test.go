@@ -251,7 +251,7 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 	if n := readingsOf(t, app, player.Id); n != 4 {
 		t.Fatalf("both again the next day: %d", n)
 	}
-	// Each reading spends one and lays 5 different cards; it wins when the roll is under the exact chance.
+	// Each reading spends one and lays 5 different cards; it wins when the roll is under the chance shown (2 decimals).
 	for i := 3; i >= 0; i-- {
 		got := post("fortune-read", `{}`, 200)
 		r := got["reading"].(map[string]any)
@@ -264,7 +264,7 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 			t.Fatal(err)
 		}
 		score := readingScore(cards, defaultFortune().Weights)
-		chance := chanceOf(score, 2)
+		chance := rounded(chanceOf(score, 2), 2)
 		if got["readings"] != float64(i) || kept.GetFloat("chance") != chance || kept.GetFloat("score") != score || r["chance"] != rounded(chance, 2) ||
 			r["win"] != (kept.GetFloat("roll") < chance) || (r["prize"] != "") != r["win"] || r["roll"] != kept.GetFloat("roll") || r["at"] == "" {
 			t.Fatalf("reading %d: %v, kept %v (chance %v)", i, got, kept, chance)

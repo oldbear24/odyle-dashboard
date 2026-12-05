@@ -251,10 +251,14 @@ function collection(state, name) {
 }
 
 // The page. state: the answer of POST /api/odyle/fortune (or null while it loads); reading: the
-// reading on the table (the last one, or the one being played: then open is false until it is).
+// reading on the table (the last one, or the one being played: then open is false until it is);
+// before: the state the reading was rolled in. Its pool gives the odds the reading had, and until
+// the reading is open the collection, statistics and history stay as they were, so nothing on the
+// page tells the result before the wheel stops.
 export function fortuneView({
   state,
   reading = null,
+  before = null,
   open = true,
   busy = false,
   quick = false,
@@ -264,7 +268,8 @@ export function fortuneView({
 }) {
   const rules = { ...defaultRules, ...(state?.rules || {}) },
     left = state?.readings || 0,
-    owned = state?.deck?.owned?.length || 0;
+    shown = !open && before ? before : state,
+    owned = shown?.deck?.owned?.length || 0;
   const tiles = state
     ? `<div class="heading-actions fortune-tiles"><span class="fortune-tile is-ivory"><strong>${number(left)}</strong><small>${esc(tn(left, 'reading', 'readings'))}</small></span><button class="fortune-tile" data-action="fortune-collection"><strong>${number(owned)}</strong><small>${t('collection')}</small></button></div>`
     : '';
@@ -283,7 +288,7 @@ export function fortuneView({
       : left > 0
         ? `<button class="button fortune-go" data-action="fortune-read">${reading ? t('New reading') : t('Lay out the cards')}</button>`
         : `<p class="fortune-note">${t('Another reading comes with each character the reader reads tomorrow.')}</p>`;
-  const odds = tierOdds(state, chance)
+  const odds = tierOdds(reading && before ? before : state, chance)
     .map(
       o =>
         `<tr class="rarity-${o.tier}"><th scope="row">${esc(tierName(o.tier))}</th><td>${percent(o.share)} %</td><td${reading ? ` data-now="${percent(o.now, 2)} %"` : ''}>${reading && open ? percent(o.now, 2) + ' %' : '—'}</td><td>${number(o.left)}</td></tr>`,
@@ -293,7 +298,7 @@ export function fortuneView({
     `<main class="dashboard fortune-page${quick ? ' is-quick' : ''}">${heading}<div class="fortune-bar"><p>${esc(tn(rules.perCharacter ?? state.perCharacter ?? 1, 'Every character the reader reads brings {n} reading a day, and achievements bring more. Unused readings stay.', 'Every character the reader reads brings {n} readings a day, and achievements bring more. Unused readings stay.'))}</p><button class="chip-toggle" data-action="fortune-quick" aria-pressed="${quick}">${t('Quick reading')}</button></div>` +
     `<section class="fortune-table" aria-label="${esc(t('The table'))}"><div class="fortune-felt"><div class="fortune-pile"><span class="pile-stack" aria-hidden="true"><span class="tarot-back pile-under"></span><span class="tarot-back pile-mid"></span>${back.replace('tarot-back', 'tarot-back pile-top')}</span>${button}</div><ol class="fortune-spread">${positions.map((p, i) => slot(p, i, reading, rules, open)).join('')}</ol></div></section>` +
     `<div class="fortune-fate"><section class="fate-panel" aria-label="${esc(t('Your fate'))}"><span class="fate-title">${t('Your fate')}</span>${gauge(chance, rules, reading && open)}<span class="fate-caption">${t('Chance of any colour')}</span><table class="fate-odds"><thead><tr><th>${t('Rarity')}</th><th>${t('Share')}</th><th>${t('Chance now')}</th><th>${t('Left')}</th></tr></thead><tbody>${odds}</tbody></table></section><section class="fate-panel" aria-label="${esc(t('Wheel of fate'))}" aria-live="polite"><span class="fate-title">${t('Wheel of fate')}</span>${wheel(reading, open)}${outcome(reading, state, open)}</section></div>` +
-    `${meanings(reading, rules, open)}${statistics(state)}${collection(state, name)}${history(state)}</main>`
+    `${meanings(reading, rules, open)}${statistics(shown)}${collection(shown, name)}${history(shown)}</main>`
   );
 }
 

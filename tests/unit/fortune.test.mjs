@@ -100,8 +100,26 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   assert.match(won, /data-fortune-wear="face-pearl" data-kind="face">Wear/);
   assert.match(won, /--turn:1755.576deg/);
   assert.match(won, /data-action="fortune-read">New reading/);
-  // While it plays the outcome waits hidden.
-  assert.match(fortuneView({ state: state(), reading, open: false, busy: true }), /<div class="fate-outcome" hidden>/);
+  // While it plays the outcome waits hidden, and the collection and history are still the ones
+  // before the reading: nothing tells the result before the wheel stops.
+  const after = state({
+    deck: { owned: ['face-ivory', 'face-parchment', 'face-pearl'], worn: {} },
+    history: [{ ...reading, chance: 37.5 }],
+    stats: { total: 1, wins: 1, average: 37.5, highest: 37.5, lowest: 37.5, prizes: [{ id: 'face-pearl', n: 1 }] },
+  });
+  const playing = fortuneView({ state: after, before: state(), reading, open: false, busy: true });
+  assert.match(playing, /<div class="fate-outcome" hidden>/);
+  assert.match(playing, /<strong>2<\/strong><small>collection<\/small>/);
+  assert.doesNotMatch(playing, /fortune-history|fortune-stats/);
+  assert.match(
+    playing,
+    /swatch-item rarity-common is-locked"><span class="swatch" [^>]*>\?<\/span><span class="swatch-name">Pearl/,
+  );
+  const shown = fortuneView({ state: after, before: state(), reading });
+  assert.match(shown, /<strong>3<\/strong><small>collection<\/small>/);
+  assert.match(shown, /fortune-history/);
+  // The odds are those the reading had: the pearl face still in the pool.
+  assert.match(shown, /<tr class="rarity-common"><th scope="row">Common colours<\/th><td>44[.,]6 %/);
   const lost = fortuneView({ state: state(), reading: { ...reading, win: false, prize: '', roll: 80 } });
   assert.match(lost, /No fortune/);
   // Out of readings, or every colour owned: no button.
