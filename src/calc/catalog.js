@@ -9,11 +9,16 @@ import { classes } from './data/classes.js';
 
 export { classes };
 
-// { buffs: { id: buff }, skills: { id: skill }, bosses: [boss], consumables: [consumable] }.
-export function catalogOf(store) {
+// { buffs: { id: buff }, skills: { id: skill }, bosses: [boss], consumables: [consumable] }. With a
+// profile, the buffs of its class are at the character's skill levels (buffAt).
+export function catalogOf(store, profile = null) {
   const custom = store?.custom || {};
+  const levels = new Map((profile?.skills || []).map(s => [s.name, Number(s.level) || 0]));
   const buffs = {};
-  for (const b of [...builtInBuffs, ...(custom.buffs || [])]) buffs[b.id] = b;
+  for (const b of builtInBuffs)
+    buffs[b.id] =
+      profile?.class && b.class === profile.class && levels.get(b.skillName) ? buffAt(b, levels.get(b.skillName)) : b;
+  for (const b of custom.buffs || []) buffs[b.id] = b;
   const skills = {};
   for (const s of [...builtInSkills, ...(custom.skills || [])]) skills[s.id] = s;
   const customBosses = (custom.bosses || []).map(b => ({
@@ -34,11 +39,30 @@ export function catalogOf(store) {
   return { buffs, skills, bosses: [...builtInBosses, ...customBosses], consumables: custom.consumables || [] };
 }
 
-// The buffs a class brings to its party (its party and enemy ones) and those it keeps for itself.
+// A buff at a skill level: its effects between the published levels (linear, as the game's
+// passive values rise; data/buffs.js), the lowest and highest published level outside them.
+export function buffAt(buff, level) {
+  const list = buff.levels;
+  if (!list?.length || !level) return buff;
+  const low = [...list].reverse().find(l => l.level <= level) || list[0],
+    high = list.find(l => l.level >= level) || list.at(-1);
+  const share = high.level === low.level ? 0 : (level - low.level) / (high.level - low.level);
+  const effects = low.effects.map((e, i) => {
+    const to = high.effects[i]?.stat === e.stat ? high.effects[i].value : e.value;
+    return { ...e, value: Math.round((e.value + (to - e.value) * share) * 1e7) / 1e7 };
+  });
+  return { ...buff, effects, level: Math.min(Math.max(level, list[0].level), list.at(-1).level) };
+}
+
+// What reaches others: a buff counts for a party member's class when an effect reaches beyond the
+// caster, for the character's own class when one reaches the caster.
+const reaches = (b, who) => (b.effects || []).some(e => e.only !== who);
+// The buffs a class brings to its party (its party and enemy ones) and those of the character's own
+// class that work on its own damage (its self buffs, auras and debuffs).
 export const partyBuffsOf = (catalog, cls) =>
-  Object.values(catalog.buffs).filter(b => b.class === cls && b.target !== 'self');
+  Object.values(catalog.buffs).filter(b => b.class === cls && b.target !== 'self' && reaches(b, 'self'));
 export const ownBuffsOf = (catalog, cls) =>
-  Object.values(catalog.buffs).filter(b => b.class === cls && b.target === 'self');
+  Object.values(catalog.buffs).filter(b => b.class === cls && reaches(b, 'party'));
 
 export const bossOf = (catalog, id) => catalog.bosses.find(b => b.id === id) || null;
 export function difficultyOf(boss, id) {
@@ -106,13 +130,17 @@ export const unknownSkill = () => ({
 export function characterSkills(profile, catalog, edits = {}) {
   const cls = profile?.class || '';
   const out = [];
+  // Active skills, and stigmas (PLAYNC's category Dp) that the database knows as damage skills.
   const learned = (profile?.skills || [])
-    .filter(s => s.acquired && s.category === 'Active')
+    .filter(
+      s => s.acquired && (s.category === 'Active' || (s.category === 'Dp' && catalog.skills[skillId(cls, s.name)])),
+    )
     .sort((a, b) => Number(b.equipped) - Number(a.equipped));
   for (const s of learned) {
     const id = skillId(cls, s.name);
     const known = catalog.skills[id];
     const base = { ...unknownSkill(), ...(known || {}) };
+    if (known) base.flat = flatAt(known, Number(s.level) || 1);
     out.push(
       withEdits(
         { ...base, id, name: s.name, class: cls, level: s.level, icon: s.icon, equipped: s.equipped },
@@ -124,6 +152,17 @@ export function characterSkills(profile, catalog, edits = {}) {
     if (s.custom && (!s.class || s.class === cls) && !out.some(o => o.id === s.id))
       out.push(withEdits({ ...s }, edits[s.id]));
   return out;
+}
+// A skill's flat damage at a level: the published value of that level, else between level 1 and the
+// highest level published (linear: an estimate, the real steps are not even), else level 1's.
+export function flatAt(skill, level) {
+  if (skill.flatByLevel?.length) return skill.flatByLevel[Math.min(skill.flatByLevel.length, Math.max(1, level)) - 1];
+  if (skill.flatMax && skill.maxLevel > (skill.flatLevel || 1)) {
+    const from = skill.flatLevel || 1,
+      at = Math.min(skill.maxLevel, Math.max(from, level));
+    return Math.round(skill.flat + ((skill.flatMax - skill.flat) * (at - from)) / (skill.maxLevel - from));
+  }
+  return skill.flat || 0;
 }
 function withEdits(skill, edit) {
   if (!edit || !Object.keys(edit).length) return { ...skill, edited: false };

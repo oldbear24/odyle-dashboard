@@ -242,6 +242,18 @@ export function status(state) {
   return `<span class="calc-status is-${s}"><b aria-hidden="true">${mark}</b>${esc(label)}</span>`;
 }
 
+// Links to sources [{ url, title, region, date }] in a closed list, or ''.
+export function sourceList(list, summary = t('Sources')) {
+  const items = (list || []).filter(s => s?.url && /^https:\/\//.test(s.url));
+  if (!items.length) return '';
+  return `<details class="calc-sources-box"><summary>${esc(summary)} (${items.length})</summary><ul class="calc-sources">${items
+    .map(
+      s =>
+        `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.url)}</a>${s.region || s.date ? ` <small>${esc([s.region, s.date].filter(Boolean).join(' · '))}</small>` : ''}</li>`,
+    )
+    .join('')}</ul></details>`;
+}
+
 // A loadout's name as shown: the built-in first one is "As in the game".
 export const loadoutName = l => (l?.id === 'game' && l.name === 'Game' ? t('As in the game') : l?.name || '');
 

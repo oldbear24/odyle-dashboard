@@ -34,34 +34,35 @@ const weaponRoll = {
 //   A0 other Attack, WDB Weapon Damage Boost (less the enemy's Weapon Damage Tolerance), PSD Power
 //   Shard Damage Bonus, AB Attack Bonus, AI Attack increase, PA/BA/SA/VA PvE, Boss, Species and PvP
 //   Attack where they apply.
+// The equipment share of attack: (W + A₀)(1 + WDB)(1 + shard), the shard's boost and its Damage Bonus
+// (0.01 % a point) only while a Power Shard is on.
+const equipment = (i, p) =>
+  (i.w + i.attack) *
+  (1 + i.weaponDamageBoost) *
+  (1 + p.powerShardBoost + (p.powerShardBoost > 0 ? i.powerShard * p.shardBonusUnit : 0));
 const attack = {
   id: 'attack',
   stage: 'attack',
   variants: {
     // spec 7: A = [(W + A0)(1 + WDB)(1 + PS) + AB](1 + AI) + PA + BA + SA
     spec: {
-      fn: (i, p) =>
-        ((i.w + i.attack) * (1 + i.weaponDamageBoost) * (1 + p.powerShardBoost) + i.powerShard + i.attackBonus) *
-          (1 + i.attackIncrease) +
-        i.situational,
-      params: { powerShardBoost: { value: 0, min: 0, max: 5, step: 0.01, percent: true } },
+      fn: (i, p) => (equipment(i, p) + i.attackBonus) * (1 + i.attackIncrease) + i.situational,
+      params: {},
     },
     // Attack increase on the weapon and Attack only; Attack Bonus and the situational attacks after it.
     'bonus-after': {
-      fn: i =>
-        (i.w + i.attack) * (1 + i.weaponDamageBoost) * (1 + i.attackIncrease) +
-        i.powerShard +
-        i.attackBonus +
-        i.situational,
+      fn: (i, p) => equipment(i, p) * (1 + i.attackIncrease) + i.attackBonus + i.situational,
       params: {},
     },
     // Everything flat summed first, then Attack increase.
     'all-increased': {
-      fn: i =>
-        ((i.w + i.attack) * (1 + i.weaponDamageBoost) + i.powerShard + i.attackBonus + i.situational) *
-        (1 + i.attackIncrease),
+      fn: (i, p) => (equipment(i, p) + i.attackBonus + i.situational) * (1 + i.attackIncrease),
       params: {},
     },
+  },
+  shared: {
+    powerShardBoost: { value: 0, min: 0, max: 1, step: 0.01, percent: true },
+    shardBonusUnit: { value: 0.0001, min: 0, max: 0.01, step: 0.00001 },
   },
   fallback: 'spec',
 };
@@ -72,6 +73,8 @@ const ratingTotal = {
   id: 'rating-total',
   stage: 'ratings',
   variants: {
+    // (X + B) × (1 + I) + S: the increase on the stat and its bonus, the PvE or PvP part after it.
+    'bonus-increased': { fn: i => (i.stat + i.bonus) * (1 + i.increase) + i.situational, params: {} },
     // (X) × (1 + I) + B + S: the increase on the stat only.
     'increase-then-bonus': { fn: i => i.stat * (1 + i.increase) + i.bonus + i.situational, params: {} },
     // (X + B + S) × (1 + I): the increase on everything.
@@ -79,7 +82,7 @@ const ratingTotal = {
     // X + B + S: the increase left out.
     sum: { fn: i => i.stat + i.bonus + i.situational, params: {} },
   },
-  fallback: 'increase-then-bonus',
+  fallback: 'bonus-increased',
 };
 
 // A skill hit before defence: D = A × coefficient + flat damage of the hit.
@@ -99,7 +102,8 @@ const defense = {
   variants: {
     // spec 14: the hit loses 0.1 × (Defense − Penetration).
     flat: {
-      fn: (i, p) => Math.max(0, i.damage - p.factor * Math.max(0, i.defense - i.penetration)),
+      fn: (i, p) =>
+        Math.max(0, i.damage - p.factor * Math.max(0, i.defense - i.penetration) * (p.perHit ? 1 : i.share)),
       params: { factor: { value: 0.1, min: 0, max: 5, step: 0.01 } },
     },
     // The hit keeps K / (K + effective defence).
@@ -110,7 +114,10 @@ const defense = {
     none: { fn: i => i.damage, params: {} },
   },
   // Whether defence applies before the damage modifiers (spec 22, step 7) or after them.
-  shared: { after: { value: 0, min: 0, max: 1, step: 1, choice: ['before', 'after'] } },
+  shared: {
+    after: { value: 0, min: 0, max: 1, step: 1, choice: ['before', 'after'] },
+    perHit: { value: 0, min: 0, max: 1, step: 1, choice: ['per-use', 'per-hit'] },
+  },
   fallback: 'flat',
 };
 
@@ -155,7 +162,10 @@ const blockChance = {
       },
     },
   },
-  shared: { kept: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true } },
+  shared: {
+    kept: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true },
+    fromBehind: { value: 0, min: 0, max: 1, step: 1, choice: ['never', 'as-front'] },
+  },
   fallback: 'requirement',
 };
 
@@ -172,7 +182,7 @@ const criticalChance = {
       },
       params: {
         constant: { value: 1000, min: 1, max: 100000, step: 1 },
-        cap: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true },
+        cap: { value: 0.8, min: 0, max: 1, step: 0.01, percent: true },
       },
     },
     // A logistic curve of the rating above the resist (fitted on a training dummy):
@@ -183,7 +193,7 @@ const criticalChance = {
         scale: { value: 1.0461, min: 0, max: 2, step: 0.0001 },
         slope: { value: 0.006, min: 0, max: 0.1, step: 0.0001 },
         midpoint: { value: 1024.52, min: 0, max: 10000, step: 0.01 },
-        cap: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true },
+        cap: { value: 0.8, min: 0, max: 1, step: 0.01, percent: true },
       },
     },
     // perPoint for every point above the resist, up to a cap.
@@ -191,7 +201,7 @@ const criticalChance = {
       fn: (i, p) => clamp((i.critical - i.resist) * p.perPoint, 0, p.cap),
       params: {
         perPoint: { value: 0.0005, min: 0, max: 0.01, step: 0.00001 },
-        cap: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true },
+        cap: { value: 0.8, min: 0, max: 1, step: 0.01, percent: true },
       },
     },
   },
@@ -205,9 +215,10 @@ const criticalDamage = {
   stage: 'critical',
   variants: {
     additive: {
-      fn: (i, p) => Math.max(1, p.base + i.boost - i.tolerance - i.defense * p.perDefense),
+      fn: (i, p) => Math.max(1, (i.pvp ? p.pvpBase : p.base) + i.boost - i.tolerance - i.defense * p.perDefense),
       params: {
         base: { value: 1.5, min: 1, max: 5, step: 0.01 },
+        pvpBase: { value: 1.25, min: 1, max: 5, step: 0.01 },
         perDefense: { value: 0, min: 0, max: 0.01, step: 0.00001 },
       },
     },
@@ -226,9 +237,13 @@ const perfect = {
       params: { ratio: { value: 0.1, min: 0, max: 2, step: 0.01 } },
     },
     // A perfect hit rolls the weapon's maximum.
-    'max-roll': { fn: () => 0, maxRoll: true, params: {} },
+    'max-roll': {
+      fn: () => 0,
+      maxRoll: true,
+      params: { extra: { value: 0.05, min: 0, max: 1, step: 0.01, percent: true } },
+    },
   },
-  fallback: 'bonus',
+  fallback: 'max-roll',
 };
 
 // Double: chance (Double Chance − the enemy's Double Resist) and its multiplier, PvE or PvP.
@@ -271,11 +286,11 @@ const multiHit = {
   },
   // What 1, 2, 3 and 4 extra hits add to the hit, in all (spec 12: about 6, 12, 17 and 23 %).
   shared: {
-    extra1: { value: 0.06, min: 0, max: 2, step: 0.01, percent: true },
-    extra2: { value: 0.12, min: 0, max: 2, step: 0.01, percent: true },
-    extra3: { value: 0.17, min: 0, max: 2, step: 0.01, percent: true },
-    extra4: { value: 0.23, min: 0, max: 2, step: 0.01, percent: true },
-    base: { value: 0, min: 0, max: 1, step: 0.01, percent: true },
+    extra1: { value: 0.05, min: 0, max: 2, step: 0.01, percent: true },
+    extra2: { value: 0.1, min: 0, max: 2, step: 0.01, percent: true },
+    extra3: { value: 0.15, min: 0, max: 2, step: 0.01, percent: true },
+    extra4: { value: 0.2, min: 0, max: 2, step: 0.01, percent: true },
+    base: { value: 0.2, min: 0, max: 1, step: 0.01, percent: true },
   },
   fallback: 'chain',
 };
@@ -300,8 +315,8 @@ export const defaultStacking = {
   bossDamageBoost: 'damage',
   pvpDamageBoost: 'damage',
   speciesDamageBoost: 'damage',
-  frontDamageBoost: 'damage',
-  backDamageBoost: 'damage',
+  frontDamageBoost: 'separate-1',
+  backDamageBoost: 'separate-1',
   damageTolerance: 'damage',
   pveDamageTolerance: 'damage',
   damageTaken: 'taken',
@@ -378,7 +393,7 @@ const cooldown = {
   variants: {
     multiply: {
       fn: (i, p) => i.base * (1 - clamp(i.reduction, 0, p.cap)),
-      params: { cap: { value: 0.5, min: 0, max: 1, step: 0.01, percent: true } },
+      params: { cap: { value: 0.6, min: 0, max: 1, step: 0.01, percent: true } },
     },
   },
   fallback: 'multiply',

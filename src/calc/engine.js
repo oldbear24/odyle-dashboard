@@ -91,12 +91,16 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
   const hitChance = clamp01(
     formulas.hit.variant.fn({ accuracy: accuracy.value, evasion: val(e, 'evasion') }, formulas.hit.params),
   );
-  const blockChance = clamp01(
-    formulas.block.variant.fn(
-      { accuracy: accuracy.value, block: val(e, 'block'), target: val(e, 'accuracyTarget') },
-      formulas.block.params,
-    ),
-  );
+  // Hits from behind are never parried (unless the reader says they are).
+  const blockChance =
+    sit.position === 'back' && !formulas.block.params.fromBehind
+      ? 0
+      : clamp01(
+          formulas.block.variant.fn(
+            { accuracy: accuracy.value, block: val(e, 'block'), target: val(e, 'accuracyTarget') },
+            formulas.block.params,
+          ),
+        );
   const critChance = sk.canCrit
     ? clamp01(
         formulas.critical.variant.fn(
@@ -108,6 +112,7 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
   const critMultiplier = formulas.criticalDamage.variant.fn(
     {
       boost: val(s, 'criticalDamageBoost'),
+      pvp: sit.pvp,
       tolerance: val(e, 'criticalDamageTolerance'),
       defense: val(e, 'criticalDamageDefense'),
     },
@@ -191,6 +196,7 @@ export function hit(ctx, w, outcome = {}, trace = false) {
     F.skill,
     F.skill.variant.fn({ attack, coefficient: ctx.skill.coefficient, flat: ctx.skill.flat }, F.skill.params),
   );
+  if (perfectMax && F.perfect.params.extra) damage = step('perfect', F.perfect, damage * (1 + F.perfect.params.extra));
   if (outcome.perfect && !perfectMax) {
     const maxAttack = attackAt(ctx, ctx.weapon.max);
     damage = step(
@@ -213,7 +219,14 @@ export function hit(ctx, w, outcome = {}, trace = false) {
       'defense',
       F.defense,
       F.defense.variant.fn(
-        { damage: d, defense: val(ctx.enemy, 'defense'), penetration: val(ctx.stats, 'penetration') },
+        {
+          damage: d,
+          // A % Defense debuff lowers the enemy's base Defense; the subtraction is once per use of
+          // the skill, so each of its hits takes its share.
+          defense: Math.max(0, val(ctx.enemy, 'defense') * (1 + val(ctx.enemy, 'defenseIncrease'))),
+          penetration: val(ctx.stats, 'penetration'),
+          share: 1 / Math.max(1, Number(ctx.skill.hits) || 1),
+        },
         F.defense.params,
       ),
     );

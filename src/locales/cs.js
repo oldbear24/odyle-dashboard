@@ -3420,4 +3420,12 @@ export default {
   'Lines the calculator does not use ({n})': 'Řádky, které kalkulačka nepoužívá ({n})',
   'Primary and deity stats count through what they give (Might gives Attack increase). The others change no damage in the formulas used.':
     'Primární statistiky a statistiky božstev se počítají přes to, co dávají (Might dává Attack increase). Ostatní v použitých vzorcích poškození nemění.',
+  'Coefficient and flat damage at level {n} from the skill database. How many hits, the cast and animation times and which special hits it can make are published nowhere: one hit and a 1-second animation are assumed until you enter them.':
+    'Koeficient a pevné poškození při úrovni {n} z databáze dovedností. Počet zásahů, doba seslání a animace a které zvláštní zásahy může dát, nikde zveřejněné nejsou: dokud je nezadáte, počítá se s jedním zásahem a animací 1 s.',
+  'caster only': 'jen sesilatel',
+  'not the caster': 'kromě sesilatele',
+  'skill level {n}': 'úroveň dovednosti {n}',
+  'Stacking rules of the game': 'Pravidla stohování ve hře',
+  'What the skills’ tooltips and patch notes say about buffs that do not stack. The rules above put them in force; a rule the game has not stated is the calculator’s assumption.':
+    'Co o buffech, které se nesčítají, říkají popisky dovedností a poznámky k patchům. Uplatňují je pravidla výše; pravidlo, které hra neuvádí, je předpoklad kalkulačky.',
 };

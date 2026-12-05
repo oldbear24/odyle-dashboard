@@ -4,6 +4,7 @@
 import { t } from '../i18n.js';
 import { partyBuffsOf, ownBuffsOf } from './catalog.js';
 import { classNames } from './data/classes.js';
+import { skillSources, stackingRules } from './data/buffs.js';
 import {
   esc,
   fmt,
@@ -17,6 +18,7 @@ import {
   panel,
   badge,
   numberField,
+  sourceList,
 } from './viewkit.js';
 
 const reasonName = r =>
@@ -31,16 +33,17 @@ const modeNames = () => [
   ['burst', t('Burst window (all up together)')],
 ];
 const effectText = e =>
-  `${e.appliesTo === 'enemy' ? t('Enemy') + ': ' : ''}${statLabel(e.stat)} ${statDelta(e.stat, e.value, 2)}`;
+  `${e.appliesTo === 'enemy' ? t('Enemy') + ': ' : ''}${statLabel(e.stat)} ${statDelta(e.stat, e.value, 2)}${e.only === 'self' ? ` (${t('caster only')})` : e.only === 'party' ? ` (${t('not the caster')})` : ''}`;
 
 function buffLine(b, checked, path) {
   const times = [
     b.durationSeconds ? t('{s} s', { s: fmt(b.durationSeconds) }) : '',
     b.cooldownSeconds ? t('every {s} s', { s: fmt(b.cooldownSeconds) }) : '',
+    b.level ? t('skill level {n}', { n: b.level }) : '',
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<li class="calc-buff">${checkField(path, checked, b.skill || b.id)}<span>${esc((b.effects || []).map(effectText).join(', '))}</span><small>${esc(times)}${b.stackCategory ? ` · ${esc(t('kind: {k}', { k: b.stackCategory }))}` : ''}${b.conditions?.length ? ` · ${esc(b.conditions.join('; '))}` : ''}</small>${badge(b.custom ? 'USER' : b.confidence)}</li>`;
+  return `<li class="calc-buff">${checkField(path, checked, b.skill || b.id)}<span>${esc((b.effects || []).map(effectText).join(', '))}</span><small>${esc(times)}${b.stackCategory ? ` · ${esc(t('kind: {k}', { k: b.stackCategory }))}` : ''}${b.conditions?.length ? ` · ${esc(b.conditions.join('; '))}` : ''}</small>${badge(b.custom ? 'USER' : b.confidence)}${sourceList((b.sources || []).map(i => skillSources[i]))}</li>`;
 }
 
 function membersPanel(vm) {
@@ -151,6 +154,20 @@ function rankingPanel(vm) {
   });
 }
 
+// The game's own stacking rules, as the skills' tooltips state them (data/buffs.js).
+function rulesPanel() {
+  if (!stackingRules.length) return '';
+  return panel(
+    t('Stacking rules of the game'),
+    `<ul class="calc-rules">${stackingRules.map(r => `<li>${badge(r.confidence)} ${esc(r.rule)}${sourceList(r.sources.map(i => skillSources[i]))}</li>`).join('')}</ul>`,
+    {
+      note: t(
+        'What the skills’ tooltips and patch notes say about buffs that do not stack. The rules above put them in force; a rule the game has not stated is the calculator’s assumption.',
+      ),
+    },
+  );
+}
+
 export function partySection(vm) {
-  return `<div class="calc-split">${membersPanel(vm)}<div>${appliedPanel(vm)}${ownPanel(vm)}</div></div>${savedPanel(vm)}${rankingPanel(vm)}`;
+  return `<div class="calc-split">${membersPanel(vm)}<div>${appliedPanel(vm)}${ownPanel(vm)}</div></div>${savedPanel(vm)}${rankingPanel(vm)}${rulesPanel()}`;
 }

@@ -1044,3 +1044,24 @@
     width: 100%;
   }
 }
+
+/* Sources and the game's stacking rules. */
+.calc-sources-box {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.calc-sources-box summary {
+  cursor: pointer;
+}
+.calc-buff .calc-sources-box {
+  grid-column: 1 / -1;
+}
+.calc-rules {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}

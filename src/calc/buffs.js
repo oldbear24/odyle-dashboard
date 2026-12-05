@@ -94,6 +94,8 @@ export function changes(active) {
     enemy = [];
   for (const { buff, from, uptime: up } of active || [])
     for (const e of buff.effects || []) {
+      // only: 'self' reaches the caster alone, 'party' everyone but the caster.
+      if ((e.only === 'self' && from !== 'self') || (e.only === 'party' && from === 'self')) continue;
       const v = (Number(e.value) || 0) * (up ?? 1);
       if (!v || !e.stat) continue;
       (e.appliesTo === 'enemy' || buff.target === 'enemy' ? enemy : player).push({
@@ -114,11 +116,21 @@ export function lost(dropped, mode = 'realistic') {
   }));
 }
 
-// The enemy's stats after debuffs: base values plus every enemy change (resists cannot go below 0).
+// The enemy's stats after debuffs: base values plus every enemy change. Ratings and resists cannot go
+// below 0; a tolerance or a % Defense change can (a debuff below a boss's own tolerance still adds).
+const floored = new Set([
+  'defense',
+  'evasion',
+  'block',
+  'criticalResist',
+  'perfectResist',
+  'doubleResist',
+  'multiHitResist',
+]);
 export function debuffed(enemy, enemyChanges) {
   const out = { ...enemy };
   for (const c of enemyChanges || []) out[c.stat] = (Number(out[c.stat]) || 0) + c.value;
-  for (const k of Object.keys(out)) if (k !== 'damageTaken' && typeof out[k] === 'number' && out[k] < 0) out[k] = 0;
+  for (const k of Object.keys(out)) if (floored.has(k) && typeof out[k] === 'number' && out[k] < 0) out[k] = 0;
   return out;
 }
 

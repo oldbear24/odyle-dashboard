@@ -13,6 +13,7 @@ import {
 } from '../../src/calc/engine.js';
 import { rng } from '../../src/calc/random.js';
 import { resolve, uptime, changes, debuffed, windows } from '../../src/calc/buffs.js';
+import { buffAt, flatAt } from '../../src/calc/catalog.js';
 import { runRotation, skillTimes } from '../../src/calc/rotation.js';
 import { evaluate, score } from '../../src/calc/model.js';
 import {
@@ -333,14 +334,17 @@ test('G: two loadouts compared for the boss chosen', () => {
     result.stats.map(s => s.stat),
     ['accuracy'],
   );
-  // The parry rule is off in plainConfig: accuracy adds nothing. With it on, it does.
-  const parry = compareLoadouts(
-    { ...sheet, config: defaultConfig() },
-    { buffs: {} },
-    { changes: [] },
-    { changes: [{ stat: 'accuracy', value: 480 }] },
-  );
-  assert.ok(parry.difference > 0);
+  // The parry rule is off in plainConfig: accuracy adds nothing. With it on, it does from the front,
+  // and not from behind, where hits are never parried.
+  const parry = position =>
+    compareLoadouts(
+      { ...sheet, config: defaultConfig(), situation: { position } },
+      { buffs: {} },
+      { changes: [] },
+      { changes: [{ stat: 'accuracy', value: 480 }] },
+    );
+  assert.ok(parry('front').difference > 0);
+  assert.equal(parry('back').difference, 0);
 });
 
 test('H: a 180-second fight with cooldowns, combat speed and buff uptime', () => {
@@ -507,4 +511,79 @@ test('the store keeps what fits, merges imports and refuses other files', () => 
   assert.ok(saveStore(storage, clean));
   assert.deepEqual(loadStore(storage), clean);
   assert.deepEqual(loadStore({ getItem: () => '{bad' }), emptyStore());
+});
+
+test('the defaults follow the research: defence once per use, perfect at the maximum roll, multi-hit by 5 %', () => {
+  const stats = { weaponMin: 100, weaponMax: 300, perfectChance: 1, multiHitChance: 0 };
+  const config = { ...defaultConfig(), variants: { 'block-chance': 'none' } };
+  const at = (skill, enemy = {}, situation = {}) => context({ stats, enemy, skill, situation, config });
+  // Defence 1000 takes 0.1 × 1000 = 100 from a use: 50 from each of two hits.
+  const one = at({ coefficient: 1, hits: 1 }, { defense: 1000 });
+  const two = at({ coefficient: 1, hits: 2 }, { defense: 1000 });
+  assert.equal(breakdown(one, 'max').stages.find(s => s.id === 'defense').value, 200);
+  assert.equal(breakdown(two, 'max').stages.find(s => s.id === 'defense').value, 250);
+  // A −30 % Defense debuff lowers the base Defense.
+  const debuff = at({ coefficient: 1, hits: 1 }, { defense: 1000, defenseIncrease: -0.3 });
+  assert.equal(breakdown(debuff, 'max').stages.find(s => s.id === 'defense').value, 230);
+  // A perfect hit rolls the maximum, about 5 % more: the minimum roll's perfect hit is the maximum's.
+  const perfect = breakdown(at({ coefficient: 1, hits: 1 }), 'min', { perfect: true });
+  assert.equal(perfect.damage, 300 * 1.05);
+  // Each extra hit of a multi-hit adds 5 %; 20 % of hits multi-hit with no Multi-hit Chance.
+  const multi = at({ coefficient: 1, hits: 1 });
+  assert.equal(multi.chances.multi, 0.2);
+  assert.deepEqual(multi.multiBonus, [0, 0.05, 0.1, 0.15, 0.2]);
+  // Critical damage is 150 % in PvE, 125 % in PvP.
+  assert.equal(at({}).critMultiplier, 1.5);
+  assert.equal(at({}, {}, { pvp: true }).critMultiplier, 1.25);
+});
+
+test('a debuff below the boss own tolerance still adds; resists stop at 0', () => {
+  const out = debuffed({ pveDamageTolerance: 0.05, criticalResist: 100 }, [
+    { stat: 'pveDamageTolerance', value: -0.21 },
+    { stat: 'criticalResist', value: -300 },
+  ]);
+  assert.equal(Math.round(out.pveDamageTolerance * 100) / 100, -0.16);
+  assert.equal(out.criticalResist, 0);
+});
+
+test('a class buff reaches whom it says, at the character skill level', () => {
+  const buff = {
+    id: 'x',
+    class: 'Gladiator',
+    skill: 'Counter',
+    skillName: 'Counter',
+    target: 'party',
+    effects: [
+      { stat: 'pveDamageBoost', value: 0.2, appliesTo: 'player' },
+      { stat: 'frontDamageBoost', value: 0.1, appliesTo: 'player', only: 'self' },
+    ],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          { stat: 'pveDamageBoost', value: 0.1, appliesTo: 'player' },
+          { stat: 'frontDamageBoost', value: 0.02, appliesTo: 'player', only: 'self' },
+        ],
+      },
+      {
+        level: 21,
+        effects: [
+          { stat: 'pveDamageBoost', value: 0.2, appliesTo: 'player' },
+          { stat: 'frontDamageBoost', value: 0.1, appliesTo: 'player', only: 'self' },
+        ],
+      },
+    ],
+  };
+  const member = changes([{ buff, from: 'm1', uptime: 1 }]).player.map(c => c.stat);
+  const own = changes([{ buff, from: 'self', uptime: 1 }]).player.map(c => c.stat);
+  assert.deepEqual(member, ['pveDamageBoost']);
+  assert.deepEqual(own, ['pveDamageBoost', 'frontDamageBoost']);
+  const at11 = buffAt(buff, 11);
+  assert.equal(at11.effects[0].value, 0.15);
+  assert.equal(at11.level, 11);
+  assert.equal(buffAt(buff, 40).effects[0].value, 0.2);
+  // A skill's flat damage between level 1 and its highest published level.
+  assert.equal(flatAt({ flat: 100, flatLevel: 1, flatMax: 500, maxLevel: 41 }, 21), 300);
+  assert.equal(flatAt({ flat: 100, flatByLevel: [100, 150, 210] }, 2), 150);
+  assert.equal(flatAt({ flat: 100 }, 30), 100);
 });

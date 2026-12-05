@@ -75,7 +75,7 @@ function save() {
 function viewModel() {
   const calc = calcPart.loaded();
   const sheet = store.characters[shown.key];
-  const catalog = calc.catalogOf(store);
+  const catalog = calc.catalogOf(store, shown.answer.profile);
   const built = calc.modelSheet(sheet, shown.answer.profile, store, catalog);
   const ev = calc.evaluate(built.model, catalog);
   return { answer: shown.answer, key: shown.key, section, store, sheet, catalog, built, ev, ui: uiOf(shown.key) };
@@ -145,7 +145,7 @@ function schedule(vm) {
   const key = shown.key;
   analysisTimer = setTimeout(() => {
     if (!shown || shown.key !== key) return;
-    const catalog = calc.catalogOf(store);
+    const catalog = calc.catalogOf(store, shown.answer.profile);
     const model = calc.modelSheet(store.characters[key], shown.answer.profile, store, catalog).model;
     try {
       ui.analysis = {
@@ -221,7 +221,7 @@ function setField(el) {
       const m = sheet.party.members.find(x => x.id === a);
       if (m && b === 'class') {
         m.class = value;
-        m.buffs = calc.partyBuffsOf(calc.catalogOf(store), value).map(x => x.id);
+        m.buffs = calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), value).map(x => x.id);
       }
       break;
     }
@@ -286,7 +286,7 @@ function pick(sheet, what, value) {
   else if (what === 'compare') sheet.compare = value;
   else if (what === 'skill') sheet.skill = value;
   else if (what === 'boss') {
-    const boss = value ? calc.bossOf(calc.catalogOf(store), value) : null;
+    const boss = value ? calc.bossOf(calc.catalogOf(store, shown.answer.profile), value) : null;
     sheet.boss = boss ? { id: boss.id, difficulty: boss.difficulties.at(-1)?.id || '', overrides: {} } : null;
   } else if (what === 'difficulty' && sheet.boss) sheet.boss.difficulty = value;
 }
@@ -396,7 +396,7 @@ const actions = {
     sheet.party.members.push({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
     });
   },
   'member-remove': (sheet, id) => {
@@ -417,7 +417,7 @@ const actions = {
     sheet.party.members = saved.classes.map(cls => ({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
     }));
   },
   'party-forget': (sheet, i) => {
@@ -431,13 +431,18 @@ const actions = {
     sheet.party.members = found.classes.map(cls => ({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
     }));
   },
   'rot-add': (sheet, id) => {
     if (sheet.rotation.skills.length >= 40) return;
     const calc = calcPart.loaded();
-    const skills = calc.modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store)).skills;
+    const skills = calc.modelSheet(
+      sheet,
+      shown.answer.profile,
+      store,
+      calc.catalogOf(store, shown.answer.profile),
+    ).skills;
     const s = skills.find(x => x.id === (id || uiOf(shown.key).draft.rotationSkill)) || skills[0];
     if (!s) return toast(t('This character lists no active skills to add.'));
     sheet.rotation.skills.push({
@@ -464,7 +469,7 @@ const actions = {
   'rot-equipped': sheet => {
     const calc = calcPart.loaded();
     const skills = calc
-      .modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store))
+      .modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store, shown.answer.profile))
       .skills.filter(s => s.equipped);
     sheet.rotation.skills = skills
       .slice(0, 12)

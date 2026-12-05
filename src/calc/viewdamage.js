@@ -5,6 +5,7 @@ import { t } from '../i18n.js';
 import { breakdown, weaponMean, contributionOrder } from './engine.js';
 import { formulaOf } from './formulas.js';
 import { referenceOf } from './references.js';
+import { skillSources } from './data/buffs.js';
 import {
   esc,
   fmt,
@@ -19,6 +20,7 @@ import {
   badge,
   bars,
   histogram,
+  sourceList,
 } from './viewkit.js';
 
 export const contributionName = key =>
@@ -73,17 +75,21 @@ function skillPanel(vm) {
   ];
   const can = `<div class="calc-context-checks">${checkField(f('canCrit'), s.canCrit, t('Can crit'))}${checkField(f('canPerfect'), s.canPerfect, t('Can be perfect'))}${checkField(f('canDouble'), s.canDouble, t('Can double'))}${checkField(f('canMultiHit'), s.canMultiHit, t('Can multi-hit'))}${checkField(f('speedCast'), s.speedCast, t('Combat Speed shortens the cast'))}${checkField(f('speedAnimation'), s.speedAnimation, t('Combat Speed shortens the animation'))}</div>`;
   const known = s.edited ? badge('USER') : badge(s.confidence || 'UNKNOWN');
-  const note =
-    s.confidence === 'UNKNOWN' && !s.edited
-      ? t(
-          'The calculator knows no values of this skill: the defaults are one hit at 100 % attack. Enter the values from the skill’s tooltip.',
-        )
-      : s.source
-        ? esc(s.source)
-        : '';
+  const unknown = s.confidence === 'UNKNOWN' && !s.edited;
+  const note = unknown
+    ? t(
+        'The calculator knows no values of this skill: the defaults are one hit at 100 % attack. Enter the values from the skill’s tooltip.',
+      )
+    : s.custom
+      ? ''
+      : t(
+          'Coefficient and flat damage at level {n} from the skill database. How many hits, the cast and animation times and which special hits it can make are published nowhere: one hit and a 1-second animation are assumed until you enter them.',
+          { n: s.level || 1 },
+        );
+  const about = `${s.note ? `<p class="calc-note">${esc(s.note)}</p>` : ''}${sourceList((s.sources || []).map(i => skillSources[i]))}`;
   return panel(
     t('Skill: {name}', { name: s.name }),
-    `<div class="calc-fields">${rows.map(([label, input, unit]) => `<label><span>${esc(label)}</span>${input}<small>${esc(unit)}</small></label>`).join('')}</div>${can}`,
+    `<div class="calc-fields">${rows.map(([label, input, unit]) => `<label><span>${esc(label)}</span>${input}<small>${esc(unit)}</small></label>`).join('')}</div>${can}${about}`,
     {
       tools: `<span class="calc-tools">${known}${s.edited ? textButton('skill-reset', t('Database values'), s.id) : ''}</span>`,
       note,
