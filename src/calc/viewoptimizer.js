@@ -58,7 +58,7 @@ function marginalPanel(vm) {
 
 function buildPanel(vm) {
   const ui = vm.ui;
-  const { slots, free, options } = stoneSlots(vm.answer.profile, ui.extraSlots);
+  const { slots, free, options } = stoneSlots(vm.profile, ui.extraSlots);
   const controls = `<div class="calc-row"><label><span>${t('Objective')}</span>${selectField('ui.objective', ui.objective, objectives(), t('Objective'))}</label><label><span>${t('Accuracy at least')}</span>${numberField('ui.thresholds.accuracy', ui.thresholds.accuracy ?? '', { label: t('Accuracy at least'), min: 0, step: 10 })}</label><label><span>${t('Critical Hit at least')}</span>${numberField('ui.thresholds.critical', ui.thresholds.critical ?? '', { label: t('Critical Hit at least'), min: 0, step: 10 })}</label><label><span>${t('Slots of a new item')}</span>${numberField('ui.extraSlots', ui.extraSlots ?? '', { label: t('Slots of a new item'), min: 0, max: 20, step: 1 })}</label>${actionButton('opt-run', t('Optimize'), { kind: 'primary' })}</div>`;
   const choice = options.length
     ? `<p class="calc-note">${esc(t('{n} stone slots; each may take one of: {list}.', { n: slots.length, list: options.map(o => `${statLabel(o.stat)} ${statValue(o.stat, o.value, 1)}`).join(', ') }))}</p>`

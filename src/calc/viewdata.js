@@ -108,10 +108,10 @@ function checksPanel(vm) {
 function resetPanel() {
   return panel(
     t('Start again'),
-    `<div class="calc-row">${actionButton('sheet-reset', t('Forget this character’s calculator'), { kind: 'danger' })}</div>`,
+    `<div class="calc-row">${actionButton('sheet-reset', t('Start this character again'), { kind: 'danger' })}</div>`,
     {
       note: t(
-        'Loadouts, party, boss, rotation and checks of this character go back to the game values. Your own entries and formula settings stay.',
+        'Loadouts, party, boss, rotation and checks of this character start again. Its character window, your own entries and formula settings stay.',
       ),
     },
   );

@@ -1,10 +1,12 @@
 // What the calculator keeps in this browser (spec 30): the reader's formula settings, their own
-// skills, buffs, bosses and consumables, and per character the loadouts, party, boss, rotation and
-// checks against the game. Nothing leaves the browser (localStorage, key odyle.calc); export and
+// skills, buffs, bosses and consumables, and per character (one loaded from the armory, keyed
+// region/server/id, or one of the player's own, keyed own/<id>) its character window, loadouts,
+// party, boss, rotation and checks against the game. Nothing leaves the browser (localStorage, key odyle.calc); export and
 // import move it as JSON. Every value read back is checked, so a hand-edited or old file cannot break
 // a page: what does not fit is left out.
 import { statKeys } from './stats.js';
 import { formulaOf } from './formulas.js';
+import { isWindowKey, windowFromProfile } from './window.js';
 
 export const storeKey = 'odyle.calc';
 export const storeVersion = 1;
@@ -89,6 +91,7 @@ export function cleanBuff(b) {
 }
 
 export const skillFields = [
+  'level',
   'coefficient',
   'flat',
   'hits',
@@ -110,6 +113,7 @@ export function cleanSkill(s) {
     id: s.id,
     name: text(s.name) || s.id,
     class: text(s.class, 30),
+    level: num(s.level, 1, 99) === null ? null : Math.round(num(s.level, 1, 99)),
     coefficient: num(s.coefficient, 0, 1000) ?? 1,
     flat: num(s.flat, 0, 1e9) ?? 0,
     hits: Math.round(num(s.hits, 1, 50) ?? 1),
@@ -161,6 +165,17 @@ export function cleanConfig(c) {
   return out;
 }
 
+// The character window: values of the window's stats (window.js), and which of them the player typed.
+export function cleanWindow(w) {
+  const values = {};
+  for (const [k, x] of Object.entries(w?.values && typeof w.values === 'object' ? w.values : {})) {
+    const n = num(x);
+    if (isWindowKey(k) && n !== null) values[k] = n;
+  }
+  const typed = list(w?.typed, 80).filter(k => typeof k === 'string' && k in values);
+  return { values, typed: [...new Set(typed)] };
+}
+
 const situations = { position: ['front', 'back', 'side'] };
 function cleanSheet(c) {
   if (!c || typeof c !== 'object') return null;
@@ -187,6 +202,9 @@ function cleanSheet(c) {
   return {
     name: text(c.name),
     class: text(c.class, 30),
+    level: Math.round(num(c.level, 1, 99) ?? 1),
+    server: text(c.server, 40),
+    window: cleanWindow(c.window),
     loadouts,
     active: id(c.active) || loadouts[0]?.id || '',
     compare: id(c.compare) || '',
@@ -265,8 +283,17 @@ function cleanOverridesEnemy(v) {
   return out;
 }
 
-const characterKey = /^[a-z]{2,4}\/[12]\d{3}\/[A-Za-z0-9_-]{8,90}={0,2}$/;
+const characterKey = /^(?:[a-z]{2,4}\/[12]\d{3}\/[A-Za-z0-9_-]{8,90}={0,2}|own\/[a-z0-9]{4,24})$/;
+export const isSheetKey = key => characterKey.test(String(key || ''));
 export const keyOf = answer => `${answer.region}/${answer.serverId}/${answer.characterId}`;
+// Where an armory character's sheet came from ({ region, serverId, characterId }), or null for one
+// of the player's own.
+export function sourceOf(key) {
+  const parts = String(key || '').split('/');
+  return parts.length === 3 && parts[0] !== 'own'
+    ? { region: parts[0], serverId: parts[1], characterId: parts[2] }
+    : null;
+}
 
 // A store as read back: everything checked.
 export function cleanStore(raw) {
@@ -336,12 +363,28 @@ export function importStore(store, textValue) {
   };
 }
 
-// A new sheet for a character: one loadout as the game has it ("Game"), nothing else.
+// A new sheet for a character from the armory: its character window from PLAYNC's values (window.js),
+// one loadout as the window has it ("Game"), nothing else.
 export function newSheet(profile) {
   return cleanSheet({
     name: profile?.name || '',
     class: profile?.class || '',
+    level: profile?.level || 1,
+    server: profile?.server || '',
+    window: { values: windowFromProfile(profile), typed: [] },
     loadouts: [{ id: 'game', name: 'Game', changes: [], overrides: {} }],
     active: 'game',
   });
 }
+// A character of the player's own: a name, a class and a level, its window still empty.
+export function ownSheet({ name, cls, level }) {
+  return cleanSheet({
+    name,
+    class: cls,
+    level,
+    window: { values: {}, typed: [] },
+    loadouts: [{ id: 'game', name: 'Game', changes: [], overrides: {} }],
+    active: 'game',
+  });
+}
+export const ownKey = () => `own/${Date.now().toString(36)}${Math.floor(Math.random() * 46656).toString(36)}`;

@@ -24,8 +24,8 @@ export function partyRanking(vm) {
   // Survivability apart from damage: whether each composition has a tank and a healer.
   for (const c of result.compositions) {
     const of = name => classes.find(x => x.name === name) || {};
-    c.tank = c.classes.some(n => of(n).tank) || of(vm.answer.profile.class).tank === true;
-    c.healer = c.classes.some(n => of(n).healer) || of(vm.answer.profile.class).healer === true;
+    c.tank = c.classes.some(n => of(n).tank) || of(vm.profile.class).tank === true;
+    c.healer = c.classes.some(n => of(n).healer) || of(vm.profile.class).healer === true;
   }
   return result;
 }
@@ -66,7 +66,7 @@ export function stoneSlots(profile, extra = 0) {
 // The build optimizer on the page's settings (spec 27): the worn stones taken out, then the slots
 // filled for the objective.
 export function buildOptimizer(vm) {
-  const { slots, free, options } = stoneSlots(vm.answer.profile, vm.ui.extraSlots);
+  const { slots, free, options } = stoneSlots(vm.profile, vm.ui.extraSlots);
   if (!slots.length || !options.length) return { picks: [], empty: true };
   const model = {
     ...vm.built.model,

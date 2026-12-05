@@ -1,18 +1,30 @@
-// The damage calculator on an armory profile's Damage tab (src/calc): a sandbox in this browser.
-// The armory draws the tab's frame (armory.js damageTab); this module loads the calculator's part,
-// keeps the reader's store (calc/store.js, localStorage), draws the calculator into the frame and
-// answers its fields (data-calc-field: a path, see setField) and buttons (data-calc-do).
-// Results that take long (the stats' values, the build and party optimizers, the simulation) run
-// after the page is drawn and are kept for the sheet they were made for.
+// The damage calculator's page, /calculator (src/calc): a sandbox in this browser, public, signed in
+// or not. It keeps the player's characters (calc/store.js, localStorage): their own, made with a
+// name, class and level, and characters loaded from the armory, at /calculator/<region>/<server>/<id>,
+// whose PLAYNC profile gives the character window's first values, the gear and the skills. Each
+// character's base is its character window, the values the player types from the game.
+// This module loads the calculator's part, draws the page and answers its fields (data-calc-field:
+// a path, see setField), buttons (data-calc-do) and forms. Results that take long (the stats'
+// values, the build and party optimizers, the simulation) run after the page is drawn and are kept
+// for the character they were made for.
 import { t } from '../i18n.js';
-import { storage } from './state.js';
+import { retitle, pageTitle } from '../routes.js';
+import { state, storage } from './state.js';
+import { pb } from './server.js';
 import { toast, download } from './ui.js';
-import { onData, onChange } from './actions.js';
+import { onData, onChange, onSubmit } from './actions.js';
 import { calcPart } from './parts.js';
+import { shell } from './shell.js';
+import { spread } from './heading.js';
+import { go } from './router.js';
+import { failure } from './session.js';
 
-const sectionKey = 'odyle.calc.section';
+const sectionKey = 'odyle.calc.section',
+  sheetKey = 'odyle.calc.sheet',
+  bookmarksKey = 'odyle.armory.bookmarks';
 export const calcSections = [
   'overview',
+  'window',
   'stats',
   'damage',
   'boss',
@@ -24,7 +36,22 @@ export const calcSections = [
 ];
 let section = calcSections.includes(storage.getItem(sectionKey)) ? storage.getItem(sectionKey) : 'overview';
 let store = null,
-  shown = null; // { answer, key }
+  shown = null, // { key }: the character on the page
+  loading = ''; // '', 'loading', 'waiting' or 'failed': the armory character the path names
+// The armory's profiles fetched on this visit, by sheet key: their gear and skills.
+const profiles = new Map();
+// The page's own state: the form open in the bar, drafts, the armory's servers and a search.
+const page = {
+  adding: '',
+  draft: {},
+  regions: null,
+  results: null,
+  searching: false,
+  confirmDelete: false,
+  bookmarks: [],
+  status: '',
+};
+let pollTimer = 0;
 // What is not kept between visits: per character, the results of long runs and form drafts.
 const transient = new Map();
 const uiOf = key => {
@@ -52,19 +79,135 @@ const uiOf = key => {
 };
 
 const root = () => document.querySelector('[data-calc-root]');
-
-// Draws the calculator into the Damage tab of the profile on screen (answer: the armory's answer).
-export async function calcMount(answer) {
-  const calc = await calcPart();
-  const el = root();
-  if (!el || !answer?.profile) return;
-  if (!store) store = calc.loadStore(storage);
-  const key = calc.keyOf(answer);
-  if (!store.characters[key]) store.characters[key] = calc.newSheet(answer.profile);
-  shown = { answer, key };
-  render();
+const keep = (key, value) => {
+  try {
+    if (value) storage.setItem(key, value);
+    else storage.removeItem(key);
+  } catch {
+    /* storage full or blocked */
+  }
+};
+// The profile the character on the page works with: the armory's, else one made of its sheet
+// (a character of the player's own, or one whose profile has not come yet: every skill of its class).
+function profileNow() {
+  const calc = calcPart.loaded(),
+    sheet = store.characters[shown.key];
+  const profile = profiles.get(shown.key) || null;
+  return calc.profileOf(sheet, profile, !profile);
 }
-export const calcShown = () => Boolean(shown && root());
+
+// The page: /calculator shows the character last open here (or the ways to add one);
+// /calculator/<region>/<server>/<id> loads that character from the armory into the calculator.
+export async function calcPage(path, ticket) {
+  clearTimeout(pollTimer);
+  const calc = await calcPart();
+  if (ticket !== state.navigation) return;
+  if (!store) store = calc.loadStore(storage);
+  page.adding = '';
+  page.confirmDelete = false;
+  page.status = '';
+  const parts = path.split('/').slice(2);
+  if (parts.length === 3) {
+    const key = parts.join('/');
+    if (!calc.isSheetKey(key)) return go('/calculator', true);
+    loading = store.characters[key] ? '' : 'loading';
+    if (store.characters[key]) choose(key);
+    else shown = null;
+    calcRender();
+    return loadProfile(key, path, ticket);
+  }
+  loading = '';
+  const remembered = storage.getItem(sheetKey);
+  const key = store.characters[remembered] ? remembered : Object.keys(store.characters)[0] || '';
+  // A character of the armory has its own path.
+  if (key && calc.sourceOf(key)) return go(calc.calcPathOf(calc.sourceOf(key)), true);
+  if (key) choose(key);
+  else shown = null;
+  calcRender();
+  if (!key) loadServers(ticket);
+}
+function choose(key) {
+  shown = { key };
+  keep(sheetKey, key);
+}
+
+// An armory character's profile: asked for again while PLAYNC is still being read. Its window
+// takes PLAYNC's values where the player typed none.
+async function loadProfile(key, path, ticket) {
+  const calc = calcPart.loaded(),
+    source = calc.sourceOf(key);
+  let answer;
+  try {
+    answer = await pb.send(`/api/odyle/armory/${source.region}/${source.serverId}/${source.characterId}`);
+  } catch (error) {
+    if (ticket !== state.navigation) return;
+    loading = store.characters[key] ? '' : 'failed';
+    page.status = 'failed';
+    draw();
+    if (error?.status === 404) return toast(t(error.message));
+    throw error;
+  }
+  if (ticket !== state.navigation) return;
+  state.online = true;
+  const waiting = ['queued', 'fetching', 'busy'].includes(answer.state);
+  const usable = answer.profile && (!answer.partial || !waiting);
+  if (usable) {
+    profiles.set(key, answer.profile);
+    const sheet = store.characters[key];
+    if (sheet) {
+      Object.assign(sheet, {
+        name: sheet.name || answer.profile.name,
+        class: answer.profile.class || sheet.class,
+        level: answer.profile.level || sheet.level,
+        server: answer.profile.server || answer.server || sheet.server,
+        window: calc.windowUpdate(sheet.window, calc.windowFromProfile(answer.profile)),
+      });
+    } else {
+      if (Object.keys(store.characters).length >= 100) {
+        loading = 'failed';
+        draw();
+        return toast(t('The calculator keeps up to {n} characters. Delete one first.', { n: 100 }));
+      }
+      store.characters[key] = calc.newSheet({ ...answer.profile, server: answer.profile.server || answer.server });
+      section = 'window';
+    }
+    choose(key);
+    loading = '';
+    page.status = '';
+    save();
+    retitle(pageTitle(path, ''));
+    return draw();
+  }
+  if (!answer.profile && !waiting) {
+    loading = store.characters[key] ? '' : 'failed';
+    page.status = 'failed';
+    return draw();
+  }
+  loading = store.characters[key] ? '' : 'waiting';
+  page.status = 'waiting';
+  draw();
+  pollTimer = setTimeout(
+    () => {
+      if (ticket === state.navigation) loadProfile(key, path, ticket).catch(failure);
+    },
+    Math.max(2, answer.retryAfter || 5) * 1000,
+  );
+}
+// Draws what changed: the calculator alone when it is on the page (the field typed in keeps focus).
+const draw = () => (root() ? render() : calcRender());
+export const stopCalc = () => clearTimeout(pollTimer);
+
+// The armory's regions and servers, for the form that searches it.
+function loadServers(ticket) {
+  page.bookmarks = calcPart.loaded()?.readBookmarks(storage.getItem(bookmarksKey)) || [];
+  if (page.regions) return;
+  pb.send('/api/odyle/armory/servers')
+    .then(answer => {
+      page.regions = answer.regions || [];
+      if (ticket === state.navigation) calcRender();
+    })
+    .catch(failure);
+}
 
 function save() {
   const calc = calcPart.loaded();
@@ -75,10 +218,44 @@ function save() {
 function viewModel() {
   const calc = calcPart.loaded();
   const sheet = store.characters[shown.key];
-  const catalog = calc.catalogOf(store, shown.answer.profile);
-  const built = calc.modelSheet(sheet, shown.answer.profile, store, catalog);
+  const profile = profileNow();
+  const catalog = calc.catalogOf(store, profile);
+  const built = calc.modelSheet(sheet, profile, store, catalog);
   const ev = calc.evaluate(built.model, catalog);
-  return { answer: shown.answer, key: shown.key, section, store, sheet, catalog, built, ev, ui: uiOf(shown.key) };
+  const sheets = Object.entries(store.characters).map(([key, s]) => ({
+    key,
+    name: s.name,
+    class: s.class,
+    level: s.level,
+    server: s.server,
+  }));
+  return {
+    key: shown.key,
+    source: calc.sourceOf(shown.key),
+    profile,
+    sheets,
+    page,
+    section,
+    store,
+    sheet,
+    catalog,
+    built,
+    ev,
+    ui: uiOf(shown.key),
+  };
+}
+
+// The whole page, in the frame; the calculator alone is drawn again on a change (render).
+export function calcRender() {
+  const calc = calcPart.loaded();
+  if (!calc) return;
+  const body = loading
+    ? calc.calcLoading(loading)
+    : shown && store.characters[shown.key]
+      ? calc.calcPage(viewModel())
+      : calc.calcStart({ page });
+  shell(`<main class="dashboard calc-page" data-calc-root>${body}</main>`, 'calculator');
+  if (shown && !loading) schedule(viewModel());
 }
 
 // Draws the calculator again once the event that changed it is over, so a field the reader moved to
@@ -97,12 +274,13 @@ export function render() {
   pending = 0;
   const calc = calcPart.loaded(),
     el = root();
-  if (!calc || !el || !shown) return;
+  if (!calc || !el) return;
+  if (loading || !shown || !store.characters[shown.key]) return calcRender();
   const active = document.activeElement,
     focus = active && el.contains(active) ? focusKey(active) : null,
     caret = focus && typeof active.selectionStart === 'number' ? active.selectionStart : null;
   const vm = viewModel();
-  el.innerHTML = calc.calcPage(vm);
+  el.innerHTML = spread(calc.calcPage(vm), 'calculator');
   if (focus) {
     const again = el.querySelector(focus);
     if (again) {
@@ -145,8 +323,8 @@ function schedule(vm) {
   const key = shown.key;
   analysisTimer = setTimeout(() => {
     if (!shown || shown.key !== key) return;
-    const catalog = calc.catalogOf(store, shown.answer.profile);
-    const model = calc.modelSheet(store.characters[key], shown.answer.profile, store, catalog).model;
+    const catalog = calc.catalogOf(store, profileNow());
+    const model = calc.modelSheet(store.characters[key], profileNow(), store, catalog).model;
     try {
       ui.analysis = {
         signature,
@@ -163,10 +341,11 @@ function schedule(vm) {
 
 // A field's new value into the sheet, the store or the page's drafts. Paths:
 //   sit.<key>              the situation (pvp, boss, species as checkboxes; position)
+//   win.<stat>             a value of the character window, typed from the game
+//   sheet.name|class|level the character's name (and for one of the player's own, class and level)
 //   change.<stat>          the active loadout's own change of a stat
-//   override.<stat>        the active loadout's in-game value of a stat
 //   loadout.name           the active loadout's name
-//   pick.<what>            loadout, compare, boss, difficulty, skill
+//   pick.<what>            sheet (the character on the page), loadout, compare, boss, difficulty, skill
 //   boss.<stat>            the reader's value of the boss's stat
 //   skill.<id>.<field>     a change to a skill's value
 //   member.<id>.class      a party member's class
@@ -179,10 +358,11 @@ function schedule(vm) {
 //   ui.<key>, ui.thresholds.<stat>, draft.<field>, check.<field>
 function setField(el) {
   const calc = calcPart.loaded();
-  if (!calc || !shown) return;
+  if (!calc || !shown || !store.characters[shown.key]) return;
   const sheet = store.characters[shown.key],
     ui = uiOf(shown.key);
   if (el.validity?.badInput) return;
+  if (el.dataset.calcField === 'pick.sheet') return pickSheet(el.value);
   const path = el.dataset.calcField.split('.');
   const value = readValue(el);
   const loadout = calc.loadoutOf(sheet);
@@ -191,15 +371,20 @@ function setField(el) {
     case 'sit':
       sheet.situation[a] = value;
       break;
+    case 'win':
+      setWindow(sheet, a, value);
+      break;
+    case 'sheet':
+      if (a === 'name') sheet.name = String(value || '').slice(0, 40);
+      else if (a === 'class' && !calc.sourceOf(shown.key) && calc.classNames.includes(value)) sheet.class = value;
+      else if (a === 'level' && !calc.sourceOf(shown.key) && value !== '')
+        sheet.level = Math.max(1, Math.min(99, Math.round(Number(value)) || 1));
+      break;
     case 'change': {
       loadout.changes = loadout.changes.filter(x => !(x.stat === a && x.note === 'manual'));
       if (value) loadout.changes.push({ stat: a, value, note: 'manual' });
       break;
     }
-    case 'override':
-      if (value === '' || value === null) delete loadout.overrides[a];
-      else loadout.overrides[a] = value;
-      break;
     case 'loadout':
       loadout.name = String(value || '').slice(0, 80) || loadout.name;
       break;
@@ -221,7 +406,7 @@ function setField(el) {
       const m = sheet.party.members.find(x => x.id === a);
       if (m && b === 'class') {
         m.class = value;
-        m.buffs = calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), value).map(x => x.id);
+        m.buffs = calc.partyBuffsOf(calc.catalogOf(store, profileNow()), value).map(x => x.id);
       }
       break;
     }
@@ -280,13 +465,43 @@ function readValue(el) {
   }
   return el.value;
 }
+// A value of the character window: typed, it replaces PLAYNC's; emptied, PLAYNC's comes back (for
+// a character of the armory whose profile is here).
+function setWindow(sheet, stat, value) {
+  const calc = calcPart.loaded();
+  if (!calc.isWindowKey(stat)) return;
+  const w = sheet.window;
+  w.typed = w.typed.filter(k => k !== stat);
+  if (value === '' || value === null) {
+    const profile = profiles.get(shown.key);
+    const plaync = profile ? calc.windowFromProfile(profile)[stat] : undefined;
+    if (plaync === undefined) delete w.values[stat];
+    else w.values[stat] = plaync;
+    return;
+  }
+  w.values[stat] = value;
+  w.typed.push(stat);
+}
+// Another character on the page: one of the armory at its own path.
+function pickSheet(key) {
+  const calc = calcPart.loaded();
+  if (!store.characters[key]) return;
+  page.adding = '';
+  page.confirmDelete = false;
+  page.status = '';
+  const source = calc.sourceOf(key);
+  if (source) return go(calc.calcPathOf(source));
+  choose(key);
+  if (state.shown !== '/calculator') return go('/calculator');
+  calcRender();
+}
 function pick(sheet, what, value) {
   const calc = calcPart.loaded();
   if (what === 'loadout') sheet.active = value;
   else if (what === 'compare') sheet.compare = value;
   else if (what === 'skill') sheet.skill = value;
   else if (what === 'boss') {
-    const boss = value ? calc.bossOf(calc.catalogOf(store, shown.answer.profile), value) : null;
+    const boss = value ? calc.bossOf(calc.catalogOf(store, profileNow()), value) : null;
     sheet.boss = boss ? { id: boss.id, difficulty: boss.difficulties.at(-1)?.id || '', overrides: {} } : null;
   } else if (what === 'difficulty' && sheet.boss) sheet.boss.difficulty = value;
 }
@@ -353,13 +568,50 @@ const actions = {
   'change-clear': (sheet, arg) => {
     const l = calcPart.loaded().loadoutOf(sheet);
     l.changes = l.changes.filter(x => x.stat !== arg);
-    delete l.overrides[arg];
+  },
+  'window-update': () => {
+    const source = calcPart.loaded().sourceOf(shown.key);
+    if (!source) return;
+    page.status = 'loading';
+    loadProfile(shown.key, state.shown, state.navigation).catch(failure);
+  },
+  'window-clear': sheet => {
+    const calc = calcPart.loaded(),
+      profile = profiles.get(shown.key);
+    if (!calc.sourceOf(shown.key)) sheet.window = { values: {}, typed: [] };
+    else if (profile) sheet.window = calc.windowUpdate({ values: {}, typed: [] }, calc.windowFromProfile(profile));
+    else return toast(t('Wait until the character has loaded from the armory.'));
+  },
+  'add-own': () => {
+    page.adding = page.adding === 'own' ? '' : 'own';
+    page.confirmDelete = false;
+  },
+  'add-armory': () => {
+    page.adding = page.adding === 'armory' ? '' : 'armory';
+    page.confirmDelete = false;
+    if (page.adding) loadServers(state.navigation);
+  },
+  'sheet-delete-ask': () => {
+    page.confirmDelete = true;
+  },
+  'sheet-keep': () => {
+    page.confirmDelete = false;
+  },
+  'sheet-delete': () => {
+    delete store.characters[shown.key];
+    transient.delete(shown.key);
+    profiles.delete(shown.key);
+    page.confirmDelete = false;
+    keep(sheetKey, '');
+    shown = null;
+    save();
+    return go('/calculator', true);
   },
   'swap-start': (sheet, slot) => {
     const calc = calcPart.loaded(),
       l = calc.loadoutOf(sheet);
     if (l.items.some(x => x.slot === slot)) return;
-    const worn = (shown.answer.profile.gear || []).find(g => g.slot === slot);
+    const worn = (profileNow().gear || []).find(g => g.slot === slot);
     l.items.push({ slot, name: worn?.name || '', lines: calc.itemLines(worn) });
   },
   'swap-remove': (sheet, slot) => {
@@ -396,7 +648,7 @@ const actions = {
     sheet.party.members.push({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, profileNow()), cls).map(b => b.id),
     });
   },
   'member-remove': (sheet, id) => {
@@ -417,7 +669,7 @@ const actions = {
     sheet.party.members = saved.classes.map(cls => ({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, profileNow()), cls).map(b => b.id),
     }));
   },
   'party-forget': (sheet, i) => {
@@ -431,18 +683,13 @@ const actions = {
     sheet.party.members = found.classes.map(cls => ({
       id: newId('m'),
       class: cls,
-      buffs: calc.partyBuffsOf(calc.catalogOf(store, shown.answer.profile), cls).map(b => b.id),
+      buffs: calc.partyBuffsOf(calc.catalogOf(store, profileNow()), cls).map(b => b.id),
     }));
   },
   'rot-add': (sheet, id) => {
     if (sheet.rotation.skills.length >= 40) return;
     const calc = calcPart.loaded();
-    const skills = calc.modelSheet(
-      sheet,
-      shown.answer.profile,
-      store,
-      calc.catalogOf(store, shown.answer.profile),
-    ).skills;
+    const skills = calc.modelSheet(sheet, profileNow(), store, calc.catalogOf(store, profileNow())).skills;
     const s = skills.find(x => x.id === (id || uiOf(shown.key).draft.rotationSkill)) || skills[0];
     if (!s) return toast(t('This character lists no active skills to add.'));
     sheet.rotation.skills.push({
@@ -469,7 +716,7 @@ const actions = {
   'rot-equipped': sheet => {
     const calc = calcPart.loaded();
     const skills = calc
-      .modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store, shown.answer.profile))
+      .modelSheet(sheet, profileNow(), store, calc.catalogOf(store, profileNow()))
       .skills.filter(s => s.equipped);
     sheet.rotation.skills = skills
       .slice(0, 12)
@@ -509,7 +756,7 @@ const actions = {
   'export-char': () =>
     download(
       calcPart.loaded().exportStore(store, shown.key),
-      `odyle-calculator-${shown.answer.profile.name || 'character'}.json`,
+      `odyle-calculator-${store.characters[shown.key]?.name || 'character'}.json`,
       'application/json',
     ),
   'import-pick': () => root()?.querySelector('[data-calc-file]')?.click(),
@@ -537,8 +784,13 @@ const actions = {
   'check-remove': (sheet, i) => {
     sheet.checks.splice(Number(i), 1);
   },
-  'sheet-reset': () => {
-    store.characters[shown.key] = calcPart.loaded().newSheet(shown.answer.profile);
+  'sheet-reset': sheet => {
+    const calc = calcPart.loaded(),
+      profile = profiles.get(shown.key);
+    const fresh = profile
+      ? calc.newSheet({ ...profile, server: profile.server || sheet.server })
+      : { ...calc.ownSheet({ name: sheet.name, cls: sheet.class, level: sheet.level }), server: sheet.server };
+    store.characters[shown.key] = { ...fresh, window: sheet.window };
     transient.delete(shown.key);
   },
 };
@@ -581,7 +833,7 @@ function addCustom(kind) {
       calc.cleanSkill({
         id,
         name,
-        class: shown.answer.profile.class || '',
+        class: profileNow().class || '',
         coefficient: Number(d.skillsCoefficient) || 1,
         hits: Number(d.skillsHits) || 1,
         animationSeconds: Number(d.skillsAnimation) || 1,
@@ -655,11 +907,15 @@ onData({
   },
   calcDo: async el => {
     const run = actions[el.dataset.calcDo];
-    if (!run || !shown) return;
-    const sheet = store.characters[shown.key];
-    const before = JSON.stringify(sheet) + JSON.stringify(store.config) + JSON.stringify(store.custom);
-    await run(sheet, el.dataset.calcArg || '');
-    if (JSON.stringify(sheet) + JSON.stringify(store.config) + JSON.stringify(store.custom) !== before) save();
+    if (!run || !shown || !store.characters[shown.key]) return;
+    // What the store holds before and after (an action may put a new sheet in the old one's place).
+    const kept = () =>
+      JSON.stringify(shown && store.characters[shown.key]) +
+      JSON.stringify(store.config) +
+      JSON.stringify(store.custom);
+    const before = kept();
+    await run(store.characters[shown.key], el.dataset.calcArg || '');
+    if (kept() !== before) save();
     renderSoon();
   },
 });
@@ -671,8 +927,7 @@ onChange({
     if (file.size > 2_000_000) return toast(t('That file is too large for a calculator export.'));
     try {
       store = calcPart.loaded().importStore(store, await file.text());
-      if (shown && !store.characters[shown.key])
-        store.characters[shown.key] = calcPart.loaded().newSheet(shown.answer.profile);
+      if (shown && !store.characters[shown.key]) shown = null;
       save();
       toast(t('Imported.'));
     } catch (error) {
@@ -685,7 +940,57 @@ onChange({
       );
     }
     el.value = '';
-    render();
+    calcRender();
+  },
+  // The armory search's region: its servers in the list beside it.
+  calcRegion: el => {
+    const form = el.closest('form');
+    page.draft = { ...page.draft, region: el.value, server: '', q: form?.elements.name?.value || '' };
+    calcRender();
+    root()?.querySelector('[data-calc-region]')?.focus();
+  },
+});
+// The forms that add a character: one of the player's own, and the armory's search.
+onSubmit({
+  'calc-new': (form, data) => {
+    const calc = calcPart.loaded();
+    if (!calc || !store) return;
+    if (Object.keys(store.characters).length >= 100)
+      return toast(t('The calculator keeps up to {n} characters. Delete one first.', { n: 100 }));
+    const name = String(data.name || '').trim();
+    if (!name) return toast(t('Give it a name first.'));
+    const cls = calc.classNames.includes(data.class) ? data.class : calc.classNames[0];
+    const key = calc.ownKey();
+    store.characters[key] = calc.ownSheet({ name, cls, level: Number(data.level) || 1 });
+    page.adding = '';
+    page.draft = {};
+    section = 'window';
+    keep(sectionKey, section);
+    save();
+    choose(key);
+    if (state.shown !== '/calculator') return go('/calculator');
+    calcRender();
+    root()?.querySelector('[data-calc-field^="win."]')?.focus();
+  },
+  'calc-find': async (form, data) => {
+    const q = String(data.name || '').trim();
+    if (q.length < 2) return;
+    page.draft = { ...page.draft, q, region: data.region, server: data.server || '' };
+    page.searching = true;
+    calcRender();
+    const ticket = state.navigation;
+    try {
+      const answer = await pb.send('/api/odyle/armory/search', {
+        query: data.server ? { q, server: data.server, region: data.region } : { q, region: data.region },
+      });
+      if (ticket !== state.navigation) return;
+      state.online = true;
+      page.results = answer.results || [];
+    } finally {
+      page.searching = false;
+      if (ticket === state.navigation) calcRender();
+    }
+    root()?.querySelector('.calc-found a')?.focus();
   },
 });
 // Typing in a number field updates the results as it goes (the change event comes on leaving it).

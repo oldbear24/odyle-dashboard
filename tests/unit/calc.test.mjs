@@ -13,7 +13,9 @@ import {
 } from '../../src/calc/engine.js';
 import { rng } from '../../src/calc/random.js';
 import { resolve, uptime, changes, debuffed, windows } from '../../src/calc/buffs.js';
-import { buffAt, flatAt } from '../../src/calc/catalog.js';
+import { buffAt, flatAt, catalogOf, characterSkills } from '../../src/calc/catalog.js';
+import { windowFromProfile, windowLayer, windowUpdate } from '../../src/calc/window.js';
+import { modelSheet, profileOf } from '../../src/calc/sheet.js';
 import { runRotation, skillTimes } from '../../src/calc/rotation.js';
 import { evaluate, score } from '../../src/calc/model.js';
 import {
@@ -32,6 +34,9 @@ import {
   emptyStore,
   loadStore,
   saveStore,
+  ownSheet,
+  sourceOf,
+  isSheetKey,
 } from '../../src/calc/store.js';
 // The damage calculator's engine (src/calc): the acceptance scenarios of its spec (A–J) on a small
 // profile shaped like those the armory keeps, and each module's rules on their own.
@@ -586,4 +591,88 @@ test('a class buff reaches whom it says, at the character skill level', () => {
   assert.equal(flatAt({ flat: 100, flatLevel: 1, flatMax: 500, maxLevel: 41 }, 21), 300);
   assert.equal(flatAt({ flat: 100, flatByLevel: [100, 150, 210] }, 2), 150);
   assert.equal(flatAt({ flat: 100 }, 30), 100);
+});
+
+test('the character window: PLAYNC values as the window shows them, and the engine values out of the totals', () => {
+  const w = windowFromProfile(profile);
+  // (average roll 550 + armour Attack 200) × (1 + 5 %), as the game's window adds it up.
+  assert.equal(w.attack, 788);
+  assert.equal(w.weaponMin, 500);
+  assert.equal(w.weaponMax, 600);
+  assert.equal(w.attackIncrease, 0.05);
+  assert.equal(w.critical, 150);
+  assert.equal(w.accuracy, 620, 'Accuracy with its bonus');
+  assert.equal(w.damageBoost, 0.06);
+  assert.equal(w.pveAccuracy, 100);
+  const layer = windowLayer({ values: w, typed: ['attack'] });
+  assert.ok(Math.abs(layer.values.attack - 200) < 0.5, 'the window Attack without the roll and the increase');
+  assert.equal(layer.values.weaponMin, 500);
+  assert.equal(layer.values.attackIncrease, 0.05);
+  assert.equal(layer.values.critical, 150);
+  assert.equal(layer.entries.find(e => e.stat === 'attack').note, 'window');
+  assert.equal(layer.entries.find(e => e.stat === 'critical').note, 'plaync');
+  assert.equal(layer.split.weapon, 550);
+  assert.equal(layer.split.low, false);
+  const low = windowLayer({ values: { attack: 100, weaponMin: 500, weaponMax: 600 }, typed: [] });
+  assert.equal(low.split.low, true);
+  assert.equal(low.values.attack, undefined, 'no negative Attack');
+  // Typed values stay over PLAYNC's; the others follow PLAYNC.
+  const kept = windowUpdate({ values: { attack: 900, critical: 10, gone: 1 }, typed: ['attack', 'gone'] }, w);
+  assert.equal(kept.values.attack, 900);
+  assert.equal(kept.values.critical, 150);
+  assert.deepEqual(kept.typed, ['attack', 'gone']);
+  assert.deepEqual(windowUpdate({ values: {}, typed: ['attack'] }, w).typed, []);
+});
+
+test('the store keeps characters of the armory and of the player, each with its window', () => {
+  assert.ok(isSheetKey('eu/2304/AAAAAAAAAAAA'));
+  assert.ok(isSheetKey('own/mabc12'));
+  assert.ok(!isSheetKey('own/x'));
+  assert.ok(!isSheetKey('own/ABC123'));
+  assert.deepEqual(sourceOf('eu/2304/AAAAAAAAAAAA'), { region: 'eu', serverId: '2304', characterId: 'AAAAAAAAAAAA' });
+  assert.equal(sourceOf('own/mabc12'), null);
+  const clean = cleanStore({
+    characters: {
+      'own/mabc12': {
+        name: 'Mine',
+        class: 'Ranger',
+        level: '44.6',
+        window: { values: { attack: '1200', nope: 5, critical: 'x' }, typed: ['attack', 'critical', 'nope'] },
+      },
+      'own/x': {},
+    },
+  });
+  assert.deepEqual(Object.keys(clean.characters), ['own/mabc12']);
+  const sheet = clean.characters['own/mabc12'];
+  assert.equal(sheet.level, 45);
+  assert.deepEqual(sheet.window, { values: { attack: 1200 }, typed: ['attack'] });
+  const own = ownSheet({ name: 'Kai', cls: 'Gladiator', level: 45 });
+  assert.deepEqual(own.window, { values: {}, typed: [] });
+  assert.equal(own.class, 'Gladiator');
+  const loaded = newSheet({ ...profile, level: 45, server: 'Lumiel' });
+  assert.equal(loaded.window.values.attack, 788);
+  assert.deepEqual(loaded.window.typed, []);
+  assert.equal(loaded.server, 'Lumiel');
+});
+
+test('a character of the player works from its window, with every skill of its class', () => {
+  const store = emptyStore();
+  const sheet = ownSheet({ name: 'Kai', cls: 'Gladiator', level: 45 });
+  sheet.window = { values: { attack: 2100, weaponMin: 900, weaponMax: 1100, attackIncrease: 0.05 }, typed: ['attack'] };
+  const own = profileOf(sheet, null, true);
+  const catalog = catalogOf(store, own);
+  const skills = characterSkills(own, catalog);
+  const known = Object.values(catalog.skills).filter(s => s.class === 'Gladiator' && !s.custom);
+  assert.ok(known.length > 0);
+  assert.equal(skills.length, known.length);
+  const one = known.find(s => s.flatMax) || known[0];
+  const atOne = characterSkills(own, catalog, { [one.id]: { level: 1 } }).find(s => s.id === one.id);
+  assert.equal(atOne.level, 1);
+  assert.equal(atOne.flat, flatAt(one, 1));
+  const built = modelSheet(sheet, own, store, catalog);
+  assert.ok(Math.abs(built.game.values.attack - 1000) < 1e-6, '2100 / 1.05 - 1000');
+  assert.equal(built.game.values.weaponMax, 1100);
+  // A loadout's in-game value of 2.5.0 is left out: the window holds it now.
+  sheet.loadouts[0].overrides = { attack: 5 };
+  assert.ok(Math.abs(modelSheet(sheet, own, store, catalog).game.values.attack - 1000) < 1e-6);
 });

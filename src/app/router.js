@@ -17,6 +17,7 @@ import { libraryPart, roomPart, tasksPart, accountPart } from './parts.js';
 import { shell, renderReaderStatus } from './shell.js';
 import { announced } from './notes.js';
 import { armoryPage, armoryRender, stopArmory } from './armory.js';
+import { calcPage, calcRender, stopCalc } from './calc.js';
 import { buildsShow, buildsRender, leaveBuilds } from './builds.js';
 import {
   changelogPage,
@@ -87,6 +88,10 @@ async function showPage(path, ticket) {
   retitle(pageTitle(path, document.title));
   // Leaving a build saves what waits (app/builds.js).
   if (!path.startsWith('/builds')) leaveBuilds();
+  if (!path.startsWith('/calculator')) stopCalc();
+  // The armory's Damage tab of 2.5.0 is the calculator's page now.
+  const damage = path.match(/^\/armory(\/[a-z]{2,4}\/[12]\d{3}\/[^/]+)\/damage$/);
+  if (damage) return go('/calculator' + damage[1], true);
   if (path === '/demo') {
     await leaveRoomTopic();
     return (await roomPart()).demoSession(ticket);
@@ -124,6 +129,12 @@ async function showPage(path, ticket) {
     await leaveRoomTopic();
     clearRoom();
     return fortunePage(ticket);
+  }
+  if (path.startsWith('/calculator')) {
+    stopArmory();
+    await leaveRoomTopic();
+    clearRoom();
+    return calcPage(path, ticket);
   }
   stopArmory();
   const code = joinCode(path);
@@ -218,7 +229,8 @@ export async function refreshPage() {
     shown.startsWith('/builds') ||
     shown === '/changelog' ||
     shown === '/privacy' ||
-    shown === '/fortune'
+    shown === '/fortune' ||
+    shown.startsWith('/calculator')
   )
     await pb.health.check(); // nothing of the account to fetch (null: a page that failed to load, pageFailed)
   else await refreshLists();
@@ -276,6 +288,7 @@ export function rerender() {
   if (view) return view();
   if (shown === '/week' && pb.authStore.isValid) return weekRender();
   if (shown === '/fortune') return fortuneRender();
+  if (shown?.startsWith('/calculator')) return calcRender();
   if (state.room) return roomPart.loaded()?.dashboard();
   if (shown === '/tasks') return tasksPart.loaded()?.tasksView();
   if (shown === '/account' && state.account) return accountPart.loaded()?.accountRender();
@@ -322,6 +335,10 @@ onAction({
   fortune: async () => {
     closeModal();
     await go('/fortune');
+  },
+  calculator: async () => {
+    closeModal();
+    await go('/calculator');
   },
   account: () => (!pb.authStore.isValid || state.demo ? go('/') : go('/account')),
   demo: () => go('/demo'),

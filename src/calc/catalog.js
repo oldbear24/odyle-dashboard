@@ -130,6 +130,16 @@ export const unknownSkill = () => ({
 export function characterSkills(profile, catalog, edits = {}) {
   const cls = profile?.class || '';
   const out = [];
+  // A character of the player's own: every skill of its class the database knows, at the level
+  // the player set (the database's own level until then).
+  if (profile?.own)
+    for (const known of Object.values(catalog.skills)) {
+      if (known.custom || known.class !== cls) continue;
+      const level = Number(edits[known.id]?.level) || known.flatLevel || 1;
+      out.push(
+        withEdits({ ...unknownSkill(), ...known, flat: flatAt(known, level), level, equipped: false }, edits[known.id]),
+      );
+    }
   // Active skills, and stigmas (PLAYNC's category Dp) that the database knows as damage skills.
   const learned = (profile?.skills || [])
     .filter(
@@ -140,12 +150,10 @@ export function characterSkills(profile, catalog, edits = {}) {
     const id = skillId(cls, s.name);
     const known = catalog.skills[id];
     const base = { ...unknownSkill(), ...(known || {}) };
-    if (known) base.flat = flatAt(known, Number(s.level) || 1);
+    const level = Number(edits[id]?.level) || Number(s.level) || 1;
+    if (known) base.flat = flatAt(known, level);
     out.push(
-      withEdits(
-        { ...base, id, name: s.name, class: cls, level: s.level, icon: s.icon, equipped: s.equipped },
-        edits[id],
-      ),
+      withEdits({ ...base, id, name: s.name, class: cls, level, icon: s.icon, equipped: s.equipped }, edits[id]),
     );
   }
   for (const s of Object.values(catalog.skills))

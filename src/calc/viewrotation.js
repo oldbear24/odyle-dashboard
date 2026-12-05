@@ -22,8 +22,8 @@ import {
 } from './viewkit.js';
 
 function skillsPanel(vm) {
-  const { sheet, built, catalog, answer } = vm;
-  const own = ownBuffsOf(catalog, answer.profile.class);
+  const { sheet, built, catalog, profile } = vm;
+  const own = ownBuffsOf(catalog, profile.class);
   const buffOptions = [['', t('None')], ...own.map(b => [b.id, b.skill || b.id])];
   const values = built.model.rotation.skills;
   const rows = sheet.rotation.skills
@@ -41,7 +41,7 @@ function skillsPanel(vm) {
   const head = `<thead><tr><th scope="col">${t('Use')}</th><th scope="col">${t('Skill')}</th><th scope="col">${t('Coefficient %')}</th><th scope="col">${t('Hits')}</th><th scope="col">${t('Cast s')}</th><th scope="col">${t('Animation s')}</th><th scope="col">${t('Cooldown s')}</th><th scope="col">${t('Cost')}</th><th scope="col">${t('Applies')}</th><th scope="col">${t('Priority')}</th></tr></thead>`;
   return panel(
     t('Skills by priority'),
-    `<div class="calc-row">${add}${actionButton('rot-equipped', t('Skills on the bar'))}${actionButton('rot-own', t('Own skill'))}</div>${rows ? `<div class="calc-scroll"><table class="calc-table calc-rotation">${head}<tbody>${rows}</tbody></table></div>` : `<p class="calc-note">${t('No skills yet. “Skills on the bar” adds those PLAYNC lists as equipped.')}</p>`}`,
+    `<div class="calc-row">${add}${profile.own ? '' : actionButton('rot-equipped', t('Skills on the bar'))}${actionButton('rot-own', t('Own skill'))}</div>${rows ? `<div class="calc-scroll"><table class="calc-table calc-rotation">${head}<tbody>${rows}</tbody></table></div>` : `<p class="calc-note">${profile.own ? t('No skills yet. Add the skills you use, in the order you use them.') : t('No skills yet. “Skills on the bar” adds those PLAYNC lists as equipped.')}</p>`}`,
     {
       note: t(
         'Each moment the first skill that is ready and affordable is used. Changes to a skill’s values here change it everywhere in this calculator. Skills the database does not know start as one hit of 100 % with a 1-second animation and no cooldown.',

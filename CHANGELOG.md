@@ -2,6 +2,16 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.6.0 · 2026-12-05
+
+### New
+- **The damage calculator has its own page.** Open **Calculator** in the menu, at /calculator, signed in or not. It keeps your characters in this browser: add one of your own with a name, class and level, or load one from the armory by name and server.
+- **Your character window is the base.** Type the values the game's own character window shows (Attack, Critical Hit, Accuracy, the damage boosts, the weapon's range and more) on the new **Character window** tab, and every section works from them. A character loaded from the armory starts with PLAYNC's values, each marked **PLAYNC** until you type the game's own; the values you type stay when the character is loaded again.
+- **Skill levels.** Set the level of a skill on the Damage tab; its flat damage follows the level.
+
+### Changed
+- The armory's **Damage** tab moved to the calculator's page: a profile now has an **Open in the calculator** button, and old links to the Damage tab open the calculator with that character. What you entered in 2.5.0 stays, except the in-game values typed on a loadout: type them on the Character window tab now.
+
 ## 2.5.0 · 2026-12-05
 
 ### New

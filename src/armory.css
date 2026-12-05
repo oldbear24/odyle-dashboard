@@ -251,6 +251,8 @@
   justify-content: flex-end;
   gap: 8px;
   align-self: start;
+  /* Wraps onto a second row before it squeezes the name (the column is as wide as its content). */
+  max-width: 520px;
 }
 .armory-hero-actions .armory-bookmark[aria-pressed='true'] {
   color: var(--gold);
@@ -1269,6 +1271,7 @@ i.armory-stone-art {
   .armory-hero-actions {
     grid-column: 1/-1;
     justify-content: flex-start;
+    max-width: none;
   }
   .armory-board-view {
     /* minmax(0, …): the board scrolls inside its column rather than widen the page. */

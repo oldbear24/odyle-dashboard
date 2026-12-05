@@ -106,8 +106,8 @@ function appliedPanel(vm) {
 }
 
 function ownPanel(vm) {
-  const { sheet, catalog, answer } = vm;
-  const own = ownBuffsOf(catalog, answer.profile.class);
+  const { sheet, catalog, profile } = vm;
+  const own = ownBuffsOf(catalog, profile.class);
   const consumables = catalog.consumables;
   const body = `${own.length ? `<ul class="calc-buffs">${own.map(b => buffLine(b, sheet.own.includes(b.id), `own.${b.id}`)).join('')}</ul>` : `<p class="calc-note">${t('The database has no own buff of this class yet.')}</p>`}<h3>${t('Consumables')}</h3>${consumables.length ? `<ul class="calc-buffs">${consumables.map(c => `<li class="calc-buff">${checkField(`cons.${c.id}`, sheet.consumables.includes(c.id), c.name)}<span>${esc((c.effects || []).map(effectText).join(', '))}</span>${badge('USER')}</li>`).join('')}</ul>` : `<p class="calc-note">${t('No consumables yet. Add the ones you use on the Data tab.')}</p>`}`;
   return panel(t('Your own buffs and consumables'), body, {
