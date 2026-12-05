@@ -90,7 +90,7 @@ Use it with `ODYLE_TRUSTED_PROXY_HEADERS=X-Real-IP`. Behind a CDN, the proxy see
 
 ## Releases
 
-Every push to `main` runs the checks, then publishes:
+Every push to `main` publishes the following once the checks have passed on its exact tree, either in its pull request or, when `main` moved on after those checks, in the release itself:
 
 - the image `ghcr.io/oldbear24/odyle-dashboard` for `linux/amd64` and `linux/arm64`, tagged `latest`, its semantic version (for example `0.6.0`; releases before 0.6.0 were `<version>.<run number>`, up to `0.5.0.24`) and `sha-<commit>`. It is built without `VITE_POCKETBASE_URL`, so the UI talks to the instance that serves it;
 - the GitHub release `v<version>` with `odyle-dashboard-<version>-<os>-<arch>.zip` for `linux-amd64`, `linux-arm64` and `windows-amd64` and their checksums. Each ZIP holds the server `odyle` (`odyle.exe` on Windows) with the dashboard and the migrations built in; run `odyle serve --http=127.0.0.1:8090`. Data is kept in `pb_data` next to it unless `--dir` says otherwise. The built-in dashboard answers with an ETag per file: the page, `sw.js`, the manifest and the icons are revalidated on each load, and the content-hashed files under `assets/` are cached for a year, so a new release reaches browsers at once. `--publicDir=<folder>` serves a dashboard folder instead, for example one built with `VITE_POCKETBASE_URL`. Releases before the built-in dashboard shipped it in `pb_public`; an upgraded installation can delete that folder.
