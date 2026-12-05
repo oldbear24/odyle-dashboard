@@ -5,7 +5,12 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 2.6.3 · 2026-12-05
 
 ### Fixed
-- **Hands that look like hands.** 22 tarot cards had painting slips: a hand with four or six fingers, melted or fused fingers, a missing hand on the Eight of Swords, grips that held nothing, a sword turning into a staff and stray letters. Each slip is painted over in place, and the rest of every card stays exactly as it was. Repaired: The Fool, The Magician, The Hermit, Wheel of Fortune, The Hanged Man, Death, The Tower; Ace, Four, Five and Page of Cups; Five, Eight, Queen and King of Swords; Three and Seven of Wands; Two, Three, Five, Seven and Eight of Pentacles.
+- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords gripped by the blade and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was.
+  - **Wheel of Fortune:** the open hand has five fingers.
+  - **Death:** the gloved hand holds the skull, and the book reads *Theories of the Beyond*.
+  - **The Moon:** Emlyn's hands no longer melt into the doll.
+  - **Page of Cups:** no stray letters on the chalice.
+  - **Two of Swords:** both swords are held by their grips, with the blades crossing above the hilts.
 
 ## 2.6.2 · 2026-12-05
 
