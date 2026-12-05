@@ -132,3 +132,14 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   // Signed out: what it is and how to start.
   assert.match(fortuneView({ state: null, signedIn: false }), /data-action="discord"/);
 });
+
+// The odds table has headings of its own: in Czech, "Share" and "Left" elsewhere are a button
+// (Sdílet) and a side (Vlevo).
+test('the odds table names its columns in Czech as a share of wins and the colours left', async () => {
+  await useLanguage('cs');
+  const html = fortuneView({ state: state() });
+  assert.match(html, /<th>Podíl výher<\/th><th>Šance teď<\/th><th>Zbývá barev<\/th>/);
+  assert.doesNotMatch(html, /Sdílet|Vlevo/);
+  await useLanguage('en');
+  assert.match(fortuneView({ state: state() }), /<th>Share of wins<\/th><th>Chance now<\/th><th>Colours left<\/th>/);
+});

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { useLanguage } from '../../src/i18n.js';
 import { roman, frontIndex, deckStatus, deckCard, deckStrip } from '../../src/deck.js';
 import {
@@ -81,6 +82,43 @@ test('deck colour swatches and names for the card reading', async () => {
   await useLanguage('cs');
   assert.equal(deckItemName('main-runic'), 'Runová zeleň');
   await useLanguage('en');
+});
+
+// The backend keeps ids, kinds and rarities only (backend/odyle/deckcolors.go): every colour it can
+// give needs a look here, of the same kind, with its name in both languages.
+test('every deck colour of the backend has a look of its kind and a name in both languages', async () => {
+  const source = readFileSync(new URL('../../backend/odyle/deckcolors.go', import.meta.url), 'utf8');
+  const items = [...source.matchAll(/\{Id: "([a-z-]+)", Kind: "([a-z]+)", Rarity: "([a-z]+)"/g)].map(m => ({
+    id: m[1],
+    kind: m[2],
+    rarity: m[3],
+  }));
+  assert.ok(items.length >= 68, `${items.length} colours read from deckcolors.go`);
+  assert.equal(new Set(items.map(i => i.id)).size, items.length, 'no id twice');
+  await useLanguage('en');
+  const english = new Map(items.map(i => [i.id, deckItemName(i.id)]));
+  await useLanguage('cs');
+  for (const { id, kind } of items) {
+    const look = catalogVisual(id);
+    assert.ok(look, `${id} has no look in src/deckcolors.js`);
+    assert.equal(look.kind, kind, `${id} is a ${kind}`);
+    assert.ok(look.swatch, `${id} has a swatch`);
+    assert.ok(english.get(id), `${id} has an English name`);
+    if (id !== 'custom') assert.notEqual(deckItemName(id), english.get(id), `${id} has a Czech name`);
+  }
+  await useLanguage('en');
+  // Patterned faces keep their pattern in every state and stay valid CSS backgrounds: no quotes,
+  // no url(), only the deck's own layers.
+  const stars = deckTheme({ face: 'face-starfield', main: 'main-aurora' });
+  assert.equal(stars['--deck-ink'], '#F2E9D4');
+  for (const key of ['--deck-face', '--deck-face-stale', '--deck-face-off']) {
+    assert.match(stars[key], /^radial-gradient\(circle, rgba\(255, 250, 235, 0\.\d\d\) 0 0\.9px/);
+    assert.match(stars[key], /linear-gradient\(160deg, #1[0-9A-D]{5}, #0[0-9A-F]{5}\)$/);
+  }
+  assert.match(deckTheme({ face: 'face-linen' })['--deck-face-off'], /^repeating-linear-gradient\(0deg/);
+  for (const { id, kind } of items)
+    if (kind !== 'custom')
+      for (const value of Object.values(deckTheme({ [kind]: id }))) assert.doesNotMatch(value, /["'<>;]|url\(/);
 });
 
 test('a deck numbers its cards and puts the picked, else the first live, else the main character in front', () => {

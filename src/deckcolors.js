@@ -11,6 +11,26 @@ import { defaultClock } from './clock.js';
 const ivory = 'linear-gradient(160deg, #F6EEDB, #E7DABD)',
   gold = 'linear-gradient(160deg, #EED9A0, #B8954E 45%, #7A5C16)';
 const shades = (...pairs) => pairs.map(([from, to]) => `linear-gradient(160deg, ${from}, ${to})`);
+// Patterned faces lay a texture over each of the three shades.
+const woven = (...pairs) =>
+  shades(...pairs).map(
+    v =>
+      `repeating-linear-gradient(0deg, rgba(110, 90, 60, 0.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(110, 90, 60, 0.05) 0 1px, transparent 1px 3px), ${v}`,
+  );
+const sheen = (layer, pairs) => shades(...pairs).map(v => `${layer}, ${v}`);
+// Three layers of small stars, a brightness a (0 to 1) for each state.
+const stars = a =>
+  [
+    [0.9, 1.4, '255, 250, 235', 0.95, '11px 17px / 89px 83px'],
+    [0.7, 1.2, '255, 250, 235', 0.7, '47px 61px / 71px 97px'],
+    [0.6, 1, '255, 250, 235', 0.55, '29px 7px / 53px 59px'],
+    [1.1, 1.7, '230, 215, 255', 0.85, '67px 41px / 113px 131px'],
+  ]
+    .map(
+      ([dot, edge, rgb, alpha, place]) =>
+        `radial-gradient(circle, rgba(${rgb}, ${(a * alpha).toFixed(2)}) 0 ${dot}px, transparent ${edge}px) ${place}`,
+    )
+    .join(', ');
 // Each face has its live, stale and offline variants: the older the reading, the duller the card.
 const faces = {
   'face-ivory': { name: () => t('Ivory face'), v: [ivory, ...shades(['#EFE6D0', '#DFD2B6'], ['#E6DDC8', '#D3C7AC'])] },
@@ -40,6 +60,53 @@ const faces = {
     dark: true,
     v: shades(['#1B4334', '#0F271D'], ['#183B2E', '#0E241B'], ['#153328', '#0D2018']),
   },
+  'face-linen': {
+    name: () => t('Linen face'),
+    v: woven(['#F1EBDF', '#DDD3C1'], ['#E8E2D6', '#D4CAB8'], ['#DEDAD0', '#CAC2B2']),
+  },
+  'face-ash': {
+    name: () => t('Ash face'),
+    v: shades(['#ECEBE7', '#D2D0C9'], ['#E3E2DE', '#C9C7C0'], ['#D9D8D4', '#BFBDB6']),
+  },
+  'face-lavender': {
+    name: () => t('Lavender face'),
+    v: shades(['#EEE6F3', '#D5C8E0'], ['#E5DEEA', '#CCC0D7'], ['#DBD5E0', '#C2B8CC']),
+  },
+  'face-sky': {
+    name: () => t('Sky face'),
+    v: shades(['#E6EEF5', '#C9D8E6'], ['#DEE6ED', '#C1D0DE'], ['#D5DCE3', '#B9C6D3']),
+  },
+  'face-velvet': {
+    name: () => t('Velvet face'),
+    dark: true,
+    v: sheen('radial-gradient(ellipse at 30% 18%, rgba(255, 255, 255, 0.08), transparent 60%)', [
+      ['#3E2050', '#1F0F2B'],
+      ['#371D47', '#1C0E27'],
+      ['#2F1A3C', '#190D22'],
+    ]),
+  },
+  'face-burgundy': {
+    name: () => t('Burgundy face'),
+    dark: true,
+    v: shades(['#4E1A22', '#2A0C12'], ['#45171F', '#260B10'], ['#3B1519', '#210A0E']),
+  },
+  'face-obsidian': {
+    name: () => t('Obsidian face'),
+    dark: true,
+    v: sheen('linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.08) 48%, transparent 62%)', [
+      ['#1F1E26', '#09090C'],
+      ['#1C1B22', '#09090B'],
+      ['#19181E', '#08080A'],
+    ]),
+  },
+  'face-starfield': {
+    name: () => t('Starry sky face'),
+    dark: true,
+    v: [0.9, 0.65, 0.45].map(
+      (a, i) =>
+        `${stars(a)}, radial-gradient(ellipse at 78% 22%, rgba(150, 120, 230, ${(0.24 - i * 0.06).toFixed(2)}), transparent 58%), ${shades(['#1D1A4A', '#0A0920'], ['#1A1842', '#0A091D'], ['#17163A', '#09081A'])[i]}`,
+    ),
+  },
   // Achievement items.
   'face-amber': {
     name: () => t('Amber face'),
@@ -68,6 +135,13 @@ const lines = {
   'line-emerald': { name: () => t('Emerald line'), l: '#1F5A41', d: '#7FC8A4' },
   'line-blue': { name: () => t('Blue line'), l: '#2F5F8A', d: '#8FC3EA' },
   'line-wine': { name: () => t('Wine line'), l: '#7A2632', d: '#E7A1A9' },
+  'line-sepia': { name: () => t('Sepia line'), l: '#6B4423', d: '#D9B48A' },
+  'line-slate': { name: () => t('Slate line'), l: '#4A5560', d: '#B7C2CC' },
+  'line-plum': { name: () => t('Plum line'), l: '#6A2E63', d: '#D9A8D3' },
+  'line-teal': { name: () => t('Teal line'), l: '#1D6B6A', d: '#86D2CF' },
+  'line-rosegold': { name: () => t('Rose gold line'), l: '#B0656F', d: '#F0B8AE' },
+  'line-indigo': { name: () => t('Indigo line'), l: '#3B3F91', d: '#AEB2F5' },
+  'line-amethyst': { name: () => t('Amethyst line'), l: '#6B3FA0', d: '#CDA8F5' },
   'line-bronze': { name: () => t('Bronze line'), l: '#8C6A3A', d: '#D2AE78' },
 };
 const accents = {
@@ -77,6 +151,13 @@ const accents = {
   'accent-emerald': { name: () => t('Emerald accent'), l: '#1F5A41', d: '#7FC8A4' },
   'accent-blue': { name: () => t('Blue accent'), l: '#2F5F8A', d: '#8FC3EA' },
   'accent-wine': { name: () => t('Wine accent'), l: '#7A2632', d: '#E7A1A9' },
+  'accent-slate': { name: () => t('Slate accent'), l: '#46525E', d: '#B7C2CC' },
+  'accent-olive': { name: () => t('Olive accent'), l: '#535E18', d: '#C9D38A' },
+  'accent-plum': { name: () => t('Plum accent'), l: '#6A2E63', d: '#DDB0D8' },
+  'accent-teal': { name: () => t('Teal accent'), l: '#1D6463', d: '#86D2CF' },
+  'accent-rose': { name: () => t('Rose accent'), l: '#9A3449', d: '#F2A6B4' },
+  'accent-amber': { name: () => t('Amber accent'), l: '#854B0B', d: '#F2C070' },
+  'accent-ember': { name: () => t('Ember accent'), l: '#A3350B', d: '#FF9E6B' },
   'accent-aquamarine': { name: () => t('Aquamarine accent'), l: '#2B7A86', d: '#8FD3E0' },
   'accent-starlight': { name: () => t('Starlight accent'), l: '#5B3E93', d: '#B98CF0' },
 };
@@ -100,6 +181,44 @@ const mains = {
   'main-wine': { name: () => t('Wine band'), outer: '#5A1E24', line: '#D8BD7E', ink: '#F6EEDB' },
   'main-black': { name: () => t('Black band'), outer: '#23201A', line: '#D8BD7E', ink: '#F6EEDB' },
   'main-double': { name: () => t('Double line'), outer: 'band', line: '#B8954E', ink: '#23201A' },
+  'main-pewter': {
+    name: () => t('Pewter band'),
+    outer: 'linear-gradient(160deg, #7A8088, #4A5058 50%, #33383F)',
+    line: '#C9D2DC',
+    ink: '#F2F4F6',
+  },
+  'main-sapphire': {
+    name: () => t('Sapphire band'),
+    outer: 'linear-gradient(160deg, #3F72A6, #1E4470 50%, #11294A)',
+    line: '#CFE0F2',
+    ink: '#F2F6FA',
+  },
+  'main-rosegold': {
+    name: () => t('Rose gold band'),
+    outer: 'linear-gradient(160deg, #F7DAD0, #D59C94 45%, #B06E6E)',
+    line: '#4F2426',
+    ink: '#23201A',
+  },
+  'main-plum': { name: () => t('Plum band'), outer: '#4B2348', line: '#E8C46A', ink: '#F6EEDB' },
+  'main-teal': { name: () => t('Teal band'), outer: '#164B4B', line: '#D8BD7E', ink: '#F6EEDB' },
+  'main-pearl': {
+    name: () => t('Mother-of-pearl band'),
+    outer: 'linear-gradient(135deg, #FBF7F1, #E8DEF3 28%, #D9EFF1 52%, #F5E2D6 76%, #EEE9F5)',
+    line: '#857C9C',
+    ink: '#23201A',
+  },
+  'main-aurora': {
+    name: () => t('Aurora band'),
+    outer: 'linear-gradient(135deg, #0D2B3B, #1E7F6E 34%, #6A4FB3 68%, #1A1240)',
+    line: '#BFF5E0',
+    ink: '#F2FBF8',
+  },
+  'main-goldleaf': {
+    name: () => t('Gold leaf band'),
+    outer: 'linear-gradient(115deg, #E9CF86, #F9EDBE 18%, #C29D52 36%, #FFF4C8 52%, #B48F3E 72%, #F0D58A)',
+    line: '#3E2E08',
+    ink: '#23201A',
+  },
   'main-runic': { name: () => t('Runic green band'), outer: '#2E6B4F', line: '#E8C46A', ink: '#F6EEDB' },
   'main-laurel': {
     name: () => t('Laurel band'),
