@@ -9,12 +9,44 @@ permissions:
 concurrency:
   group: release
   cancel-in-progress: false
-# What reached main runs the checks of a pull request again (checks.yml, its jobs side by side),
-# while the server's ZIPs and the container image are built next to them. The image is pushed
-# under its commit's tag only (sha-<commit>); the publish job gives it the version and latest
-# tags and creates the GitHub release once every check passed, so nothing reaches operators
-# before that.
+# The checks of a pull request (checks.yml) are not run again for what they already passed on:
+# they record each tree they passed on, and a push to main with one of those trees, merged from
+# that pull request's last checked commit, skips them (job checked). Any other push, for example
+# one merged after main moved on, runs them here, side by side, while the server's ZIPs and the
+# container image are built next to them. The image is pushed under its commit's tag only
+# (sha-<commit>); the publish job gives it the version and latest tags and creates the GitHub
+# release once the checks passed, so nothing reaches operators before that.
 jobs:
+  # Whether the checks already passed on this commit's tree: checks.yml uploads checked-tree-<tree>
+  # once every check passed. Only a run on the head of a pull request this commit came from counts;
+  # a lookup that fails runs the checks again.
+  checked:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      checked: ${{ steps.checked.outputs.checked }}
+    steps:
+      - id: checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checked=false
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.tree.sha) &&
+            heads=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].head.sha') &&
+            markers=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=checked-tree-$tree" --jq '.artifacts[] | select(.expired | not) | "\(.workflow_run.id) \(.workflow_run.head_sha)"') || markers=""
+          while read -r run head; do
+            [ -n "$run" ] && grep -qxF "$head" <<< "$heads" || continue
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.path + " " + .conclusion')" = ".github/workflows/checks.yml success" ] || continue
+            checked=true
+            echo "The checks passed on this tree ($tree) in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+            break
+          done <<< "$markers"
+          [ "$checked" = true ] || echo "No pull request's checks passed on this tree; they run here."
+          echo "checked=$checked" >> "$GITHUB_OUTPUT"
+
   version:
     runs-on: ubuntu-latest
     outputs:
@@ -34,6 +66,8 @@ jobs:
         run: node scripts/version.mjs release
 
   checks:
+    needs: checked
+    if: needs.checked.outputs.checked != 'true'
     uses: ./.github/workflows/checks.yml
     with:
       release: true
@@ -131,8 +165,12 @@ jobs:
           cache-to: type=gha,mode=max
 
   publish:
-    needs: [version, checks, build, image]
-    if: needs.version.outputs.release == 'true'
+    needs: [checked, version, checks, build, image]
+    # The checks passed here, or in the pull request on this very tree (checks skipped).
+    if: >-
+      !cancelled() && needs.version.outputs.release == 'true' &&
+      needs.build.result == 'success' && needs.image.result == 'success' &&
+      (needs.checks.result == 'success' || needs.checked.outputs.checked == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
