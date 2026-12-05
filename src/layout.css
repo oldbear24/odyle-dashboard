@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px 12px 14px;
-  border-right: 1px solid rgba(232, 196, 106, 0.22);
+  border-right: 1px solid color-mix(in srgb, var(--edge) 22%, transparent);
   background-color: var(--felt-deep);
   background-image: var(--felt-dots);
   background-size: 4px 4px;
@@ -31,7 +31,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  color: #d8bd7e;
+  color: var(--brand-ink);
 }
 .brand-symbol svg {
   width: 28px;
@@ -52,7 +52,7 @@
   min-height: 40px;
   padding: 0 10px 0 4px;
   border-radius: 6px;
-  color: #e4dbc4;
+  color: var(--nav-ink);
   font-family: var(--font-head);
   font-size: 13px;
   font-weight: 600;
@@ -60,12 +60,12 @@
   white-space: nowrap;
 }
 .nav-item:hover {
-  background: rgba(242, 233, 212, 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
 }
 .nav-item.active {
-  background: #f2e9d4;
-  color: #23201a;
+  background: var(--tab-bg);
+  color: var(--tab-ink);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
 }
 .nav-item svg {
@@ -79,10 +79,10 @@
   font-family: var(--font-head);
   font-size: 12px;
   font-weight: 700;
-  color: #c2a86e;
+  color: var(--nav-num);
 }
 .nav-item.active .nav-num {
-  color: #765818;
+  color: var(--tab-num);
 }
 .nav-label {
   overflow: hidden;
@@ -94,7 +94,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #8e2a2a;
+  background: var(--bad-fill);
   color: #f6eedb;
   font-family: var(--font-body);
   font-size: 11px;
@@ -110,7 +110,7 @@
   display: grid;
   gap: 6px;
   padding-top: 12px;
-  border-top: 1px solid rgba(232, 196, 106, 0.22);
+  border-top: 1px solid color-mix(in srgb, var(--edge) 22%, transparent);
 }
 .sidebar-foot .reader-button {
   width: 100%;
@@ -157,21 +157,21 @@
 }
 .sidebar .room-switch summary,
 .sidebar .room-switch.is-static {
-  --ink: var(--i-ink);
-  --muted: var(--i-muted);
-  --accent: var(--i-accent);
-  --line: var(--i-line);
+  --ink: var(--tab-ink);
+  --muted: var(--tab-muted);
+  --accent: var(--tab-num);
+  --line: color-mix(in srgb, var(--tab-ink) 18%, transparent);
   border: 0;
-  background: #f2e9d4;
+  background: var(--tab-bg);
   color: var(--ink);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
 }
 .sidebar .room-switch summary:hover {
-  background: #f6eedb;
+  background: var(--tab-hover);
 }
 .room-switch summary:hover {
   border-color: var(--line-strong);
-  background: rgba(242, 233, 212, 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .room-switch summary > svg,
 .account-menu summary > svg {
@@ -191,8 +191,8 @@
   display: grid;
   place-items: center;
   border-radius: 5px;
-  background: linear-gradient(160deg, #e8c46a, #8a6a1f);
-  color: #23201a;
+  background: var(--mark-bg);
+  color: var(--mark-ink);
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 12px;
@@ -229,8 +229,9 @@
   display: grid;
   gap: 2px;
   padding: 8px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(91, 62, 147, 0.35), rgba(23, 13, 32, 0) 70%), var(--velvet);
-  border: 1px solid rgba(232, 196, 106, 0.5);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 70%), var(--velvet);
+  border: 1px solid color-mix(in srgb, var(--edge) 50%, transparent);
   border-radius: 14px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
   color: var(--ink);
@@ -254,16 +255,16 @@
   text-align: left;
 }
 .menu-item:hover {
-  background: rgba(242, 233, 212, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--gold);
 }
 .menu-item > svg {
   width: 16px;
   height: 16px;
-  color: #c2a86e;
+  color: var(--nav-num);
 }
 .menu-item.active {
-  background: rgba(232, 196, 106, 0.14);
+  background: color-mix(in srgb, var(--edge) 14%, transparent);
 }
 .room-option > span:last-child {
   display: grid;
@@ -312,7 +313,7 @@
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #8fa2ba, #3e4c60);
   color: #f6eedb;
-  border: 1px solid rgba(232, 196, 106, 0.45);
+  border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
   font-family: var(--font-head);
   font-size: 13px;
   font-weight: 700;
@@ -418,8 +419,8 @@ footer a:hover {
     gap: 8px;
     height: 56px;
     padding: 0 10px;
-    background: rgba(13, 31, 24, 0.96);
-    border-bottom: 1px solid rgba(232, 196, 106, 0.3);
+    background: color-mix(in srgb, var(--felt) 96%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--edge) 30%, transparent);
     backdrop-filter: blur(8px);
   }
   .brand-mini {
@@ -436,7 +437,7 @@ footer a:hover {
   .topbar .room-switch.is-static {
     min-height: 36px;
     padding: 3px 10px 3px 4px;
-    border: 1px solid rgba(242, 233, 212, 0.3);
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
     border-radius: 999px;
     background: transparent;
   }
@@ -521,8 +522,8 @@ footer a:hover {
     bottom: 0;
     z-index: 50;
     gap: 2px;
-    background: rgba(13, 31, 24, 0.97);
-    border-top: 1px solid rgba(232, 196, 106, 0.3);
+    background: color-mix(in srgb, var(--felt) 97%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--edge) 30%, transparent);
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
   .bottom-nav a {
@@ -535,7 +536,7 @@ footer a:hover {
     min-height: 48px;
     padding: 4px 0;
     border-radius: 10px;
-    color: #e4dbc4;
+    color: var(--nav-ink);
     font-size: 11px;
     font-weight: 600;
   }
@@ -548,11 +549,11 @@ footer a:hover {
     height: 20px;
   }
   .bottom-nav a.active {
-    color: #23201a;
-    background: #f2e9d4;
+    color: var(--tab-ink);
+    background: var(--tab-bg);
   }
   .bottom-nav a.active .nav-num {
-    color: #765818;
+    color: var(--tab-num);
   }
   .bottom-nav .nav-badge {
     position: absolute;
@@ -597,7 +598,7 @@ footer a:hover {
   object-fit: cover;
   background: #050505;
   box-shadow:
-    0 0 0 1px rgba(232, 196, 106, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--edge) 55%, transparent),
     0 10px 22px rgba(0, 0, 0, 0.55);
   transform: rotate(-4deg);
 }
@@ -607,7 +608,7 @@ footer a:hover {
   font-weight: 700;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #d8bd7e;
+  color: var(--brand-ink);
 }
 .heading .eyebrow .tiny-diamond {
   display: none;
@@ -2226,9 +2227,10 @@ dialog .place-main .place-note {
   gap: 10px;
   max-width: min(440px, calc(100vw - 32px));
   padding: 10px 14px;
-  border: 1px solid rgba(232, 196, 106, 0.6);
+  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 0% 0%, rgba(91, 62, 147, 0.45), transparent 70%), var(--velvet);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--glow) 45%, transparent), transparent 70%), var(--velvet);
   color: var(--ink);
   font-size: 13px;
   box-shadow: 0 10px 30px #0009;

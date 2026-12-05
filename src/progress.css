@@ -277,19 +277,19 @@
   padding: 12px 12px 12px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(160deg, #e9e0ca, #d6c9aa);
-  color: #3a352b;
+  background: var(--parchment);
+  color: var(--ink-2);
   text-align: center;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
-  outline: 1px solid rgba(35, 32, 26, 0.28);
+  outline: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
   outline-offset: -5px;
 }
 .ach-card.is-reached {
   background: var(--surface);
   color: var(--i-ink);
   box-shadow:
-    0 0 0 1px #c9a24e,
-    0 0 18px rgba(232, 196, 106, 0.25),
+    0 0 0 1px var(--edge-deep),
+    0 0 18px color-mix(in srgb, var(--edge) 25%, transparent),
     0 12px 24px rgba(0, 0, 0, 0.45);
   outline-color: rgba(138, 106, 31, 0.55);
 }
@@ -297,7 +297,9 @@
   --ink: #f2e9d4;
   --muted: #c9c0a8;
   --gold: #e8c46a;
-  background: radial-gradient(ellipse at 50% 30%, rgba(91, 62, 147, 0.6), rgba(23, 13, 32, 0) 75%), var(--velvet);
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--glow) 60%, transparent), transparent 75%),
+    var(--velvet);
   color: var(--ink);
   box-shadow:
     0 0 0 1px rgba(232, 196, 106, 0.5),
@@ -309,7 +311,7 @@
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: #5e5545;
+  color: var(--muted);
 }
 .ach-card.is-reached .ach-number {
   color: var(--i-gold);
@@ -324,8 +326,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid rgba(35, 32, 26, 0.28);
-  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: color-mix(in srgb, var(--field) 58%, transparent);
   font-size: 21px;
   line-height: 1;
   opacity: 0.75;
@@ -361,14 +363,14 @@
   line-height: 1.4;
 }
 .ach-card:not(.is-reached):not(.is-secret) .ach-body p {
-  color: #5e5646;
+  color: var(--muted);
 }
 .ach-progress {
   align-self: stretch;
   height: 5px;
   margin-top: 8px;
   border-radius: 999px;
-  background: rgba(35, 32, 26, 0.13);
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
   overflow: hidden;
 }
 .ach-progress i {
@@ -381,7 +383,7 @@
   display: block;
   margin-top: 3px;
   font-size: 11px;
-  color: #5e5646;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .ach-when {
@@ -408,17 +410,17 @@
 .ach-spins {
   padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(35, 32, 26, 0.1);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
   font-family: var(--font-head);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #3a352b;
+  color: var(--ink-2);
 }
 .ach-card.is-reached .ach-spins {
-  background: #23201a;
-  color: #e8c46a;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
 }
 .ach-item {
   display: inline-flex;
@@ -431,7 +433,7 @@
   width: 14px;
   height: 20px;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 .ach-worn {
   font-size: 11px;

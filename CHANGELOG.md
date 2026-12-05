@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.1.0 · 2026-12-05
+
+### New
+- **Choose your skin.** Ivory is not for everyone: under **Account & data → Look** pick one of four skins for the whole dashboard. **Ivory** keeps the green felt with ivory panels, **Midnight** lays dark panels with gold on black velvet, **Emerald** dark green panels with gold lines, and **Starlight** night indigo with silver. Character cards, deck colours, the tarot art and the reading table stay as they are in every skin. The choice is kept in this browser and comes on before the page shows, so a dark skin never flashes the felt.
+
+### Fixed
+- **Account & data no longer scrolls sideways on phones.** In Czech, the longer notes on its cards stayed on one line and made the whole page wider than the screen; they now wrap.
+
 ## 2.0.0 · 2026-12-05
 
 ### New

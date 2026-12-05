@@ -65,7 +65,7 @@
 .build-card:hover,
 .build-card:focus-visible {
   border-color: var(--line);
-  background: linear-gradient(160deg, #fbf5e6, #efe3c6);
+  background: var(--surface-lift);
   box-shadow: inset 0 2px 0 var(--accent);
 }
 .build-card-mark,
