@@ -1,0 +1,3356 @@
+[
+  {
+    "index": 0,
+    "file": "00-the-fool",
+    "arcana": "major",
+    "suit": null,
+    "rank": 0,
+    "numeral": "0",
+    "name": {
+      "en": "The Fool",
+      "cs": "Blázen"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "New beginnings, trust",
+      "cs": "Nový začátek, důvěra"
+    },
+    "meaning": {
+      "en": "A leap into the unknown with an open heart and light luggage.",
+      "cs": "Skok do neznáma s otevřeným srdcem a lehkým zavazadlem."
+    },
+    "positions": {
+      "past": {
+        "en": "A bold fresh start set everything in motion.",
+        "cs": "Odvážný nový začátek všechno rozhýbal."
+      },
+      "present": {
+        "en": "You stand at a beginning, light and open to anything.",
+        "cs": "Stojíš na začátku, lehký a otevřený čemukoli."
+      },
+      "challenge": {
+        "en": "Your carefree spirit is your edge, just watch your first step.",
+        "cs": "Tvoje bezstarostnost je tvoje síla, jen si hlídej první krok."
+      },
+      "advice": {
+        "en": "Bet on courage and take the step into the unknown.",
+        "cs": "Vsaď na odvahu a udělej ten krok do neznáma."
+      },
+      "future": {
+        "en": "A new chapter opens and invites you to simply begin.",
+        "cs": "Otevírá se nová kapitola, stačí začít."
+      }
+    }
+  },
+  {
+    "index": 1,
+    "file": "01-the-magician",
+    "arcana": "major",
+    "suit": null,
+    "rank": 1,
+    "numeral": "I",
+    "name": {
+      "en": "The Magician",
+      "cs": "Mág"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Willpower, skill",
+      "cs": "Vůle, um"
+    },
+    "meaning": {
+      "en": "You have every tool you need; focus turns intent into action.",
+      "cs": "Máš všechny nástroje, soustředění promění záměr v čin."
+    },
+    "positions": {
+      "past": {
+        "en": "Your own skill and initiative set this in motion.",
+        "cs": "Tvoje um a iniciativa to uvedly do pohybu."
+      },
+      "present": {
+        "en": "You have the means and the focus to make things happen.",
+        "cs": "Máš prostředky i soustředění, abys věci rozhýbal."
+      },
+      "challenge": {
+        "en": "You hold every tool needed to overcome this obstacle.",
+        "cs": "Máš všechny nástroje, abys tuhle překážku zdolal."
+      },
+      "advice": {
+        "en": "Trust your skills and act; do not wait for a sign.",
+        "cs": "Vsaď na své schopnosti a konej, nečekej na znamení."
+      },
+      "future": {
+        "en": "Your intent is heading toward real results.",
+        "cs": "Tvůj záměr míří ke skutečným výsledkům."
+      }
+    }
+  },
+  {
+    "index": 2,
+    "file": "02-the-high-priestess",
+    "arcana": "major",
+    "suit": null,
+    "rank": 2,
+    "numeral": "II",
+    "name": {
+      "en": "The High Priestess",
+      "cs": "Velekněžka"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Intuition, mystery",
+      "cs": "Intuice, tajemství"
+    },
+    "meaning": {
+      "en": "Quiet inner knowing; not everything is revealed yet.",
+      "cs": "Tichá vnitřní jistota, ne všechno je ještě odhaleno."
+    },
+    "positions": {
+      "past": {
+        "en": "Something hidden shaped events behind the scenes.",
+        "cs": "Něco skrytého ovlivnilo události za scénou."
+      },
+      "present": {
+        "en": "Much is still hidden; listen to your inner voice.",
+        "cs": "Hodně je ještě skryto, naslouchej vnitřnímu hlasu."
+      },
+      "challenge": {
+        "en": "The obstacle is unclear; answers lie in stillness, not force.",
+        "cs": "Překážka je nejasná, odpovědi leží v tichu, ne v tlaku."
+      },
+      "advice": {
+        "en": "Let things ripen and listen to your intuition.",
+        "cs": "Nech věci uzrát a poslouchej svou intuici."
+      },
+      "future": {
+        "en": "What is hidden will come to light in its own time.",
+        "cs": "Skryté vyjde najevo ve svůj čas."
+      }
+    }
+  },
+  {
+    "index": 3,
+    "file": "03-the-empress",
+    "arcana": "major",
+    "suit": null,
+    "rank": 3,
+    "numeral": "III",
+    "name": {
+      "en": "The Empress",
+      "cs": "Císařovna"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Abundance, nurture",
+      "cs": "Hojnost, péče"
+    },
+    "meaning": {
+      "en": "Fertile growth, comfort and care that makes things flourish.",
+      "cs": "Úrodný růst, pohodlí a péče, díky které věci kvetou."
+    },
+    "positions": {
+      "past": {
+        "en": "Care and abundance fed what you have today.",
+        "cs": "Péče a hojnost živily to, co máš dnes."
+      },
+      "present": {
+        "en": "You are in a time of comfort, growth and plenty.",
+        "cs": "Prožíváš čas pohodlí, růstu a hojnosti."
+      },
+      "challenge": {
+        "en": "Warmth and abundance make this obstacle easy to carry.",
+        "cs": "Vřelost a hojnost ti tuhle překážku hodně usnadní."
+      },
+      "advice": {
+        "en": "Nurture what you want to grow and enjoy the fruits.",
+        "cs": "Pečuj o to, co chceš vypěstovat, a užij si plody."
+      },
+      "future": {
+        "en": "Growth and abundance are on the way.",
+        "cs": "Čeká tě růst a hojnost."
+      }
+    }
+  },
+  {
+    "index": 4,
+    "file": "04-the-emperor",
+    "arcana": "major",
+    "suit": null,
+    "rank": 4,
+    "numeral": "IV",
+    "name": {
+      "en": "The Emperor",
+      "cs": "Císař"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Structure, authority",
+      "cs": "Řád, autorita"
+    },
+    "meaning": {
+      "en": "Stability through order, discipline and firm leadership.",
+      "cs": "Stabilita díky řádu, disciplíně a pevnému vedení."
+    },
+    "positions": {
+      "past": {
+        "en": "Firm structure and rules laid the groundwork.",
+        "cs": "Pevný řád a pravidla položily základ."
+      },
+      "present": {
+        "en": "You stand on solid ground with order and control.",
+        "cs": "Stojíš na pevné půdě, s pořádkem a kontrolou."
+      },
+      "challenge": {
+        "en": "Discipline and a clear plan will carry you through.",
+        "cs": "Disciplína a jasný plán tě přes to dostanou."
+      },
+      "advice": {
+        "en": "Rely on order, clear rules and steady leadership.",
+        "cs": "Vsaď na řád, jasná pravidla a pevné vedení."
+      },
+      "future": {
+        "en": "Stability and a firm structure are taking shape.",
+        "cs": "Rýsuje se stabilita a pevný řád."
+      }
+    }
+  },
+  {
+    "index": 5,
+    "file": "05-the-hierophant",
+    "arcana": "major",
+    "suit": null,
+    "rank": 5,
+    "numeral": "V",
+    "name": {
+      "en": "The Hierophant",
+      "cs": "Velekněz"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Tradition, guidance",
+      "cs": "Tradice, vedení"
+    },
+    "meaning": {
+      "en": "Established ways, teachers and shared values; also conformity.",
+      "cs": "Osvědčené cesty, učitelé a sdílené hodnoty, ale i konformita."
+    },
+    "positions": {
+      "past": {
+        "en": "Tradition or a mentor shaped your path.",
+        "cs": "Tvou cestu formovala tradice nebo mentor."
+      },
+      "present": {
+        "en": "You lean on established rules and trusted guidance.",
+        "cs": "Opíráš se o zavedená pravidla a ověřené rady."
+      },
+      "challenge": {
+        "en": "Rigid rules or expectations may hold you in place.",
+        "cs": "Strnulá pravidla či očekávání tě mohou brzdit."
+      },
+      "advice": {
+        "en": "Consult the experienced, but do not follow rules blindly.",
+        "cs": "Poraď se se zkušenými, ale neřiď se pravidly slepě."
+      },
+      "future": {
+        "en": "The path ahead follows proven, conventional ways.",
+        "cs": "Cesta vpřed vede po osvědčených, běžných kolejích."
+      }
+    }
+  },
+  {
+    "index": 6,
+    "file": "06-the-lovers",
+    "arcana": "major",
+    "suit": null,
+    "rank": 6,
+    "numeral": "VI",
+    "name": {
+      "en": "The Lovers",
+      "cs": "Milenci"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Love, choice",
+      "cs": "Láska, volba"
+    },
+    "meaning": {
+      "en": "Harmony and a heartfelt choice aligned with your values.",
+      "cs": "Soulad a volba srdce v souladu s tvými hodnotami."
+    },
+    "positions": {
+      "past": {
+        "en": "A bond or a meaningful choice shaped this.",
+        "cs": "Tohle formoval vztah nebo důležitá volba."
+      },
+      "present": {
+        "en": "Connection and a choice from the heart define now.",
+        "cs": "Přítomnost určuje propojení a volba srdce."
+      },
+      "challenge": {
+        "en": "A true bond or a clear choice helps you through.",
+        "cs": "Pravé pouto a jasná volba ti pomohou."
+      },
+      "advice": {
+        "en": "Be honest and choose in line with your values.",
+        "cs": "Buď upřímný a vol podle svých hodnot."
+      },
+      "future": {
+        "en": "Harmony and a good choice lie ahead.",
+        "cs": "Čeká tě soulad a dobrá volba."
+      }
+    }
+  },
+  {
+    "index": 7,
+    "file": "07-the-chariot",
+    "arcana": "major",
+    "suit": null,
+    "rank": 7,
+    "numeral": "VII",
+    "name": {
+      "en": "The Chariot",
+      "cs": "Vůz"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Drive, victory",
+      "cs": "Odhodlání, vítězství"
+    },
+    "meaning": {
+      "en": "Determination and control carry you forward to victory.",
+      "cs": "Odhodlání a sebekontrola tě nesou k vítězství."
+    },
+    "positions": {
+      "past": {
+        "en": "Determined drive pushed you forward.",
+        "cs": "Vpřed tě hnalo pevné odhodlání."
+      },
+      "present": {
+        "en": "You are moving forward with focus and momentum.",
+        "cs": "Míříš vpřed se soustředěním a rozběhem."
+      },
+      "challenge": {
+        "en": "Willpower and focus will drive you past it.",
+        "cs": "Vůle a soustředění tě přes to dovedou."
+      },
+      "advice": {
+        "en": "Hold the reins firmly and stay on course.",
+        "cs": "Drž otěže pevně a vsaď na cílevědomost."
+      },
+      "future": {
+        "en": "You are heading toward a hard-won success.",
+        "cs": "Míříš k zaslouženému úspěchu."
+      }
+    }
+  },
+  {
+    "index": 8,
+    "file": "08-the-strength",
+    "arcana": "major",
+    "suit": null,
+    "rank": 8,
+    "numeral": "VIII",
+    "name": {
+      "en": "Strength",
+      "cs": "Síla"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Courage, patience",
+      "cs": "Odvaha, trpělivost"
+    },
+    "meaning": {
+      "en": "Quiet inner strength: gentle patience tames the wild.",
+      "cs": "Tichá vnitřní síla, laskavá trpělivost zkrotí divoké."
+    },
+    "positions": {
+      "past": {
+        "en": "Patience and quiet courage got you through.",
+        "cs": "Trpělivost a tichá odvaha tě provedly."
+      },
+      "present": {
+        "en": "You hold inner strength and calm composure.",
+        "cs": "Máš vnitřní sílu a klid."
+      },
+      "challenge": {
+        "en": "Gentle strength tames this obstacle better than force.",
+        "cs": "Laskavá síla tuhle překážku zkrotí lépe než tlak."
+      },
+      "advice": {
+        "en": "Choose patience and calm over force.",
+        "cs": "Vsaď na trpělivost a klid, ne na sílu."
+      },
+      "future": {
+        "en": "Courage and composure lead you onward.",
+        "cs": "Odvaha a klid tě povedou dál."
+      }
+    }
+  },
+  {
+    "index": 9,
+    "file": "09-the-hermit",
+    "arcana": "major",
+    "suit": null,
+    "rank": 9,
+    "numeral": "IX",
+    "name": {
+      "en": "The Hermit",
+      "cs": "Poustevník"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Solitude, reflection",
+      "cs": "Samota, uvážení"
+    },
+    "meaning": {
+      "en": "A time to withdraw, reflect and seek your own inner light.",
+      "cs": "Čas stáhnout se, přemýšlet a hledat vlastní vnitřní světlo."
+    },
+    "positions": {
+      "past": {
+        "en": "A period of solitude and reflection shaped you.",
+        "cs": "Formovalo tě období samoty a přemýšlení."
+      },
+      "present": {
+        "en": "You are in a phase of withdrawal and reflection.",
+        "cs": "Jsi ve fázi ústupu a přemýšlení."
+      },
+      "challenge": {
+        "en": "Isolation can slow you, yet it brings clarity.",
+        "cs": "Izolace tě zpomalí, ale přinese jasno."
+      },
+      "advice": {
+        "en": "Give yourself quiet and time to think.",
+        "cs": "Dopřej si ticho a čas v klidu přemýšlet."
+      },
+      "future": {
+        "en": "A quieter, more thoughtful stretch lies ahead.",
+        "cs": "Čeká tě klidnější a zamyšlenější úsek."
+      }
+    }
+  },
+  {
+    "index": 10,
+    "file": "10-wheel-of-fortune",
+    "arcana": "major",
+    "suit": null,
+    "rank": 10,
+    "numeral": "X",
+    "name": {
+      "en": "Wheel of Fortune",
+      "cs": "Kolo štěstí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Cycles, luck",
+      "cs": "Cykly, štěstí"
+    },
+    "meaning": {
+      "en": "Fortune turns; change and chance move things along.",
+      "cs": "Štěstěna se obrací, změna a náhoda věci posouvají."
+    },
+    "positions": {
+      "past": {
+        "en": "A turn of fate changed your course.",
+        "cs": "Obrat osudu změnil tvůj směr."
+      },
+      "present": {
+        "en": "Things are in motion and the cycle is turning.",
+        "cs": "Věci jsou v pohybu a kolo se otáčí."
+      },
+      "challenge": {
+        "en": "The wheel turns, so this hurdle will pass.",
+        "cs": "Kolo se točí, takže i tahle překážka pomine."
+      },
+      "advice": {
+        "en": "Go with the change and seize the opening.",
+        "cs": "Plav s proudem změn a využij příležitost."
+      },
+      "future": {
+        "en": "A favourable turn of fortune is coming.",
+        "cs": "Blíží se příznivý obrat štěstěny."
+      }
+    }
+  },
+  {
+    "index": 11,
+    "file": "11-justice",
+    "arcana": "major",
+    "suit": null,
+    "rank": 11,
+    "numeral": "XI",
+    "name": {
+      "en": "Justice",
+      "cs": "Spravedlnost"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Fairness, truth",
+      "cs": "Spravedlnost, pravda"
+    },
+    "meaning": {
+      "en": "Balance, honest consequences and a clear, fair judgement.",
+      "cs": "Rovnováha, poctivé důsledky a jasný, spravedlivý soud."
+    },
+    "positions": {
+      "past": {
+        "en": "Earlier decisions are now bringing their consequences.",
+        "cs": "Dřívější rozhodnutí teď nesou své důsledky."
+      },
+      "present": {
+        "en": "Facts and fairness decide where you stand.",
+        "cs": "O tvém postavení rozhodují fakta a férovost."
+      },
+      "challenge": {
+        "en": "Truth and balance are needed; consequences must be faced.",
+        "cs": "Potřebuješ pravdu a rovnováhu, důsledkům se nevyhneš."
+      },
+      "advice": {
+        "en": "Be honest and fair; weigh all the facts.",
+        "cs": "Buď upřímný a spravedlivý, zvaž všechna fakta."
+      },
+      "future": {
+        "en": "Things will settle fairly according to what you did.",
+        "cs": "Věci se vyrovnají podle toho, co jsi udělal."
+      }
+    }
+  },
+  {
+    "index": 12,
+    "file": "12-the-hanged-man",
+    "arcana": "major",
+    "suit": null,
+    "rank": 12,
+    "numeral": "XII",
+    "name": {
+      "en": "The Hanged Man",
+      "cs": "Viselec"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Pause, new view",
+      "cs": "Pauza, nový pohled"
+    },
+    "meaning": {
+      "en": "Suspension and surrender bring a fresh perspective.",
+      "cs": "Zastavení a smíření přinášejí nový pohled."
+    },
+    "positions": {
+      "past": {
+        "en": "A pause or sacrifice changed how you see things.",
+        "cs": "Pauza či oběť změnila tvůj pohled."
+      },
+      "present": {
+        "en": "You are on hold, seeing things from a new angle.",
+        "cs": "Čekáš a vidíš věci z nového úhlu."
+      },
+      "challenge": {
+        "en": "Waiting is the hurdle; a new viewpoint is the key.",
+        "cs": "Překážkou je čekání, klíčem nový úhel pohledu."
+      },
+      "advice": {
+        "en": "Let it rest a while and look at it differently.",
+        "cs": "Nech věci chvíli být a zkus se podívat jinak."
+      },
+      "future": {
+        "en": "A pause comes first, then a shift in perspective.",
+        "cs": "Nejdřív přijde pauza, pak změna pohledu."
+      }
+    }
+  },
+  {
+    "index": 13,
+    "file": "13-death",
+    "arcana": "major",
+    "suit": null,
+    "rank": 13,
+    "numeral": "XIII",
+    "name": {
+      "en": "Death",
+      "cs": "Smrt"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Endings, change",
+      "cs": "Konec, proměna"
+    },
+    "meaning": {
+      "en": "An ending that clears the ground for transformation.",
+      "cs": "Konec, který uvolní místo proměně."
+    },
+    "positions": {
+      "past": {
+        "en": "Something ended and made room for change.",
+        "cs": "Něco skončilo a udělalo místo změně."
+      },
+      "present": {
+        "en": "A chapter is closing and you are transforming.",
+        "cs": "Jedna kapitola se uzavírá a ty se proměňuješ."
+      },
+      "challenge": {
+        "en": "Resisting the ending is the hurdle; let it go.",
+        "cs": "Překážkou je odpor ke konci, nech to jít."
+      },
+      "advice": {
+        "en": "Let what has run its course end and make room for the new.",
+        "cs": "Nech skončit, co dosloužilo, a uvolni místo novému."
+      },
+      "future": {
+        "en": "A transformation is coming, an old form gives way.",
+        "cs": "Blíží se proměna, stará podoba ustoupí."
+      }
+    }
+  },
+  {
+    "index": 14,
+    "file": "14-temperance",
+    "arcana": "major",
+    "suit": null,
+    "rank": 14,
+    "numeral": "XIV",
+    "name": {
+      "en": "Temperance",
+      "cs": "Mírnost"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Balance, patience",
+      "cs": "Rovnováha, míra"
+    },
+    "meaning": {
+      "en": "Moderation and harmony; blending opposites patiently.",
+      "cs": "Mírnost a soulad, trpělivé slaďování protikladů."
+    },
+    "positions": {
+      "past": {
+        "en": "Moderation and patience brought you balance.",
+        "cs": "Střídmost a trpělivost ti přinesly rovnováhu."
+      },
+      "present": {
+        "en": "You are finding balance and a steady rhythm.",
+        "cs": "Nacházíš rovnováhu a klidný rytmus."
+      },
+      "challenge": {
+        "en": "Patience and balance dissolve this problem gently.",
+        "cs": "Trpělivost a rovnováha tenhle problém jemně rozpustí."
+      },
+      "advice": {
+        "en": "Keep the middle path and blend what belongs together.",
+        "cs": "Drž střed, nic nepřeháněj a spoj, co k sobě patří."
+      },
+      "future": {
+        "en": "Harmony and a calmer flow are on the way.",
+        "cs": "Blíží se soulad a klidnější tok věcí."
+      }
+    }
+  },
+  {
+    "index": 15,
+    "file": "15-the-devil",
+    "arcana": "major",
+    "suit": null,
+    "rank": 15,
+    "numeral": "XV",
+    "name": {
+      "en": "The Devil",
+      "cs": "Ďábel"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Bondage, temptation",
+      "cs": "Pouta, pokušení"
+    },
+    "meaning": {
+      "en": "Attachment, temptation and self-made chains.",
+      "cs": "Závislost, pokušení a pouta, která si děláme sami."
+    },
+    "positions": {
+      "past": {
+        "en": "An unhealthy attachment or temptation tied you down.",
+        "cs": "Svázala tě nezdravá závislost či pokušení."
+      },
+      "present": {
+        "en": "You are caught in a grip you could loosen.",
+        "cs": "Jsi chycený v sevření, které bys mohl povolit."
+      },
+      "challenge": {
+        "en": "A heavy hold, mostly self-made, makes this hard.",
+        "cs": "Těžké sevření, většinou vlastní, to ztěžuje."
+      },
+      "advice": {
+        "en": "Admit what binds you and loosen the chains.",
+        "cs": "Přiznej, co tě svazuje, a povol ta pouta."
+      },
+      "future": {
+        "en": "Beware: temptation and dependency may tighten.",
+        "cs": "Pozor, pokušení a závislost se mohou stupňovat."
+      }
+    }
+  },
+  {
+    "index": 16,
+    "file": "16-the-tower",
+    "arcana": "major",
+    "suit": null,
+    "rank": 16,
+    "numeral": "XVI",
+    "name": {
+      "en": "The Tower",
+      "cs": "Věž"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Upheaval, shock",
+      "cs": "Otřes, zhroucení"
+    },
+    "meaning": {
+      "en": "Sudden upheaval topples false foundations.",
+      "cs": "Náhlý otřes zbortí falešné základy."
+    },
+    "positions": {
+      "past": {
+        "en": "A sudden upheaval shook everything.",
+        "cs": "Náhlý otřes všechno rozhoupal."
+      },
+      "present": {
+        "en": "Things are shaking; what was false is collapsing.",
+        "cs": "Země se třese a falešné se hroutí."
+      },
+      "challenge": {
+        "en": "A sudden, jarring blow; expect real disruption.",
+        "cs": "Čeká tě náhlý, tvrdý zásah a opravdový zmatek."
+      },
+      "advice": {
+        "en": "Release what is collapsing and rebuild on solid ground.",
+        "cs": "Pusť, co se stejně hroutí, a stav na pevném základě."
+      },
+      "future": {
+        "en": "A sudden shake-up is likely ahead.",
+        "cs": "Je pravděpodobný náhlý otřes."
+      }
+    }
+  },
+  {
+    "index": 17,
+    "file": "17-the-star",
+    "arcana": "major",
+    "suit": null,
+    "rank": 17,
+    "numeral": "XVII",
+    "name": {
+      "en": "The Star",
+      "cs": "Hvězda"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Hope, healing",
+      "cs": "Naděje, uzdravení"
+    },
+    "meaning": {
+      "en": "Renewed hope, calm healing and trust in the future.",
+      "cs": "Obnovená naděje, klidné uzdravení a důvěra v budoucnost."
+    },
+    "positions": {
+      "past": {
+        "en": "Hope and healing restored you after hard times.",
+        "cs": "Naděje a uzdravení tě po těžkých časech obnovily."
+      },
+      "present": {
+        "en": "You are in a calm, hopeful and healing time.",
+        "cs": "Prožíváš klidné, nadějné a léčivé období."
+      },
+      "challenge": {
+        "en": "Hope and calm renewal carry you gently through it.",
+        "cs": "Naděje a klidná obnova tě tím jemně provedou."
+      },
+      "advice": {
+        "en": "Trust that it will get better and let yourself recover.",
+        "cs": "Věř, že bude líp, a dopřej si obnovu."
+      },
+      "future": {
+        "en": "Hope, healing and brighter days are coming.",
+        "cs": "Čekají tě naděje, uzdravení a lepší dny."
+      }
+    }
+  },
+  {
+    "index": 18,
+    "file": "18-the-moon",
+    "arcana": "major",
+    "suit": null,
+    "rank": 18,
+    "numeral": "XVIII",
+    "name": {
+      "en": "The Moon",
+      "cs": "Měsíc"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Illusion, unease",
+      "cs": "Iluze, nejistota"
+    },
+    "meaning": {
+      "en": "Illusions, fears and murky half-truths; nothing is clear.",
+      "cs": "Iluze, obavy a nejasné polopravdy, nic není jasné."
+    },
+    "positions": {
+      "past": {
+        "en": "Confusion or fear clouded your judgement.",
+        "cs": "Zmatek a obavy ti zakalily úsudek."
+      },
+      "present": {
+        "en": "Things are murky and not what they seem.",
+        "cs": "Věci jsou zamlžené a nejsou, čím se zdají."
+      },
+      "challenge": {
+        "en": "Fear and illusion cloud the way; hard to see clearly.",
+        "cs": "Strach a iluze zakrývají cestu, špatně se vidí."
+      },
+      "advice": {
+        "en": "Do not decide in the dark; wait until it clears.",
+        "cs": "Nerozhoduj ve tmě, počkej, až se vyjasní."
+      },
+      "future": {
+        "en": "The road ahead is unclear; expect uncertainty.",
+        "cs": "Cesta je nejasná, počítej s nejistotou."
+      }
+    }
+  },
+  {
+    "index": 19,
+    "file": "19-the-sun",
+    "arcana": "major",
+    "suit": null,
+    "rank": 19,
+    "numeral": "XIX",
+    "name": {
+      "en": "The Sun",
+      "cs": "Slunce"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Joy, success",
+      "cs": "Radost, úspěch"
+    },
+    "meaning": {
+      "en": "Warmth, clarity and success; everything shines.",
+      "cs": "Teplo, jasno a úspěch, všechno září."
+    },
+    "positions": {
+      "past": {
+        "en": "Joy and success lit up what came before.",
+        "cs": "Radost a úspěch ozářily to, co předcházelo."
+      },
+      "present": {
+        "en": "You are in a bright, joyful and clear time.",
+        "cs": "Jsi ve světlém, radostném a jasném období."
+      },
+      "challenge": {
+        "en": "Your clarity and optimism make this easy to overcome.",
+        "cs": "Jasná hlava a optimismus ti to hodně usnadní."
+      },
+      "advice": {
+        "en": "Enjoy it, be open and let your energy shine.",
+        "cs": "Raduj se, buď otevřený a nech svou energii zářit."
+      },
+      "future": {
+        "en": "Success and happiness lie ahead.",
+        "cs": "Čeká tě úspěch a štěstí."
+      }
+    }
+  },
+  {
+    "index": 20,
+    "file": "20-judgment",
+    "arcana": "major",
+    "suit": null,
+    "rank": 20,
+    "numeral": "XX",
+    "name": {
+      "en": "Judgement",
+      "cs": "Soud"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Awakening, renewal",
+      "cs": "Probuzení, obnova"
+    },
+    "meaning": {
+      "en": "A call to rise, reckon honestly and begin anew.",
+      "cs": "Výzva vstát, poctivě zhodnotit a začít znovu."
+    },
+    "positions": {
+      "past": {
+        "en": "A moment of reckoning woke you to change.",
+        "cs": "Chvíle zúčtování tě probudila ke změně."
+      },
+      "present": {
+        "en": "You are reassessing and answering an inner calling.",
+        "cs": "Přehodnocuješ a odpovídáš na vnitřní volání."
+      },
+      "challenge": {
+        "en": "Honest self-assessment frees you to move past this.",
+        "cs": "Poctivé zhodnocení tě z toho osvobodí."
+      },
+      "advice": {
+        "en": "Reflect honestly, forgive and rise to a fresh start.",
+        "cs": "Zhodnoť to upřímně, odpusť a vstaň k novému začátku."
+      },
+      "future": {
+        "en": "A renewal and a clear call are coming.",
+        "cs": "Blíží se obnova a jasné volání."
+      }
+    }
+  },
+  {
+    "index": 21,
+    "file": "21-the-world",
+    "arcana": "major",
+    "suit": null,
+    "rank": 21,
+    "numeral": "XXI",
+    "name": {
+      "en": "The World",
+      "cs": "Svět"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Completion, fulfilment",
+      "cs": "Završení, naplnění"
+    },
+    "meaning": {
+      "en": "A cycle completes in success, wholeness and fulfilment.",
+      "cs": "Cyklus končí úspěchem, celistvostí a naplněním."
+    },
+    "positions": {
+      "past": {
+        "en": "A big cycle ended successfully and shaped you.",
+        "cs": "Velký cyklus úspěšně skončil a formoval tě."
+      },
+      "present": {
+        "en": "You are at a point of completion and wholeness.",
+        "cs": "Jsi v bodě završení a celistvosti."
+      },
+      "challenge": {
+        "en": "You have what it takes to finish this well.",
+        "cs": "Máš vše, abys to dobře dotáhl do konce."
+      },
+      "advice": {
+        "en": "Finish it and enjoy what you have achieved.",
+        "cs": "Dotáhni to do konce a užij si, čeho jsi dosáhl."
+      },
+      "future": {
+        "en": "Fulfilment and a successful completion await.",
+        "cs": "Čeká tě naplnění a úspěšné završení."
+      }
+    }
+  },
+  {
+    "index": 22,
+    "file": "ace-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 1,
+    "numeral": null,
+    "name": {
+      "en": "Ace of Cups",
+      "cs": "Eso pohárů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "New feelings, joy",
+      "cs": "Nové city, radost"
+    },
+    "meaning": {
+      "en": "A fresh outpouring of love, joy and emotional openness.",
+      "cs": "Nový příval lásky, radosti a citové otevřenosti."
+    },
+    "positions": {
+      "past": {
+        "en": "A wave of love or joy opened a new chapter.",
+        "cs": "Vlna lásky nebo radosti otevřela novou kapitolu."
+      },
+      "present": {
+        "en": "Your heart is open and feelings flow freely.",
+        "cs": "Máš otevřené srdce a city volně plynou."
+      },
+      "challenge": {
+        "en": "An open heart is your best tool against this obstacle.",
+        "cs": "Otevřené srdce je proti téhle překážce tvoje nejlepší zbraň."
+      },
+      "advice": {
+        "en": "Follow your heart and allow yourself to feel and give.",
+        "cs": "Vsaď na srdce a dovol si cítit i dávat."
+      },
+      "future": {
+        "en": "A new love or happiness is coming.",
+        "cs": "Blíží se nová láska nebo štěstí."
+      }
+    }
+  },
+  {
+    "index": 23,
+    "file": "two-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 2,
+    "numeral": null,
+    "name": {
+      "en": "Two of Cups",
+      "cs": "Dvojka pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Partnership, harmony",
+      "cs": "Spojení, soulad"
+    },
+    "meaning": {
+      "en": "Mutual attraction and balanced give and take.",
+      "cs": "Vzájemná přitažlivost a vyvážené dávání a braní."
+    },
+    "positions": {
+      "past": {
+        "en": "A meaningful bond or agreement formed earlier.",
+        "cs": "Dříve vznikl důležitý vztah nebo dohoda."
+      },
+      "present": {
+        "en": "You share a balanced, mutual connection.",
+        "cs": "Sdílíš vyvážené, vzájemné spojení."
+      },
+      "challenge": {
+        "en": "A true partner or fair agreement eases the obstacle.",
+        "cs": "Spolehlivý partner či férová dohoda překážku zmírní."
+      },
+      "advice": {
+        "en": "Count on cooperation and reciprocity.",
+        "cs": "Vsaď na spolupráci a vzájemnost."
+      },
+      "future": {
+        "en": "A harmonious partnership is on the horizon.",
+        "cs": "Na obzoru je harmonické spojení."
+      }
+    }
+  },
+  {
+    "index": 24,
+    "file": "three-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 3,
+    "numeral": null,
+    "name": {
+      "en": "Three of Cups",
+      "cs": "Trojka pohárů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Celebration, friends",
+      "cs": "Oslava, přátelé"
+    },
+    "meaning": {
+      "en": "Joyful celebration with friends and shared success.",
+      "cs": "Radostná oslava s přáteli a společný úspěch."
+    },
+    "positions": {
+      "past": {
+        "en": "Friends and celebration lifted your spirits.",
+        "cs": "Přátelé a oslavy tě povzbudily."
+      },
+      "present": {
+        "en": "You are surrounded by joy and good company.",
+        "cs": "Obklopuje tě radost a dobrá společnost."
+      },
+      "challenge": {
+        "en": "Friends and support make this hurdle light.",
+        "cs": "Přátelé a podpora ti tuhle překážku zlehčí."
+      },
+      "advice": {
+        "en": "Share the joy with others and remember to celebrate.",
+        "cs": "Sdílej radost s druhými a nezapomeň slavit."
+      },
+      "future": {
+        "en": "A happy gathering or shared success is coming.",
+        "cs": "Čeká tě veselé setkání nebo společný úspěch."
+      }
+    }
+  },
+  {
+    "index": 25,
+    "file": "four-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 4,
+    "numeral": null,
+    "name": {
+      "en": "Four of Cups",
+      "cs": "Čtyřka pohárů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Apathy, boredom",
+      "cs": "Netečnost, nuda"
+    },
+    "meaning": {
+      "en": "Discontent and withdrawal; you overlook what is offered.",
+      "cs": "Nespokojenost a uzavřenost, přehlížíš, co se nabízí."
+    },
+    "positions": {
+      "past": {
+        "en": "Boredom or apathy made you miss an offer.",
+        "cs": "Nuda a netečnost tě připravily o nabídku."
+      },
+      "present": {
+        "en": "You feel flat and overlook what is in front of you.",
+        "cs": "Cítíš se vyhaslý a přehlížíš, co máš před očima."
+      },
+      "challenge": {
+        "en": "Apathy is the obstacle; chances pass you by.",
+        "cs": "Překážkou je netečnost, příležitosti ti unikají."
+      },
+      "advice": {
+        "en": "Notice what is offered to you and snap out of it.",
+        "cs": "Všimni si, co se ti nabízí, a vzchop se."
+      },
+      "future": {
+        "en": "Beware of stagnation; opportunities may be missed.",
+        "cs": "Pozor na stagnaci, příležitosti můžeš minout."
+      }
+    }
+  },
+  {
+    "index": 26,
+    "file": "five-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 5,
+    "numeral": null,
+    "name": {
+      "en": "Five of Cups",
+      "cs": "Pětka pohárů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Loss, regret",
+      "cs": "Ztráta, lítost"
+    },
+    "meaning": {
+      "en": "Grief over what is lost, while something remains.",
+      "cs": "Zármutek nad ztraceným, přestože něco zůstalo."
+    },
+    "positions": {
+      "past": {
+        "en": "A loss or disappointment left its mark.",
+        "cs": "Ztráta či zklamání tě poznamenaly."
+      },
+      "present": {
+        "en": "You dwell on what is lost and miss what remains.",
+        "cs": "Lpíš na ztraceném a přehlížíš, co zbylo."
+      },
+      "challenge": {
+        "en": "Regret holds you back; some of it can still be saved.",
+        "cs": "Lítost tě drží zpátky, něco se dá ještě zachránit."
+      },
+      "advice": {
+        "en": "Let yourself grieve, then turn to what remains.",
+        "cs": "Smutek si prožij, ale pak se otoč k tomu, co zbylo."
+      },
+      "future": {
+        "en": "Some disappointment ahead, but not all is lost.",
+        "cs": "Čeká tě zklamání, ale ne všechno je ztraceno."
+      }
+    }
+  },
+  {
+    "index": 27,
+    "file": "six-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 6,
+    "numeral": null,
+    "name": {
+      "en": "Six of Cups",
+      "cs": "Šestka pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Nostalgia, kindness",
+      "cs": "Vzpomínky, laskavost"
+    },
+    "meaning": {
+      "en": "Sweet memories, innocent kindness and gifts from the past.",
+      "cs": "Sladké vzpomínky, nevinná laskavost a dary z minula."
+    },
+    "positions": {
+      "past": {
+        "en": "Happy memories and kindness shaped your roots.",
+        "cs": "Šťastné vzpomínky a laskavost tě utvářely."
+      },
+      "present": {
+        "en": "A gentle, nostalgic warmth surrounds you.",
+        "cs": "Obklopuje tě jemné, nostalgické teplo."
+      },
+      "challenge": {
+        "en": "A kind gesture or an old friend helps you over it.",
+        "cs": "Laskavé gesto či starý přítel ti pomůže."
+      },
+      "advice": {
+        "en": "Reconnect with old bonds and be kind.",
+        "cs": "Oživ staré dobré vztahy a buď laskavý."
+      },
+      "future": {
+        "en": "Kindness and a sweet reunion lie ahead.",
+        "cs": "Čeká tě laskavost a milé shledání."
+      }
+    }
+  },
+  {
+    "index": 28,
+    "file": "seven-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 7,
+    "numeral": null,
+    "name": {
+      "en": "Seven of Cups",
+      "cs": "Sedmička pohárů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Illusions, choices",
+      "cs": "Iluze, možnosti"
+    },
+    "meaning": {
+      "en": "Many tempting options; wishful thinking clouds the real one.",
+      "cs": "Spousta lákavých možností, zbožná přání zakrývají tu skutečnou."
+    },
+    "positions": {
+      "past": {
+        "en": "Daydreams and too many options kept you scattered.",
+        "cs": "Sny a příliš mnoho možností tě roztříštily."
+      },
+      "present": {
+        "en": "You face many choices and few are real.",
+        "cs": "Stojíš před spoustou voleb a málo je skutečných."
+      },
+      "challenge": {
+        "en": "Illusion and indecision make the way murky.",
+        "cs": "Iluze a nerozhodnost dělají cestu nejasnou."
+      },
+      "advice": {
+        "en": "Tell dreams from reality and pick one thing.",
+        "cs": "Rozlišuj sny od reality a vyber jednu věc."
+      },
+      "future": {
+        "en": "Be careful: appealing options may not be real.",
+        "cs": "Pozor, lákavé možnosti nemusí být skutečné."
+      }
+    }
+  },
+  {
+    "index": 29,
+    "file": "eight-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 8,
+    "numeral": null,
+    "name": {
+      "en": "Eight of Cups",
+      "cs": "Osmička pohárů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Walking away, seeking",
+      "cs": "Odchod, hledání"
+    },
+    "meaning": {
+      "en": "Leaving behind what no longer fulfils you to seek more.",
+      "cs": "Odchod od toho, co už nenaplňuje, za hledáním víc."
+    },
+    "positions": {
+      "past": {
+        "en": "You walked away from something that no longer fit.",
+        "cs": "Odešel jsi od něčeho, co už nesedělo."
+      },
+      "present": {
+        "en": "You feel the pull to leave and seek deeper meaning.",
+        "cs": "Cítíš puzení odejít a hledat hlubší smysl."
+      },
+      "challenge": {
+        "en": "Letting go is hard, yet staying costs you more.",
+        "cs": "Odejít je těžké, ale zůstat tě stojí víc."
+      },
+      "advice": {
+        "en": "Leave what no longer fulfils you and go seeking.",
+        "cs": "Nech být, co tě nenaplňuje, a vydej se hledat dál."
+      },
+      "future": {
+        "en": "A departure and a search for something truer.",
+        "cs": "Čeká tě odchod a hledání něčeho pravdivějšího."
+      }
+    }
+  },
+  {
+    "index": 30,
+    "file": "nine-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 9,
+    "numeral": null,
+    "name": {
+      "en": "Nine of Cups",
+      "cs": "Devítka pohárů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Wish granted, content",
+      "cs": "Splněné přání, spokojenost"
+    },
+    "meaning": {
+      "en": "Contentment and the satisfaction of a wish come true.",
+      "cs": "Spokojenost a naplnění splněného přání."
+    },
+    "positions": {
+      "past": {
+        "en": "A wish came true and left you satisfied.",
+        "cs": "Splnilo se ti přání a byl jsi spokojený."
+      },
+      "present": {
+        "en": "You are content and enjoying what you have.",
+        "cs": "Jsi spokojený a užíváš si, co máš."
+      },
+      "challenge": {
+        "en": "Contentment and good fortune smooth your way.",
+        "cs": "Spokojenost a štěstí ti uhladí cestu."
+      },
+      "advice": {
+        "en": "Enjoy what you have achieved and be grateful.",
+        "cs": "Užij si, čeho jsi dosáhl, a buď vděčný."
+      },
+      "future": {
+        "en": "A wish is likely to come true.",
+        "cs": "Přání se pravděpodobně splní."
+      }
+    }
+  },
+  {
+    "index": 31,
+    "file": "ten-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 10,
+    "numeral": null,
+    "name": {
+      "en": "Ten of Cups",
+      "cs": "Desítka pohárů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Happiness, family",
+      "cs": "Štěstí, rodina"
+    },
+    "meaning": {
+      "en": "Lasting happiness, harmony at home and emotional fulfilment.",
+      "cs": "Trvalé štěstí, domácí soulad a citové naplnění."
+    },
+    "positions": {
+      "past": {
+        "en": "A happy home and harmony laid your foundation.",
+        "cs": "Šťastný domov a soulad tě utvářely."
+      },
+      "present": {
+        "en": "You enjoy lasting happiness and warm bonds.",
+        "cs": "Užíváš si trvalého štěstí a vřelých vztahů."
+      },
+      "challenge": {
+        "en": "A loving circle carries you through any hurdle.",
+        "cs": "Láskyplné zázemí tě přes každou překážku přenese."
+      },
+      "advice": {
+        "en": "Cherish your loved ones and enjoy shared happiness.",
+        "cs": "Važ si blízkých a užívej si společné štěstí."
+      },
+      "future": {
+        "en": "Lasting happiness and a harmonious home await.",
+        "cs": "Čeká tě trvalé štěstí a harmonický domov."
+      }
+    }
+  },
+  {
+    "index": 32,
+    "file": "page-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 11,
+    "numeral": null,
+    "name": {
+      "en": "Page of Cups",
+      "cs": "Páže pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Curiosity, message",
+      "cs": "Zvědavost, zpráva"
+    },
+    "meaning": {
+      "en": "A sensitive, curious newcomer bringing a heartfelt message.",
+      "cs": "Citlivý, zvědavý posel s upřímnou zprávou."
+    },
+    "positions": {
+      "past": {
+        "en": "A sweet message or creative spark started it.",
+        "cs": "Začalo to milou zprávou nebo tvůrčí jiskrou."
+      },
+      "present": {
+        "en": "You are open, curious and emotionally receptive.",
+        "cs": "Jsi otevřený, zvědavý a citlivý."
+      },
+      "challenge": {
+        "en": "Naivety may trip you, but openness helps.",
+        "cs": "Naivita tě může zbrzdit, ale otevřenost pomůže."
+      },
+      "advice": {
+        "en": "Stay curious, listen to your feelings and try new things.",
+        "cs": "Buď zvědavý, naslouchej svým pocitům a zkoušej nové."
+      },
+      "future": {
+        "en": "A pleasant message or creative invitation is coming.",
+        "cs": "Přijde příjemná zpráva nebo tvůrčí pozvání."
+      }
+    }
+  },
+  {
+    "index": 33,
+    "file": "knight-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 12,
+    "numeral": null,
+    "name": {
+      "en": "Knight of Cups",
+      "cs": "Rytíř pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Romance, offer",
+      "cs": "Romantika, nabídka"
+    },
+    "meaning": {
+      "en": "A charming idealist offering a heartfelt invitation.",
+      "cs": "Okouzlující idealista s upřímnou nabídkou."
+    },
+    "positions": {
+      "past": {
+        "en": "A romantic offer or idealistic gesture moved you.",
+        "cs": "Pohnula tebou romantická nabídka či ideál."
+      },
+      "present": {
+        "en": "You follow your heart with charm and idealism.",
+        "cs": "Následuješ srdce s kouzlem a idealismem."
+      },
+      "challenge": {
+        "en": "Charm and sincerity help; just keep your feet on the ground.",
+        "cs": "Šarm a upřímnost pomohou, jen nezapomeň na realitu."
+      },
+      "advice": {
+        "en": "Follow your heart, but keep reality in sight.",
+        "cs": "Následuj srdce, ale měj na očích realitu."
+      },
+      "future": {
+        "en": "An offer or romantic invitation is approaching.",
+        "cs": "Blíží se nabídka nebo romantické pozvání."
+      }
+    }
+  },
+  {
+    "index": 34,
+    "file": "queen-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 13,
+    "numeral": null,
+    "name": {
+      "en": "Queen of Cups",
+      "cs": "Královna pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Empathy, intuition",
+      "cs": "Empatie, intuice"
+    },
+    "meaning": {
+      "en": "Compassionate, intuitive care and emotional maturity.",
+      "cs": "Soucitná, intuitivní péče a citová zralost."
+    },
+    "positions": {
+      "past": {
+        "en": "A compassionate person or your empathy guided you.",
+        "cs": "Vedl tě něčí soucit nebo tvoje empatie."
+      },
+      "present": {
+        "en": "You are caring, intuitive and emotionally steady.",
+        "cs": "Jsi pečující, intuitivní a citově vyrovnaný."
+      },
+      "challenge": {
+        "en": "Empathy and intuition guide you through.",
+        "cs": "Empatie a intuice tě provedou."
+      },
+      "advice": {
+        "en": "Trust your feelings and be kind to yourself and others.",
+        "cs": "Důvěřuj citu a buď laskavý k sobě i k druhým."
+      },
+      "future": {
+        "en": "Emotional warmth and understanding lie ahead.",
+        "cs": "Čeká tě citové teplo a porozumění."
+      }
+    }
+  },
+  {
+    "index": 35,
+    "file": "king-of-cups",
+    "arcana": "minor",
+    "suit": "cups",
+    "rank": 14,
+    "numeral": null,
+    "name": {
+      "en": "King of Cups",
+      "cs": "Král pohárů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Calm, balance",
+      "cs": "Klid, vyrovnanost"
+    },
+    "meaning": {
+      "en": "Emotional mastery: compassion kept in balance with wisdom.",
+      "cs": "Zvládnuté city: soucit v rovnováze s moudrostí."
+    },
+    "positions": {
+      "past": {
+        "en": "A steady, wise hand kept emotions balanced.",
+        "cs": "Vyrovnaná, moudrá ruka držela city v rovnováze."
+      },
+      "present": {
+        "en": "You keep calm and emotionally balanced.",
+        "cs": "Zachováváš klid a citovou rovnováhu."
+      },
+      "challenge": {
+        "en": "Calm composure and kindness get you through.",
+        "cs": "Klid a laskavost tě tím provedou."
+      },
+      "advice": {
+        "en": "Keep a cool head and lead with understanding.",
+        "cs": "Zachovej klidnou hlavu a veď s porozuměním."
+      },
+      "future": {
+        "en": "Emotional stability and wise counsel are coming.",
+        "cs": "Čeká tě citová stabilita a moudrá rada."
+      }
+    }
+  },
+  {
+    "index": 36,
+    "file": "ace-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 1,
+    "numeral": null,
+    "name": {
+      "en": "Ace of Swords",
+      "cs": "Eso mečů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Clarity, breakthrough",
+      "cs": "Jasno, průlom"
+    },
+    "meaning": {
+      "en": "A breakthrough of truth and clear, decisive thinking.",
+      "cs": "Průlom pravdy a jasné, rozhodné myšlení."
+    },
+    "positions": {
+      "past": {
+        "en": "A sharp insight or decision changed things.",
+        "cs": "Ostrý postřeh či rozhodnutí vše změnilo."
+      },
+      "present": {
+        "en": "Your mind is clear and truth is cutting through.",
+        "cs": "Máš jasno v hlavě a pravda si razí cestu."
+      },
+      "challenge": {
+        "en": "Clear thinking and the plain truth cut through this.",
+        "cs": "Jasná hlava a holá pravda to prosekají."
+      },
+      "advice": {
+        "en": "Speak the truth and decide clearly.",
+        "cs": "Řekni pravdu a rozhodni se jasně."
+      },
+      "future": {
+        "en": "A clear insight or breakthrough is coming.",
+        "cs": "Blíží se jasný náhled či průlom."
+      }
+    }
+  },
+  {
+    "index": 37,
+    "file": "two-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 2,
+    "numeral": null,
+    "name": {
+      "en": "Two of Swords",
+      "cs": "Dvojka mečů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Stalemate, indecision",
+      "cs": "Pat, váhání"
+    },
+    "meaning": {
+      "en": "A standoff; avoiding a choice keeps you stuck.",
+      "cs": "Pat, vyhýbání se volbě tě drží na místě."
+    },
+    "positions": {
+      "past": {
+        "en": "Indecision kept you stuck in a standoff.",
+        "cs": "Váhání tě drželo v patu."
+      },
+      "present": {
+        "en": "You are blocked, avoiding a hard choice.",
+        "cs": "Jsi zablokovaný a vyhýbáš se těžké volbě."
+      },
+      "challenge": {
+        "en": "A deadlock and unwillingness to choose block the way.",
+        "cs": "Pat a neochota volit blokují cestu."
+      },
+      "advice": {
+        "en": "Take the blindfold off and make a decision.",
+        "cs": "Sundej si klapky z očí a rozhodni se."
+      },
+      "future": {
+        "en": "A stalemate continues until you decide.",
+        "cs": "Pat potrvá, dokud se nerozhodneš."
+      }
+    }
+  },
+  {
+    "index": 38,
+    "file": "three-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 3,
+    "numeral": null,
+    "name": {
+      "en": "Three of Swords",
+      "cs": "Trojka mečů"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Heartbreak, grief",
+      "cs": "Zlomené srdce, bolest"
+    },
+    "meaning": {
+      "en": "Painful heartbreak and sorrow that cuts deep.",
+      "cs": "Bolestné zlomené srdce a hluboký smutek."
+    },
+    "positions": {
+      "past": {
+        "en": "A painful heartbreak left a scar.",
+        "cs": "Bolestné zlomené srdce zanechalo jizvu."
+      },
+      "present": {
+        "en": "You feel hurt and grief right now.",
+        "cs": "Teď cítíš bolest a zármutek."
+      },
+      "challenge": {
+        "en": "Deep emotional pain makes this obstacle heavy.",
+        "cs": "Hluboká citová bolest dělá překážku těžkou."
+      },
+      "advice": {
+        "en": "Let the pain out and give yourself time to heal.",
+        "cs": "Nech bolest vyjít a dopřej si čas na hojení."
+      },
+      "future": {
+        "en": "Emotional pain or a sad parting may lie ahead.",
+        "cs": "Může tě čekat citová bolest či smutné loučení."
+      }
+    }
+  },
+  {
+    "index": 39,
+    "file": "four-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 4,
+    "numeral": null,
+    "name": {
+      "en": "Four of Swords",
+      "cs": "Čtyřka mečů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Rest, recovery",
+      "cs": "Odpočinek, obnova"
+    },
+    "meaning": {
+      "en": "Retreat to rest and recover before the next step.",
+      "cs": "Stažení k odpočinku a obnově před dalším krokem."
+    },
+    "positions": {
+      "past": {
+        "en": "A period of rest helped you recover.",
+        "cs": "Období odpočinku ti pomohlo se zotavit."
+      },
+      "present": {
+        "en": "You are resting and gathering strength.",
+        "cs": "Odpočíváš a sbíráš síly."
+      },
+      "challenge": {
+        "en": "The need for rest slows you, but recovery helps.",
+        "cs": "Potřeba odpočinku tě zpomalí, ale obnova pomůže."
+      },
+      "advice": {
+        "en": "Take a break and gather your strength.",
+        "cs": "Dopřej si pauzu a nabírej síly."
+      },
+      "future": {
+        "en": "A calm pause and recovery are on the way.",
+        "cs": "Čeká tě klidná pauza a zotavení."
+      }
+    }
+  },
+  {
+    "index": 40,
+    "file": "five-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 5,
+    "numeral": null,
+    "name": {
+      "en": "Five of Swords",
+      "cs": "Pětka mečů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Conflict, defeat",
+      "cs": "Konflikt, porážka"
+    },
+    "meaning": {
+      "en": "A hollow victory; conflict where winning costs trust.",
+      "cs": "Prázdné vítězství, konflikt, kde výhra stojí důvěru."
+    },
+    "positions": {
+      "past": {
+        "en": "A bitter conflict left a sour aftertaste.",
+        "cs": "Hořký konflikt zanechal trpkou pachuť."
+      },
+      "present": {
+        "en": "Tension and quarrels surround you.",
+        "cs": "Obklopuje tě napětí a hádky."
+      },
+      "challenge": {
+        "en": "Conflict and pride make this obstacle sharper.",
+        "cs": "Konflikt a ješitnost činí překážku ostřejší."
+      },
+      "advice": {
+        "en": "Pick your battles and sometimes step back.",
+        "cs": "Vyber si své boje a někdy radši ustup."
+      },
+      "future": {
+        "en": "Conflict may arise and a win might cost you.",
+        "cs": "Může vzplanout spor a výhra tě něco stát."
+      }
+    }
+  },
+  {
+    "index": 41,
+    "file": "six-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 6,
+    "numeral": null,
+    "name": {
+      "en": "Six of Swords",
+      "cs": "Šestka mečů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Moving on, transition",
+      "cs": "Přechod, odjezd"
+    },
+    "meaning": {
+      "en": "A calm passage away from trouble toward better waters.",
+      "cs": "Klidný přesun od potíží k lepším vodám."
+    },
+    "positions": {
+      "past": {
+        "en": "You moved away from hardship step by step.",
+        "cs": "Krok za krokem ses vzdaloval od těžkostí."
+      },
+      "present": {
+        "en": "You are in transition, leaving the rough behind.",
+        "cs": "Jsi v přechodu a necháváš těžké za sebou."
+      },
+      "challenge": {
+        "en": "Moving on takes time, but the water is calming.",
+        "cs": "Přechod chvíli trvá, ale voda se uklidňuje."
+      },
+      "advice": {
+        "en": "Leave the past behind and sail toward calmer waters.",
+        "cs": "Nech minulost za sebou a plav ke klidnějším vodám."
+      },
+      "future": {
+        "en": "A move toward calmer times is ahead.",
+        "cs": "Čeká tě přesun ke klidnějším časům."
+      }
+    }
+  },
+  {
+    "index": 42,
+    "file": "seven-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 7,
+    "numeral": null,
+    "name": {
+      "en": "Seven of Swords",
+      "cs": "Sedmička mečů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Deceit, evasion",
+      "cs": "Lest, úskok"
+    },
+    "meaning": {
+      "en": "Sneaky tactics, half-truths and going it alone.",
+      "cs": "Úskoky, polopravdy a jednání na vlastní pěst."
+    },
+    "positions": {
+      "past": {
+        "en": "Deception or evasion played a part.",
+        "cs": "Hrála v tom roli lest nebo vyhýbání."
+      },
+      "present": {
+        "en": "Someone is acting slyly, or you are hiding something.",
+        "cs": "Někdo jedná lstivě, nebo něco skrýváš."
+      },
+      "challenge": {
+        "en": "Deceit or evasion complicates things.",
+        "cs": "Lest nebo vyhýbání věci komplikují."
+      },
+      "advice": {
+        "en": "Be careful and do not rely on tricks.",
+        "cs": "Buď opatrný a nespoléhej na úskoky."
+      },
+      "future": {
+        "en": "Beware of deception; secrets may come to light.",
+        "cs": "Pozor na lest, tajemství mohou vyjít najevo."
+      }
+    }
+  },
+  {
+    "index": 43,
+    "file": "eight-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 8,
+    "numeral": null,
+    "name": {
+      "en": "Eight of Swords",
+      "cs": "Osmička mečů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Trapped, restricted",
+      "cs": "Uvězněný, omezený"
+    },
+    "meaning": {
+      "en": "Feeling stuck and restricted, though the bonds are loose.",
+      "cs": "Pocit uvěznění a omezení, přestože pouta jsou volná."
+    },
+    "positions": {
+      "past": {
+        "en": "Fear and self-doubt held you back.",
+        "cs": "Strach a pochybnosti tě drželi zpátky."
+      },
+      "present": {
+        "en": "You feel trapped, though the way out is open.",
+        "cs": "Cítíš se uvězněný, ale cesta ven je otevřená."
+      },
+      "challenge": {
+        "en": "A feeling of being trapped is the real obstacle.",
+        "cs": "Skutečnou překážkou je pocit uvěznění."
+      },
+      "advice": {
+        "en": "Take off the blindfold; the way out is closer than you think.",
+        "cs": "Sundej si klapky, cesta ven je blíž, než myslíš."
+      },
+      "future": {
+        "en": "You may feel stuck until you change your view.",
+        "cs": "Můžeš se cítit uvězněný, dokud nezměníš pohled."
+      }
+    }
+  },
+  {
+    "index": 44,
+    "file": "nine-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 9,
+    "numeral": null,
+    "name": {
+      "en": "Nine of Swords",
+      "cs": "Devítka mečů"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Anxiety, nightmares",
+      "cs": "Úzkost, noční můry"
+    },
+    "meaning": {
+      "en": "Sleepless worry and anguish weighing heavily on you.",
+      "cs": "Bezesné obavy a úzkost, které tíží."
+    },
+    "positions": {
+      "past": {
+        "en": "Anxiety and worry weighed on you for a long time.",
+        "cs": "Dlouho tě tížila úzkost a obavy."
+      },
+      "present": {
+        "en": "You are overwhelmed by worry and sleepless nights.",
+        "cs": "Svírají tě obavy a bezesné noci."
+      },
+      "challenge": {
+        "en": "Anxiety makes this obstacle feel bigger than it is.",
+        "cs": "Úzkost dělá překážku větší, než je."
+      },
+      "advice": {
+        "en": "Confide in someone and do not let worry swallow you.",
+        "cs": "Svěř se někomu a nenech se pohltit obavami."
+      },
+      "future": {
+        "en": "Worry and sleepless nights may lie ahead.",
+        "cs": "Mohou přijít obavy a bezesné noci."
+      }
+    }
+  },
+  {
+    "index": 45,
+    "file": "ten-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 10,
+    "numeral": null,
+    "name": {
+      "en": "Ten of Swords",
+      "cs": "Desítka mečů"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Ruin, painful end",
+      "cs": "Zkáza, bolestný konec"
+    },
+    "meaning": {
+      "en": "A painful, final ending; rock bottom after which only rising remains.",
+      "cs": "Bolestný, definitivní konec, dno, od něhož vede jen cesta vzhůru."
+    },
+    "positions": {
+      "past": {
+        "en": "A painful ending or betrayal hurt you deeply.",
+        "cs": "Bolestný konec či zrada tě hluboce zranila."
+      },
+      "present": {
+        "en": "You have hit rock bottom or a painful end.",
+        "cs": "Jsi na dně nebo u bolestného konce."
+      },
+      "challenge": {
+        "en": "A crushing blow makes this extremely hard.",
+        "cs": "Drtivá rána to činí nesmírně těžkým."
+      },
+      "advice": {
+        "en": "Accept the ending and stop fighting what has fallen.",
+        "cs": "Přijmi konec a přestaň bojovat s tím, co už padlo."
+      },
+      "future": {
+        "en": "A painful ending may come; after it, it gets better.",
+        "cs": "Může přijít bolestný konec, po něm už bude líp."
+      }
+    }
+  },
+  {
+    "index": 46,
+    "file": "page-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 11,
+    "numeral": null,
+    "name": {
+      "en": "Page of Swords",
+      "cs": "Páže mečů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Curiosity, vigilance",
+      "cs": "Zvědavost, ostražitost"
+    },
+    "meaning": {
+      "en": "A sharp, curious mind eager to learn and watch.",
+      "cs": "Bystrá, zvědavá mysl dychtivá učit se a pozorovat."
+    },
+    "positions": {
+      "past": {
+        "en": "Curiosity and new ideas pushed you on.",
+        "cs": "Zvědavost a nové nápady tě posouvaly."
+      },
+      "present": {
+        "en": "Your mind is alert and eager for information.",
+        "cs": "Máš bystrou mysl a toužíš po informacích."
+      },
+      "challenge": {
+        "en": "Gossip or hasty words may complicate things.",
+        "cs": "Drby či ukvapená slova mohou věci zkomplikovat."
+      },
+      "advice": {
+        "en": "Ask, gather facts and speak with care.",
+        "cs": "Ptej se, sbírej informace a mluv s rozmyslem."
+      },
+      "future": {
+        "en": "News, ideas or a lesson are on the way.",
+        "cs": "Přicházejí zprávy, nápady či lekce."
+      }
+    }
+  },
+  {
+    "index": 47,
+    "file": "knight-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 12,
+    "numeral": null,
+    "name": {
+      "en": "Knight of Swords",
+      "cs": "Rytíř mečů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Haste, action",
+      "cs": "Spěch, akce"
+    },
+    "meaning": {
+      "en": "Fast, fearless pursuit of an idea, sometimes too hasty.",
+      "cs": "Rychlé, nebojácné hnaní se za myšlenkou, někdy ukvapené."
+    },
+    "positions": {
+      "past": {
+        "en": "A rush of action or a hasty move shaped this.",
+        "cs": "Tohle formoval ukvapený krok či rychlý zásah."
+      },
+      "present": {
+        "en": "You charge ahead fast, driven by an idea.",
+        "cs": "Řítíš se vpřed, hnaný myšlenkou."
+      },
+      "challenge": {
+        "en": "Speed is both your drive and your risk.",
+        "cs": "Rychlost je tvoje síla i riziko."
+      },
+      "advice": {
+        "en": "Act decisively, but do not rush headlong.",
+        "cs": "Jednej odhodlaně, ale nespěchej bezhlavě."
+      },
+      "future": {
+        "en": "Things move fast; keep a clear head.",
+        "cs": "Věci se rozjedou rychle, drž chladnou hlavu."
+      }
+    }
+  },
+  {
+    "index": 48,
+    "file": "queen-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 13,
+    "numeral": null,
+    "name": {
+      "en": "Queen of Swords",
+      "cs": "Královna mečů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Clarity, honesty",
+      "cs": "Jasnost, upřímnost"
+    },
+    "meaning": {
+      "en": "Sharp, honest and independent; truth over comfort.",
+      "cs": "Bystrá, upřímná a nezávislá, pravda před pohodlím."
+    },
+    "positions": {
+      "past": {
+        "en": "Clear honesty or a sharp mind shaped events.",
+        "cs": "Události formovala upřímnost či bystrý rozum."
+      },
+      "present": {
+        "en": "You see clearly and speak plainly.",
+        "cs": "Vidíš jasně a mluvíš otevřeně."
+      },
+      "challenge": {
+        "en": "Cool logic helps, but beware of being too cold.",
+        "cs": "Chladná logika pomůže, ale pozor na přílišný chlad."
+      },
+      "advice": {
+        "en": "Speak plainly and keep your perspective.",
+        "cs": "Mluv na rovinu a drž si nadhled."
+      },
+      "future": {
+        "en": "Clear judgement and honest talk lie ahead.",
+        "cs": "Čeká tě jasný úsudek a upřímné řeči."
+      }
+    }
+  },
+  {
+    "index": 49,
+    "file": "king-of-swords",
+    "arcana": "minor",
+    "suit": "swords",
+    "rank": 14,
+    "numeral": null,
+    "name": {
+      "en": "King of Swords",
+      "cs": "Král mečů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Authority, reason",
+      "cs": "Autorita, rozum"
+    },
+    "meaning": {
+      "en": "Intellectual authority; fair, reasoned and decisive.",
+      "cs": "Rozumová autorita, spravedlivá, uvážlivá a rozhodná."
+    },
+    "positions": {
+      "past": {
+        "en": "Reason and a firm, fair hand shaped the path.",
+        "cs": "Cestu určil rozum a pevná, spravedlivá ruka."
+      },
+      "present": {
+        "en": "You think clearly and lead with fair judgement.",
+        "cs": "Myslíš jasně a vedeš se spravedlivým úsudkem."
+      },
+      "challenge": {
+        "en": "Logic and fair authority can solve this.",
+        "cs": "Logika a spravedlivá autorita to mohou vyřešit."
+      },
+      "advice": {
+        "en": "Decide with reason and stand by fair judgement.",
+        "cs": "Rozhoduj rozumem a stůj si za férovým úsudkem."
+      },
+      "future": {
+        "en": "Clear decisions and sound counsel lie ahead.",
+        "cs": "Čekají tě jasná rozhodnutí a rozumná rada."
+      }
+    }
+  },
+  {
+    "index": 50,
+    "file": "ace-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 1,
+    "numeral": null,
+    "name": {
+      "en": "Ace of Wands",
+      "cs": "Eso holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Spark, inspiration",
+      "cs": "Jiskra, inspirace"
+    },
+    "meaning": {
+      "en": "A burst of inspiration, energy and creative potential.",
+      "cs": "Záblesk inspirace, energie a tvůrčího potenciálu."
+    },
+    "positions": {
+      "past": {
+        "en": "A spark of inspiration set you going.",
+        "cs": "Jiskra inspirace tě uvedla do pohybu."
+      },
+      "present": {
+        "en": "You are full of fresh energy and ideas.",
+        "cs": "Jsi plný čerstvé energie a nápadů."
+      },
+      "challenge": {
+        "en": "A fresh burst of energy helps you push through.",
+        "cs": "Nový příval energie ti pomůže prorazit."
+      },
+      "advice": {
+        "en": "Seize the idea and start while the energy is there.",
+        "cs": "Chop se nápadu a začni, dokud je energie."
+      },
+      "future": {
+        "en": "A new spark or opportunity is coming.",
+        "cs": "Blíží se nová jiskra či příležitost."
+      }
+    }
+  },
+  {
+    "index": 51,
+    "file": "two-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 2,
+    "numeral": null,
+    "name": {
+      "en": "Two of Wands",
+      "cs": "Dvojka holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Planning, vision",
+      "cs": "Plánování, vize"
+    },
+    "meaning": {
+      "en": "Standing at the edge, planning bold next steps.",
+      "cs": "Stojíš na prahu a plánuješ odvážné další kroky."
+    },
+    "positions": {
+      "past": {
+        "en": "Planning and vision set your direction.",
+        "cs": "Plánování a vize určily tvůj směr."
+      },
+      "present": {
+        "en": "You hold the world in view and weigh your next move.",
+        "cs": "Máš svět na dosah a rozvažuješ další krok."
+      },
+      "challenge": {
+        "en": "A clear vision and plan help you through.",
+        "cs": "Jasná vize a plán ti pomohou."
+      },
+      "advice": {
+        "en": "Plan your next step and venture past the horizon.",
+        "cs": "Naplánuj si další krok a vykroč za obzor."
+      },
+      "future": {
+        "en": "Wider horizons and a bold plan are ahead.",
+        "cs": "Čekají tě širší obzory a odvážný plán."
+      }
+    }
+  },
+  {
+    "index": 52,
+    "file": "three-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 3,
+    "numeral": null,
+    "name": {
+      "en": "Three of Wands",
+      "cs": "Trojka holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Expansion, progress",
+      "cs": "Růst, rozmach"
+    },
+    "meaning": {
+      "en": "Your plans are underway; ships come in from afar.",
+      "cs": "Plány jsou v běhu, lodě se vracejí z dálky."
+    },
+    "positions": {
+      "past": {
+        "en": "Early efforts started paying off.",
+        "cs": "První snahy se začaly vyplácet."
+      },
+      "present": {
+        "en": "Your plans are underway and growing.",
+        "cs": "Tvoje plány jsou v běhu a rostou."
+      },
+      "challenge": {
+        "en": "Foresight and progress ease this obstacle.",
+        "cs": "Předvídavost a pokrok překážku usnadní."
+      },
+      "advice": {
+        "en": "Widen your reach and look for chances farther away.",
+        "cs": "Rozšiř svůj záběr a hledej příležitosti v dálce."
+      },
+      "future": {
+        "en": "Expansion and returns from your efforts are coming.",
+        "cs": "Čeká tě rozmach a plody tvé snahy."
+      }
+    }
+  },
+  {
+    "index": 53,
+    "file": "four-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 4,
+    "numeral": null,
+    "name": {
+      "en": "Four of Wands",
+      "cs": "Čtyřka holí"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Celebration, harmony",
+      "cs": "Oslava, soulad"
+    },
+    "meaning": {
+      "en": "Joyful celebration of a stable home and shared achievement.",
+      "cs": "Radostná oslava stabilního domova a společného úspěchu."
+    },
+    "positions": {
+      "past": {
+        "en": "A joyful milestone gave you a stable base.",
+        "cs": "Radostný milník ti dal stabilní základ."
+      },
+      "present": {
+        "en": "You are celebrating and feel at home.",
+        "cs": "Slavíš a cítíš se jako doma."
+      },
+      "challenge": {
+        "en": "Stability and support carry you through easily.",
+        "cs": "Stabilita a podpora tě tím snadno provedou."
+      },
+      "advice": {
+        "en": "Celebrate what you have achieved and share it with loved ones.",
+        "cs": "Oslav, čeho jsi dosáhl, a sdílej to s blízkými."
+      },
+      "future": {
+        "en": "A happy celebration and stability lie ahead.",
+        "cs": "Čeká tě veselá oslava a stabilita."
+      }
+    }
+  },
+  {
+    "index": 54,
+    "file": "five-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 5,
+    "numeral": null,
+    "name": {
+      "en": "Five of Wands",
+      "cs": "Pětka holí"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Competition, friction",
+      "cs": "Soupeření, třenice"
+    },
+    "meaning": {
+      "en": "Clashing egos and petty competition; chaos without focus.",
+      "cs": "Střet ega a drobné soupeření, chaos bez cíle."
+    },
+    "positions": {
+      "past": {
+        "en": "Quarrels and rivalry marked this period.",
+        "cs": "Toto období poznamenaly hádky a rivalita."
+      },
+      "present": {
+        "en": "Many voices clash and tempers flare.",
+        "cs": "Střetává se hodně hlasů a emoce vřou."
+      },
+      "challenge": {
+        "en": "Rivalry and friction make this messy.",
+        "cs": "Soupeření a třenice dělají věci chaotické."
+      },
+      "advice": {
+        "en": "Focus your energy on a shared goal, not on quarrels.",
+        "cs": "Zaměř sílu na společný cíl místo hádek."
+      },
+      "future": {
+        "en": "Expect some friction and competition.",
+        "cs": "Počítej s třenicemi a soupeřením."
+      }
+    }
+  },
+  {
+    "index": 55,
+    "file": "six-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 6,
+    "numeral": null,
+    "name": {
+      "en": "Six of Wands",
+      "cs": "Šestka holí"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Victory, recognition",
+      "cs": "Vítězství, uznání"
+    },
+    "meaning": {
+      "en": "Public victory, praise and well-earned success.",
+      "cs": "Veřejné vítězství, pochvala a zasloužený úspěch."
+    },
+    "positions": {
+      "past": {
+        "en": "A win and recognition gave you confidence.",
+        "cs": "Výhra a uznání ti dodaly sebevědomí."
+      },
+      "present": {
+        "en": "You are being recognised for your success.",
+        "cs": "Dostává se ti uznání za tvůj úspěch."
+      },
+      "challenge": {
+        "en": "Confidence and support help you win over this.",
+        "cs": "Sebevědomí a podpora ti pomohou zvítězit."
+      },
+      "advice": {
+        "en": "Show proudly what you can do and accept the praise.",
+        "cs": "Hrdě ukaž, co umíš, a přijmi uznání."
+      },
+      "future": {
+        "en": "Victory and recognition are within reach.",
+        "cs": "Vítězství a uznání jsou na dosah."
+      }
+    }
+  },
+  {
+    "index": 56,
+    "file": "seven-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 7,
+    "numeral": null,
+    "name": {
+      "en": "Seven of Wands",
+      "cs": "Sedmička holí"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Defence, perseverance",
+      "cs": "Obrana, vytrvalost"
+    },
+    "meaning": {
+      "en": "Holding your ground against challenges from all sides.",
+      "cs": "Obhajoba své pozice proti výzvám ze všech stran."
+    },
+    "positions": {
+      "past": {
+        "en": "You had to stand your ground.",
+        "cs": "Musel jsi hájit svou pozici."
+      },
+      "present": {
+        "en": "You defend your position against pressure.",
+        "cs": "Hájíš svou pozici proti tlaku."
+      },
+      "challenge": {
+        "en": "Pressure from many sides; hold firm and keep the high ground.",
+        "cs": "Tlak z mnoha stran, vytrvej a udržíš výhodu."
+      },
+      "advice": {
+        "en": "Do not give up; defend what you believe in.",
+        "cs": "Nevzdávej se a braň, v co věříš."
+      },
+      "future": {
+        "en": "You will have to keep standing your ground.",
+        "cs": "Budeš muset dál obhajovat svou pozici."
+      }
+    }
+  },
+  {
+    "index": 57,
+    "file": "eight-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 8,
+    "numeral": null,
+    "name": {
+      "en": "Eight of Wands",
+      "cs": "Osmička holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Speed, momentum",
+      "cs": "Rychlost, spád"
+    },
+    "meaning": {
+      "en": "Swift action; things move quickly toward their target.",
+      "cs": "Rychlý spád, věci míří k cíli."
+    },
+    "positions": {
+      "past": {
+        "en": "Things moved quickly and fell into motion.",
+        "cs": "Věci se rychle daly do pohybu."
+      },
+      "present": {
+        "en": "Events are speeding up and news arrives.",
+        "cs": "Události se zrychlují a přicházejí zprávy."
+      },
+      "challenge": {
+        "en": "Swift momentum clears the obstacle fast.",
+        "cs": "Rychlý spád překážku brzy smete."
+      },
+      "advice": {
+        "en": "Use the momentum and act while things are flying.",
+        "cs": "Využij rozjezd a jednej, dokud věci letí."
+      },
+      "future": {
+        "en": "Things will pick up speed soon.",
+        "cs": "Věci se brzy zrychlí."
+      }
+    }
+  },
+  {
+    "index": 58,
+    "file": "nine-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 9,
+    "numeral": null,
+    "name": {
+      "en": "Nine of Wands",
+      "cs": "Devítka holí"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Resilience, caution",
+      "cs": "Odolnost, ostražitost"
+    },
+    "meaning": {
+      "en": "Battered but still standing, guarding the last stretch.",
+      "cs": "Pomlácený, ale stále stojící, hlídáš poslední úsek."
+    },
+    "positions": {
+      "past": {
+        "en": "Hard-earned resilience came from past battles.",
+        "cs": "Z dřívějších bojů ti zbyla odolnost."
+      },
+      "present": {
+        "en": "You are weary but still standing and on guard.",
+        "cs": "Jsi unavený, ale stojíš a držíš stráž."
+      },
+      "challenge": {
+        "en": "Fatigue and wariness; you are nearly through.",
+        "cs": "Únava a podezíravost, jsi už skoro za vodou."
+      },
+      "advice": {
+        "en": "Hold on a little longer and keep your guard up.",
+        "cs": "Vydrž ještě kousek a nepouštěj stráž."
+      },
+      "future": {
+        "en": "One more test, then you can rest.",
+        "cs": "Ještě poslední zkouška a pak odpočinek."
+      }
+    }
+  },
+  {
+    "index": 59,
+    "file": "ten-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 10,
+    "numeral": null,
+    "name": {
+      "en": "Ten of Wands",
+      "cs": "Desítka holí"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Burden, overload",
+      "cs": "Břemeno, přetížení"
+    },
+    "meaning": {
+      "en": "Carrying too much responsibility; the load becomes a weight.",
+      "cs": "Neseš příliš odpovědnosti, náklad se stává tíhou."
+    },
+    "positions": {
+      "past": {
+        "en": "You carried too much for too long.",
+        "cs": "Dlouho jsi nesl příliš mnoho."
+      },
+      "present": {
+        "en": "You are weighed down by too many duties.",
+        "cs": "Tíží tě příliš mnoho povinností."
+      },
+      "challenge": {
+        "en": "Overload is the obstacle, though the end is near.",
+        "cs": "Překážkou je přetížení, cíl je ale blízko."
+      },
+      "advice": {
+        "en": "Put down what you do not have to carry and ask for help.",
+        "cs": "Odlož, co nemusíš nést, a požádej o pomoc."
+      },
+      "future": {
+        "en": "A heavy workload lies ahead; share it.",
+        "cs": "Čeká tě náročná zátěž, rozděl si ji."
+      }
+    }
+  },
+  {
+    "index": 60,
+    "file": "page-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 11,
+    "numeral": null,
+    "name": {
+      "en": "Page of Wands",
+      "cs": "Páže holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Enthusiasm, exploring",
+      "cs": "Nadšení, objevování"
+    },
+    "meaning": {
+      "en": "An eager, adventurous spirit with fresh ideas and good news.",
+      "cs": "Dychtivý, dobrodružný duch s novými nápady a dobrými zprávami."
+    },
+    "positions": {
+      "past": {
+        "en": "Enthusiasm and curiosity launched this.",
+        "cs": "Nadšení a zvědavost to rozjely."
+      },
+      "present": {
+        "en": "You are keen to explore and try new things.",
+        "cs": "Toužíš objevovat a zkoušet nové věci."
+      },
+      "challenge": {
+        "en": "Energy and enthusiasm help; just finish what you begin.",
+        "cs": "Energie a nadšení pomáhají, jen dokonči, co začneš."
+      },
+      "advice": {
+        "en": "Dive into something new and follow your curiosity.",
+        "cs": "Vrhni se do nového a nech se vést zvědavostí."
+      },
+      "future": {
+        "en": "Exciting news or a fresh venture is coming.",
+        "cs": "Čeká tě vzrušující zpráva nebo nový podnik."
+      }
+    }
+  },
+  {
+    "index": 61,
+    "file": "knight-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 12,
+    "numeral": null,
+    "name": {
+      "en": "Knight of Wands",
+      "cs": "Rytíř holí"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Passion, restlessness",
+      "cs": "Vášeň, neklid"
+    },
+    "meaning": {
+      "en": "Bold, fiery energy that can tip into recklessness.",
+      "cs": "Odvážná, ohnivá energie, která se může zvrhnout v zbrklost."
+    },
+    "positions": {
+      "past": {
+        "en": "A burst of passion drove you forward.",
+        "cs": "Vpřed tě hnala vášeň."
+      },
+      "present": {
+        "en": "You are full of drive and a bit restless.",
+        "cs": "Jsi plný elánu a trochu neklidný."
+      },
+      "challenge": {
+        "en": "Impulsiveness is both your fuel and your risk.",
+        "cs": "Impulzivita je tvoje palivo i riziko."
+      },
+      "advice": {
+        "en": "Use your drive, but give it direction.",
+        "cs": "Využij elán, ale dej mu směr."
+      },
+      "future": {
+        "en": "Fast, passionate change is on the way.",
+        "cs": "Blíží se rychlá, vášnivá změna."
+      }
+    }
+  },
+  {
+    "index": 62,
+    "file": "queen-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 13,
+    "numeral": null,
+    "name": {
+      "en": "Queen of Wands",
+      "cs": "Královna holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Confidence, warmth",
+      "cs": "Sebejistota, vřelost"
+    },
+    "meaning": {
+      "en": "Warm, confident and magnetic; leads with vitality.",
+      "cs": "Vřelá, sebejistá a přitažlivá, vede s vitalitou."
+    },
+    "positions": {
+      "past": {
+        "en": "Confidence and warmth drew people to you.",
+        "cs": "Sebejistota a vřelost k tobě přitáhly lidi."
+      },
+      "present": {
+        "en": "You are confident, warm and full of vitality.",
+        "cs": "Jsi sebejistý, vřelý a plný života."
+      },
+      "challenge": {
+        "en": "Confidence and charm help you take charge.",
+        "cs": "Sebejistota a šarm ti pomohou ujmout se vedení."
+      },
+      "advice": {
+        "en": "Be yourself and let your warmth shine.",
+        "cs": "Buď sám sebou a nech svou vřelost zářit."
+      },
+      "future": {
+        "en": "A confident, bright and magnetic time is coming.",
+        "cs": "Čeká tě sebevědomé a zářivé období."
+      }
+    }
+  },
+  {
+    "index": 63,
+    "file": "king-of-wands",
+    "arcana": "minor",
+    "suit": "wands",
+    "rank": 14,
+    "numeral": null,
+    "name": {
+      "en": "King of Wands",
+      "cs": "Král holí"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Leadership, vision",
+      "cs": "Vedení, vize"
+    },
+    "meaning": {
+      "en": "A natural leader who turns vision into bold action.",
+      "cs": "Přirozený vůdce, který mění vizi v odvážný čin."
+    },
+    "positions": {
+      "past": {
+        "en": "Strong vision and leadership shaped the way.",
+        "cs": "Cestu určila silná vize a vedení."
+      },
+      "present": {
+        "en": "You lead with vision and decisive energy.",
+        "cs": "Vedeš s vizí a rozhodnou energií."
+      },
+      "challenge": {
+        "en": "Bold leadership gives you the upper hand.",
+        "cs": "Odvážné vedení ti dává navrch."
+      },
+      "advice": {
+        "en": "Take the lead and follow your vision.",
+        "cs": "Ujmi se vedení a jdi za svou vizí."
+      },
+      "future": {
+        "en": "Strong leadership and bold progress lie ahead.",
+        "cs": "Čeká tě silné vedení a odvážný pokrok."
+      }
+    }
+  },
+  {
+    "index": 64,
+    "file": "ace-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 1,
+    "numeral": null,
+    "name": {
+      "en": "Ace of Pentacles",
+      "cs": "Eso pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Opportunity, prosperity",
+      "cs": "Příležitost, prosperita"
+    },
+    "meaning": {
+      "en": "A solid new opportunity with real, material promise.",
+      "cs": "Pevná nová příležitost s reálným materiálním příslibem."
+    },
+    "positions": {
+      "past": {
+        "en": "A solid opportunity planted a seed for today.",
+        "cs": "Pevná příležitost zasadila semínko dnešku."
+      },
+      "present": {
+        "en": "A real chance for prosperity is in your hand.",
+        "cs": "Máš v ruce skutečnou šanci na prosperitu."
+      },
+      "challenge": {
+        "en": "A solid new chance gives you ground to stand on.",
+        "cs": "Nová pevná šance ti dává pod nohama půdu."
+      },
+      "advice": {
+        "en": "Grasp the opportunity and put the seed into practice.",
+        "cs": "Uchop příležitost a zasaď semínko do praxe."
+      },
+      "future": {
+        "en": "A tangible new opportunity is coming.",
+        "cs": "Blíží se hmatatelná nová příležitost."
+      }
+    }
+  },
+  {
+    "index": 65,
+    "file": "two-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 2,
+    "numeral": null,
+    "name": {
+      "en": "Two of Pentacles",
+      "cs": "Dvojka pentaklů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Balance, juggling",
+      "cs": "Rovnováha, žonglování"
+    },
+    "meaning": {
+      "en": "Juggling priorities and adapting to constant change.",
+      "cs": "Žonglování s prioritami a přizpůsobování změnám."
+    },
+    "positions": {
+      "past": {
+        "en": "You were juggling many things at once.",
+        "cs": "Žongloval jsi s mnoha věcmi najednou."
+      },
+      "present": {
+        "en": "You are balancing several demands.",
+        "cs": "Vyvažuješ několik požadavků zároveň."
+      },
+      "challenge": {
+        "en": "Too many balls in the air; flexibility helps.",
+        "cs": "Moc míčků ve vzduchu, pomůže pružnost."
+      },
+      "advice": {
+        "en": "Set priorities and stay flexible.",
+        "cs": "Stanov priority a zachovej pružnost."
+      },
+      "future": {
+        "en": "Expect to keep balancing and adapting.",
+        "cs": "Počítej s dalším vyvažováním a přizpůsobováním."
+      }
+    }
+  },
+  {
+    "index": 66,
+    "file": "three-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 3,
+    "numeral": null,
+    "name": {
+      "en": "Three of Pentacles",
+      "cs": "Trojka pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Teamwork, craft",
+      "cs": "Spolupráce, řemeslo"
+    },
+    "meaning": {
+      "en": "Skilled collaboration where good work is recognised.",
+      "cs": "Zručná spolupráce, kde je dobrá práce oceněna."
+    },
+    "positions": {
+      "past": {
+        "en": "Teamwork and skill built a good foundation.",
+        "cs": "Spolupráce a um vybudovaly dobrý základ."
+      },
+      "present": {
+        "en": "Your skills are valued and the team works well.",
+        "cs": "Tvoje schopnosti jsou ceněny a tým funguje."
+      },
+      "challenge": {
+        "en": "Skilled help and teamwork ease this obstacle.",
+        "cs": "Zručná pomoc a spolupráce překážku usnadní."
+      },
+      "advice": {
+        "en": "Collaborate and bet on quality work.",
+        "cs": "Spolupracuj a vsaď na kvalitní práci."
+      },
+      "future": {
+        "en": "Good work and recognition are coming.",
+        "cs": "Čeká tě dobrá práce a uznání."
+      }
+    }
+  },
+  {
+    "index": 67,
+    "file": "four-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 4,
+    "numeral": null,
+    "name": {
+      "en": "Four of Pentacles",
+      "cs": "Čtyřka pentaklů"
+    },
+    "fortuneScore": -1,
+    "keywords": {
+      "en": "Hoarding, control",
+      "cs": "Lpění, kontrola"
+    },
+    "meaning": {
+      "en": "Clinging to security and possessions out of fear of loss.",
+      "cs": "Lpění na jistotě a majetku ze strachu ze ztráty."
+    },
+    "positions": {
+      "past": {
+        "en": "Fear of loss made you hold on tight.",
+        "cs": "Strach ze ztráty tě nutil držet se křečovitě."
+      },
+      "present": {
+        "en": "You cling to what you have, afraid to let go.",
+        "cs": "Křečovitě držíš, co máš, a bojíš se pustit."
+      },
+      "challenge": {
+        "en": "Clinging and control block your flow.",
+        "cs": "Lpění a snaha vše kontrolovat blokují tok."
+      },
+      "advice": {
+        "en": "Loosen your grip and let things flow.",
+        "cs": "Povol sevření a nech věci proudit."
+      },
+      "future": {
+        "en": "Holding too tight may leave you stuck.",
+        "cs": "Přílišné lpění tě může zastavit."
+      }
+    }
+  },
+  {
+    "index": 68,
+    "file": "five-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 5,
+    "numeral": null,
+    "name": {
+      "en": "Five of Pentacles",
+      "cs": "Pětka pentaklů"
+    },
+    "fortuneScore": -2,
+    "keywords": {
+      "en": "Hardship, lack",
+      "cs": "Nouze, strádání"
+    },
+    "meaning": {
+      "en": "Hardship, isolation and feeling left out in the cold.",
+      "cs": "Nouze, osamění a pocit, že jsi venku na mrazu."
+    },
+    "positions": {
+      "past": {
+        "en": "A time of hardship and lack left its mark.",
+        "cs": "Období nouze a nedostatku tě poznamenalo."
+      },
+      "present": {
+        "en": "You face hardship and feel left out.",
+        "cs": "Čelíš nouzi a cítíš se odstrčený."
+      },
+      "challenge": {
+        "en": "Financial or emotional lack makes this harsh.",
+        "cs": "Nedostatek peněz či podpory dělá situaci tvrdou."
+      },
+      "advice": {
+        "en": "Ask for help; the door is closer than it seems.",
+        "cs": "Požádej o pomoc, dveře jsou blíž, než se zdá."
+      },
+      "future": {
+        "en": "A lean stretch may lie ahead; seek support.",
+        "cs": "Může přijít skromnější období, hledej oporu."
+      }
+    }
+  },
+  {
+    "index": 69,
+    "file": "six-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 6,
+    "numeral": null,
+    "name": {
+      "en": "Six of Pentacles",
+      "cs": "Šestka pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Generosity, fairness",
+      "cs": "Štědrost, férovost"
+    },
+    "meaning": {
+      "en": "Fair exchange: giving and receiving in balance.",
+      "cs": "Férová výměna, dávání a přijímání v rovnováze."
+    },
+    "positions": {
+      "past": {
+        "en": "Generosity or fair help shaped your situation.",
+        "cs": "Tvou situaci formovala štědrost či férová pomoc."
+      },
+      "present": {
+        "en": "Giving and receiving are in healthy balance.",
+        "cs": "Dávání a přijímání jsou ve zdravé rovnováze."
+      },
+      "challenge": {
+        "en": "Help from others is available and fair.",
+        "cs": "Pomoc od druhých je dostupná a férová."
+      },
+      "advice": {
+        "en": "Be generous and accept help without shame.",
+        "cs": "Buď štědrý a přijímej pomoc bez studu."
+      },
+      "future": {
+        "en": "Support and fair rewards are on the way.",
+        "cs": "Blíží se podpora a spravedlivá odměna."
+      }
+    }
+  },
+  {
+    "index": 70,
+    "file": "seven-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 7,
+    "numeral": null,
+    "name": {
+      "en": "Seven of Pentacles",
+      "cs": "Sedmička pentaklů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Patience, review",
+      "cs": "Trpělivost, zhodnocení"
+    },
+    "meaning": {
+      "en": "Pausing to assess long effort while the harvest ripens.",
+      "cs": "Pauza k zhodnocení dlouhé práce, zatímco úroda zraje."
+    },
+    "positions": {
+      "past": {
+        "en": "Long, steady effort slowly built results.",
+        "cs": "Dlouhé, vytrvalé úsilí pomalu přineslo výsledky."
+      },
+      "present": {
+        "en": "You are pausing to judge whether your work pays off.",
+        "cs": "Zastavuješ se a ptáš, zda se tvá práce vyplácí."
+      },
+      "challenge": {
+        "en": "Slow progress tests your patience.",
+        "cs": "Pomalý pokrok zkouší tvou trpělivost."
+      },
+      "advice": {
+        "en": "Be patient and review where you invest your energy.",
+        "cs": "Buď trpělivý a zhodnoť, kam investuješ energii."
+      },
+      "future": {
+        "en": "Results ripen slowly; keep going.",
+        "cs": "Výsledky zrají pomalu, pokračuj."
+      }
+    }
+  },
+  {
+    "index": 71,
+    "file": "eight-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 8,
+    "numeral": null,
+    "name": {
+      "en": "Eight of Pentacles",
+      "cs": "Osmička pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Diligence, mastery",
+      "cs": "Píle, mistrovství"
+    },
+    "meaning": {
+      "en": "Dedicated practice and honing a craft step by step.",
+      "cs": "Oddaná praxe a postupné brouření řemesla."
+    },
+    "positions": {
+      "past": {
+        "en": "Diligent work built your skill.",
+        "cs": "Pilná práce vybudovala tvé schopnosti."
+      },
+      "present": {
+        "en": "You are focused on honing your craft.",
+        "cs": "Soustředíš se na zdokonalování svého řemesla."
+      },
+      "challenge": {
+        "en": "Hard work and skill steadily overcome this.",
+        "cs": "Píle a um to postupně překonají."
+      },
+      "advice": {
+        "en": "Work carefully and improve steadily.",
+        "cs": "Věnuj se práci pečlivě a trpělivě se zlepšuj."
+      },
+      "future": {
+        "en": "Steady effort leads to mastery and results.",
+        "cs": "Vytrvalá práce vede k mistrovství a výsledkům."
+      }
+    }
+  },
+  {
+    "index": 72,
+    "file": "nine-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 9,
+    "numeral": null,
+    "name": {
+      "en": "Nine of Pentacles",
+      "cs": "Devítka pentaklů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Independence, comfort",
+      "cs": "Nezávislost, pohodlí"
+    },
+    "meaning": {
+      "en": "Self-made comfort, independence and the fruits of effort.",
+      "cs": "Vlastnoručně vybudované pohodlí, nezávislost a plody práce."
+    },
+    "positions": {
+      "past": {
+        "en": "Your own effort earned independence.",
+        "cs": "Vlastní úsilí ti přineslo nezávislost."
+      },
+      "present": {
+        "en": "You enjoy comfort and independence you earned.",
+        "cs": "Užíváš si pohodlí a nezávislosti, které sis zasloužil."
+      },
+      "challenge": {
+        "en": "Self-reliance and comfort give you a strong base.",
+        "cs": "Soběstačnost a zázemí ti dávají silnou základnu."
+      },
+      "advice": {
+        "en": "Enjoy the fruits of your work and value your independence.",
+        "cs": "Užij si plody své práce a važ si nezávislosti."
+      },
+      "future": {
+        "en": "Comfort, self-sufficiency and rewards await.",
+        "cs": "Čeká tě pohodlí, soběstačnost a odměny."
+      }
+    }
+  },
+  {
+    "index": 73,
+    "file": "ten-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 10,
+    "numeral": null,
+    "name": {
+      "en": "Ten of Pentacles",
+      "cs": "Desítka pentaklů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Legacy, wealth",
+      "cs": "Odkaz, bohatství"
+    },
+    "meaning": {
+      "en": "Lasting wealth, family security and a solid legacy.",
+      "cs": "Trvalé bohatství, rodinné jistoty a pevný odkaz."
+    },
+    "positions": {
+      "past": {
+        "en": "Family roots and lasting security formed you.",
+        "cs": "Formovaly tě rodinné kořeny a trvalá jistota."
+      },
+      "present": {
+        "en": "You enjoy lasting security and a strong foundation.",
+        "cs": "Užíváš si trvalé jistoty a pevného zázemí."
+      },
+      "challenge": {
+        "en": "Strong foundations and family support see you through.",
+        "cs": "Pevné základy a rodinná podpora tě provedou."
+      },
+      "advice": {
+        "en": "Build for the long term and care for your legacy.",
+        "cs": "Buduj dlouhodobě a pečuj o to, co zanecháš."
+      },
+      "future": {
+        "en": "Lasting security and prosperity are coming.",
+        "cs": "Čeká tě trvalá jistota a prosperita."
+      }
+    }
+  },
+  {
+    "index": 74,
+    "file": "page-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 11,
+    "numeral": null,
+    "name": {
+      "en": "Page of Pentacles",
+      "cs": "Páže pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Study, new goal",
+      "cs": "Učení, nový cíl"
+    },
+    "meaning": {
+      "en": "A diligent beginner with a new practical goal.",
+      "cs": "Pilný začátečník s novým praktickým cílem."
+    },
+    "positions": {
+      "past": {
+        "en": "A new goal or studies set you on this path.",
+        "cs": "Nový cíl či studium tě vedly touto cestou."
+      },
+      "present": {
+        "en": "You are eager to learn and build something real.",
+        "cs": "Chceš se učit a stavět něco skutečného."
+      },
+      "challenge": {
+        "en": "Inexperience is small; diligence makes up for it.",
+        "cs": "Nezkušenost je malá, píle ji vynahradí."
+      },
+      "advice": {
+        "en": "Study diligently and take small practical steps.",
+        "cs": "Uč se pilně a dělej malé praktické kroky."
+      },
+      "future": {
+        "en": "A promising chance to learn or earn is coming.",
+        "cs": "Čeká tě nadějná příležitost učit se či vydělat."
+      }
+    }
+  },
+  {
+    "index": 75,
+    "file": "knight-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 12,
+    "numeral": null,
+    "name": {
+      "en": "Knight of Pentacles",
+      "cs": "Rytíř pentaklů"
+    },
+    "fortuneScore": 0,
+    "keywords": {
+      "en": "Diligence, routine",
+      "cs": "Píle, rutina"
+    },
+    "meaning": {
+      "en": "Steady, reliable and methodical, if slow.",
+      "cs": "Vytrvalý, spolehlivý a metodický, i když pomalý."
+    },
+    "positions": {
+      "past": {
+        "en": "Steady, reliable effort moved you along.",
+        "cs": "Vpřed tě posouvalo stálé, spolehlivé úsilí."
+      },
+      "present": {
+        "en": "You are plodding on reliably, step by step.",
+        "cs": "Vytrvale a spolehlivě postupuješ krok za krokem."
+      },
+      "challenge": {
+        "en": "Slowness and routine test your patience.",
+        "cs": "Pomalost a rutina zkouší tvou trpělivost."
+      },
+      "advice": {
+        "en": "Stick to the plan and move on steadily.",
+        "cs": "Drž se plánu a postupuj vytrvale."
+      },
+      "future": {
+        "en": "Slow but sure progress lies ahead.",
+        "cs": "Čeká tě pomalý, ale jistý postup."
+      }
+    }
+  },
+  {
+    "index": 76,
+    "file": "queen-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 13,
+    "numeral": null,
+    "name": {
+      "en": "Queen of Pentacles",
+      "cs": "Královna pentaklů"
+    },
+    "fortuneScore": 1,
+    "keywords": {
+      "en": "Care, practicality",
+      "cs": "Péče, praktičnost"
+    },
+    "meaning": {
+      "en": "Nurturing, practical and generous; makes a comfortable home.",
+      "cs": "Pečující, praktická a štědrá, vytváří útulný domov."
+    },
+    "positions": {
+      "past": {
+        "en": "A nurturing, practical hand supported you.",
+        "cs": "Podporovala tě pečující a praktická ruka."
+      },
+      "present": {
+        "en": "You are practical, caring and well grounded.",
+        "cs": "Jsi praktický, pečující a pevně stojíš nohama na zemi."
+      },
+      "challenge": {
+        "en": "Practical care and resourcefulness solve this.",
+        "cs": "Praktická péče a vynalézavost to vyřeší."
+      },
+      "advice": {
+        "en": "Care for yourself and others and rely on common sense.",
+        "cs": "Pečuj o sebe i o druhé a spoléhej na zdravý rozum."
+      },
+      "future": {
+        "en": "Comfort and practical care are on the way.",
+        "cs": "Blíží se pohodlí a praktická péče."
+      }
+    }
+  },
+  {
+    "index": 77,
+    "file": "king-of-pentacles",
+    "arcana": "minor",
+    "suit": "pentacles",
+    "rank": 14,
+    "numeral": null,
+    "name": {
+      "en": "King of Pentacles",
+      "cs": "Král pentaklů"
+    },
+    "fortuneScore": 2,
+    "keywords": {
+      "en": "Prosperity, security",
+      "cs": "Prosperita, jistota"
+    },
+    "meaning": {
+      "en": "Wealth and stable success built through steady work.",
+      "cs": "Bohatství a stabilní úspěch z vytrvalé práce."
+    },
+    "positions": {
+      "past": {
+        "en": "Steady, wise management built your security.",
+        "cs": "Stálé a moudré hospodaření vybudovalo tvou jistotu."
+      },
+      "present": {
+        "en": "You enjoy stability and generous prosperity.",
+        "cs": "Užíváš si stability a štědré prosperity."
+      },
+      "challenge": {
+        "en": "Resources and steady judgement are on your side.",
+        "cs": "Zdroje a rozvážný úsudek jsou na tvé straně."
+      },
+      "advice": {
+        "en": "Manage wisely and build lasting security.",
+        "cs": "Hospodař moudře a buduj trvalou jistotu."
+      },
+      "future": {
+        "en": "Prosperity and secure success lie ahead.",
+        "cs": "Čeká tě prosperita a jistý úspěch."
+      }
+    }
+  }
+]

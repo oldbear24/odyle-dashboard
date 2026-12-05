@@ -1,14 +1,14 @@
 // The pages that bring players back, whose views load with them (parts/): What's new, the
-// privacy notice, the timers, achievements, your week and the slot machine.
+// privacy notice, the timers, achievements, your week and the card reading.
 import { t } from '../i18n.js';
 import { escape as esc, timestamp } from '../model.js';
 import { link, address } from '../routes.js';
 import { windowsApp } from '../release.js';
 import { state, storage, leaveRoomTopic, clearRoom } from './state.js';
 import { pb, send } from './server.js';
-import { toast, saveBlob, copyText, badge } from './ui.js';
+import { toast, saveBlob, copyText, badge, keepingDrafts } from './ui.js';
 import { onData, onAction } from './actions.js';
-import { whatsnewPart, privacyPart, timersPart, achievementsPart, weekPart, slotsPart } from './parts.js';
+import { whatsnewPart, privacyPart, timersPart, achievementsPart, weekPart, fortunePart } from './parts.js';
 import { shell, loadWindowsRelease, renderConnection } from './shell.js';
 import { appVersion, seenVersion } from './notes.js';
 import { go } from './router.js';
@@ -204,6 +204,8 @@ function achievementNotice(text) {
   achievementTimer = setTimeout(() => el.classList.remove('show'), 8000);
 }
 export async function reachedAchievements(notices) {
+  // A jackpot won in a card reading is told once the wheel has stopped, not before.
+  await fortunePlayed;
   achievementNotice((await achievementsPart()).reachedText(notices));
   if (state.shown === '/achievements') {
     if (!later()) {
@@ -292,70 +294,126 @@ async function weekPicture() {
   return { summary, blob };
 }
 
-// The slot machine (#107, slots.js): the logo clicked seven times within three seconds opens it.
-let slotState = null,
-  slotSpinning = false,
-  slotLast = null,
+// Card reading (IX, /fortune, fortune.js): The Wheel of Fortune. The server draws, rolls and
+// keeps the history; the page plays a reading out (playReading) and then shows it as it lies.
+let fortuneState = null,
+  fortuneReading = null,
+  fortuneBefore = null,
+  fortuneOpen = true,
+  fortuneBusy = false,
+  fortunePlayed = Promise.resolve(),
+  fortuneFailed = false,
+  fortuneFound = false,
   logoClicks = [];
-// The machine's sounds, on unless this browser turned them off (sounds.js).
-const slotSoundKey = 'odyle.slotSound',
-  slotSound = () => {
+// Quick readings play the same reading in a third of the time; this browser remembers the choice.
+const fortuneQuickKey = 'odyle.fortuneQuick',
+  fortuneQuick = () => {
     try {
-      return storage.getItem(slotSoundKey) !== 'off';
+      return storage.getItem(fortuneQuickKey) === 'on';
     } catch {
-      return true;
+      return false;
     }
   };
-export function slotsRender() {
-  const machine = slotsPart.loaded();
-  if (machine)
+export function fortuneRender() {
+  const page = fortunePart.loaded();
+  if (page)
     shell(
-      machine.slotsView({
-        state: slotState,
-        spinning: slotSpinning,
-        last: slotLast,
+      page.fortuneView({
+        state: fortuneState,
+        reading: fortuneReading,
+        before: fortuneBefore,
+        open: fortuneOpen,
+        busy: fortuneBusy,
+        quick: fortuneQuick(),
+        signedIn: pb.authStore.isValid && !state.demo,
+        failed: fortuneFailed,
         name: pb.authStore.record?.displayName || '',
-        sound: slotSound(),
       }),
-      'slots',
+      'fortune',
     );
 }
-export async function slotsPage(ticket) {
-  slotLast = null;
-  await slotsPart();
+// The page opens on the last reading, as it lay. Opened by the logo, it tells the server, which
+// counts the secret achievement "lucky find".
+export async function fortunePage(ticket) {
+  const found = fortuneFound;
+  fortuneFound = false;
+  fortuneFailed = false;
+  await fortunePart();
   if (ticket !== state.navigation) return;
-  slotsRender();
-  const answer = await send('slots');
-  if (ticket !== state.navigation) return;
-  slotState = answer;
-  slotsRender();
-}
-async function spinSlot() {
-  const machine = slotsPart.loaded();
-  if (!machine || slotSpinning || !slotState || slotState.spins < 1) return;
-  slotSpinning = true;
-  slotLast = null;
-  slotsRender();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches,
-    sound = slotSound();
-  if (sound && !still) machine.playSpin(1400);
+  fortuneRender();
+  if (!pb.authStore.isValid || state.demo) return;
   try {
-    const [result] = await Promise.all([send('slot-spin'), new Promise(done => setTimeout(done, still ? 0 : 1400))]);
-    slotState = result;
-    slotLast = {
-      won: result.won,
-      duplicate: result.duplicate,
-      lost: Boolean(result.lost),
-      seed: Math.floor(Math.random() * 64),
-    };
-    if (sound) {
-      if (result.lost) machine.playLose();
-      else machine.playWin(result.won?.rarity);
+    fortuneState = await send('fortune', found ? { found: true } : {});
+  } catch (error) {
+    if (ticket !== state.navigation) return;
+    fortuneFailed = true;
+    fortuneRender();
+    throw error;
+  }
+  if (ticket !== state.navigation) return;
+  // While a reading plays, it stays the one on the table, face down until it ends.
+  if (!fortuneBusy) {
+    fortuneReading = fortuneState.history?.[0] || null;
+    fortuneBefore = null;
+  }
+  fortuneRender();
+}
+// Redraws the page where it is, keeping the scroll, the focus and a half-picked colour; only
+// while the page is still the one shown.
+function fortuneRedraw() {
+  if (state.shown !== '/fortune') return;
+  const scroll = window.scrollY;
+  keepingDrafts(fortuneRender);
+  window.scrollTo(0, scroll);
+}
+async function readFortune() {
+  const page = fortunePart.loaded();
+  if (!page || fortuneBusy || !fortuneState || fortuneState.readings < 1) return;
+  // A keyboard user who laid the cards gets the button for the next reading back.
+  const focused = document.activeElement?.matches?.('[data-action="fortune-read"]');
+  fortuneBusy = true;
+  // Achievements the reading reaches (realtime, maybe before its answer) wait for the wheel.
+  let played;
+  fortunePlayed = new Promise(resolve => (played = resolve));
+  fortuneRender();
+  let answer;
+  try {
+    answer = await send('fortune-read');
+  } catch (error) {
+    // Nothing was spent: the button comes back, the toast says why.
+    fortuneBusy = false;
+    played();
+    fortuneRedraw();
+    throw error;
+  }
+  fortuneBefore = fortuneState;
+  fortuneState = answer;
+  fortuneReading = answer.reading;
+  fortuneOpen = false;
+  try {
+    // The table is drawn with the cards face down, then the reading plays out on it. Left for
+    // another page meanwhile, the reading waits in the state for the page to come back.
+    if (state.shown === '/fortune') {
+      fortuneRender();
+      const root = document.querySelector('.fortune-page');
+      if (root) await page.playReading(root, answer.reading, { quick: fortuneQuick() });
     }
   } finally {
-    slotSpinning = false;
-    if (state.shown === '/slots') slotsRender();
+    fortuneBusy = false;
+    fortuneOpen = true;
+    played();
   }
+  // Drawn again as it lies, with the button for the next reading.
+  fortuneRedraw();
+  if (focused && state.shown === '/fortune')
+    document.querySelector('[data-action="fortune-read"]')?.focus({ preventScroll: true });
+}
+// Whether it was worn: while a reading plays, the collection waits for it to end.
+async function wearFortune(body) {
+  if (fortuneBusy) return false;
+  fortuneState = await send('fortune-wear', body);
+  fortuneRedraw();
+  return true;
 }
 document.addEventListener('click', e => {
   if (!e.target.closest?.('a.brand') || !pb.authStore.isValid || state.demo) return;
@@ -364,12 +422,25 @@ document.addEventListener('click', e => {
   if (logoClicks.length >= 7) {
     logoClicks = [];
     e.preventDefault();
-    go('/slots');
+    fortuneFound = true;
+    go('/fortune');
   }
+});
+document.addEventListener('submit', e => {
+  const form = e.target.closest?.('[data-fortune-custom]');
+  if (!form) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  wearFortune({ custom: { line: data.get('line'), accent: data.get('accent') }, customOn: data.get('on') === 'on' })
+    .then(worn => worn && toast(t('Your deck wears your own colours now.')))
+    .catch(() => toast(t('The colours could not be saved. Try again in a moment.')));
 });
 
 // The account's achievements and week stay with it, not with the next one signing in here.
 export function forgetPages() {
+  fortuneState = null;
+  fortuneReading = null;
+  fortuneBefore = null;
   achievementsData = null;
   achievementsNew = 0;
   weekData = null;
@@ -378,10 +449,10 @@ export function forgetPages() {
 
 onData(
   {
-    slotEquip: async el => {
+    fortuneWear: async el => {
       if (!el.dataset.kind) return;
-      slotState = await send('slot-equip', { kind: el.dataset.kind, id: el.dataset.slotEquip });
-      slotsRender();
+      if (await wearFortune({ kind: el.dataset.kind, id: el.dataset.fortuneWear }))
+        toast(t('Your deck wears it in your rooms now.'));
     },
     weekBack: async el => {
       if (!weekData) return;
@@ -392,23 +463,29 @@ onData(
     },
     wearItem: async el => {
       if (!el.dataset.kind || !achievementsData) return;
-      const worn = await send('slot-equip', { kind: el.dataset.kind, id: el.dataset.wearItem });
-      achievementsData = { ...achievementsData, owned: worn.owned, equipped: worn.equipped };
+      const worn = await send('fortune-wear', { kind: el.dataset.kind, id: el.dataset.wearItem });
+      achievementsData = { ...achievementsData, deck: worn.deck };
       achievementsRender();
-      toast(el.dataset.wearItem ? t('Worn next to your name in your rooms.') : t('Taken off.'));
+      toast(t('Your deck wears it in your rooms now.'));
     },
   },
   true,
 );
 onAction({
-  'slot-spin': () => spinSlot(),
-  'slot-sound': () => {
+  'fortune-read': () => readFortune(),
+  // In-page links would follow the page's <base href> to the home page: scroll instead.
+  'fortune-collection': () =>
+    document.getElementById('fortune-collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+  'fortune-quick': () => {
     try {
-      storage.setItem(slotSoundKey, slotSound() ? 'off' : 'on');
+      storage.setItem(fortuneQuickKey, fortuneQuick() ? 'off' : 'on');
     } catch {
-      /* storage blocked: stays on */
+      /* storage blocked: stays as it is */
     }
-    slotsRender();
+    // Only the switch and the pace change: no redraw, so a reading playing goes on and the focus stays.
+    const quick = fortuneQuick();
+    document.querySelector('.fortune-page')?.classList.toggle('is-quick', quick);
+    document.querySelector('[data-action="fortune-quick"]')?.setAttribute('aria-pressed', String(quick));
   },
   'week-ready': async () => {
     weekBack = 1;

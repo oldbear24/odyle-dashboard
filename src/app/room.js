@@ -15,7 +15,7 @@ import { dungeonKey, entryOf, cubeCost, dungeonFacts, dungeonField } from '../ca
 import { boardSection, boardForm } from '../board.js';
 import { featureOn, featuresForm, changedFeatures } from '../roomfeatures.js';
 import { setupTracker } from '../setup.js';
-import { lookName } from '../looks.js';
+import { deckStyle } from '../deckcolors.js';
 import { forgetInvites } from '../invites.js';
 import { state, storage, forget, clearRoom, leaveRoomTopic } from './state.js';
 import { pb, send, me, owner, manager, mine } from './server.js';
@@ -37,7 +37,8 @@ import { shell, roleName, appLink, readerNow, loadRoomList, renderConnection } f
 import { announced } from './notes.js';
 import { go, renderPage } from './router.js';
 import { failure, later, charactersChanged } from './session.js';
-import { card, flattened, listHead, clockState, shareNewChip } from './cards.js';
+import { deck, flattened, clockState, shareNewChip } from './cards.js';
+import '../deck.css';
 
 // Whether the room owner left a part of the room on (roomfeatures.js): board, runs, wishlist, week.
 const on = feature => featureOn(state.room, feature);
@@ -244,34 +245,40 @@ export function dashboard() {
   // Room changes redraw the whole page; keep half-typed wishlist and run entries and their focus.
   keepingDrafts(() =>
     shell(
-      `<main class="dashboard room-page"><section class="heading"><div><h1>${esc(room.name)}</h1><p>${esc(tn(members.length, '{n} member', '{n} members'))} · ${esc(tn(actual.length, '{n} character in this room', '{n} characters in this room'))} · ${esc(t('{cost} Odyle per cube', { cost: room.cost }))}${focus && focus.cost !== room.cost ? ' · ' + esc(t('next run {dungeon}: {cost} Odyle per cube', focus)) : ''}</p>${demo || !on('week') ? '' : weekLine(state.roomWeek)}</div><div class="heading-actions">${actions}</div></section>${on('board') ? boardSection(state.board, { canEdit: manager(), name: id => (id === pb.authStore.record?.id ? t('You') : members.find(m => m.user === id)?.displayName || ''), now }) : ''}${partySummary(explained, now, { estimated, focus })}<section class="party-section"><div class="section-heading"><h2>${t('Party characters')} <span>${actual.length}</span></h2><span class="section-tools"><button class="chip-toggle" data-action="live-only" aria-pressed="${liveOnly()}">${t('Live only')}</button></span></div>${demo ? '' : addBar()}<div class="member-grid party-list">${listedNow.length ? listHead() : ''}${playerGroups(listedNow, now, counted, cost)}${liveOnly() && hidden ? `<p class="wish-note live-only-note">${esc(tn(hidden, '{n} character not live is hidden', '{n} characters not live are hidden'))}</p>` : ''}</div></section>${columns ? `<div class="room-columns">${columns}</div>` : ''}</main>`,
+      `<main class="dashboard room-page"><section class="heading"><div><h1>${esc(room.name)}</h1><p>${esc(tn(members.length, '{n} member', '{n} members'))} · ${esc(tn(actual.length, '{n} character in this room', '{n} characters in this room'))} · ${esc(t('{cost} Odyle per cube', { cost: room.cost }))}${focus && focus.cost !== room.cost ? ' · ' + esc(t('next run {dungeon}: {cost} Odyle per cube', focus)) : ''}</p>${demo || !on('week') ? '' : weekLine(state.roomWeek)}</div><div class="heading-actions">${actions}</div></section>${on('board') ? boardSection(state.board, { canEdit: manager(), name: id => (id === pb.authStore.record?.id ? t('You') : members.find(m => m.user === id)?.displayName || ''), now }) : ''}${partySummary(explained, now, { estimated, focus })}<section class="party-section"><div class="section-heading"><h2>${t('Party characters')} <span>${actual.length}</span></h2><span class="section-tools"><button class="chip-toggle" data-action="live-only" aria-pressed="${liveOnly()}">${t('Live only')}</button></span></div>${demo ? '' : addBar()}<div class="deck-table">${playerGroups(listedNow, now, counted, cost)}</div>${liveOnly() && hidden ? `<p class="deck-note">${esc(tn(hidden, '{n} character not live is hidden', '{n} characters not live are hidden'))}</p>` : ''}</section>${columns ? `<div class="room-columns">${columns}</div>` : ''}</main>`,
     ),
   );
 }
-// The party's characters grouped by the player whose account owns them, under that player's
-// name, look, leader crown and character count; the owner removes a player from here. Players
-// in one party or one force in the game stand together in a band (inGame).
+// The party's characters as decks of cards (deck.js), one per player whose account owns them,
+// under that player's name, leader crown and character count; the owner removes a player from
+// here. Players in one party or one force in the game lie together in a band (inGame), the
+// bands first, then everyone else. Which character of a deck lies in front is this page's
+// choice, by player, kept while the dashboard stays open (not stored: the privacy notice lists
+// what the browser keeps).
+const fronts = new Map();
+// The last drawn decks, to redraw one when a strip brings another character to the front.
+const decks = new Map();
 function playerGroups(listed, now, counted, cost) {
-  let index = 0;
   const players = list => tn(list.length, '{n} player', '{n} players');
+  decks.clear();
   const band = (kind, label, count, inner) =>
-    `<div class="game-band is-${kind}" role="group" aria-label="${esc(label)}"><p class="band-label">${icon(kind === 'force' ? 'shield' : 'people')}<span>${esc(label)}</span><span class="band-count">${esc(count)}</span></p>${inner}</div>`;
-  const party = p => band('party', t('In one party in game'), players(p.players), p.players.map(section).join(''));
-  return inGame(byPlayer(listed, state.demo ? null : pb.authStore.record?.id), now)
-    .map(item =>
-      item.force
-        ? band(
-            'force',
-            t('In one force in game'),
-            players(item.parts.flatMap(p => p.players || [p.player])),
-            item.parts.map(p => (p.party ? party(p) : section(p.player))).join(''),
-          )
-        : item.party
-          ? party(item)
-          : section(item.player),
-    )
-    .join('');
-  function section(group) {
+    `<div class="deck-band is-${kind}" role="group" aria-label="${esc(label)}"><p class="deck-band-label">${icon(kind === 'force' ? 'shield' : 'people')}<span>${esc(label)}</span><span class="deck-band-count">${esc(count)}</span></p><div class="deck-row">${inner}</div></div>`;
+  const party = (p, stamp = 'party') =>
+    band('party', t('In one party in game'), players(p.players), p.players.map(g => section(g, stamp)).join(''));
+  const items = inGame(byPlayer(listed, state.demo ? null : pb.authStore.record?.id), now);
+  const html = item =>
+    item.force
+      ? band(
+          'force',
+          t('In one force in game'),
+          players(item.parts.flatMap(p => p.players || [p.player])),
+          item.parts.map(p => (p.party ? party(p) : section(p.player, 'force'))).join(''),
+        )
+      : item.party
+        ? party(item)
+        : section(item.player);
+  return [...items.filter(item => !item.player), ...items.filter(item => item.player)].map(html).join('');
+  function section(group, stamp = '') {
     const p = group[0],
       ready = group.filter(c => readinessOf(c, now, cost).ready).length,
       you = p.user === pb.authStore.record?.id && !state.demo;
@@ -281,7 +288,7 @@ function playerGroups(listed, now, counted, cost) {
         : '';
     const remove =
       owner() && p.membershipId && p.role !== 'owner' && !state.demo
-        ? `<button class="remove" data-remove="${esc(p.membershipId)}" data-name="${esc(p.displayName)}" title="${esc(t('Remove {name} from this room', { name: p.displayName }))}">${t('Remove')}</button>`
+        ? `<button class="deck-remove" data-remove="${esc(p.membershipId)}" data-name="${esc(p.displayName)}" title="${esc(t('Remove {name} from this room', { name: p.displayName }))}">${t('Remove')}</button>`
         : '';
     const count = [
       tn(group.length, '{n} character', '{n} characters'),
@@ -289,10 +296,28 @@ function playerGroups(listed, now, counted, cost) {
     ]
       .filter(Boolean)
       .join(' · ');
-    const head = `<div class="group-head"><span class="group-name">${lookName(p.displayName, p.look)}</span>${leader}${you ? `<span class="group-you">${t('You')}</span>` : ''}<span class="group-count">${esc(count)}</span>${remove ? `<span class="card-actions">${remove}</span>` : ''}</div>`;
-    return `<section class="party-group" aria-label="${esc(p.displayName)}">${head}${group.map(c => card(c, index++, counted, cost)).join('')}</section>`;
+    const stack = () =>
+      deck(group, { picked: fronts.get(p.user), now: Date.now() + state.serverOffset, cost, counted, stamp });
+    decks.set(p.user, stack);
+    return `<section class="deck${you ? ' is-you' : ''}" data-deck="${esc(p.user)}" style="${deckStyle(p.deck)}" aria-label="${esc(p.displayName)}"><div class="deck-caption"><p class="deck-player">${leader}<span class="group-name">${esc(p.displayName)}</span>${you ? `<span class="deck-you">${t('You')}</span>` : ''}</p><p class="deck-count"><span class="group-count">${esc(count)}</span>${remove}</p></div><div class="deck-stack">${deck(group, { picked: fronts.get(p.user), now, cost, counted, stamp })}</div></section>`;
   }
 }
+// A strip brings its character to the front: only that deck is drawn again, and the new front
+// card takes the focus, so a keyboard stays in the deck.
+onData({
+  deckPick: el => {
+    const user = el.dataset.deckUser,
+      id = el.dataset.deckPick,
+      stack = el.closest('.deck-stack');
+    fronts.set(user, id);
+    const draw = decks.get(user);
+    if (!stack || !draw) return dashboard();
+    stack.innerHTML = draw();
+    const front = stack.querySelector('.deck-card');
+    front?.classList.add('is-turned');
+    front?.focus();
+  },
+});
 
 // One snapshot request at a time: news arriving while one loads, or a change this page
 // drew from its own answer meanwhile (changedRoom), loads it once more afterwards, so an

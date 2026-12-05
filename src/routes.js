@@ -87,7 +87,7 @@ export function retitle(title) {
 // The page a route names, or '' for none: / (welcome or your rooms), /room/<id>, /join/<code>
 // (an invite link), the pages by name, the armory's pages and the builds' (buildlinks.js).
 const pageRoute =
-  /^(\/(?:room\/[A-Za-z0-9]{1,40}|join\/[A-Za-z0-9-]{4,24}|demo|tasks|account|changelog|privacy|slots|timers|achievements|week)?)$/;
+  /^(\/(?:room\/[A-Za-z0-9]{1,40}|join\/[A-Za-z0-9-]{4,24}|demo|tasks|account|changelog|privacy|fortune|timers|achievements|week)?)$/;
 export function pageOf(route) {
   if (armoryRoute.test(route) || buildsRoute.test(route)) return route;
   const match = route.match(pageRoute);
@@ -114,6 +114,7 @@ export function pageTitle(path, shownTitle = '') {
       '/demo': t('Demo party room · Odyle'),
       '/timers': t('AION 2 timers: daily and weekly reset, Odyle regeneration · Odyle'),
       '/achievements': t('Achievements · Odyle'),
+      '/fortune': t('Card reading · Odyle'),
       '/week': t('Your week in Odyle'),
     }[path] || t('Odyle — Party command')
   );
@@ -131,6 +132,7 @@ export const pageNav = path =>
             '/tasks': 'tasks',
             '/week': 'week',
             '/achievements': 'achievements',
+            '/fortune': 'fortune',
             '/timers': 'timers',
             '/account': 'account',
           }[path] || '';

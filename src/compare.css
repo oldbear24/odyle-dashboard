@@ -17,18 +17,16 @@
   gap: 10px 16px;
   align-items: center;
   padding: 16px 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background:
-    radial-gradient(120% 150% at 0% 0%, var(--race-glow, #21392b) 0%, transparent 55%),
-    linear-gradient(180deg, #1a231f, #131a17);
+  background: radial-gradient(120% 150% at 0% 0%, var(--race-glow, transparent) 0%, transparent 55%), var(--surface);
 }
 .compare-side.is-asmodian {
-  --race-glow: #352947;
+  --race-glow: rgba(91, 62, 147, 0.22);
   --race: #a993dc;
 }
 .compare-side.is-elyos {
-  --race-glow: #1d3a50;
+  --race-glow: rgba(47, 95, 138, 0.2);
   --race: #86c6f0;
 }
 .compare-side .armory-portrait {
@@ -48,7 +46,7 @@
   color: inherit;
 }
 .compare-who h2 a:hover {
-  color: var(--mint);
+  color: var(--accent);
 }
 .compare-who .armory-tags {
   margin-top: 6px;
@@ -81,7 +79,7 @@
 .compare-table th,
 .compare-table td {
   padding: 7px 8px;
-  border-top: 1px solid #ffffff0d;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 5%, transparent);
   text-align: left;
   vertical-align: top;
 }
@@ -91,7 +89,7 @@
   font-size: 10.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8fa697;
+  color: var(--muted);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -100,7 +98,7 @@
 }
 .compare-table tbody th {
   font-weight: 500;
-  color: #c4d2c8;
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }
 .compare-table tbody th small {
@@ -109,16 +107,16 @@
   color: var(--muted);
 }
 .compare-table td {
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
   font-weight: 700;
-  color: #e3ece6;
+  color: var(--ink);
 }
 .compare-table td.is-none {
-  color: #5d6c63;
+  color: var(--muted);
 }
 .compare-table td.is-better {
-  color: var(--mint);
-  background: #b5f2cd0d;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-fill) 5%, transparent);
 }
 .compare-table td > span {
   margin-right: 6px;
@@ -132,8 +130,8 @@
   font-size: 11px;
   padding: 0 6px;
   border-radius: 999px;
-  border: 1px solid #4f7d61;
-  color: var(--mint);
+  border: 1px solid var(--line);
+  color: var(--accent);
   white-space: nowrap;
 }
 .compare-table tr.is-main td span {
@@ -155,7 +153,7 @@
 }
 .compare-skills h3 span,
 .compare-gear h3 span {
-  color: #9aaba0;
+  color: var(--muted);
   margin-left: 4px;
 }
 
@@ -166,7 +164,7 @@
   gap: 8px;
   font-size: 12px;
   font-weight: 700;
-  color: #dfe9e2;
+  color: var(--ink);
 }
 .compare-names span {
   overflow: hidden;
@@ -193,15 +191,15 @@
   font-weight: 650;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #9fb0a5;
+  color: var(--muted);
 }
 .compare-slot-head em {
   font-style: normal;
   font-size: 10.5px;
-  color: #9aaba0;
+  color: var(--muted);
 }
 .compare-slot.is-different .compare-slot-head em {
-  color: #e7c37a;
+  color: var(--gold);
 }
 .compare-pair {
   display: grid;
@@ -213,7 +211,7 @@
   height: 100%;
 }
 .compare-item.is-only {
-  border-color: #4f7d6180;
+  border-color: color-mix(in srgb, var(--line) 50%, transparent);
 }
 .compare-item-text {
   display: grid;
@@ -223,11 +221,11 @@
 .compare-item-text strong {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--grade, #d8e1db);
+  color: var(--grade, var(--ink));
   overflow-wrap: anywhere;
 }
 .compare-item.is-empty strong {
-  color: #7f9285;
+  color: var(--muted);
   font-weight: 500;
 }
 .compare-chips {
@@ -240,14 +238,14 @@
   line-height: 1.5;
   padding: 0 6px;
   border-radius: 999px;
-  border: 1px solid #ffffff1a;
-  color: #b4c3b9;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 .compare-chip.is-better {
-  border-color: #4f7d61;
-  background: #b5f2cd14;
-  color: var(--mint);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--accent-fill) 8%, transparent);
+  color: var(--accent);
   font-weight: 650;
 }
 .compare-sub,
@@ -257,7 +255,7 @@
   color: var(--muted);
 }
 .compare-set {
-  color: #a9b9ae;
+  color: var(--muted);
 }
 
 /* Skills. */
@@ -303,14 +301,14 @@
   font-size: 10.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #8fa697;
+  color: var(--muted);
   font-weight: 650;
   margin: 0 0 8px;
 }
 .compare-picker-intro {
   margin: 0;
   font-size: 13px;
-  color: #b4c6b9;
+  color: var(--ink-2);
 }
 .compare-candidates {
   list-style: none;
@@ -328,13 +326,13 @@
   width: 100%;
   text-align: left;
   color: inherit;
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 12px;
 }
 .compare-candidate:hover {
-  border-color: #61866b;
+  border-color: var(--accent);
 }
 .compare-candidate-who {
   flex: 1;
@@ -352,7 +350,7 @@
   flex: none;
   text-align: right;
   font-size: 11.5px;
-  color: #cfe2d5;
+  color: var(--ink);
 }
 .compare-candidate-power small {
   display: block;
@@ -442,6 +440,6 @@
 .compare-gear > h3 {
   margin-top: 18px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
-  color: var(--mint);
+  border-top: 1px solid var(--line);
+  color: var(--accent);
 }

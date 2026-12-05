@@ -17,7 +17,6 @@ import {
 } from '../../src/history.js';
 import { useLanguage } from '../../src/i18n.js';
 import { inviteLink, joinCode, savedInvites, rememberInvites, forgetInvites } from '../../src/invites.js';
-import { lookName, frameClass } from '../../src/looks.js';
 import { changedAt } from '../../src/model.js';
 import { capAlertText, dueReminders, quietAt, leadLabel } from '../../src/notify.js';
 import {
@@ -39,7 +38,6 @@ import {
 import { calendarFile, runEditForm, calendarOfRuns } from '../../src/runtools.js';
 import { setupTracker, setupSteps } from '../../src/setup.js';
 import { inAppBrowser, signInLink } from '../../src/signin.js';
-import { slotsView, lookOf, missFaces } from '../../src/slots.js';
 const memory = () => {
   const data = {};
   return {
@@ -770,43 +768,6 @@ test('the history adds up each reset week: spent, regeneration and items', async
   assert.match(html, /only the last change of each hour is kept/);
   assert.deepEqual(weeklyLedger(readings.slice(0, 1), { now, cost: 40 }), []);
 });
-test('the slot machine page shows spins, an honest result and the collection; looks are safe', async () => {
-  const catalog = [
-    { id: 'color-gold', kind: 'color', rarity: 'epic', name: 'Gold', value: '#f3c94a' },
-    { id: 'frame-moss', kind: 'frame', rarity: 'common', name: 'Moss', value: 'moss' },
-    { id: 'badge-crown', kind: 'badge', rarity: 'legendary', name: 'Crown', value: '👑' },
-  ];
-  const state = {
-    spins: 2,
-    shards: 1,
-    shardsForSpin: 3,
-    owned: ['color-gold', 'frame-moss'],
-    equipped: { color: 'color-gold' },
-    catalog,
-  };
-  const html = slotsView({ state, name: 'Lumina', last: { won: catalog[0], duplicate: false } });
-  assert.match(html, /2 spins left · Shards 1\/3/);
-  assert.match(html, /You won Gold · Epic!/);
-  assert.equal((html.match(/<span>🐉<\/span>/g) || []).length, 3, 'the reels show the rarity won, all three alike');
-  assert.match(html, /data-slot-equip="" data-kind="color">Take off/);
-  assert.match(html, /data-slot-equip="frame-moss" data-kind="frame">Wear/);
-  assert.match(html, /slot-item rarity-legendary locked/);
-  assert.doesNotMatch(html, /👑/, 'items not found yet stay hidden');
-  assert.match(slotsView({ state: { ...state, spins: 0 }, name: 'L' }), /data-action="slot-spin" disabled/);
-  assert.deepEqual(lookOf(state), { color: '#f3c94a' });
-  assert.equal(
-    lookName('<b>', { color: '#f3c94a', badge: '👑' }),
-    '<span class="look-name" style="color:#f3c94a">&lt;b&gt;</span><span class="look-badge" aria-hidden="true">👑</span>',
-  );
-  assert.equal(
-    lookName('Kaelen', { color: 'red;background:url(x)' }),
-    'Kaelen',
-    'only catalog-shaped colours reach a style',
-  );
-  assert.match(lookName('A', { color: 'linear-gradient(90deg,#5ee0b0,#9fd3ff)' }), /background-clip:text/);
-  assert.equal(frameClass({ frame: 'golden' }), ' frame-golden');
-  assert.equal(frameClass({ frame: 'x" onclick="' }), '');
-});
 test('a run planned from the wishlist lists who it invited until they answer', async () => {
   const now = Date.parse('2026-10-14T12:00:00Z');
   const members = ['a', 'b', 'c'].map(user => ({ user, displayName: user.toUpperCase(), role: 'reporter' }));
@@ -835,16 +796,6 @@ test('a run planned from the wishlist lists who it invited until they answer', a
     /Invited:/,
     'not once it started',
   );
-});
-test('the slot machine mostly wins nothing: three different faces, and a quiet odds line and sound switch', async () => {
-  for (let seed = 0; seed < 64; seed++)
-    assert.equal(new Set(missFaces(seed)).size, 3, 'a spin that wins nothing never shows two alike');
-  const state = { spins: 1, shards: 0, shardsForSpin: 3, winChance: 15, owned: [], equipped: {}, catalog: [] };
-  const lost = slotsView({ state, name: 'L', last: { lost: true, won: null, seed: 5 } });
-  assert.match(lost, /No win this time\./);
-  assert.match(lost, /class="slot-odds">A spin wins 15 % of the time/);
-  assert.match(lost, /data-action="slot-sound" aria-pressed="true"[^>]*>🔊/);
-  assert.match(slotsView({ state, name: 'L', sound: false }), /aria-pressed="false"[^>]*>🔇/);
 });
 test('runs carry their event link, and the account page makes, shows once and stops a calendar feed', async () => {
   const now = Date.parse('2026-10-14T12:00:00Z');

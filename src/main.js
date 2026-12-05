@@ -34,10 +34,11 @@ import { authenticated, renewal, failure, expired } from './app/session.js';
 import './app/invites.js';
 // The fonts come with the dashboard, so no visitor's address goes to a font service (#39).
 import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/manrope';
-// The page preloads the Latin files of both fonts (vite.config.js); Czech also needs Latin Extended.
+import '@fontsource-variable/cinzel';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+// The page preloads the Latin files of the text and heading fonts (vite.config.js); Czech also needs Latin Extended.
 import dmSansLatinExt from '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url';
-import manropeLatinExt from '@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2?url';
+import cinzelLatinExt from '@fontsource-variable/cinzel/files/cinzel-latin-ext-wght-normal.woff2?url';
 import './style.css';
 import './accounts.css';
 import './features.css';
@@ -146,7 +147,7 @@ adoptHash();
 const startLanguage = detect(storage.getItem(languageKey), navigator.languages || [navigator.language]);
 useEnglishLocale(navigator.languages || [navigator.language]);
 if (startLanguage === 'cs')
-  for (const href of [dmSansLatinExt, manropeLatinExt])
+  for (const href of [dmSansLatinExt, cinzelLatinExt])
     document.head.append(
       Object.assign(document.createElement('link'), {
         rel: 'preload',

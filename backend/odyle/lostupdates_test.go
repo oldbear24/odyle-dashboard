@@ -123,7 +123,7 @@ func TestNewsWaitsForTheCommit(t *testing.T) {
 	}
 }
 
-// The hourly activity mark writes only its field: spins granted and a token key rotated
+// The hourly activity mark writes only its field: card readings granted and a token key rotated
 // meanwhile (sign out everywhere) stay.
 func TestTheActivityMarkKeepsChangesMadeMeanwhile(t *testing.T) {
 	app := newTestApp(t)

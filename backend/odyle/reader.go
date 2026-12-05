@@ -321,8 +321,8 @@ func report(e *core.RequestEvent) error {
 		if err := app.Save(session); err != nil {
 			return nil, err
 		}
-		// The slot machine (#107): the first accepted reading of the day earns its account a spin.
-		if err := grantDailySpin(app, character, time.Now()); err != nil {
+		// The Wheel of Fortune (fortune.go): the first accepted reading of the day earns its account a card reading.
+		if err := grantDailyReading(app, character, time.Now()); err != nil {
 			return nil, err
 		}
 		// Achievements (achievements.go): the day the reader read, a spend or an item, a first reading.

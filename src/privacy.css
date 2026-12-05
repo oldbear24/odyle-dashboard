@@ -3,7 +3,7 @@
   max-width: 760px;
   font-size: 13px;
   line-height: 1.65;
-  color: #c9d4cd;
+  color: var(--ink-2);
 }
 .privacy-text p {
   margin: 0 0 14px;
@@ -14,15 +14,15 @@
 }
 .privacy-text code {
   font-size: 12px;
-  background: #18201c;
-  border: 1px solid #2a3530;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 4px;
   padding: 0 4px;
   overflow-wrap: anywhere;
 }
 .privacy-text a,
 .privacy-help a {
-  color: #b5f2cd;
+  color: var(--accent);
 }
 .privacy-help {
   max-width: 760px;
@@ -39,6 +39,6 @@
 }
 .privacy-language {
   font-size: 12px;
-  color: #f3c27a;
+  color: var(--gold);
   margin: 0 0 10px;
 }

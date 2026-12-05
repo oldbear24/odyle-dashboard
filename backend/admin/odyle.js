@@ -2807,7 +2807,7 @@ export function settingsPage() {
       'classRoles',
       'clock',
       'taskTemplates',
-      'slots',
+      'fortune',
       'maps',
     ],
     form => countInactive(form.inactiveAccountDays),
@@ -2846,6 +2846,34 @@ export function settingsPage() {
       .map(part => integer(part))
       .filter(n => n !== null);
   const listed = list => (list || []).join(', ');
+  // The card reading (backend/odyle/fortune.go): the weights of a reading's five positions make 1,
+  // and each rarity's loot weight is its share of the wins with nothing owned yet.
+  const fortune = () => state.form.fortune || {};
+  const decimal = value => {
+    const parsed = parseFloat(value);
+    return Number.isNaN(parsed) ? null : parsed;
+  };
+  const positions = [
+    ['past', 'Past'],
+    ['present', 'Present'],
+    ['challenge', 'Challenge'],
+    ['advice', 'Advice'],
+    ['future', 'Future'],
+  ];
+  const lootRarities = [
+    ['common', 'Common'],
+    ['uncommon', 'Uncommon'],
+    ['rare', 'Rare'],
+    ['epic', 'Epic'],
+    ['legendary', 'Legendary'],
+  ];
+  const weightSum = () => positions.reduce((sum, [key]) => sum + (Number(fortune().weights?.[key]) || 0), 0);
+  const lootShare = key => {
+    const loot = fortune().loot || {};
+    const total = lootRarities.reduce((sum, [k]) => sum + (Number(loot[k]) || 0), 0);
+    const weight = Number(loot[key]) || 0;
+    return total > 0 && weight > 0 ? Math.round((weight / total) * 1000) / 10 + ' % of the wins' : 'Off';
+  };
   function addDungeon() {
     dungeons().push({ name: '', cost: 0, partySize: 0, category: '', unconfirmed: false });
     const at = dungeons().length - 1;
@@ -3740,38 +3768,92 @@ export function settingsPage() {
             ),
           ),
           section(
-            'Slot machine',
-            'The easter egg of the dashboard (the logo clicked seven times): spins win cosmetics players wear next to their names in rooms. Nothing touches Odyle or characters.',
+            'Card reading',
+            'The Wheel of Fortune, the easter egg of the dashboard: a reading lays 5 of the 78 tarot cards, their scores give a chance, and a fate roll decides whether it wins a deck colour the player does not own yet. Readings are earned, never bought; nothing touches Odyle or characters.',
           ),
           field(
-            'odyle-slots-daily',
-            'Free spins a day',
+            'odyle-fortune-character',
+            'Readings per character read',
             t.input({
-              id: 'odyle-slots-daily',
-              type: 'number',
-              min: 0,
-              max: 20,
-              step: 1,
-              required: true,
-              value: () => state.form.slots?.dailySpins ?? '',
-              oninput: e => (state.form.slots = { ...state.form.slots, dailySpins: integer(e.target.value) }),
-            }),
-            'Every account has these each day from the daily reset; unused ones do not carry over. 0 turns them off.',
-          ),
-          field(
-            'odyle-slots-character',
-            'Spins per character read',
-            t.input({
-              id: 'odyle-slots-character',
+              id: 'odyle-fortune-character',
               type: 'number',
               min: 0,
               max: 10,
               step: 1,
               required: true,
-              value: () => state.form.slots?.perCharacter ?? '',
-              oninput: e => (state.form.slots = { ...state.form.slots, perCharacter: integer(e.target.value) }),
+              value: () => fortune().perCharacter ?? '',
+              oninput: e => (state.form.fortune = { ...fortune(), perCharacter: integer(e.target.value) }),
             }),
-            'Earned once a day for each character the reader reads; these carry over. 0 turns them off.',
+            'Earned once a day for each character the reader reads; they carry over. 0 turns them off. Achievements give more.',
+          ),
+          field(
+            'odyle-fortune-multiplier',
+            'Chance multiplier',
+            t.input({
+              id: 'odyle-fortune-multiplier',
+              type: 'number',
+              min: 0.5,
+              max: 2.5,
+              step: 0.05,
+              required: true,
+              value: () => fortune().multiplier ?? '',
+              oninput: e => (state.form.fortune = { ...fortune(), multiplier: decimal(e.target.value) }),
+            }),
+            () =>
+              'From 0.5 to 2.5. The chance curve runs from 0 % for the worst cards through 5 % to 40 % for the best; this multiplies it (at most 100 %), so ' +
+              (Number(fortune().multiplier) || 0) +
+              ' gives 0 % to ' +
+              Math.min(100, Math.round((Number(fortune().multiplier) || 0) * 4000) / 100) +
+              ' %. 2 by default.',
+          ),
+          section(
+            'Position weights',
+            'How much each card of a reading counts, from 0 to 1. Together they make 1 (0.10, 0.20, 0.15, 0.25 and 0.30 by default).',
+          ),
+          ...positions.map(([key, label]) =>
+            field(
+              'odyle-fortune-' + key,
+              label,
+              t.input({
+                id: 'odyle-fortune-' + key,
+                type: 'number',
+                min: 0,
+                max: 1,
+                step: 0.01,
+                required: true,
+                value: () => fortune().weights?.[key] ?? '',
+                oninput: e =>
+                  (state.form.fortune = {
+                    ...fortune(),
+                    weights: { ...fortune().weights, [key]: decimal(e.target.value) },
+                  }),
+              }),
+              key === 'future' ? () => 'Together ' + Math.round(weightSum() * 1000) / 1000 + '.' : '',
+              2,
+            ),
+          ),
+          section(
+            'Loot weights',
+            "Each rarity's share of the wins, from 0 to 1000 (0 turns it off), split evenly between its colours. A colour the player owns is never won again: the others share its weight. 50, 30, 15, 4 and 1 by default.",
+          ),
+          ...lootRarities.map(([key, label]) =>
+            field(
+              'odyle-fortune-loot-' + key,
+              label,
+              t.input({
+                id: 'odyle-fortune-loot-' + key,
+                type: 'number',
+                min: 0,
+                max: 1000,
+                step: 1,
+                required: true,
+                value: () => fortune().loot?.[key] ?? '',
+                oninput: e =>
+                  (state.form.fortune = { ...fortune(), loot: { ...fortune().loot, [key]: integer(e.target.value) } }),
+              }),
+              () => lootShare(key),
+              2,
+            ),
           ),
           t.div({ className: 'col-lg-12' }, t.hr()),
           // Resets the game rules only; the retention period and the dungeon catalog stay.
@@ -3787,7 +3869,7 @@ export function settingsPage() {
                     dailyResetHour: defaults().dailyResetHour,
                     weeklyResetDay: defaults().weeklyResetDay,
                     clock: { ...defaults().clock },
-                    slots: { ...defaults().slots },
+                    fortune: copy(defaults().fortune),
                   }),
               },
               t.span(

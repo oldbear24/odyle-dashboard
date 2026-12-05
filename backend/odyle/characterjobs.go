@@ -12,7 +12,7 @@ import (
 // row a character, added the first time a job writes it): the portrait job's last lookup, how
 // many lookups in a row the official search did not list the character and the digest of its
 // portrait (portraits.go), the cap alert last told (capalerts.go) and the day the character
-// last earned its account a spin (slots.go). No client sees it, and writing it neither saves
+// last earned its account a card reading (fortune.go; the field keeps the slot machine's name). No client sees it, and writing it neither saves
 // the character nor tells its rooms. A character's row goes with it (cascade).
 type characterJobs struct {
 	PortraitCheckedAt string `db:"portraitCheckedAt"`

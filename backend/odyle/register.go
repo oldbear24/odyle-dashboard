@@ -32,7 +32,7 @@ var accountActions = []action{
 	{"delete-account", deleteAccount}, {"delete-character", deleteCharacter}, {"notifications", notifications},
 	{"push-subscribe", pushSubscribe}, {"push-unsubscribe", pushUnsubscribe}, {"push-test", pushTest}, {"share-new", shareNewSetting},
 	{"membership", membershipAnswer}, {"no-odyle", noOdyle}, {"main-character", mainCharacter},
-	{"slots", slots}, {"slot-spin", slotSpin}, {"slot-equip", slotEquip}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
+	{"fortune", fortune}, {"fortune-read", fortuneRead}, {"fortune-wear", fortuneWear}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
 	{"location", location}, {"location-sharing", locationSharing}, {"card", cardChoice}, {"game-group", group},
 	{"achievements", achievementsRoute}, {"pvp-stats", pvpSetting}, {"teammates-sharing", teammatesSharing}, {"keys", gameKeys},
 }

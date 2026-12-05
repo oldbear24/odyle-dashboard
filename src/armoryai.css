@@ -7,7 +7,7 @@
   width: 26px;
   height: 26px;
   vertical-align: -3px;
-  color: #f3d58a;
+  color: var(--gold);
 }
 .ai-closed {
   display: grid;
@@ -24,7 +24,7 @@
 }
 .ai-focus a {
   font-weight: 700;
-  color: var(--mint);
+  color: var(--accent);
 }
 .ai-log {
   display: grid;
@@ -40,16 +40,16 @@
 .ai-turn.is-user {
   justify-self: end;
   max-width: 85%;
-  background: #1f3027;
-  border: 1px solid #335240;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 .ai-turn.is-user p {
   margin: 0;
   white-space: pre-wrap;
 }
 .ai-turn.is-ai {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 .ai-answer > :first-child {
   margin-top: 0;
@@ -74,24 +74,24 @@
   font-size: 15px;
 }
 .ai-answer a {
-  color: var(--mint);
+  color: var(--accent);
 }
 .ai-answer strong {
-  color: #f1f7f3;
+  color: var(--ink);
 }
 /* The fonts have no italic and the page synthesizes none: emphasis shows in a lighter green. */
 .ai-answer em {
   font-style: italic;
-  color: #cfe6d6;
+  color: var(--ink);
 }
 .ai-answer code {
-  background: #0e1511;
+  background: var(--surface-2);
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 12.5px;
 }
 .ai-answer pre {
-  background: #0e1511;
+  background: var(--surface);
   border-radius: 6px;
   padding: 10px;
   overflow-x: auto;
@@ -100,13 +100,13 @@
   padding: 0;
 }
 .ai-answer blockquote {
-  border-left: 3px solid #3c5546;
+  border-left: 3px solid var(--line);
   padding-left: 10px;
-  color: #b9c9bf;
+  color: var(--ink-2);
 }
 .ai-answer hr {
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 .ai-table {
   overflow-x: auto;
@@ -119,13 +119,13 @@
 }
 .ai-table th,
 .ai-table td {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   padding: 5px 8px;
   text-align: left;
   vertical-align: top;
 }
 .ai-table th {
-  background: #1d2923;
+  background: var(--surface-2);
 }
 .ai-turn.is-streaming .ai-answer:empty {
   display: none;
@@ -136,7 +136,7 @@
   gap: 8px;
   margin: 6px 0 0;
   font-size: 12px;
-  color: #b4c6b9;
+  color: var(--ink-2);
 }
 .ai-error {
   display: flex;
@@ -144,7 +144,7 @@
   gap: 8px;
   margin: 8px 0 0;
   font-size: 12.5px;
-  color: #f2b8a8;
+  color: var(--warn);
 }
 .ai-error svg {
   flex: none;
@@ -161,14 +161,14 @@
   color: var(--muted);
 }
 .ai-sources summary span {
-  color: var(--mint);
+  color: var(--accent);
 }
 .ai-sources ul {
   margin: 6px 0 0;
   padding-left: 20px;
 }
 .ai-sources a {
-  color: #cfe6d6;
+  color: var(--ink);
 }
 .ai-examples p {
   margin: 0 0 8px;
@@ -185,15 +185,15 @@
 .ai-example {
   width: 100%;
   text-align: left;
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 14px;
-  color: #dce9df;
+  color: var(--ink);
   font-size: 13px;
 }
 .ai-example:hover {
-  border-color: #61866b;
+  border-color: var(--accent);
 }
 .ai-form {
   position: sticky;
@@ -204,28 +204,28 @@
   align-items: flex-end;
   margin-top: 14px;
   padding: 10px 0;
-  background: linear-gradient(transparent, #101514 30%);
+  background: linear-gradient(transparent, var(--surface) 30%);
 }
 .ai-form textarea {
   flex: 1;
   min-height: 44px;
   max-height: 200px;
   resize: vertical;
-  background: #111a14;
-  border: 1px solid #35463b;
+  background: var(--field);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 12px;
-  color: #e0ece3;
+  color: var(--ink);
   font: inherit;
   font-size: 14px;
   outline: none;
 }
 .ai-form textarea:focus {
-  border-color: #9bcea9;
-  box-shadow: 0 0 0 2px #b5f2cd14;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 .ai-form textarea::placeholder {
-  color: #657c6c;
+  color: var(--muted);
 }
 .ai-form .button {
   min-height: 44px;

@@ -218,8 +218,8 @@ func snapshot(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		// Equipped slot-machine items (#107), shown next to each member's name.
-		looks, err := looksOf(e.App, userIds)
+		// Deck colours worn besides the defaults (deckcolors.go), the look of each member's cards.
+		decks, err := decksOf(e.App, userIds)
 		if err != nil {
 			return err
 		}
@@ -243,8 +243,8 @@ func snapshot(e *core.RequestEvent) error {
 			}
 			j := m.JSON(e.App)
 			j["sharing"], j["displayName"], j["characters"] = len(m.Shared(e.App)) > 0, names[m.User()], visible
-			if look := looks[m.User()]; look != nil {
-				j["look"] = look
+			if look := decks[m.User()]; look != nil {
+				j["deck"] = look
 			}
 			out[i] = j
 		}

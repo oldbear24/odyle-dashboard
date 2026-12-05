@@ -30,7 +30,7 @@ export const armoryPart = lazyPart(() => import('../parts/armory.js')),
   cardPart = lazyPart(() => import('../parts/card.js')),
   cardImagePart = lazyPart(() => import('../cardimage.js'));
 export const demoPart = lazyPart(() => import('../demo.js')),
-  slotsPart = lazyPart(() => import('../parts/slots.js'));
+  fortunePart = lazyPart(() => import('../parts/fortune.js'));
 export const historyPart = lazyPart(() => import('../history.js')),
   placesPart = lazyPart(() => import('../places.js')),
   pvpPart = lazyPart(() => import('../pvp.js')),
@@ -77,7 +77,7 @@ export function prefetchParts() {
     runToolsPart,
     helpPart,
     demoPart,
-    slotsPart,
+    fortunePart,
     cardImagePart,
     whatsnewPart,
     privacyPart,

@@ -37,7 +37,7 @@ function odyleBuild() {
     transformIndexHtml: {
       order: 'post',
       handler(html, context) {
-        const fonts = Object.keys(context.bundle || {}).filter(file => /\/(dm-sans|manrope)-latin-wght-normal-[\w-]+\.woff2$/.test(file)).sort();
+        const fonts = Object.keys(context.bundle || {}).filter(file => /\/(dm-sans|cinzel)-latin-wght-normal-[\w-]+\.woff2$/.test(file)).sort();
         return [{ tag: 'meta', attrs: { name: 'odyle-version', content: version }, injectTo: 'head' },
           ...fonts.map(file => ({ tag: 'link', attrs: { rel: 'preload', href: './' + file, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' }))];
       },

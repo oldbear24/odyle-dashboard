@@ -2,8 +2,8 @@
 // made-up history of its characters for the history dialog. It loads with the demo (app/room.js).
 import { t } from './i18n.js';
 
-// The sample room at now: its members and their characters, the wishlist, the classes' roles,
-// a planned run and the information board.
+// The sample room at now: its members and their characters (each player's main, and the deck
+// colours they wear), the wishlist, the classes' roles, a planned run and the information board.
 export function demoRoom(now) {
   const members = [
     {
@@ -12,11 +12,13 @@ export function demoRoom(now) {
       displayName: 'DaveCZ',
       role: 'owner',
       sharing: true,
+      deck: { face: 'face-ivory', line: 'line-ink', accent: 'accent-gold', main: 'main-gold' },
       characters: [
         {
           id: 'c1',
           characterName: 'DaveCZ',
           className: 'Templar',
+          main: true,
           server: 'Atreia',
           region: 'GLOBAL_EU',
           source: 'packet',
@@ -48,11 +50,13 @@ export function demoRoom(now) {
       displayName: 'Lumina',
       role: 'reporter',
       sharing: true,
+      deck: { face: 'face-night', line: 'line-gold', accent: 'accent-silver', main: 'main-silver' },
       characters: [
         {
           id: 'c3',
           characterName: 'Lumina',
           className: 'Cleric',
+          main: true,
           server: 'Atreia',
           region: 'GLOBAL_EU',
           source: 'packet',
@@ -71,11 +75,13 @@ export function demoRoom(now) {
       displayName: 'Kaelen',
       role: 'reporter',
       sharing: true,
+      deck: { face: 'face-sage', line: 'line-emerald', accent: 'accent-emerald', main: 'main-green' },
       characters: [
         {
           id: 'c4',
           characterName: 'Kaelen',
           className: 'Ranger',
+          main: true,
           server: 'Atreia',
           region: 'GLOBAL_EU',
           source: 'packet',

@@ -103,54 +103,56 @@ test('the week page shows its numbers, escapes names and offers to share', async
 });
 
 const catalog = [
-  { id: 'first-cube', group: 'odyle', counter: 'spends', goal: 1, spins: 1 },
-  { id: 'cube-hunter', group: 'odyle', counter: 'spent', goal: 1000, spins: 2, reward: 'badge-crate' },
-  { id: 'lucky-find', group: 'secret', counter: 'slots', goal: 1, reward: 'badge-key', secret: true },
-  { id: 'jackpot', group: 'secret', counter: 'legendary', goal: 1, reward: 'badge-jackpot', secret: true },
-];
-const items = [
-  { id: 'badge-crate', kind: 'badge', rarity: 'rare', name: 'Cube crate', value: '📦' },
-  { id: 'badge-key', kind: 'badge', rarity: 'rare', name: 'Secret key', value: '🗝️' },
-  { id: 'badge-jackpot', kind: 'badge', rarity: 'legendary', name: 'Jackpot', value: '🎰' },
+  { id: 'first-cube', group: 'odyle', counter: 'spends', goal: 1, readings: 1 },
+  { id: 'cube-hunter', group: 'odyle', counter: 'spent', goal: 1000, readings: 2, reward: 'face-amber' },
+  { id: 'lucky-find', group: 'secret', counter: 'slots', goal: 1, reward: 'face-midnight', secret: true },
+  { id: 'jackpot', group: 'secret', counter: 'legendary', goal: 1, reward: 'accent-starlight', secret: true },
 ];
 
-test('achievements show progress, hide secrets until reached and offer to wear what they gave', async () => {
+test('achievements show progress, hide secrets until reached and offer to wear the deck colours they gave', async () => {
   await useLanguage('en');
   const data = {
     catalog,
-    items,
     counts: { spends: 3, spent: 720, slots: 1 },
     unlocked: { 'first-cube': '2026-10-30 12:00:00.000Z', 'lucky-find': '2026-11-02 10:00:00.000Z' },
     seen: '2026-11-01 00:00:00.000Z',
-    owned: ['badge-key'],
-    equipped: { badge: 'badge-key' },
+    deck: { owned: ['face-ivory', 'face-midnight'], worn: { face: 'face-midnight' } },
     found: true,
     noWasteDays: 5,
   };
-  assert.deepEqual(standing(data), { reached: 2, total: 4, spins: 1, items: 1, rewards: 3 });
+  assert.deepEqual(standing(data), { reached: 2, total: 4, readings: 1, items: 1, rewards: 3 });
   const html = achievementsView({ data, signedIn: true });
   assert.match(html, /720 of 1,000/);
   assert.match(html, /aria-valuenow="720"/);
-  // The key was reached after the last look: new, worn, and its secret told.
-  assert.match(html, /<span class="ach-new">New<\/span><span class="ach-sign" aria-hidden="true">🗝️/);
-  assert.match(html, /data-wear-item="" data-kind="badge">Take off/);
-  // The jackpot stays a secret, its item too.
+  // Each achievement is a numbered card with a sign; the readings it gives are said.
+  assert.match(
+    html,
+    /<span class="ach-number" aria-hidden="true">I<\/span><span class="ach-sign" aria-hidden="true">◆<\/span>/,
+  );
+  assert.match(html, /\+1 card reading/);
+  // The find was reached after the last look: new, its colour worn, and its secret told.
+  assert.match(
+    html,
+    /<span class="ach-new">New<\/span><span class="ach-number" aria-hidden="true">III<\/span><span class="ach-sign" aria-hidden="true">✠/,
+  );
+  assert.match(html, /<small class="ach-worn">Worn<\/small>/);
+  // The jackpot stays a secret, its colour too.
   assert.equal((html.match(/Secret achievement/g) || []).length, 1);
-  assert.doesNotMatch(html, /🎰/);
-  assert.match(html, /href="#\/slots"/);
-  const out = achievementsView({ data: { catalog, items, noWasteDays: 5 }, signedIn: false });
+  assert.doesNotMatch(html, /accent-starlight/);
+  assert.match(html, /href="#\/fortune"/);
+  const out = achievementsView({ data: { catalog, noWasteDays: 5 }, signedIn: false });
   assert.match(out, /data-action="discord"/);
   assert.match(out, /4 achievements to reach/);
   assert.doesNotMatch(out, /data-wear-item/);
   assert.equal(
     reachedText([
-      { id: 'first-cube', spins: 1 },
-      { id: 'cube-hunter', spins: 2, reward: 'badge-crate' },
+      { id: 'first-cube', readings: 1 },
+      { id: 'cube-hunter', readings: 2, reward: 'face-amber' },
     ]),
-    'Achievements reached: First cube, Cube hunter · +3 spins · +1 item for your name',
+    'Achievements reached: First cube, Cube hunter · +3 card readings · +1 deck colour',
   );
   assert.equal(
-    reachedText([{ id: 'jackpot', spins: 0, reward: 'badge-jackpot' }]),
-    'Achievement reached: Jackpot · +1 item for your name',
+    reachedText([{ id: 'jackpot', readings: 0, reward: 'accent-starlight' }]),
+    'Achievement reached: Jackpot · +1 deck colour',
   );
 });

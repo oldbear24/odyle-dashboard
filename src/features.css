@@ -5,16 +5,16 @@
   margin-top: 16px;
   max-width: 520px;
   padding: 9px 12px;
-  border: 1px solid #3c5546;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #1b2c21;
-  color: #cfe6d6;
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 12px;
 }
 .join-note svg {
   width: 16px;
   height: 16px;
-  color: var(--mint);
+  color: var(--accent);
 }
 dialog .button + .button,
 dialog .button + .text-button {
@@ -53,9 +53,9 @@ dialog select {
   white-space: nowrap;
 }
 .member-rows {
-  border: 1px solid #354b3a;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: #111c15;
+  background: var(--surface);
   max-height: 280px;
   overflow: auto;
 }
@@ -64,7 +64,7 @@ dialog select {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-bottom: 1px solid #26352b;
+  border-bottom: 1px solid var(--line);
 }
 .member-row:last-child {
   border-bottom: 0;
@@ -83,7 +83,7 @@ dialog select {
 .member-row small {
   display: block;
   font-size: 10px;
-  color: #87988c;
+  color: var(--muted);
 }
 .member-row select {
   width: auto;
@@ -92,22 +92,22 @@ dialog select {
   font-size: 11px;
 }
 .member-row button {
-  border: 1px solid #344038;
+  border: 1px solid var(--line);
   background: transparent;
-  color: #b4cdbd;
+  color: var(--ink-2);
   font-size: 10px;
   padding: 4px 8px;
   border-radius: 4px;
   white-space: nowrap;
 }
 .member-row button:hover {
-  border-color: #61866b;
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .member-row button.remove:hover,
 .wish-actions button.remove:not(:disabled):hover {
-  border-color: #694146;
-  color: #ffb9be;
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  color: var(--bad);
 }
 .history-chart {
   position: relative;
@@ -120,37 +120,37 @@ dialog select {
   touch-action: pan-y;
 }
 .history-grid {
-  stroke: #26332c;
+  stroke: var(--on-accent);
   stroke-width: 1;
 }
 .history-axis {
-  fill: #89958f;
+  fill: var(--muted);
   font-size: 9px;
   font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
 }
 .history-cost {
-  stroke: #56695c;
+  stroke: var(--on-accent);
   stroke-width: 1;
 }
 .history-area {
-  fill: #b5f2cd;
+  fill: var(--accent);
   fill-opacity: 0.1;
 }
 .history-line {
   fill: none;
-  stroke: #b5f2cd;
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .history-dot,
 .history-focus {
-  fill: #b5f2cd;
-  stroke: #1a241d;
+  fill: var(--accent);
+  stroke: var(--on-accent);
   stroke-width: 2;
 }
 .history-cross {
-  stroke: #7d9082;
+  stroke: var(--muted);
   stroke-width: 1;
 }
 .history-hit {
@@ -161,12 +161,12 @@ dialog select {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  background: #111c15;
-  border: 1px solid #405545;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 11px;
-  color: #dce9df;
+  color: var(--ink);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -179,21 +179,21 @@ dialog select {
   width: 100%;
   border-collapse: collapse;
   font-size: 11px;
-  color: #b6c9bc;
+  color: var(--ink-2);
 }
 .history-table th,
 .history-ledger th {
   text-align: left;
   font-weight: 500;
-  color: #87988c;
+  color: var(--muted);
   font-size: 10px;
   padding: 4px 6px;
-  border-bottom: 1px solid #354b3a;
+  border-bottom: 1px solid var(--line);
 }
 .history-table td,
 .history-ledger td {
   padding: 4px 6px;
-  border-bottom: 1px solid #222e27;
+  border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
 }
 .history-table th:not(:first-child),
@@ -221,10 +221,10 @@ dialog select {
   padding: 7px 10px;
 }
 .wish-name .dungeon-facts {
-  color: #9aab9f;
+  color: var(--muted);
 }
 .dungeon-cubes {
-  color: var(--mint);
+  color: var(--accent);
   white-space: nowrap;
 }
 @media (max-width: 700px) {
@@ -244,12 +244,12 @@ dialog select {
 .run-when small {
   display: block;
   font-size: 10px;
-  color: var(--mint);
+  color: var(--accent);
   margin-top: 2px;
 }
 .run-nobody {
   font-size: 10px;
-  color: #7d9082;
+  color: var(--muted);
 }
 .account-grid {
   display: grid;
@@ -261,15 +261,15 @@ dialog select {
   margin-top: 10px;
 }
 .danger-card {
-  border-color: #4a3337;
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
 }
 .account-note {
   font-size: 10px;
-  color: #87988c;
+  color: var(--muted);
   white-space: nowrap;
 }
 .account-foot {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   border-bottom: 0 !important;
   line-height: 1.6;
 }
@@ -295,9 +295,9 @@ dialog select {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #3c5546;
+  border: 1px solid var(--line);
   background: transparent;
-  color: var(--mint);
+  color: var(--accent);
   font-size: 11px;
   padding: 5px 9px;
   border-radius: 5px;
@@ -308,7 +308,7 @@ dialog select {
   height: 14px;
 }
 .invite-link:hover {
-  background: #1f3427;
+  background: var(--surface-2);
 }
 @media (max-width: 800px) {
   .account-grid {
@@ -345,7 +345,7 @@ dialog select {
 .task-tool {
   background: none;
   border: 0;
-  color: #8fa596;
+  color: var(--muted);
   cursor: pointer;
   font-size: 13px;
   line-height: 1;
@@ -353,8 +353,8 @@ dialog select {
   border-radius: 4px;
 }
 .task-tool:hover:not(:disabled) {
-  color: var(--mint);
-  background: #1f2a24;
+  color: var(--accent);
+  background: var(--surface-2);
 }
 .task-tool:disabled {
   opacity: 0.25;
@@ -385,7 +385,7 @@ dialog select {
 .form-error {
   flex-basis: 100%;
   margin: 6px 0 0;
-  color: #f0a8a8;
+  color: var(--bad);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -403,7 +403,7 @@ dialog select {
 /* Keyboard focus is always visible, inputs included */
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 /* Readability: small print stays at 9.5px or more */
@@ -423,17 +423,17 @@ select:focus-visible {
   margin: 14px auto 0;
   width: calc(100% - 56px);
   padding: 8px 8px 8px 14px;
-  border: 1px solid #3c5546;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #1b2c21;
-  color: #cfe6d6;
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.5;
 }
 .announcement svg {
   width: 17px;
   height: 17px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .announcement p {
   flex: 1;
@@ -446,12 +446,12 @@ select:focus-visible {
   padding: 2px 8px;
 }
 .announcement.warning {
-  border-color: #6a5a35;
-  background: #3b3321;
-  color: #f0dcaa;
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 35%, transparent);
+  color: var(--gold);
 }
 .announcement.warning svg {
-  color: #e6cb8b;
+  color: var(--gold);
 }
 @media (max-width: 1150px) {
   .announcement {
@@ -467,12 +467,12 @@ select:focus-visible {
 /* Sign-in where the Discord window cannot work: the in-app browser note, the help under the button and the link to copy */
 .in-app-note {
   flex-wrap: wrap;
-  border-color: #5b4f33;
-  background: #28251a;
-  color: #ecdcb4;
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 20%, transparent);
+  color: var(--gold);
 }
 .in-app-note svg {
-  color: #d2b87e;
+  color: var(--gold);
 }
 .in-app-note span {
   flex: 1;
@@ -526,7 +526,7 @@ dialog .link-copy .button {
   font-size: 11px !important;
 }
 .pairing-expiry strong {
-  color: #dce9df;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 dialog .pairing-expiry .text-button {
@@ -538,7 +538,7 @@ dialog .pairing-expiry .text-button {
   height: 14px;
 }
 .pairing-wait {
-  color: #87988c !important;
+  color: var(--muted) !important;
 }
 .pairing-open {
   display: flex;
@@ -552,7 +552,7 @@ dialog .pairing-open .button {
 }
 .pairing-open small {
   font-size: 11px;
-  color: #87988c;
+  color: var(--muted);
   flex: 1;
   min-width: 180px;
 }
@@ -566,10 +566,10 @@ dialog .info-panel > h3 {
 }
 .pairing-problem {
   padding: 9px 12px;
-  border: 1px solid #5b4f33;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
   border-radius: 8px;
-  background: #28251a;
-  color: #ecdcb4 !important;
+  background: color-mix(in srgb, var(--gold-fill) 20%, transparent);
+  color: var(--gold) !important;
 }
 .pairing-done {
   display: flex;
@@ -577,9 +577,9 @@ dialog .info-panel > h3 {
   gap: 10px;
   margin-bottom: 12px;
   padding: 10px 12px;
-  border: 1px solid #3c5546;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #1b2c21;
+  background: var(--surface-2);
 }
 .pairing-done > div {
   min-width: 0;
@@ -587,14 +587,14 @@ dialog .info-panel > h3 {
 .pairing-done strong {
   display: block;
   font-size: 13px;
-  color: #e6f2ea;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .pairing-done small {
   display: block;
   font-size: 11px;
   line-height: 1.5;
-  color: #a0b4a7;
+  color: var(--muted);
   margin-top: 2px;
 }
 .pairing-done svg {
@@ -608,8 +608,8 @@ dialog .info-panel > h3 {
   height: 7px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 8px #b5f2cd55;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 33%, transparent);
 }
 .scope-note {
   display: flex;
@@ -619,7 +619,7 @@ dialog .info-panel > h3 {
   margin-top: 14px;
   font-size: 10.5px;
   line-height: 1.6;
-  color: #7f9285;
+  color: var(--muted);
 }
 .scope-note svg {
   width: 14px;
@@ -630,7 +630,7 @@ dialog .info-panel > h3 {
 dialog .scope-note {
   margin: 12px 0 0;
   font-size: 10.5px;
-  color: #87988c;
+  color: var(--muted);
 }
 /* Invite links: the owner's open links with per-link revoke and the form for a new one; the card an invite link opens on */
 .invite-row > div:first-child {
@@ -643,7 +643,7 @@ dialog .scope-note {
   margin: 5px 0 4px !important;
   font-size: 11px !important;
   line-height: 1.4 !important;
-  color: #9fb4a6 !important;
+  color: var(--muted) !important;
 }
 .invite-tools {
   display: flex;
@@ -658,10 +658,10 @@ dialog .scope-note {
   padding: 6px 4px;
 }
 .invite-revoke:hover {
-  color: #ffb9be;
+  color: var(--bad);
 }
 .invite-note {
-  color: #87988c !important;
+  color: var(--muted) !important;
 }
 .invite-form {
   margin-top: 4px;
@@ -698,28 +698,28 @@ dialog .scope-note {
   display: block;
   font-size: 14px;
   line-height: 1.4;
-  color: #e4f1e8;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .invite-landing em {
   font-style: normal;
-  color: var(--mint);
+  color: var(--accent);
 }
 .invite-landing small {
   display: block;
   font-size: 11px;
   line-height: 1.5;
-  color: #a5bcac;
+  color: var(--muted);
   margin-top: 3px;
 }
 .invite-landing.problem {
-  border-color: #5b4f33;
-  background: #28251a;
-  color: #ecdcb4;
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 20%, transparent);
+  color: var(--gold);
   line-height: 1.5;
 }
 .invite-landing.problem svg {
-  color: #d2b87e;
+  color: var(--gold);
 }
 .invite-landing.problem span {
   flex: 1;
@@ -728,7 +728,7 @@ dialog .scope-note {
 .invite-problem {
   max-width: 520px;
   margin-top: 12px;
-  color: #f0a8a8;
+  color: var(--bad);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -797,18 +797,18 @@ dialog .scope-note {
 .chip-check span {
   display: inline-block;
   padding: 5px 11px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 12px;
   color: var(--muted);
 }
 .chip-check input:checked + span {
-  border-color: var(--mint);
-  color: var(--mint);
-  background: rgba(181, 242, 205, 0.08);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-fill) 8%, transparent);
 }
 .chip-check input:focus-visible + span {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .quiet-hours {
@@ -832,7 +832,7 @@ dialog .scope-note {
   flex-wrap: wrap;
 }
 .chip-toggle {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
   border-radius: 999px;
@@ -842,8 +842,8 @@ dialog .scope-note {
   cursor: pointer;
 }
 .chip-toggle[aria-pressed='true'] {
-  border-color: var(--mint);
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .run-claim {
   display: block;
@@ -859,22 +859,22 @@ dialog .scope-note {
 }
 .run-makeup .run-missing {
   font-weight: 650;
-  color: #f3c27a;
+  color: var(--gold);
 }
 .run-claim.all {
-  color: var(--mint);
+  color: var(--accent);
 }
 .wish-person.short {
   opacity: 0.75;
 }
 .wish-person.short i {
-  background: #e8b45a;
+  background: var(--gold-fill);
 }
 .run-hint {
   margin: 6px 0 0;
 }
 .cap-mismatch {
-  color: #e6cb8b;
+  color: var(--gold);
 }
 #membership-form {
   align-self: start;
@@ -905,12 +905,12 @@ dialog .scope-note {
 .footer-link {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: #4d5f54;
+  text-decoration-color: var(--on-accent);
   text-underline-offset: 2px;
 }
 .version-link:hover,
 .footer-link:hover {
-  color: var(--mint);
+  color: var(--accent);
 }
 .update-note {
   display: flex;
@@ -918,22 +918,22 @@ dialog .scope-note {
   gap: 10px;
   margin: 10px 28px 0;
   padding: 8px 10px 8px 14px;
-  border: 1px solid #3c5546;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #17231c;
+  background: var(--surface-2);
   font-size: 12px;
-  color: #d3e8da;
+  color: var(--ink);
 }
 .update-note > svg {
   width: 16px;
   height: 16px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .update-note p {
   flex: 1;
 }
 .update-note a {
-  color: var(--mint);
+  color: var(--accent);
   font-weight: 600;
   margin-left: 4px;
 }
@@ -942,13 +942,13 @@ dialog .scope-note {
   padding: 0;
   margin-left: 4px;
   background: none;
-  color: var(--mint);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .update-note.is-newer {
-  border-color: #4f7a5f;
+  border-color: var(--line);
 }
 .update-note .close-button {
   font-size: 20px;
@@ -969,8 +969,8 @@ dialog .scope-note {
   left: 12px;
   top: -60px;
   z-index: 200;
-  background: var(--mint);
-  color: #193223;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: 6px;
   padding: 8px 12px;
@@ -1018,15 +1018,15 @@ dialog .scope-note {
   margin: 6px 0 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
 }
 .discord-status.ok {
-  color: #9fd8b8;
+  color: var(--accent);
 }
 .discord-status.warn {
-  color: #f3c27a;
-  border-color: #5a4422;
-  background: #2a2116;
+  color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 20%, transparent);
 }
 .discord-options {
   display: grid;
@@ -1055,12 +1055,12 @@ dialog .scope-note {
 }
 .scope-left {
   font-size: 11px;
-  color: #f3c27a;
+  color: var(--gold);
   margin-left: 4px;
 }
 .task-size {
   font-size: 11px;
-  color: #87988c;
+  color: var(--muted);
 }
 .task-toolbar .button {
   margin-left: auto;
@@ -1081,5 +1081,5 @@ dialog .scope-note {
   margin-bottom: 4px;
 }
 .templates-form small {
-  color: #87988c;
+  color: var(--muted);
 }

@@ -16,7 +16,7 @@ test('pageOf names the pages the dashboard has and nothing else', () => {
     '/account',
     '/changelog',
     '/privacy',
-    '/slots',
+    '/fortune',
     '/timers',
     '/achievements',
     '/week',
@@ -69,16 +69,16 @@ test('pageNav lights up the page a loading page belongs to', () => {
   assert.equal(pageNav('/room/abc'), 'overview');
   assert.equal(pageNav('/armory'), 'armory');
   assert.equal(pageNav(profile), 'armory');
-  assert.deepEqual(['/', '/tasks', '/week', '/achievements', '/timers', '/account'].map(pageNav), [
+  assert.deepEqual(['/', '/tasks', '/week', '/achievements', '/timers', '/fortune', '/account'].map(pageNav), [
     'library',
     'tasks',
     'week',
     'achievements',
     'timers',
+    'fortune',
     'account',
   ]);
-  for (const path of ['/demo', '/changelog', '/privacy', '/slots', '/join/ABCD-EFGH'])
-    assert.equal(pageNav(path), '', path);
+  for (const path of ['/demo', '/changelog', '/privacy', '/join/ABCD-EFGH']) assert.equal(pageNav(path), '', path);
 });
 
 test('without a page that says so, pages keep hash routes', () => {

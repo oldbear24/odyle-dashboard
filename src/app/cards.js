@@ -9,8 +9,8 @@ import { clockOf, clockLine, capMismatch, capLevel } from '../clock.js';
 import { placeButton } from '../placeline.js';
 import { pvpButton } from '../pvpline.js';
 import { keysLine } from '../keysline.js';
-import { frameClass } from '../looks.js';
 import { character as readinessOf } from '../readiness.js';
+import { deckCard, deckStrip, frontIndex } from '../deck.js';
 import { statusReason } from '../partyview.js';
 import { classBadge, findPath, officialPath } from '../armorylinks.js';
 import { findable } from '../regions.js';
@@ -31,7 +31,7 @@ export function portrait(c, index, size = '') {
   const name = c.characterName || c.displayName,
     url = !state.demo && c.portrait ? pb.files.getURL(c, c.portrait) : '';
   const photo = url ? `<span class="portrait-photo"><img src="${esc(url)}" alt="" loading="lazy"></span>` : '';
-  return `<span class="portrait ${colors[index % colors.length]} ${size}${frameClass(c.look)}">${esc(name.slice(0, 2).toUpperCase())}${photo}<span class="portrait-rune">${icon('diamond')}</span></span>`;
+  return `<span class="portrait ${colors[index % colors.length]} ${size}">${esc(name.slice(0, 2).toUpperCase())}${photo}<span class="portrait-rune">${icon('diamond')}</span></span>`;
 }
 // The party shows only characters added (shared) to this room, the member's own
 // included; their other characters wait in the add bar above the party.
@@ -46,7 +46,7 @@ export function flattened() {
           membershipId: m.id,
           role: m.role,
           displayName: m.displayName,
-          look: m.look,
+          deck: m.deck,
         }))
       : [{ ...m, id: '', characterName: '', confirmed: false, lastReadingAt: '', source: 'packet' }];
   });
@@ -140,6 +140,56 @@ export function card(c, index, counted = null, cost = state.room?.cost || state.
     `<div class="row-clock">${flag ? `<span class="cap-flag" title="${esc(flag[1])}">${icon('alert')}${esc(flag[0])}</span>` : ''}${clock ? `<div class="energy-clock" data-clock="${esc(c.id)}"${fresh ? ' data-fresh' : ''}>${esc(clockLine(clock, now, fresh))}</div>` : ''}${self && capMismatch(c) ? `<div class="energy-clock cap-mismatch">${esc(t('Its natural pool held {max}, more than {cap}: has the membership started? Account & data → Membership.', { max: c.naturalMax.toLocaleString(locale()), cap: c.answeredCap.toLocaleString(locale()) }))}</div>` : ''}</div>` +
     `<div class="row-cubes cube-line">${known ? `<span><strong>${cubes}</strong> ${esc(tn(cubes, 'cube', 'cubes'))}</span>` : `<span>${locked ? t('No Odyle yet') : t('No confirmed reading')}</span>`}<span class="readiness ${ready ? 'ready' : ''}">${ready ? t('Ready') : fresh ? t('Low energy') : known ? t('last saved') : ''}</span>${counts}</div>` +
     `<div class="card-actions">${armory}${history}${action}</div></article>`
+  );
+}
+// A player's characters in a room as a deck (deck.js): the picked or first live character in
+// front with the actions of its row (history, armory, hiding one's own), the others as strips.
+// stamp says which band of the game the deck lies in (room.js playerGroups).
+const photoOf = c => (!state.demo && c.portrait ? pb.files.getURL(c, c.portrait) : '');
+function deckActions(c, now, cost) {
+  const { room, demo } = state,
+    { known } = readinessOf(c, now, cost),
+    self = c.user === pb.authStore.record?.id && !demo,
+    armoryPath =
+      officialPath(c) || (c.characterName && findable(c) ? findPath(c.region, c.server, c.characterName) : '');
+  const history =
+    c.id && c.characterName && (known || !demo)
+      ? `<button type="button" class="deck-act" data-history="${esc(c.id)}" data-name="${esc(c.characterName)}" title="${esc(t('Odyle history of {name}', { name: c.characterName }))}">${icon('chart')}<span class="sr-only">${t('History')}</span></button>`
+      : '';
+  const armory =
+    !demo && armoryPath
+      ? `<a class="deck-act card-link" href="${esc(link(armoryPath))}" title="${esc(t('Gear and stats of {name} on PLAYNC', { name: c.characterName }))}">${icon('search')}<span class="sr-only">${t('Armory')}</span></a>`
+      : '';
+  const hide =
+    self && room && c.id
+      ? `<button type="button" class="deck-act deck-hide" data-share="${esc(c.id)}" data-enabled="false" data-name="${esc(c.characterName)}" ${c.role === 'viewer' ? 'disabled' : ''} title="${esc(t('Hide {name} from this room. Its saved values stay on your account.', { name: c.characterName }))}">${icon('out')}<span class="sr-only">${t('Hide')}</span></button>`
+      : '';
+  return history + armory + hide;
+}
+export function deck(group, { picked = '', now, cost, counted = null, stamp = '' }) {
+  const front = frontIndex(group, now, picked),
+    rules = state.clockRules,
+    account = pb.authStore.record?.id;
+  const strips = group
+    .map((c, i) => (i === front ? '' : deckStrip(c, { position: i + 1, now, cost, user: c.user, photo: photoOf(c) })))
+    .join('');
+  const c = group[front];
+  return (
+    strips +
+    deckCard(c, {
+      position: front + 1,
+      now,
+      cost,
+      rules,
+      counted,
+      stamp,
+      maps: state.gameMaps,
+      photo: photoOf(c),
+      self: c.user === account && !state.demo,
+      mains: group.some(x => x.main),
+      demo: state.demo,
+      actions: deckActions(c, now, cost),
+    })
   );
 }
 // The star on a saved character in the library: marks it as the account's main, or clears the mark.

@@ -232,13 +232,18 @@ func exportData(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
+		// Every kept card reading (fortune.go), newest first, as kept.
+		history, err := keptReadings(app, user.Id, readingsKept)
+		if err != nil {
+			return err
+		}
 		return e.JSON(200, map[string]any{
 			"exportedAt":        now(),
 			"notifications":     notificationsOf(user.Record),
 			"membership":        user.GetString("membership"),
 			"pushSubscriptions": pushExport(e.App, user.Id),
 			"account":           map[string]any{"id": user.Id, "displayName": user.DisplayName(), "email": user.Email(), "created": user.Created(), "lastActiveAt": user.LastActiveAt(), "signIns": signIns},
-			"slotMachine":       map[string]any{"spins": user.GetInt("spins"), "collection": wardrobeOf(user.Record)},
+			"fortune":           map[string]any{"readings": user.GetInt("spins"), "deck": deckOf(user.Record), "history": history},
 			"achievements":      progressOf(user.Record),
 			"calendarFeed":      calendarState(user.Record),
 			"characters":        exportedCharacters,

@@ -1,19 +1,173 @@
 :root {
   color-scheme: dark;
-  font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
-  color: #eaf1ed;
-  background: #101514;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--felt);
   font-synthesis: none;
-  --mint: #b5f2cd;
-  --muted: #89958f;
-  --border: #2a3530;
-  --panel: #18201c;
+  /* Tarot redesign (2.0): green felt with ivory cards. The page is the felt context (light ink);
+     every panel switches its subtree to the ivory context (dark ink) through the --i-* values. */
+  --font-body: 'DM Sans Variable', 'DM Sans', sans-serif;
+  --font-head: 'Cinzel Variable', 'Cinzel', serif;
+  --font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
+  --felt: #0d1f18;
+  --felt-deep: #08150f;
+  --felt-dots: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  --velvet: #170d20;
+  --ink: #f2e9d4;
+  --ink-2: #dcd2b8;
+  --muted: #b3ab95;
+  --on-accent: #23201a;
+  --line: rgba(242, 233, 212, 0.16);
+  --line-strong: rgba(242, 233, 212, 0.34);
+  --accent: #e8c46a;
+  --gold: #e8c46a;
+  --good: #8fe0b5;
+  --warn: #f3b27a;
+  --bad: #ffb9be;
+  --accent-fill: #d9b45e;
+  --gold-fill: #d9b45e;
+  --bad-fill: #8e2a2a;
+  --warn-fill: #a8531a;
+  --surface: linear-gradient(160deg, #f6eedb, #e7dabd);
+  --surface-solid: #efe5ce;
+  --surface-2: #163228;
+  --field: rgba(0, 0, 0, 0.25);
+  /* The main action: a gold plate on the felt, an ink plate on ivory. */
+  --primary-bg: linear-gradient(160deg, #f6e3a8, #c9a24e);
+  --primary-ink: #23201a;
+  --primary-edge: #c9a24e;
+  --panel-edge: 0 0 0 1px rgba(232, 196, 106, 0.45), 0 16px 34px rgba(0, 0, 0, 0.45);
+  --i-ink: #23201a;
+  --i-ink-2: #3a352b;
+  --i-muted: #5e5545;
+  --i-line: rgba(35, 32, 26, 0.18);
+  --i-line-strong: rgba(35, 32, 26, 0.38);
+  --i-accent: #765818;
+  --i-gold: #765818;
+  --i-good: #1f6b5a;
+  --i-warn: #a8531a;
+  --i-bad: #8e2a2a;
+  --i-surface-2: rgba(35, 32, 26, 0.06);
+  --i-field: rgba(255, 255, 255, 0.6);
+  --i-on-accent: #f6eedb;
+  --i-primary-bg: #23201a;
+  --i-primary-ink: #e8c46a;
+  --i-primary-edge: #23201a;
+}
+/* Ivory cards: these panels lay a card of ivory on the felt and switch their content to dark ink. */
+.ivory,
+.add-chip,
+.share-matrix,
+.share-chip,
+.wish-panel,
+.wish-person,
+.task-box,
+.armory-form,
+.armory-results a,
+.armory-status,
+.armory-hero,
+.armory-panel,
+.armory-gear-slot,
+.armory-gear-slot[tabindex]:hover,
+.armory-gear-slot[tabindex]:focus,
+.armory-icon,
+.armory-tip,
+.armory-sets li,
+.armory-stat,
+.armory-legend span,
+.armory-board-grid,
+.armory-node-face,
+.armory-node.is-skilllevel .armory-node-face,
+.armory-node-code.is-chip,
+.upgrade-players a,
+.upgrade-row,
+.upgrade-skills li,
+.upgrade-groups,
+.upgrade-step,
+.upgrade-arcana-place,
+.top-list a,
+.top-list a:hover,
+.armory-suggestions,
+.armory-share-toggle,
+.armory-node-share,
+.armory-board-shares,
+.ai-turn.is-ai,
+.ai-answer pre,
+.ai-example,
+.ai-form,
+.gear-summary dl div,
+.gear-summary-sets li,
+.stat-godstones li,
+.growth-tip,
+.build-card-mark,
+.build-mark,
+.build-card-copy,
+.build-skill,
+.build-skill.is-equipped,
+.build-step,
+.build-pool,
+.build-item,
+.build-gap li,
+.compare-side,
+.compare-candidate,
+.member-rows,
+.history-tip,
+.party-explain,
+.metric-panel,
+.party-lines,
+.party-list,
+.party-head,
+.group-head,
+.setup-tracker,
+.board-card,
+.place-frame,
+.pvp-figure,
+.pager-step,
+.timer-card,
+.tick-strip li,
+.ach-card,
+.ach-sign,
+.setup-card,
+.invite-row,
+.changelog-entry,
+.discord-card,
+dialog,
+.build-card,
+.week-ready,
+.week-share {
+  color-scheme: light;
+  --ink: var(--i-ink);
+  --ink-2: var(--i-ink-2);
+  --muted: var(--i-muted);
+  --line: var(--i-line);
+  --line-strong: var(--i-line-strong);
+  --accent: var(--i-accent);
+  --gold: var(--i-gold);
+  --good: var(--i-good);
+  --warn: var(--i-warn);
+  --bad: var(--i-bad);
+  --surface-2: var(--i-surface-2);
+  --field: var(--i-field);
+  --on-accent: var(--i-on-accent);
+  --primary-bg: var(--i-primary-bg);
+  --primary-ink: var(--i-primary-ink);
+  --primary-edge: var(--i-primary-edge);
+  background: var(--surface);
+  color: var(--ink);
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  background-color: var(--felt);
+  background-image:
+    radial-gradient(ellipse at 55% 30%, rgba(13, 31, 24, 0) 30%, rgba(4, 10, 8, 0.75) 100%), var(--felt-dots);
+  background-size:
+    auto,
+    4px 4px;
+  background-attachment: fixed;
 }
 button,
 input,
@@ -29,13 +183,18 @@ select {
 button {
   cursor: pointer;
 }
+input[type='checkbox'],
+input[type='radio'],
+progress {
+  accent-color: var(--accent);
+}
 button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 button {
@@ -57,16 +216,20 @@ p {
 h1,
 h2,
 h3 {
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
 }
 h1 {
   font-size: 28px;
-  letter-spacing: -0.8px;
-  font-weight: 650;
+  letter-spacing: 0.02em;
+  font-weight: 600;
   line-height: 1.2;
 }
+h2,
+h3 {
+  letter-spacing: 0.04em;
+}
 .mint {
-  color: var(--mint);
+  color: var(--accent);
 }
 .muted {
   color: var(--muted);
@@ -74,12 +237,12 @@ h1 {
 .refresh-label i {
   width: 6px;
   height: 6px;
-  background: #849087;
+  background: var(--muted);
   border-radius: 50%;
 }
 .refresh-label i {
-  background: var(--mint);
-  box-shadow: 0 0 8px #b5f2cd33;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 .dashboard {
   max-width: 1530px;
@@ -90,7 +253,7 @@ h1 {
   font-size: 10px;
   letter-spacing: 1.8px;
   font-weight: 600;
-  color: #92a899;
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -98,7 +261,7 @@ h1 {
 .tiny-diamond {
   width: 5px;
   height: 5px;
-  background: var(--mint);
+  background: var(--accent);
   transform: rotate(45deg);
 }
 .heading {
@@ -121,7 +284,7 @@ h1 {
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 7px 13px;
   font-size: 12px;
@@ -134,27 +297,27 @@ h1 {
   transform: translateY(-1px);
 }
 .primary {
-  background: var(--mint);
-  color: #193223;
-  border-color: var(--mint);
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  border-color: var(--primary-edge);
 }
 .primary:hover {
-  background: #cbffde;
+  filter: brightness(1.08);
 }
 .secondary {
-  background: #243129;
-  color: #d3e4d8;
-  border-color: #3a4c40;
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--line);
 }
 .danger {
-  background: #4a272b;
-  color: #ffb9be;
-  border-color: #694146;
+  background: color-mix(in srgb, var(--bad-fill) 25%, transparent);
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
 }
 .demo-tag {
   font-size: 10px;
-  color: #b3bdaf;
-  border: 1px solid #43523e;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
   border-radius: 4px;
   padding: 6px;
 }
@@ -173,8 +336,8 @@ h1 {
   font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
   font-size: 10px;
   margin-left: 8px;
-  border: 1px solid #3c4941;
-  color: #a2b1a7;
+  border: 1px solid var(--line);
+  color: var(--muted);
   border-radius: 4px;
   padding: 2px 6px;
 }
@@ -182,7 +345,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8b9b91;
+  color: var(--muted);
   font-size: 10px;
 }
 .portrait {
@@ -193,12 +356,12 @@ h1 {
   place-items: center;
   position: relative;
   border-radius: 8px;
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid #506d5b;
-  background: radial-gradient(at 20% 10%, #536d54, #263d32);
-  color: #c6e2cc;
+  border: 1px solid var(--line);
+  background: radial-gradient(at 20% 10%, var(--line-strong), var(--surface-2));
+  color: var(--ink);
 }
 .portrait-rune {
   position: absolute;
@@ -209,16 +372,16 @@ h1 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #1b251e;
+  background: var(--surface-2);
 }
 .portrait-rune svg {
   width: 9px;
   height: 9px;
 }
 .portrait.amber {
-  color: #e3cea8;
-  border-color: #665c44;
-  background: radial-gradient(at 20% 10%, #6b5c41, #332e25);
+  color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: radial-gradient(at 20% 10%, color-mix(in srgb, var(--gold-fill) 35%, transparent), #332e25);
 }
 .portrait.blue {
   color: #b9d3e3;
@@ -227,8 +390,12 @@ h1 {
 }
 .portrait.pink {
   color: #ddb8c3;
-  border-color: #674c56;
-  background: radial-gradient(at 20% 10%, #725762, #392b32);
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  background: radial-gradient(
+    at 20% 10%,
+    color-mix(in srgb, var(--bad-fill) 25%, transparent),
+    color-mix(in srgb, var(--bad-fill) 25%, transparent)
+  );
 }
 .portrait.violet {
   color: #c5beda;
@@ -242,8 +409,8 @@ h1 {
   font-size: 10px;
   padding: 3px 7px;
   border-radius: 4px;
-  background: #24362b;
-  color: #b5d5bd;
+  background: var(--surface-2);
+  color: var(--ink-2);
 }
 .status i {
   width: 4px;
@@ -252,16 +419,16 @@ h1 {
   background: currentColor;
 }
 .status.stale {
-  background: #3b3321;
-  color: #d2b87e;
+  background: color-mix(in srgb, var(--gold-fill) 35%, transparent);
+  color: var(--gold);
 }
 .status.offline,
 .status.unknown {
-  background: #2b302d;
-  color: #9aa59e;
+  background: var(--surface-2);
+  color: var(--muted);
 }
 .info-panel {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 14px 16px;
 }
@@ -272,19 +439,19 @@ h1 {
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: #263e2f;
-  color: var(--mint);
+  background: var(--surface-2);
+  color: var(--accent);
 }
 .info-panel > p {
   font-size: 11px;
-  color: #94a398;
+  color: var(--muted);
   line-height: 1.6;
   max-width: 560px;
 }
 .text-button {
   border: 0;
   background: transparent;
-  color: var(--mint);
+  color: var(--accent);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -308,7 +475,7 @@ h1 {
   letter-spacing: -2px;
 }
 .intro {
-  color: #98a89e;
+  color: var(--muted);
   line-height: 1.6;
   font-size: 13px;
 }
@@ -319,8 +486,8 @@ h1 {
   margin-top: 20px;
 }
 .setup-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 14px 16px;
 }
@@ -338,53 +505,55 @@ h1 {
 }
 .welcome-note {
   font-size: 10px;
-  color: #7f9285;
+  color: var(--muted);
   margin-top: 16px;
 }
 label {
   display: block;
   font-size: 11px;
   font-weight: 500;
-  color: #b6c9bc;
+  color: var(--ink-2);
   margin: 10px 0;
 }
 input,
 select {
   display: block;
   width: 100%;
-  background: #111a14;
-  border: 1px solid #35463b;
+  background: var(--field);
+  border: 1px solid var(--line);
   border-radius: 5px;
   padding: 8px 10px;
-  color: #e0ece3;
+  color: var(--ink);
   font-size: 13px;
   margin-top: 5px;
   outline: none;
 }
 input:focus,
 select:focus {
-  border-color: #9bcea9;
-  box-shadow: 0 0 0 2px #b5f2cd14;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 input::placeholder {
-  color: #657c6c;
+  color: var(--muted);
 }
 .code-input {
   text-transform: uppercase;
   letter-spacing: 2px;
 }
 dialog {
-  background: #1a241d;
-  border: 1px solid #405545;
-  border-radius: 12px;
-  color: #dce9df;
+  border: 0;
+  outline: 1px solid var(--line);
+  outline-offset: -6px;
+  border-radius: 14px;
   padding: 20px 22px;
   max-width: 460px;
   width: calc(100% - 32px);
-  box-shadow: 0 20px 100px #0008;
+  box-shadow:
+    0 0 0 1px #c9a24e,
+    0 20px 100px #000a;
 }
 dialog::backdrop {
-  background: #07100bc9;
+  background: rgba(8, 21, 15, 0.82);
   backdrop-filter: blur(5px);
 }
 .modal-head {
@@ -401,13 +570,13 @@ dialog::backdrop {
   border: 0;
   background: transparent;
   font-size: 25px;
-  color: #97b3a0;
+  color: var(--muted);
   padding: 0 5px;
 }
 dialog p {
   font-size: 12px;
   line-height: 1.6;
-  color: #a0b4a7;
+  color: var(--muted);
   margin-bottom: 12px;
 }
 dialog .button {
@@ -417,8 +586,8 @@ dialog .button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #111c15;
-  border: 1px solid #354b3a;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 10px 12px;
   margin: 8px 0;
@@ -427,7 +596,7 @@ dialog .button {
   display: block;
   font-size: 8px;
   letter-spacing: 1px;
-  color: #8eb39a;
+  color: var(--accent);
 }
 .invite-row strong {
   display: block;
@@ -437,14 +606,14 @@ dialog .button {
 }
 .invite-row small {
   font-size: 9px;
-  color: #849b8c;
+  color: var(--muted);
 }
 .icon-button {
   display: grid;
   place-items: center;
   background: transparent;
   border: 0;
-  color: var(--mint);
+  color: var(--accent);
   padding: 8px;
 }
 #toast {
@@ -452,11 +621,12 @@ dialog .button {
   bottom: 24px;
   left: 50%;
   transform: translate(-50%, 15px);
-  background: #cfefda;
-  color: #14231a;
-  box-shadow: 0 5px 30px #0008;
-  padding: 14px 20px;
-  border-radius: 7px;
+  background: var(--velvet);
+  color: var(--ink);
+  border: 1px solid rgba(232, 196, 106, 0.55);
+  box-shadow: 0 8px 30px #000a;
+  padding: 13px 20px;
+  border-radius: 10px;
   font-size: 12px;
   z-index: 100;
   opacity: 0;

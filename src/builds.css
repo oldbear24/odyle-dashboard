@@ -27,7 +27,7 @@
   width: 15px;
   height: 15px;
   margin-top: 1px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-section {
   margin-top: 18px;
@@ -53,8 +53,8 @@
   height: 100%;
   padding: 12px 48px 12px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: linear-gradient(180deg, #1a231f, var(--panel));
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   transition:
@@ -64,19 +64,19 @@
 }
 .build-card:hover,
 .build-card:focus-visible {
-  border-color: #4f7a5f;
-  background: linear-gradient(180deg, #1f2b25, #18211c);
-  box-shadow: inset 0 2px 0 var(--mint);
+  border-color: var(--line);
+  background: linear-gradient(160deg, #fbf5e6, #efe3c6);
+  box-shadow: inset 0 2px 0 var(--accent);
 }
 .build-card-mark,
 .build-mark {
   display: grid;
   place-items: center;
-  border: 1px solid #577d65;
-  background: radial-gradient(circle at 50% 42%, #37574a 0%, #19281f 58%, #0f1713 100%);
+  border: 1px solid var(--accent);
+  background: radial-gradient(circle at 50% 42%, var(--line-strong) 0%, var(--surface-2) 58%, var(--surface) 100%);
   box-shadow:
-    inset 0 0 0 3px #0f1713,
-    inset 0 0 0 4px #ffffff17;
+    inset 0 0 0 3px var(--line),
+    inset 0 0 0 4px color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .build-card-mark {
   width: 56px;
@@ -90,9 +90,9 @@
   filter: drop-shadow(0 0 6px #f3d48f38) drop-shadow(0 1px 2px #000a);
 }
 .build-card-mark b {
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
   font-size: 16px;
-  color: #cfe6d6;
+  color: var(--ink);
 }
 .build-card-body {
   display: grid;
@@ -102,14 +102,14 @@
 .build-card strong {
   font-size: 15px;
   line-height: 1.3;
-  color: #e6f0e9;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .build-card-class {
   font-size: 10.5px;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #8fa697;
+  color: var(--muted);
 }
 .build-card-facts {
   display: flex;
@@ -119,10 +119,10 @@
 .build-card-facts span {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid #ffffff14;
-  background: #ffffff0a;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
   font-size: 11px;
-  color: #c6d6cb;
+  color: var(--ink-2);
 }
 .build-card-meta {
   display: flex;
@@ -135,7 +135,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-shared svg {
   width: 13px;
@@ -151,20 +151,20 @@
   height: 32px;
   padding: 0;
   border-radius: 8px;
-  border: 1px solid #35463b;
-  background: #111a14;
-  color: #b6c9bc;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
     color 0.15s ease;
 }
 .build-card-copy:hover:not(:disabled) {
-  border-color: var(--mint);
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .build-card-copy:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .build-card-copy:disabled {
@@ -182,8 +182,8 @@
   border-width: 1px;
   border-radius: 18px;
   box-shadow:
-    inset 0 0 0 4px #0f1713,
-    inset 0 0 0 5px #ffffff17,
+    inset 0 0 0 4px var(--line),
+    inset 0 0 0 5px color-mix(in srgb, var(--ink) 9%, transparent),
     0 10px 30px #0009;
 }
 .build-mark .class-icon {
@@ -202,13 +202,13 @@
 .build-hero .armory-tags svg {
   width: 13px;
   height: 13px;
-  color: #8fa697;
+  color: var(--muted);
 }
 .build-hero .armory-tags a {
   color: inherit;
 }
 .build-hero .armory-tags a:hover {
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-save-slot {
   display: flex;
@@ -226,11 +226,11 @@
 .build-save svg {
   width: 14px;
   height: 14px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-save.is-failed,
 .build-save.is-failed svg {
-  color: #ffb4a3;
+  color: var(--bad);
 }
 .build-save .armory-spinner {
   width: 12px;
@@ -259,11 +259,11 @@
 }
 .build-slot-tile:hover,
 .build-slot-tile:focus-within {
-  border-color: color-mix(in srgb, var(--grade, #4f6b59) 55%, transparent);
-  background: #16201b;
+  border-color: color-mix(in srgb, var(--grade, var(--line)) 55%, transparent);
+  background: var(--surface-2);
 }
 .build-slot:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .build-slot .armory-gear-text {
@@ -273,7 +273,7 @@
   flex: none;
   display: grid;
   opacity: 0;
-  color: var(--mint);
+  color: var(--accent);
   transition: opacity 0.15s ease;
 }
 .build-slot-edit svg {
@@ -289,11 +289,11 @@
 }
 .build-slot-tile.is-empty .armory-icon {
   opacity: 0.45;
-  border: 1px dashed #3c5546;
+  border: 1px dashed var(--line);
   border-radius: 8px;
 }
 .build-slot-tile.is-empty strong {
-  color: #7f9285;
+  color: var(--muted);
   font-weight: 500;
 }
 @media (hover: none) {
@@ -310,17 +310,17 @@
   resize: vertical;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #35463b;
-  background: #111a14;
-  color: #e0ece3;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
   font: inherit;
   font-size: 13px;
   line-height: 1.5;
   outline: none;
 }
 .build-notes textarea:focus {
-  border-color: #9bcea9;
-  box-shadow: 0 0 0 2px #b5f2cd14;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 .build-notes-text {
   margin: 0;
@@ -328,7 +328,7 @@
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.55;
-  color: #cdd9d1;
+  color: var(--ink-2);
 }
 
 /* Skills: a row each, with the level and the skill bar where the player edits. */
@@ -347,12 +347,12 @@
   min-width: 0;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid #ffffff08;
-  background: #121916;
+  border: 1px solid color-mix(in srgb, var(--ink) 3%, transparent);
+  background: var(--surface);
 }
 .build-skill.is-equipped {
-  border-color: #3c6b4d;
-  background: #15221b;
+  border-color: var(--line);
+  background: var(--surface);
 }
 .build-skill.is-locked .armory-icon {
   opacity: 0.4;
@@ -370,7 +370,7 @@
 .build-skill-text strong {
   font-size: 12.5px;
   font-weight: 600;
-  color: #e0ece3;
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -381,7 +381,7 @@
 }
 .build-level {
   font-size: 12px;
-  color: #b6c9bc;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 /* The level a skill has, what the gear and the open nodes add included. */
@@ -399,15 +399,15 @@
 }
 .build-skill-total b {
   font-size: 15px;
-  color: #e0ece3;
+  color: var(--ink);
 }
 .build-skill-total.is-raised b {
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #35463b;
+  border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -420,21 +420,21 @@
   width: 28px;
   height: 30px;
   border: 0;
-  background: #111a14;
-  color: #dce9df;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   font-size: 15px;
   cursor: pointer;
 }
 .build-step:hover:not(:disabled) {
-  background: #1d2b23;
+  background: var(--surface-2);
 }
 .build-step:disabled {
   opacity: 0.35;
   cursor: default;
 }
 .build-step:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .build-skill .build-bar {
@@ -444,8 +444,8 @@
   white-space: nowrap;
 }
 .build-bar[aria-pressed='true'] {
-  border-color: var(--mint);
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .build-bar svg {
   width: 13px;
@@ -471,8 +471,8 @@
 }
 .armory-node.is-next .armory-node-face {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--mint) 70%, transparent);
-  color: #c8d6ce;
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  color: var(--ink-2);
 }
 .armory-node.is-locked {
   cursor: not-allowed;
@@ -486,7 +486,7 @@
 }
 .armory-legend .is-next {
   border-style: dashed;
-  border-color: var(--mint);
+  border-color: var(--accent);
 }
 /* The points spent of each pool (the Daevanion points the first boards share, Ariel's, Azphel's). */
 .build-pools {
@@ -504,19 +504,19 @@
   gap: 2px 6px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid #ffffff10;
-  background: #121916;
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  background: var(--surface);
 }
 .build-pool.is-active {
-  border-color: #3c6b4d;
+  border-color: var(--line);
 }
 .build-pool > span:first-child {
   font-size: 11.5px;
-  color: #b6c9bc;
+  color: var(--ink-2);
 }
 .build-pool b {
   font-size: 15px;
-  color: #e0ece3;
+  color: var(--ink);
 }
 .build-pool small {
   font-size: 11px;
@@ -548,7 +548,7 @@ dialog.build-dialog {
   font-size: 10.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #8fa697;
+  color: var(--muted);
   font-weight: 650;
 }
 .build-item-filter {
@@ -570,8 +570,8 @@ dialog.build-dialog {
   margin: 0;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid #ffffff0d;
-  background: #121916;
+  border: 1px solid color-mix(in srgb, var(--ink) 5%, transparent);
+  background: var(--surface);
   cursor: pointer;
 }
 .build-item[hidden] {
@@ -585,11 +585,11 @@ dialog.build-dialog {
   margin: 0;
 }
 .build-item:has(input:checked) {
-  border-color: var(--mint);
-  background: #183024;
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 .build-item:has(input:focus-visible) {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .build-item > span:last-child {
@@ -599,13 +599,13 @@ dialog.build-dialog {
 .build-item strong {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--grade, #d8e1db);
+  color: var(--grade, var(--ink));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .build-item.is-none strong {
-  color: #b6c9bc;
+  color: var(--ink-2);
 }
 .build-item small {
   font-size: 10.5px;
@@ -620,7 +620,7 @@ dialog.build-dialog {
 .build-item-facts {
   margin: 0 0 8px;
   font-size: 12px;
-  color: #b6c9bc;
+  color: var(--ink-2);
 }
 .build-levels {
   display: grid;
@@ -663,7 +663,7 @@ dialog .build-dialog-actions .button + .button {
 .build-compare-head p {
   margin: 0 0 4px;
   font-size: 13px;
-  color: #b6c9bc;
+  color: var(--ink-2);
 }
 .build-compare-pick {
   max-width: 360px;
@@ -674,7 +674,7 @@ dialog .build-dialog-actions .button + .button {
 }
 .build-gap-who a,
 .build-gap-done a {
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-gap-done p {
   display: flex;
@@ -685,7 +685,7 @@ dialog .build-dialog-actions .button + .button {
 .build-gap-done svg {
   width: 18px;
   height: 18px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .build-gap {
   list-style: none;
@@ -701,7 +701,7 @@ dialog .build-dialog-actions .button + .button {
   gap: 6px 10px;
   padding: 7px 9px;
   border-radius: 10px;
-  background: #121916;
+  background: var(--surface);
   font-size: 12.5px;
 }
 .build-gap small {
@@ -714,7 +714,7 @@ dialog .build-dialog-actions .button + .button {
   font-size: 10.5px;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #8fa697;
+  color: var(--muted);
 }
 .build-gap-item {
   display: inline-flex;

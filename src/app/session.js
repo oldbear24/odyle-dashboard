@@ -332,7 +332,8 @@ async function offerNew(known) {
 }
 async function ownNews(data) {
   if (state.demo || !data) return;
-  const library = !state.room && !['/tasks', '/account', '/timers', '/achievements', '/week'].includes(state.shown);
+  const library =
+    !state.room && !['/tasks', '/account', '/timers', '/achievements', '/week', '/fortune'].includes(state.shown);
   try {
     // News for everyone: a changed announcement shows at once, and a new Windows release
     // refreshes the download links and says so.
