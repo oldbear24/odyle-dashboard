@@ -61,9 +61,11 @@ func DescribePage(e *core.RequestEvent, route, base string) web.Page {
 			Heading: "AION 2 timers", Text: timersText(readSettings(e.App)), Data: []any{crumbs(base, [2]string{"AION 2 timers", "/timers"})}}
 	case route == "/achievements":
 		return web.Page{Title: "Achievements · Odyle", Private: true}
+	case route == "/fortune":
+		return web.Page{Title: "Card reading · Odyle", Private: true}
 	case route == "/week":
 		return web.Page{Title: "Your week in Odyle", Private: true}
-	case route == "/tasks", route == "/account", route == "/slots", len(parts) == 2 && parts[0] == "room":
+	case route == "/tasks", route == "/account", len(parts) == 2 && parts[0] == "room":
 		return web.Page{Private: true}
 	case route == "/builds":
 		return web.Page{Title: "Your builds · Odyle", Private: true}

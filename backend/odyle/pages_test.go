@@ -82,12 +82,12 @@ func TestPagesAreNamedForWhatTheyShow(t *testing.T) {
 			t.Errorf("%s is a page", route)
 		}
 	}
-	for _, route := range []string{"/armory/eu/2304/SGlkZGVuSGlkZGVuSGlkZGVu", "/armory/nae/2304/" + pageId, profile + "/gear", "/rooms", "/armory/eu"} {
+	for _, route := range []string{"/armory/eu/2304/SGlkZGVuSGlkZGVuSGlkZGVu", "/armory/nae/2304/" + pageId, profile + "/gear", "/rooms", "/armory/eu", "/slots"} {
 		if _, _, _, missing, _ := describe(route); !missing {
 			t.Errorf("%s is a page", route)
 		}
 	}
-	for _, route := range []string{"/tasks", "/account", "/slots", "/achievements", "/week", "/room/abc123", "/armory/find/GLOBAL_EU/Lumiel/Kai", "/armory/find/GLOBAL_EU/Kai", "/armory/ai"} {
+	for _, route := range []string{"/tasks", "/account", "/fortune", "/achievements", "/week", "/room/abc123", "/armory/find/GLOBAL_EU/Lumiel/Kai", "/armory/find/GLOBAL_EU/Kai", "/armory/ai"} {
 		if _, _, private, missing, _ := describe(route); !private || missing {
 			t.Errorf("%s: private %v, missing %v", route, private, missing)
 		}

@@ -400,6 +400,13 @@ const shot = async (page, name) => {
   if (shots) await page.screenshot({ path: join(shots, name + '.png'), fullPage: true });
 };
 const toast = page => page.locator('#toast.show');
+// A room shows each player's characters as a deck with one card in front; the strip of another
+// card brings it there (room.js playerGroups).
+async function toFront(page, id) {
+  const strip = page.locator(`[data-deck-pick="${id}"]`);
+  if (await strip.count()) await strip.click();
+  await page.locator(`.deck-card[data-deck-card="${id}"]`).waitFor();
+}
 // A page in the sidebar (wide) or the bottom bar (phones); anything else is in the account menu.
 async function navigate(page, action) {
   for (const where of ['.sidebar nav', '.bottom-nav']) {
@@ -677,7 +684,8 @@ test('rooms plan, change and export runs, and members see each character history
   try {
     await page.locator('.room-page h1').waitFor();
     // The card splits the value and says when the natural pool regenerates and is full.
-    assert.equal(await page.locator('.member-card .energy-split').innerText(), 'natural 60 · items 30');
+    await toFront(page, c.id);
+    assert.equal(await page.locator('.member-card .deck-value').getAttribute('title'), 'natural 60 · items 30');
     assert.match(
       await page.locator('.member-card .energy-clock').innerText(),
       /^\+15 in (\d+h )?(\d+m|under a minute) · full ≈ /,
@@ -766,6 +774,7 @@ test('rooms plan, change and export runs, and members see each character history
     const roomLink = copied[0].split(' · ').at(-1);
     assert.ok(roomLink.startsWith(url + '/room/'), roomLink);
     assert.match(roomLink.slice(url.length), /^\/room\/\w+$/);
+    await toFront(page, c.id);
     await page.locator(`[data-history="${c.id}"]`).click();
     await page.locator('#modal .history-line').waitFor();
     assert.deepEqual(await page.locator('#modal .history-table tbody td:nth-child(2)').allInnerTexts(), [
@@ -789,6 +798,7 @@ test('rooms plan, change and export runs, and members see each character history
   const other = await open(mate, '#/room/' + roomId);
   try {
     await other.page.locator('.room-page h1').waitFor();
+    await toFront(other.page, c.id);
     await other.page.locator(`[data-history="${c.id}"]`).click();
     await other.page.locator('#modal .history-line').waitFor();
     assert.equal(await other.page.locator('#modal .history-table tbody tr').count(), 4);
@@ -1077,10 +1087,10 @@ test('a room follows heartbeats and readings as they arrive, without fetching th
   const { page, errors, close } = await open(lead, '#/room/' + created.room.id);
   try {
     const card = page.locator('.member-card', { hasText: 'Pulse' });
-    await card.locator('.status.offline, .status.stale').waitFor();
+    await page.locator('.member-card.state-offline, .member-card.state-stale', { hasText: 'Pulse' }).waitFor();
     // Nobody is live: the card says why, and the summary keeps the last known party apart.
     assert.match(
-      await card.locator('.status-why').innerText(),
+      await card.locator('.deck-status').getAttribute('title'),
       /^The reader has not been heard from for \d+s$|^Last in game /,
     );
     const summary = page.locator('.party-explain');
@@ -1108,7 +1118,7 @@ test('a room follows heartbeats and readings as they arrive, without fetching th
       (await request('/api/odyle/heartbeat', { sessionId: session.sessionId, characterId: c.id }, reader)).status,
       200,
     );
-    await card.locator('.status.live').waitFor({ timeout: 8000 });
+    await page.locator('.member-card.state-live', { hasText: 'Pulse' }).waitFor({ timeout: 8000 });
     // Live: it counts for its player, and the summary says who is still missing.
     assert.equal(await card.locator('.counts-for').getAttribute('title'), 'Counts for Live reader');
     assert.equal(
@@ -1124,7 +1134,7 @@ test('a room follows heartbeats and readings as they arrive, without fetching th
       (await request('/api/odyle/report', { ...reading, sequence: 2, value: 150, characterId: c.id }, reader)).status,
       200,
     );
-    await card.locator('.energy strong', { hasText: '150' }).waitFor({ timeout: 5000 });
+    await card.locator('.deck-value', { hasText: '150' }).waitFor({ timeout: 5000 });
     assert.deepEqual(fetched, []);
     assert.deepEqual(errors, []);
   } finally {
@@ -1267,10 +1277,12 @@ test('a character without Odyle yet says so, a wish says how long it is wanted, 
   await request('/api/odyle/wishlist', { roomId, dungeon: 'Fire Temple', wanted: true }, lead);
   const { page, errors, close } = await open(lead, '#/room/' + roomId);
   try {
+    // Sprout lies under the live Veteran in the lead's deck: its card top brings it to the front.
+    await toFront(page, sprout.id);
     const row = page.locator('.member-card', { hasText: 'Sprout' });
-    await row.waitFor();
     assert.match(await row.innerText(), /No Odyle yet · it unlocks at level 22/);
     assert.match(await page.locator('.wishlist:not(.runs) .wish-row').innerText(), /1 member needs it · added today/);
+    await toFront(page, veteran.id);
     await page.locator('.member-card', { hasText: 'Veteran' }).locator('[data-history]').click();
     await page.locator('#modal .history-table').waitFor();
     const rows = page.locator('#modal .history-table tbody tr:not(.pager-filler)'),
@@ -2419,8 +2431,10 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
       'Timers',
       'Armory',
       'Builds',
+      'Card reading',
     ]);
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="builds"]').getAttribute('href'), './builds');
+    assert.equal(await page.locator('.sidebar a.nav-item[data-action="fortune"]').getAttribute('href'), './fortune');
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="timers"]').getAttribute('href'), './timers');
     assert.equal(await page.locator('.sidebar .brand').getAttribute('href'), './');
     await navigate(page, 'help');
@@ -2431,7 +2445,13 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
     await page.setViewportSize({ width: 390, height: 800 });
     assert.equal(await page.locator('.sidebar').isVisible(), false);
     const bar = page.locator('.bottom-nav');
-    assert.deepEqual(await bar.locator('a').allInnerTexts(), ['Party', 'Rooms', 'Tasks', 'Armory', 'Account']);
+    assert.deepEqual(await bar.locator('a > span:not(.nav-num):not(.nav-badge)').allInnerTexts(), [
+      'Party',
+      'Rooms',
+      'Tasks',
+      'Armory',
+      'Account',
+    ]);
     const smallest = await page.evaluate(() =>
       Math.min(
         ...[
@@ -2445,7 +2465,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
     await shot(page, 'phone-room');
     for (const [label, hash, ready] of [
       ['Rooms', '', '.personal-characters'],
-      ['Party', 'room/' + roomId, '.member-grid'],
+      ['Party', 'room/' + roomId, '.deck-table'],
       ['Tasks', 'tasks', '.tasks-page'],
       ['Armory', 'armory', '#armory-form'],
       ['Account', 'account', '.account-page'],
@@ -2463,7 +2483,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
     );
     assert.deepEqual(
       await page.locator('.topbar .account-menu .phone-only span:not(.nav-badge):not(.sr-only)').allInnerTexts(),
-      ['My week', 'Achievements', 'Timers', 'Builds'],
+      ['My week', 'Achievements', 'Timers', 'Builds', 'Card reading'],
     );
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topbar .account-menu[open]').count(), 0);
@@ -2808,16 +2828,16 @@ test('timers, achievements and your week: open game rules, milestones with their
     await page.locator('#achievement-toast.show', { hasText: 'Cube hunter' }).waitFor({ timeout: 5000 });
     assert.match(
       await page.locator('#achievement-toast').innerText(),
-      /First cube, Cube hunter · \+3 spins · \+1 item for your name/,
+      /First cube, Cube hunter · \+3 card readings · \+1 deck colour/,
     );
     await navigate(page, 'achievements');
     await page.locator('.ach-card.is-reached').first().waitFor();
     assert.ok((await page.locator('.ach-card.is-reached').count()) >= 4);
     assert.ok((await page.locator('.ach-new').count()) >= 4);
-    // The crate is worn next to the name, like a slot machine item.
-    await page.locator('[data-wear-item="badge-crate"]').click();
-    await toast(page).filter({ hasText: 'Worn next to your name in your rooms.' }).waitFor();
-    assert.equal(await page.locator('[data-wear-item=""][data-kind="badge"]').innerText(), 'Take off');
+    // The amber card face is worn by the player's deck in their rooms, like a colour won in a reading.
+    await page.locator('[data-wear-item="face-amber"]').click();
+    await toast(page).filter({ hasText: 'Your deck wears it in your rooms now.' }).waitFor();
+    assert.equal(await page.locator('.ach-card', { hasText: 'Cube hunter' }).locator('.ach-worn').innerText(), 'Worn');
     assert.equal(await page.locator('a[data-action="achievements"] .nav-badge').count(), 0);
     await shot(page, 'achievements');
     // Your week: its numbers, a picture and a text to share.
@@ -3814,33 +3834,54 @@ test('an expired sign-in returns to the welcome page', async () => {
     await close();
   }
 });
-test('the logo clicked seven times opens the slot machine, whose spins win cosmetics (#107)', async () => {
+test('the logo clicked seven times opens the card reading, whose readings win deck colours', async () => {
   const user = await account('Lucky');
+  // A character the reader reads brings a reading of the day (and the first reading an achievement's).
+  const session = (await request('/api/odyle/session', {}, user)).data;
+  await request(
+    '/api/odyle/report',
+    {
+      sessionId: session.sessionId,
+      characterName: 'Seer',
+      server: 'Lumiel',
+      region: 'GLOBAL_EU',
+      source: 'packet',
+      parserVersion: 'test-fixture-v1',
+      confirmed: true,
+      sequence: 1,
+      value: 600,
+      base: 600,
+      bonus: 0,
+      kind: 'snapshot',
+    },
+    user,
+  );
   const { page, errors, close } = await open(user, '#/');
   try {
     const logo = page.locator('a.brand:visible').first();
     await page.getByRole('heading', { name: 'Rooms & characters.' }).waitFor();
     for (let i = 0; i < 7; i++) await logo.click();
-    await page.waitForURL(/\/slots$/);
-    await page.locator('.slot-machine').waitFor();
-    // Three welcome spins and three free ones of the day.
-    assert.match(await page.locator('.slot-spins').innerText(), /6 spins left \(3 free today\)/);
-    await page.locator('[data-action="slot-spin"]').click();
-    // Most spins win nothing; a win can be worn.
-    await page
-      .locator('.slot-result')
-      .filter({ hasText: /You won|already yours|No win this time/ })
-      .waitFor();
-    assert.match(await page.locator('.slot-spins').innerText(), /5 spins left \(2 free today\)/);
-    if (await page.locator('[data-slot-equip]:not([data-slot-equip=""])').count()) {
-      await page.locator('[data-slot-equip]:not([data-slot-equip=""])').first().click();
-      await page.locator('.slot-item.worn').waitFor();
+    await page.waitForURL(/\/fortune$/);
+    await page.locator('.fortune-page [data-action="fortune-read"]').waitFor();
+    const left = Number(await page.locator('.fortune-tile.is-ivory strong').innerText());
+    assert.ok(left >= 1, `readings: ${left}`);
+    // A quick reading is remembered in this browser.
+    await page.locator('[data-action="fortune-quick"]').click();
+    await page.locator('[data-action="fortune-quick"][aria-pressed="true"]').waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('odyle.fortuneQuick')), 'on');
+    await page.locator('[data-action="fortune-read"]').click();
+    // Five cards turn, the wheel stops and says what came out.
+    await page.locator('.fate-outcome:not([hidden])').waitFor({ timeout: 15000 });
+    assert.equal(await page.locator('.fortune-slot.is-open').count(), 5);
+    assert.match(await page.locator('.fate-result').innerText(), /fortune smiles on you|no fortune/i);
+    assert.equal(Number(await page.locator('.fortune-tile.is-ivory strong').innerText()), left - 1);
+    assert.equal(await page.locator('.fortune-history tbody tr').count(), 1);
+    // A colour won can be worn at once.
+    if (await page.locator('.fate-result [data-fortune-wear]').count()) {
+      await page.locator('.fate-result [data-fortune-wear]').click();
+      await page.locator('.fate-result .prize-worn').waitFor();
     }
-    // The sound switch is remembered in this browser.
-    await page.locator('[data-action="slot-sound"]').click();
-    await page.locator('[data-action="slot-sound"][aria-pressed="false"]').waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem('odyle.slotSound')), 'off');
-    await shot(page, 'slots');
+    await shot(page, 'fortune');
     assert.deepEqual(errors, []);
   } finally {
     await close();
@@ -4670,7 +4711,10 @@ test('hostile room, character, server, display and dungeon names and a hostile b
       await page.locator('.room-page h1').waitFor();
       assert.ok((await page.locator('.room-page h1').innerText()).includes(hostile.room), 'the room name is text');
       assert.ok(
-        (await page.locator('.member-card .name-text').allInnerTexts()).some(text => text.includes(hostile.character)),
+        // textContent: the deck card shows names in capitals.
+        (await page.locator('.member-card .name-text').allTextContents()).some(text =>
+          text.includes(hostile.character),
+        ),
         'the member card names the character',
       );
       assert.ok(
@@ -4860,7 +4904,9 @@ test('a profile compares with another character side by side, picked from a sear
     assert.match(served, /<title>Armorer vs Armorerx · Odyle Armory<\/title>/);
     assert.match(served, /<meta name="robots" content="noindex">/);
     await shot(page, 'armory-compare');
-    // The sides trade places.
+    // The sides trade places. The pointer leaves the gear first: a card it hovers could cover the
+    // button on a narrow screen.
+    await page.mouse.move(0, 0);
     await page.locator('[data-action="compare-swap"]').click();
     await page.waitForURL(url + '/armory/eu/2304/' + armorerAlt[0] + '/compare/eu/2304/' + armorer[0]);
     await page.locator('.compare-side h2').first().filter({ hasText: 'Armorerx' }).waitFor();

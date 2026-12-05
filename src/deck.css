@@ -1,0 +1,739 @@
+/* The party as decks of short tarot cards (2.0, deck.js): a player's deck on the felt, its front
+   card (180 × 252), the strips of its other cards above it, the bands of the game's parties and
+   forces, and the deck colours (deckcolors.js) as --deck-* properties on each .deck. */
+.deck-table,
+.deck-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 26px 22px;
+}
+.deck-table {
+  padding: 6px 2px 10px;
+}
+/* Every deck keeps a margin under it that a band's frame takes inside it, so the cards of loose
+   decks and of decks in a band end level. */
+.deck {
+  margin-bottom: 13px;
+}
+.deck-note {
+  margin: 4px 2px 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+/* A game party or force: a dashed frame on the felt around the decks it holds. */
+.deck-band {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px 0;
+  border: 1px dashed color-mix(in srgb, var(--gold) 50%, transparent);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.12);
+}
+.deck-band.is-force {
+  border-style: solid;
+  border-color: color-mix(in srgb, #b9a7ee 45%, transparent);
+}
+.deck-band .deck-band {
+  background: rgba(0, 0, 0, 0.1);
+}
+.deck-band-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.deck-band.is-force > .deck-band-label {
+  color: #cfc2f2;
+}
+.deck-band-label svg {
+  width: 15px;
+  height: 15px;
+}
+.deck-band-count {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+
+/* One player: the caption on the felt, then the stack of strips and the front card. */
+.deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 180px;
+  flex: none;
+}
+.deck-caption {
+  align-self: stretch;
+  display: grid;
+  gap: 1px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+  text-align: center;
+}
+.deck-player {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.deck-player .group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck.is-you .deck-player .group-name {
+  color: var(--gold);
+}
+.deck-player .leader-label {
+  display: inline-flex;
+  color: var(--gold);
+}
+.deck-player .leader-label svg {
+  width: 15px;
+  height: 15px;
+}
+.deck-you {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+.deck-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+.deck-remove {
+  min-height: 24px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.deck-remove:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  color: var(--bad);
+}
+.deck-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 180px;
+}
+
+/* Which face a card wears: the deck's face for its state, the main character's band around it. */
+.deck-card,
+.deck-strip {
+  --card-face: var(--deck-face);
+}
+.deck-card.state-stale,
+.deck-strip.state-stale {
+  --card-face: var(--deck-face-stale);
+}
+.deck-card.state-offline,
+.deck-card.state-unknown,
+.deck-strip.state-offline,
+.deck-strip.state-unknown {
+  --card-face: var(--deck-face-off);
+}
+
+/* The strips: a 36 px top edge of each other card, the next one overlapping the last. */
+.deck-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 180px;
+  height: 36px;
+  margin: 0 0 -9px;
+  box-sizing: border-box;
+  padding: 5px 10px 0 6px;
+  border: 1px solid var(--deck-line);
+  border-bottom: 0;
+  border-radius: 11px 11px 0 0;
+  background: var(--card-face);
+  color: var(--deck-ink);
+  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+.deck-strip.is-main {
+  border: var(--deck-main-edge) solid var(--deck-main-line);
+  border-bottom: 0;
+  background: var(--deck-main-outer, var(--card-face));
+  color: var(--deck-main-ink);
+}
+.deck-strip:hover {
+  transform: translateY(-3px);
+}
+.deck-strip:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.deck-strip-photo {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(35, 32, 26, 0.4);
+  font-size: 7px;
+  line-height: 18px;
+  text-align: center;
+  color: #f6eedb;
+}
+.deck-strip-roman {
+  font-size: 11.5px;
+}
+.deck-strip-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.deck-strip-value {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.deck-strip.state-offline .deck-strip-value,
+.deck-strip.state-unknown .deck-strip-value {
+  opacity: 0.75;
+}
+
+/* The front card. Its .member-card class (tests and the clock) brings row rules from layout.css;
+   the deck's own rules below win by their specificity. */
+.deck-stack > .member-card.deck-card {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 180px;
+  height: 252px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--card-face);
+  color: var(--deck-ink);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: left;
+  /* What the shared pieces inside (place, PvP and keys lines) read. */
+  --ink: var(--deck-ink);
+  --ink-2: var(--deck-soft);
+  --muted: var(--deck-muted);
+  --accent: var(--deck-accent);
+  --gold: var(--deck-accent);
+  --line: var(--deck-hair);
+}
+.deck-stack > .member-card.deck-card.is-main {
+  background: var(--deck-main-outer, var(--card-face));
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+.deck-stack > .deck-card:focus {
+  outline: none;
+}
+.deck-stack > .deck-card:focus-visible {
+  outline: 2px solid #e8c46a;
+  outline-offset: 3px;
+}
+.deck-card.is-turned {
+  animation: deck-turn 0.24s ease-out;
+}
+@keyframes deck-turn {
+  from {
+    opacity: 0.4;
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card.is-turned {
+    animation: none;
+  }
+  .deck-strip {
+    transition: none;
+  }
+  .deck-strip:hover {
+    transform: none;
+  }
+}
+.deck-face {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--deck-line);
+  border-radius: 7px;
+  background: var(--card-face);
+}
+.deck-card.is-main .deck-face {
+  border: var(--deck-main-edge) solid var(--deck-main-line);
+}
+.deck-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 6px 9px 0;
+  border: 1px solid var(--deck-hair);
+  border-radius: 5px;
+}
+.deck-card.is-main .deck-inner {
+  border-color: var(--deck-main-inner);
+}
+
+/* Top row: the card's number, the game group's stamp, the marks and hiding one's own. */
+.deck-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  flex: none;
+}
+.deck-roman {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--deck-accent);
+}
+.deck-stamp {
+  margin-left: 2px;
+  padding: 1px 5px;
+  border: 1.5px solid var(--deck-blue);
+  border-radius: 3px;
+  font-family: var(--font-head);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--deck-blue);
+  transform: rotate(-8deg);
+}
+.deck-stamp.is-force {
+  border-color: var(--deck-violet);
+  color: var(--deck-violet);
+}
+.deck-gap {
+  flex: 1;
+}
+.deck-top .deck-mark {
+  display: inline-flex;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  color: var(--deck-accent);
+}
+.deck-top .deck-mark svg {
+  width: 13px;
+  height: 13px;
+}
+.deck-top .deck-mark.cap-mismatch {
+  color: var(--deck-full);
+}
+.deck-act {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--deck-muted);
+}
+/* A larger target than the icon on touch screens. */
+.deck-act::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+.deck-act svg {
+  width: 13px;
+  height: 13px;
+}
+.deck-act + .deck-act,
+.deck-mark + .deck-act {
+  margin-left: -3px;
+}
+.deck-act:not(:disabled):hover {
+  border-color: var(--deck-hair);
+  color: var(--deck-accent);
+}
+.deck-act:focus-visible {
+  outline: 2px solid var(--deck-accent);
+  outline-offset: 1px;
+}
+.deck-hide.deck-act:not(:disabled):hover {
+  color: var(--deck-full);
+}
+
+/* The portrait inside the Odyle ring, and the value with its cubes beside it. */
+.deck-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  flex: none;
+}
+.deck-ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.deck-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 76px;
+  height: 76px;
+}
+.deck-ring circle {
+  fill: none;
+  stroke-width: 4.5;
+}
+.deck-track {
+  stroke: var(--deck-track);
+}
+.deck-arc {
+  stroke: var(--deck-off);
+  stroke-linecap: round;
+}
+.ring-ok .deck-arc {
+  stroke: var(--deck-ok);
+}
+.ring-warn .deck-arc {
+  stroke: var(--deck-warn);
+}
+.ring-old .deck-arc {
+  stroke: var(--deck-old);
+}
+.deck-photo {
+  position: absolute;
+  inset: 9px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.35);
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f6eedb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.deck-photo,
+.deck-strip-photo {
+  background: radial-gradient(circle at 50% 30%, #a0a0a0, #505050);
+}
+.deck-photo img,
+.deck-strip-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.5);
+  transform-origin: 50% 38%;
+}
+.deck-card.state-offline .deck-photo img,
+.deck-card.state-unknown .deck-photo img {
+  filter: grayscale(0.35);
+}
+/* Behind the initials until the game portrait loads: a tint of the class. */
+.cls-templar {
+  background: radial-gradient(circle at 50% 30%, #8fa2ba, #3e4c60);
+}
+.cls-gladiator {
+  background: radial-gradient(circle at 50% 30%, #c08a62, #5e3a22);
+}
+.cls-assassin {
+  background: radial-gradient(circle at 50% 30%, #7e7a98, #2e2b40);
+}
+.cls-ranger {
+  background: radial-gradient(circle at 50% 30%, #8fb07a, #3b5530);
+}
+.cls-sorcerer {
+  background: radial-gradient(circle at 50% 30%, #9e88d0, #40336a);
+}
+.cls-spiritmaster {
+  background: radial-gradient(circle at 50% 30%, #6fb3b0, #2a5452);
+}
+.cls-cleric {
+  background: radial-gradient(circle at 50% 30%, #e2cb95, #7a6230);
+}
+.cls-chanter {
+  background: radial-gradient(circle at 50% 30%, #d69c78, #6a3e26);
+}
+.deck-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.deck-value {
+  font-family: var(--font-head);
+  font-size: 27px;
+  line-height: 27px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  color: var(--deck-ink);
+}
+.deck-card.is-offline .deck-value,
+.deck-card.state-unknown .deck-value {
+  color: var(--deck-muted);
+}
+.deck-word {
+  font-family: var(--font-head);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--deck-muted);
+}
+.deck-pips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  min-height: 10px;
+  max-width: 64px;
+  padding-left: 1px;
+}
+.deck-pips i {
+  width: 6px;
+  height: 6px;
+  background: var(--deck-ink);
+  transform: rotate(45deg);
+}
+.deck-card:not(.state-live) .deck-pips i {
+  background: var(--deck-muted);
+}
+.deck-pips b {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--deck-muted);
+}
+.deck-pips.is-empty {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--deck-soft);
+}
+
+/* The one status line in its state's colour, and the Odyle clock under it. */
+.deck-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 31px;
+  margin: 5px 0 0;
+  flex: none;
+  text-align: center;
+  color: var(--deck-off);
+}
+.deck-says {
+  max-width: 100%;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.07;
+}
+.tone-ok {
+  color: var(--deck-ok);
+}
+.tone-warn {
+  color: var(--deck-warn);
+}
+.tone-old {
+  color: var(--deck-old);
+}
+.tone-full {
+  color: var(--deck-full);
+}
+.deck-clock {
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--deck-soft);
+}
+
+/* Place, PvP and keys under a dotted rule, as small lines. */
+.deck-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dotted var(--deck-hair);
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--deck-soft);
+}
+.deck-lines:empty {
+  border-top-color: transparent;
+}
+.deck-lines .place-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--deck-soft);
+}
+.deck-lines .place-line svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  margin-right: 2px;
+  color: var(--deck-accent);
+}
+.deck-lines .place-line .place-age {
+  color: var(--deck-soft);
+}
+.deck-lines .place-line .place-age::before {
+  margin: 0 4px 0 -2px;
+}
+.deck-lines button.place-line:focus-visible {
+  outline: 2px solid var(--deck-accent);
+  outline-offset: 0;
+}
+
+/* The bottom band: the name in caps, its class, and the history and armory buttons. */
+.deck-foot {
+  margin: auto -9px 0;
+  padding: 5px 6px 6px;
+  border-top: 1px solid var(--deck-hair);
+  flex: none;
+  text-align: center;
+}
+.deck-name {
+  overflow: hidden;
+  font-family: var(--font-head);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.deck-card .deck-name .name-text {
+  color: inherit;
+}
+.deck-star {
+  margin-left: 4px;
+  color: var(--deck-accent);
+}
+.deck-class.member-meta {
+  margin: 0;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--deck-muted);
+}
+
+/* Phones: two decks a row where they fit, else one in the middle. The table reaches a little into
+   the page's margin and a band keeps only its top and bottom rules, so two fit on a 390 px phone. */
+@media (max-width: 560px) {
+  .deck-table,
+  .deck-row {
+    justify-content: center;
+    gap: 22px 8px;
+  }
+  .deck-table {
+    margin-inline: -4px;
+    padding-inline: 0;
+  }
+  .deck-band,
+  .deck-band .deck-band {
+    flex: 1 1 100%;
+    padding: 8px 0 0;
+    border-width: 1px 0;
+    border-radius: 0;
+    background: none;
+  }
+  .deck-band-label {
+    justify-content: center;
+  }
+  /* No text under 11 px on a phone where the room's rows had it (ui.test.mjs). */
+  .deck-class.member-meta {
+    font-size: 11px;
+  }
+}

@@ -3,6 +3,7 @@ package odyle
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"regexp"
 	"slices"
 	"strings"
@@ -190,8 +191,8 @@ type settings struct {
 	Maintenance maintenanceWindow `json:"maintenance"`
 	// Each class's role in a party (#45), for the make-up of planned runs.
 	ClassRoles []classRole `json:"classRoles"`
-	// How the slot machine (#107) hands out spins.
-	Slots slotRules `json:"slots"`
+	// How the Wheel of Fortune (fortune.go) hands out readings and deck colours.
+	Fortune fortuneRules `json:"fortune"`
 	// The game's map ids as superusers name them, each linked to a TH.GL map (location.go).
 	Maps []gameMap `json:"maps"`
 	// How many days each change of a character's Odyle (character_readings), each place
@@ -212,30 +213,104 @@ type settings struct {
 	aiKey       string
 }
 
-// slotRules are the slot machine's spins: free spins every account has each daily period (unused
-// ones do not carry over) and the spins each character the reader reads earns a day.
-type slotRules struct {
-	DailySpins   int64 `json:"dailySpins"`
-	PerCharacter int64 `json:"perCharacter"`
+// fortuneRules are the Wheel of Fortune's (fortune.go): the readings each character the reader
+// reads earns a day (they carry over), the multiplier on the chance curve, the weights of a
+// reading's five positions (together 1) and the loot weights of the rarities (0 turns one off).
+type fortuneRules struct {
+	PerCharacter int64          `json:"perCharacter"`
+	Multiplier   float64        `json:"multiplier"`
+	Weights      fortuneWeights `json:"weights"`
+	Loot         fortuneLoot    `json:"loot"`
 }
 
-func defaultSlots() slotRules { return slotRules{DailySpins: 3, PerCharacter: 1} }
+type fortuneWeights struct {
+	Past      float64 `json:"past"`
+	Present   float64 `json:"present"`
+	Challenge float64 `json:"challenge"`
+	Advice    float64 `json:"advice"`
+	Future    float64 `json:"future"`
+}
 
-// checkSlots reads the slot rules: 0 to 20 free spins a day and 0 to 10 spins per character read.
-func checkSlots(value any) (slotRules, error) {
+// inOrder are the weights in the order a reading lays its cards: past, present, challenge,
+// advice, future.
+func (w fortuneWeights) inOrder() [5]float64 {
+	return [5]float64{w.Past, w.Present, w.Challenge, w.Advice, w.Future}
+}
+
+type fortuneLoot struct {
+	Common    int64 `json:"common"`
+	Uncommon  int64 `json:"uncommon"`
+	Rare      int64 `json:"rare"`
+	Epic      int64 `json:"epic"`
+	Legendary int64 `json:"legendary"`
+}
+
+// of is the loot weight of a rarity; 0 for one the Wheel does not give.
+func (l fortuneLoot) of(rarity string) int64 {
+	switch rarity {
+	case "common":
+		return l.Common
+	case "uncommon":
+		return l.Uncommon
+	case "rare":
+		return l.Rare
+	case "epic":
+		return l.Epic
+	case "legendary":
+		return l.Legendary
+	}
+	return 0
+}
+
+func defaultFortune() fortuneRules {
+	return fortuneRules{PerCharacter: 1, Multiplier: 2,
+		Weights: fortuneWeights{Past: 0.10, Present: 0.20, Challenge: 0.15, Advice: 0.25, Future: 0.30},
+		Loot:    fortuneLoot{Common: 50, Uncommon: 30, Rare: 15, Epic: 4, Legendary: 1}}
+}
+
+// checkFortune reads the card reading rules: 0 to 10 readings per character read, a multiplier
+// from 0.5 to 2.5, position weights from 0 to 1 that make 1 (to 0.001, as typed decimals add
+// up), and loot weights from 0 to 1000 with at least one above 0.
+func checkFortune(value any) (fortuneRules, error) {
 	v, ok := value.(map[string]any)
 	if !ok {
-		return slotRules{}, badRequest("The slot machine rules must be daily spins and spins per character.")
+		return fortuneRules{}, badRequest("The card reading rules must be readings per character, a multiplier, position weights and loot weights.")
 	}
-	daily, err := integer(v["dailySpins"], "Free spins a day", 0, 20)
+	perCharacter, err := integer(v["perCharacter"], "Readings per character read", 0, 10)
 	if err != nil {
-		return slotRules{}, err
+		return fortuneRules{}, err
 	}
-	perCharacter, err := integer(v["perCharacter"], "Spins per character read", 0, 10)
-	if err != nil {
-		return slotRules{}, err
+	multiplier, ok := v["multiplier"].(float64)
+	if !ok || multiplier < 0.5 || multiplier > 2.5 {
+		return fortuneRules{}, badRequest("The chance multiplier must be a number from 0.5 to 2.5.")
 	}
-	return slotRules{DailySpins: daily, PerCharacter: perCharacter}, nil
+	given, _ := v["weights"].(map[string]any)
+	weights, sum := [5]float64{}, 0.0
+	for i, position := range readingPositions {
+		w, ok := given[position].(float64)
+		if !ok || w < 0 || w > 1 {
+			return fortuneRules{}, badRequest("Each position weight must be a number from 0 to 1, and together they must make 1.")
+		}
+		weights[i], sum = w, sum+w
+	}
+	if math.Abs(sum-1) > 0.001 {
+		return fortuneRules{}, badRequest("Each position weight must be a number from 0 to 1, and together they must make 1.")
+	}
+	loot, _ := v["loot"].(map[string]any)
+	weightOf, someOn := map[string]int64{}, false
+	for _, rarity := range rarities {
+		w, ok := loot[rarity].(float64)
+		if !ok || w != math.Trunc(w) || w < 0 || w > 1000 {
+			return fortuneRules{}, badRequest("Each loot weight must be a whole number from 0 to 1000, and at least one must be above 0.")
+		}
+		weightOf[rarity], someOn = int64(w), someOn || w > 0
+	}
+	if !someOn {
+		return fortuneRules{}, badRequest("Each loot weight must be a whole number from 0 to 1000, and at least one must be above 0.")
+	}
+	return fortuneRules{PerCharacter: perCharacter, Multiplier: multiplier,
+		Weights: fortuneWeights{Past: weights[0], Present: weights[1], Challenge: weights[2], Advice: weights[3], Future: weights[4]},
+		Loot:    fortuneLoot{Common: weightOf["common"], Uncommon: weightOf["uncommon"], Rare: weightOf["rare"], Epic: weightOf["epic"], Legendary: weightOf["legendary"]}}, nil
 }
 
 type maintenanceWindow struct {
@@ -263,7 +338,7 @@ func checkMaintenance(value any) (maintenanceWindow, error) {
 }
 
 func defaultSettings() settings {
-	return settings{OdylePerCube: 40, DailyResetHour: 7, WeeklyResetDay: "wednesday", HistoryDays: defaultKeptDays, LocationDays: defaultKeptDays, PvpDays: defaultPvpDays, ArmoryLanes: defaultArmoryLanes, ScoutLanes: defaultScoutLanes, AiModel: defaultAiModel, AiQuestions: defaultAiQuestions, AiWeb: true, Dungeons: []dungeonEntry{}, TaskTemplates: []taskTemplate{}, WindowsBlocked: []string{}, AnnouncementLevel: "info", Adapters: adapterLists{Extra: []string{}, Disabled: []string{}}, Clock: defaultClock(), ClassRoles: defaultClassRoles(), Slots: defaultSlots(), Maps: []gameMap{}}
+	return settings{OdylePerCube: 40, DailyResetHour: 7, WeeklyResetDay: "wednesday", HistoryDays: defaultKeptDays, LocationDays: defaultKeptDays, PvpDays: defaultPvpDays, ArmoryLanes: defaultArmoryLanes, ScoutLanes: defaultScoutLanes, AiModel: defaultAiModel, AiQuestions: defaultAiQuestions, AiWeb: true, Dungeons: []dungeonEntry{}, TaskTemplates: []taskTemplate{}, WindowsBlocked: []string{}, AnnouncementLevel: "info", Adapters: adapterLists{Extra: []string{}, Disabled: []string{}}, Clock: defaultClock(), ClassRoles: defaultClassRoles(), Fortune: defaultFortune(), Maps: []gameMap{}}
 }
 
 func findSettings(app core.App) *core.Record {
@@ -427,10 +502,10 @@ func loadSettings(app core.App) settings {
 			out.ClassRoles = roles
 		}
 	}
-	// Slot rules never saved (or no longer checking out) are the defaults.
-	out.Slots = defaultSlots()
-	if slots, err := checkSlots(parseJSON(s.GetString("slots"), "null")); err == nil {
-		out.Slots = slots
+	// Card reading rules never saved (or no longer checking out) are the defaults.
+	out.Fortune = defaultFortune()
+	if fortune, err := checkFortune(parseJSON(s.GetString("fortune"), "null")); err == nil {
+		out.Fortune = fortune
 	}
 	// Saved maps that no longer check out are none.
 	out.Maps = []gameMap{}
@@ -810,8 +885,8 @@ func writeSettings(app core.App, b body) (settings, error) {
 			return settings{}, err
 		}
 	}
-	if b.has("slots") {
-		if next.Slots, err = checkSlots(b["slots"]); err != nil {
+	if b.has("fortune") {
+		if next.Fortune, err = checkFortune(b["fortune"]); err != nil {
 			return settings{}, err
 		}
 	}
@@ -845,7 +920,7 @@ func writeSettings(app core.App, b body) (settings, error) {
 	record.Set("taskTemplates", next.TaskTemplates)
 	record.Set("windowsBlocked", next.WindowsBlocked)
 	record.Set("classRoles", next.ClassRoles)
-	record.Set("slots", next.Slots)
+	record.Set("fortune", next.Fortune)
 	record.Set("maps", next.Maps)
 	record.Set("aiModel", next.AiModel)
 	record.Set("aiQuestions", next.AiQuestions)

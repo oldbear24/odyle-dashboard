@@ -11,9 +11,9 @@
 .timer-card {
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--panel);
+  background: var(--surface);
 }
 .timer-card h2 {
   display: flex;
@@ -23,26 +23,26 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #a6b6ab;
+  color: var(--muted);
 }
 .timer-card h2 svg {
   width: 16px;
   height: 16px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .timer-value {
   display: block;
   margin: 8px 0 4px;
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
   font-size: 30px;
   font-weight: 650;
   letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
-  color: #eaf1ed;
+  color: var(--ink);
 }
 .timer-card p {
   font-size: 12.5px;
-  color: #c4d2c8;
+  color: var(--ink-2);
 }
 .timer-card small {
   display: block;
@@ -51,18 +51,18 @@
   color: var(--muted);
 }
 .timer-card.is-live {
-  border-color: #6b5a2e;
-  background: #211e14;
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 20%, transparent);
 }
 .timer-card.is-live .timer-value {
-  color: #f3c94a;
+  color: var(--gold);
 }
 .timers-panel {
   padding: 14px 16px;
 }
 .timers-lead {
   font-size: 12.5px;
-  color: #c4d2c8;
+  color: var(--ink-2);
 }
 .tick-strip {
   display: flex;
@@ -78,9 +78,9 @@
   align-items: center;
   min-width: 64px;
   padding: 7px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #141b17;
+  background: var(--surface);
 }
 .tick-strip time {
   font-weight: 650;
@@ -91,11 +91,11 @@
   color: var(--muted);
 }
 .tick-strip li.is-next {
-  border-color: var(--mint);
-  background: #1d2c23;
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 .tick-strip li.is-next span {
-  color: var(--mint);
+  color: var(--accent);
 }
 .fill-list {
   display: grid;
@@ -108,15 +108,15 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 .fill-row strong {
   min-width: 64px;
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-family: var(--font-head);
   font-size: 20px;
   font-weight: 650;
-  color: var(--mint);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .fill-row span {
@@ -146,7 +146,7 @@
 .timers-table th,
 .timers-table td {
   padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
   font-variant-numeric: tabular-nums;
@@ -156,7 +156,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #a6b6ab;
+  color: var(--muted);
   white-space: nowrap;
 }
 .timers-table tbody tr:last-child th,
@@ -179,7 +179,7 @@
 .table-note {
   margin: 0;
   padding: 9px 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--muted);
 }
@@ -247,91 +247,141 @@
 /* Achievements: how far the account is, then a card per achievement by group */
 .ach-summary .ach-bar {
   height: 4px;
-  background: #22302a;
+  background: var(--surface-2);
 }
 .ach-summary .ach-bar i {
   display: block;
   height: 100%;
-  background: var(--mint);
+  background: var(--accent);
 }
 .ach-summary .metric small a {
-  color: var(--mint);
+  color: var(--accent);
 }
 .achievements-page .party-section {
   margin-top: 24px;
 }
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
 }
+/* An achievement is a card: its number, a seal with its sign, the name and the goal, then what it
+   gives. Reached: bright ivory with a gold edge; still open: older parchment; secret: velvet. */
 .ach-card {
   position: relative;
-  display: flex;
-  gap: 12px;
   min-width: 0;
-  padding: 13px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 12px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #e9e0ca, #d6c9aa);
+  color: #3a352b;
+  text-align: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  outline: 1px solid rgba(35, 32, 26, 0.28);
+  outline-offset: -5px;
 }
 .ach-card.is-reached {
-  border-color: #3f6b52;
-  background: linear-gradient(160deg, #1c2b22, var(--panel) 60%);
+  background: var(--surface);
+  color: var(--i-ink);
+  box-shadow:
+    0 0 0 1px #c9a24e,
+    0 0 18px rgba(232, 196, 106, 0.25),
+    0 12px 24px rgba(0, 0, 0, 0.45);
+  outline-color: rgba(138, 106, 31, 0.55);
 }
 .ach-card.is-secret {
-  border-style: dashed;
+  --ink: #f2e9d4;
+  --muted: #c9c0a8;
+  --gold: #e8c46a;
+  background: radial-gradient(ellipse at 50% 30%, rgba(91, 62, 147, 0.6), rgba(23, 13, 32, 0) 75%), var(--velvet);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgba(232, 196, 106, 0.5),
+    0 10px 22px rgba(0, 0, 0, 0.5);
+  outline-color: rgba(232, 196, 106, 0.45);
+}
+.ach-number {
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #5e5545;
+}
+.ach-card.is-reached .ach-number {
+  color: var(--i-gold);
+}
+.ach-card.is-secret .ach-number {
+  color: var(--gold);
 }
 .ach-sign {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
+  flex: none;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: #141b17;
-  font-size: 20px;
-  filter: grayscale(1);
-  opacity: 0.6;
+  border-radius: 50%;
+  border: 1px solid rgba(35, 32, 26, 0.28);
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 21px;
+  line-height: 1;
+  opacity: 0.75;
 }
 .ach-card.is-reached .ach-sign {
-  filter: none;
+  border-color: rgba(138, 106, 31, 0.55);
+  background: radial-gradient(circle at 45% 35%, #f6e3a8, #c9a24e);
   opacity: 1;
-  background: #23392c;
-  box-shadow: 0 0 12px #b5f2cd22;
+}
+.ach-card.is-secret .ach-sign {
+  border-color: rgba(232, 196, 106, 0.45);
+  background: rgba(232, 196, 106, 0.12);
+  color: var(--gold);
+  opacity: 1;
 }
 .ach-body {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 .ach-body h3 {
   font-size: 13.5px;
-  font-weight: 650;
+  font-weight: 700;
+  line-height: 1.2;
 }
 .ach-body p {
   margin-top: 2px;
-  font-size: 12px;
-  color: #aab8ae;
-  line-height: 1.45;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.ach-card:not(.is-reached):not(.is-secret) .ach-body p {
+  color: #5e5646;
 }
 .ach-progress {
+  align-self: stretch;
   height: 5px;
   margin-top: 8px;
-  border-radius: 3px;
-  background: #22302a;
+  border-radius: 999px;
+  background: rgba(35, 32, 26, 0.13);
   overflow: hidden;
 }
 .ach-progress i {
   display: block;
   height: 100%;
-  background: var(--mint);
-  border-radius: 3px;
+  background: linear-gradient(90deg, #c9a24e, #8a6a1f);
+  border-radius: 999px;
 }
 .ach-count {
   display: block;
   margin-top: 3px;
   font-size: 11px;
-  color: var(--muted);
+  color: #5e5646;
   font-variant-numeric: tabular-nums;
 }
 .ach-when {
@@ -340,55 +390,69 @@
   gap: 4px;
   margin-top: 6px;
   font-size: 11px;
-  color: var(--mint);
+  color: var(--i-good);
 }
 .ach-when svg {
   width: 13px;
   height: 13px;
 }
 .ach-reward {
+  margin-top: auto;
+  padding-top: 8px;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 6px 10px;
-  margin-top: 8px;
+  gap: 6px 8px;
 }
 .ach-spins {
-  font-size: 11px;
-  color: #e8d8a8;
-  border: 1px solid #5a4d2a;
+  padding: 2px 9px;
   border-radius: 999px;
-  padding: 2px 8px;
+  background: rgba(35, 32, 26, 0.1);
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3a352b;
+}
+.ach-card.is-reached .ach-spins {
+  background: #23201a;
+  color: #e8c46a;
 }
 .ach-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  color: #c4d2c8;
+  font-weight: 600;
 }
-.ach-item .slot-frame {
-  width: 22px;
-  height: 22px;
-  font-size: 9px;
+.ach-swatch {
+  width: 14px;
+  height: 20px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.35);
 }
-.ach-item .slot-emoji {
-  font-size: 16px;
-}
-.ach-item .slot-swatch {
-  font-size: 13px;
+.ach-worn {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--i-good);
 }
 .ach-reward .text-button {
   margin: 0;
+  font-weight: 700;
 }
 .ach-new {
   position: absolute;
   top: -8px;
   right: 10px;
+  font-family: var(--font-head);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--mint);
-  color: #193223;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 700;
 }
@@ -416,12 +480,12 @@
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: #c4d2c8;
+  color: var(--ink-2);
 }
 .week-facts svg {
   width: 16px;
   height: 16px;
-  color: var(--mint);
+  color: var(--accent);
 }
 .week-share .setup-card {
   display: flex;
@@ -430,8 +494,8 @@
   justify-content: space-between;
   gap: 12px 18px;
   padding: 16px 18px;
-  border-color: #3f6b52;
-  background: linear-gradient(120deg, #1c2b22, var(--panel) 70%);
+  border-color: var(--line);
+  background: var(--surface);
 }
 .week-share-text p {
   max-width: 560px;

@@ -2,6 +2,21 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.0.0 · 2026-12-05
+
+### New
+- **A new look: Tarot Club.** The whole dashboard now lies on a green card table: ivory panels, gold lines, the Cinzel and Cormorant type, and every page numbered like a major arcana, with its own card beside the heading (I Party, II Rooms & characters … IX Card reading).
+- **Your party as decks of cards.** In a room, each player is one deck: one character in front with the Odyle ring around its portrait, the cube pips, one status line and the name, and the player's other characters as card tops above it. Click a card top to bring that character to the front. The main character's card has its own frame band, and decks in one party or force in game sit together.
+- **Card reading (IX, `/fortune`).** The Wheel of Fortune: lay out five cards (past, present, challenge, advice and future), read what each means in its place, and the score of the five gives your chance of a new deck colour. The wheel of fate then turns and stops on the roll. The page shows the odds of each rarity, your statistics, your last readings and your whole colour collection. **Quick reading** shortens the animation.
+- **Deck colours.** Win card faces, frame lines, accents and main-character frames for your deck, from common to legendary; the legendary own colours let you pick the line and accent yourself. You never win a colour twice: once a rarity is complete, the others share its chance. Rooms show your deck in the colours you wear.
+- Each day, every character the Windows reader reads brings you one card reading, and achievements bring more. Readings you do not use stay.
+
+### Changed
+- **The slot machine is gone, the card reading replaces it.** Every item you won or got from an achievement gives you one card reading back, and the spins you had left become readings. The old name colours, frames and badges are no longer shown; achievements that gave one now give a deck colour nothing else gives (they are yours already if you reached them).
+- There are no free readings of the day anymore: readings come from the characters you play and from achievements.
+- Achievements look like cards: a number, a seal with their sign, and the readings and deck colour they give.
+- For server operators and app makers: the `slots`, `slot-spin` and `slot-equip` actions and the room snapshot's `look` field are removed; `fortune`, `fortune-read` and `fortune-wear` and the snapshot's `deck` replace them, and achievements answer `readings` instead of `spins`.
+
 ## 1.12.0 · 2026-12-04
 
 ### New

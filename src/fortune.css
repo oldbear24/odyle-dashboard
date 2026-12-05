@@ -1,0 +1,996 @@
+/* Card reading (fortune.js): a violet velvet table in a gold frame, the five-card spread, the
+   gauge of the chance and the wheel of fate. Animations play only while a reading is played out
+   (.is-playing); a page drawn again shows the cards as they lie. */
+.fortune-page {
+  --velvet-glow: radial-gradient(ellipse at 50% 30%, rgba(91, 62, 147, 0.5), rgba(23, 13, 32, 0) 75%);
+  --card-w: 136px;
+  --card-h: 214px;
+}
+.fortune-tiles {
+  gap: 10px;
+}
+.fortune-tile {
+  min-width: 78px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  display: grid;
+  justify-items: center;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+button.fortune-tile:hover {
+  border-color: var(--gold);
+}
+.fortune-tile.is-ivory {
+  border: 0;
+  background: var(--surface);
+  color: var(--i-ink);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.fortune-tile strong {
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1;
+}
+.fortune-tile small {
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fortune-tile.is-ivory small {
+  color: var(--i-muted);
+}
+.fortune-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -6px 0 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* The table */
+.fortune-table {
+  padding: 5px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #e8c46a, #8a6a1f 50%, #c9a24e);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+}
+.fortune-felt {
+  position: relative;
+  overflow: hidden;
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 30px 22px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 196, 106, 0.55);
+  background-color: var(--velvet);
+  background-image:
+    radial-gradient(ellipse at 55% 45%, rgba(91, 62, 147, 0.5), rgba(23, 13, 32, 0) 70%),
+    radial-gradient(rgba(232, 196, 106, 0.06) 1px, transparent 1px);
+  background-size:
+    auto,
+    5px 5px;
+  color: var(--ink);
+}
+.fortune-pile {
+  width: 150px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.pile-stack {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+}
+.pile-stack .tarot-back {
+  position: absolute;
+  inset: 0;
+}
+.pile-under {
+  transform: translate(6px, 6px);
+  filter: brightness(0.7);
+}
+.pile-mid {
+  transform: translate(3px, 3px);
+  filter: brightness(0.85);
+}
+.fortune-go {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: fortune-call 2.2s ease-in-out infinite;
+}
+.fortune-busy,
+.fortune-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.fortune-busy {
+  font-family: var(--font-head);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  animation: fortune-glow 1.2s ease-in-out infinite;
+}
+.fortune-spread {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 26px;
+  list-style: none;
+}
+.fortune-slot {
+  width: var(--card-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* The spread lies in a gentle arc. */
+.fortune-slot:nth-child(1) {
+  transform: translateY(26px) rotate(-6deg);
+}
+.fortune-slot:nth-child(2) {
+  transform: translateY(9px) rotate(-3deg);
+}
+.fortune-slot:nth-child(4) {
+  transform: translateY(9px) rotate(3deg);
+}
+.fortune-slot:nth-child(5) {
+  transform: translateY(26px) rotate(6deg);
+}
+.slot-label {
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c9a24e;
+  white-space: nowrap;
+}
+.tarot-card {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 700px;
+}
+.tarot-empty {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px dashed rgba(232, 196, 106, 0.35);
+  background: rgba(232, 196, 106, 0.03);
+}
+.tarot-back {
+  display: block;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 6px;
+  border-radius: 10px;
+  background: #3a2148;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+}
+.tarot-back svg {
+  width: 100%;
+  height: 100%;
+  padding: 34px 26px;
+  border: 1px solid rgba(232, 196, 106, 0.55);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(232, 196, 106, 0.18), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(232, 196, 106, 0.06) 0 2px, transparent 2px 9px);
+  fill: none;
+  stroke: #e8c46a;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.tarot-card .tarot-back,
+.tarot-card .tarot-face {
+  position: absolute;
+  inset: 0;
+}
+.tarot-face {
+  border-radius: 9px;
+  overflow: hidden;
+  background: #050505;
+  box-shadow:
+    0 0 0 1px rgba(232, 196, 106, 0.55),
+    0 14px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+}
+.tarot-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A card not dealt yet waits as an empty place; dealt, it lies face down; open, face up. */
+.fortune-slot.has-card .tarot-back {
+  opacity: 0;
+}
+.fortune-slot.is-dealt .tarot-back {
+  opacity: 1;
+}
+.fortune-slot.is-open .tarot-back {
+  opacity: 0;
+}
+.fortune-slot.is-open .tarot-face {
+  opacity: 1;
+}
+.slot-caption {
+  min-height: 38px;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+.slot-caption strong {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.slot-caption em {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--ink-2);
+}
+.fortune-slot.has-card:not(.is-open) .slot-caption {
+  visibility: hidden;
+}
+.is-playing .pile-top {
+  animation: fortune-riffle-l 0.7s ease-in-out infinite;
+}
+.is-playing .pile-mid {
+  animation: fortune-riffle-r 0.7s ease-in-out infinite;
+}
+.is-playing:not(.is-shuffling) .pile-top,
+.is-playing:not(.is-shuffling) .pile-mid {
+  animation: none;
+}
+.is-playing .fortune-slot.is-dealt .tarot-back {
+  animation: fortune-deal 0.55s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.is-playing .fortune-slot.is-open .tarot-face {
+  animation:
+    fortune-flip 0.55s ease-out,
+    fortune-flash 1.3s ease-out;
+}
+.is-playing .fortune-slot.is-open .slot-caption {
+  animation: fortune-rise 0.6s ease-out;
+}
+
+/* The fate: the gauge and the wheel, velvet panels side by side */
+.fortune-fate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 18px;
+}
+.fate-panel {
+  flex: 1 1 380px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 196, 106, 0.55);
+  background: var(--velvet-glow), var(--velvet);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.fate-title {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.fortune-gauge {
+  position: relative;
+  width: 220px;
+  height: 124px;
+}
+.fortune-gauge svg {
+  width: 220px;
+  height: 124px;
+}
+.gauge-track,
+.gauge-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.gauge-track {
+  stroke: rgba(232, 196, 106, 0.18);
+}
+.gauge-fill {
+  stroke: #e8c46a;
+  filter: drop-shadow(0 0 6px rgba(232, 196, 106, 0.7));
+}
+.gauge-value {
+  position: absolute;
+  inset: auto 0 6px;
+  font-family: var(--font-head);
+  font-size: 40px;
+  line-height: 1;
+  color: #f6e3a8;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(232, 196, 106, 0.45);
+}
+.gauge-min,
+.gauge-max {
+  position: absolute;
+  bottom: -14px;
+  font-size: 10px;
+  color: #9a8fa8;
+}
+.gauge-min {
+  left: 18px;
+}
+.gauge-max {
+  right: 12px;
+}
+.fate-caption {
+  margin-top: 8px;
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fate-odds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fate-odds th,
+.fate-odds td {
+  padding: 4px 6px;
+  border-bottom: 1px dotted rgba(232, 196, 106, 0.2);
+  text-align: right;
+}
+.fate-odds thead th {
+  border-bottom: 1px solid rgba(232, 196, 106, 0.35);
+  font-family: var(--font-head);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a8fa8;
+}
+.fate-odds th:first-child {
+  text-align: left;
+}
+.fate-odds tbody th {
+  font-family: var(--font-head);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+.fate-odds td:nth-child(3) {
+  color: #f6e3a8;
+}
+/* Rarity colours, the same on the felt and the velvet. */
+.rarity-common {
+  --rarity: #c9ced6;
+}
+.rarity-uncommon {
+  --rarity: #6fd6b8;
+}
+.rarity-rare {
+  --rarity: #79b4f2;
+}
+.rarity-epic {
+  --rarity: #b98cf0;
+}
+.rarity-legendary {
+  --rarity: #e8c46a;
+}
+.fate-odds tbody th {
+  color: var(--rarity);
+}
+.fortune-wheel {
+  position: relative;
+  width: 240px;
+  height: 248px;
+  flex: none;
+}
+.wheel-pointer {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  margin-left: -13px;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 24px solid #f6e3a8;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+.wheel-disc {
+  position: absolute;
+  left: 10px;
+  top: 20px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #8a6a1f,
+    0 0 0 7px #e8c46a,
+    0 18px 40px rgba(0, 0, 0, 0.65);
+  transform: rotate(var(--turn, 0deg));
+  transition: filter 0.7s ease;
+}
+.wheel-disc.is-spinning {
+  transition: transform 3.2s cubic-bezier(0.12, 0.72, 0.14, 1);
+}
+.is-quick .wheel-disc.is-spinning {
+  transition-duration: 1.1s;
+}
+.wheel-disc svg {
+  width: 220px;
+  height: 220px;
+}
+.wheel-bg {
+  fill: #2a1838;
+}
+.wheel-win {
+  fill: #d4ae58;
+  opacity: 0.92;
+}
+.wheel-ticks line {
+  stroke: rgba(232, 196, 106, 0.5);
+  stroke-width: 1.2;
+}
+.wheel-rim {
+  fill: none;
+  stroke: #e8c46a;
+  stroke-width: 1.5;
+}
+.wheel-ring {
+  fill: none;
+  stroke: rgba(232, 196, 106, 0.25);
+}
+.wheel-hub {
+  fill: #3a2148;
+  stroke: #e8c46a;
+  stroke-width: 1.5;
+}
+.wheel-gem {
+  fill: #e8c46a;
+}
+.fortune-wheel.is-lost .wheel-disc {
+  filter: grayscale(0.85) brightness(0.7);
+}
+.fate-note {
+  max-width: 320px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.fate-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.fate-result > strong {
+  font-family: var(--font-head);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.fate-result.is-won > strong {
+  color: #f6e3a8;
+  text-shadow: 0 0 20px rgba(232, 196, 106, 0.6);
+}
+.fate-result.is-lost > strong {
+  color: #a89fb8;
+}
+.fate-result em {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.fate-result small {
+  font-size: 11.5px;
+  color: #9a8fa8;
+}
+.is-playing .fate-result {
+  animation: fortune-rise 0.6s ease-out;
+}
+.prize-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--i-ink);
+  text-align: left;
+  box-shadow:
+    0 0 0 2px var(--rarity),
+    0 0 34px color-mix(in srgb, var(--rarity) 60%, transparent);
+}
+.is-playing .prize-card {
+  animation: fortune-pop 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.prize-swatch {
+  width: 64px;
+  height: 92px;
+  flex: none;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 1px rgba(35, 32, 26, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.prize-text {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+.prize-text small {
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--i-gold);
+}
+.prize-text strong {
+  font-family: var(--font-head);
+  font-size: 16px;
+}
+.prize-text em {
+  font-family: var(--font-head);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rarity) 55%, #23201a);
+}
+.prize-text .button {
+  margin-top: 4px;
+}
+.prize-worn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--i-good);
+}
+.prize-worn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The meaning of the reading: an ivory card with a row per position */
+.fortune-meanings {
+  margin-top: 22px;
+}
+.meaning-list {
+  margin: 0;
+  padding: 6px 18px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--i-ink);
+  box-shadow: var(--panel-edge);
+}
+.meaning-row {
+  display: grid;
+  grid-template-columns: 110px 190px 1fr 64px;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px dotted rgba(35, 32, 26, 0.3);
+}
+.meaning-row:first-child {
+  border-top: 0;
+}
+.meaning-place {
+  font-family: var(--font-head);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--i-gold);
+}
+.meaning-card {
+  display: grid;
+}
+.meaning-card strong {
+  font-family: var(--font-head);
+  font-size: 14px;
+}
+.meaning-card small {
+  font-size: 11.5px;
+  color: var(--i-muted);
+}
+.meaning-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.meaning-score {
+  font-family: var(--font-head);
+  font-size: 15px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--i-muted);
+}
+.meaning-score.is-good {
+  color: var(--i-good);
+}
+.meaning-score.is-bad {
+  color: var(--i-bad);
+}
+.meaning-sum {
+  font-family: var(--font-head);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+.fortune-meanings:not(.is-shown) {
+  display: none;
+}
+.is-playing .fortune-meanings.is-shown .meaning-row {
+  animation: fortune-rise 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+/* Statistics, the collection and the history */
+.fortune-stats {
+  margin-top: 22px;
+}
+.fortune-collection,
+.fortune-history {
+  margin-top: 22px;
+}
+.collection-layout {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 18px;
+  align-items: start;
+}
+.swatch-group + .swatch-group,
+.custom-colours {
+  margin-top: 14px;
+}
+.swatch-group h3,
+.custom-colours h3 {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.swatch-item {
+  width: 96px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.swatch {
+  width: 46px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  color: var(--muted);
+  box-shadow:
+    inset 0 0 0 1px rgba(35, 32, 26, 0.35),
+    0 0 0 2px color-mix(in srgb, var(--rarity, transparent) 70%, transparent);
+}
+.swatch-item.is-locked .swatch {
+  filter: grayscale(0.9) opacity(0.45);
+}
+.swatch-item.is-worn .swatch {
+  box-shadow:
+    inset 0 0 0 1px rgba(35, 32, 26, 0.35),
+    0 0 0 2px var(--surface-solid),
+    0 0 0 4px var(--ink);
+}
+.swatch-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.swatch-note {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.swatch-note.is-worn {
+  color: var(--good);
+  font-weight: 700;
+}
+.swatch-item .text-button {
+  margin-top: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.custom-colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+.custom-colours h3 {
+  flex-basis: 100%;
+}
+.custom-colours label {
+  margin: 0;
+}
+.custom-colours input[type='color'] {
+  width: 60px;
+  height: 34px;
+  padding: 2px;
+}
+.custom-colours .check-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+.custom-colours .check-label input {
+  width: auto;
+  margin: 0;
+}
+.deck-preview {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.deck-preview figcaption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.fortune-history table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.fortune-history th,
+.fortune-history td {
+  padding: 7px 8px;
+  border-bottom: 1px dotted var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.fortune-history th {
+  font-family: var(--font-head);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fortune-history .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.history-cards {
+  min-width: 260px;
+}
+.history-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.history-prize i {
+  width: 12px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.35);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+@keyframes fortune-call {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.55),
+      0 0 0 0 rgba(232, 196, 106, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.55),
+      0 0 0 10px rgba(232, 196, 106, 0);
+  }
+}
+@keyframes fortune-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes fortune-riffle-l {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translate(-38px, -8px) rotate(-12deg);
+  }
+}
+@keyframes fortune-riffle-r {
+  0%,
+  100% {
+    transform: translate(3px, 3px);
+  }
+  50% {
+    transform: translate(38px, -5px) rotate(10deg);
+  }
+}
+@keyframes fortune-deal {
+  0% {
+    transform: translate(-160px, -20px) rotate(-28deg) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fortune-flip {
+  from {
+    transform: rotateY(90deg) scale(1.06);
+  }
+  to {
+    transform: rotateY(0) scale(1);
+  }
+}
+@keyframes fortune-flash {
+  0% {
+    box-shadow:
+      0 0 0 3px #f6e3a8,
+      0 0 50px rgba(246, 227, 168, 0.95);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(232, 196, 106, 0.55),
+      0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+}
+@keyframes fortune-rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fortune-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fortune-page *,
+  .fortune-page *::before,
+  .fortune-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Phones: the pile above, the spread in two rows, the panels stacked */
+@media (max-width: 1100px) {
+  .fortune-page {
+    --card-w: 104px;
+    --card-h: 164px;
+  }
+  .tarot-back svg {
+    padding: 24px 18px;
+  }
+}
+@media (max-width: 900px) {
+  .fortune-felt {
+    flex-direction: column;
+    padding: 20px 10px 16px;
+  }
+  .fortune-pile {
+    width: auto;
+  }
+  .pile-stack {
+    display: none;
+  }
+  .fortune-spread {
+    flex-wrap: wrap;
+    gap: 14px 10px;
+    padding-bottom: 8px;
+  }
+  .fortune-slot:nth-child(n) {
+    transform: none;
+  }
+  .meaning-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .meaning-place {
+    grid-column: 1 / -1;
+  }
+  .meaning-text {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .collection-layout {
+    grid-template-columns: 1fr;
+  }
+}

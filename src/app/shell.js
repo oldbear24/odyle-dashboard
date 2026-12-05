@@ -16,6 +16,7 @@ import { onData, onAction } from './actions.js';
 import { helpPart, pairingPart } from './parts.js';
 import { announcementBar, updateNote, appVersion } from './notes.js';
 import { noteAchievements } from './pages.js';
+import { numerals, spread } from './heading.js';
 
 export const roleName = role =>
   role === 'owner' ? t('leader') : role === 'officer' ? t('officer') : role === 'viewer' ? t('viewer') : t('player');
@@ -30,12 +31,15 @@ const pages = () => [
   ['timers', 'clock', t('Timers')],
   ['armory', 'search', t('Armory')],
   ['builds', 'build', t('Builds')],
+  ['fortune', 'star', t('Card reading')],
 ];
 // The bar at the bottom of phones has room for these four and the account; the other pages are
 // in the account menu there (phoneItems).
 const phonePages = ['overview', 'library', 'tasks', 'armory'];
+// Each page carries the number of its card in the menu (heading.js), in place of an icon.
+const numeral = action => `<span class="nav-num" aria-hidden="true">${numerals[action] || ''}</span>`;
 const navItem = (action, active, name, label) =>
-  `<a href="${navHref(action)}" data-action="${action}" class="nav-item ${active === action ? 'active' : ''}"${active === action ? ' aria-current="page"' : ''}>${icon(name)}<span class="nav-label">${label}</span>${badgeOf(action)}</a>`;
+  `<a href="${navHref(action)}" data-action="${action}" class="nav-item ${active === action ? 'active' : ''}"${active === action ? ' aria-current="page"' : ''}>${numeral(action)}<span class="nav-label">${label}</span>${badgeOf(action)}</a>`;
 // Where a navigation item leads: the open (or last) room, the library, the checklist, the armory,
 // the builds, the account.
 function navHref(action) {
@@ -58,6 +62,7 @@ function navHref(action) {
     timers: '/timers',
     armory: '/armory',
     builds: signedIn ? '/builds' : '/',
+    fortune: '/fortune',
     account: signedIn ? '/account' : '/',
   }[action];
   return path ? link(path) : '';
@@ -70,8 +75,8 @@ const bottomNav = active =>
     ['account', 'user', t('Account')],
   ]
     .map(
-      ([action, name, label]) =>
-        `<a href="${navHref(action)}" data-action="${action}" class="${active === action ? 'active' : ''}"${active === action ? ' aria-current="page"' : ''}>${icon(name)}<span>${label}</span>${action === 'tasks' ? badgeOf('tasks') : ''}</a>`,
+      ([action, , label]) =>
+        `<a href="${navHref(action)}" data-action="${action}" class="${active === action ? 'active' : ''}"${active === action ? ' aria-current="page"' : ''}>${numeral(action)}<span>${label}</span>${action === 'tasks' ? badgeOf('tasks') : ''}</a>`,
     )
     .join('')}</nav>`;
 const connectionLabel = () =>
@@ -196,7 +201,7 @@ export function shell(content, active = 'overview') {
     .map(([action, name, label]) => navItem(action, active, name, label))
     .join(
       '',
-    )}</nav><div class="sidebar-foot">${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${accountMenu()}</header><div class="main">${announcementBar()}${updateNote()}${content}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
+    )}</nav><div class="sidebar-foot">${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${accountMenu()}</header><div class="main">${announcementBar()}${updateNote()}${spread(content, active)}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
 }
 
 // Browsers built into other apps often cannot finish the Discord sign-in (signin.js); an

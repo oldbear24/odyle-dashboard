@@ -32,8 +32,8 @@ import {
   weekPage,
   weekRender,
   loadWeek,
-  slotsPage,
-  slotsRender,
+  fortunePage,
+  fortuneRender,
   noteAchievements,
 } from './pages.js';
 import { welcome, inviteTrouble } from './welcome.js';
@@ -119,11 +119,11 @@ async function showPage(path, ticket) {
       });
     return achievementsPage(ticket);
   }
-  if (path === '/slots' && pb.authStore.isValid) {
+  if (path === '/fortune') {
     stopArmory();
     await leaveRoomTopic();
     clearRoom();
-    return slotsPage(ticket);
+    return fortunePage(ticket);
   }
   stopArmory();
   const code = joinCode(path);
@@ -217,7 +217,8 @@ export async function refreshPage() {
     shown.startsWith('/armory') ||
     shown.startsWith('/builds') ||
     shown === '/changelog' ||
-    shown === '/privacy'
+    shown === '/privacy' ||
+    shown === '/fortune'
   )
     await pb.health.check(); // nothing of the account to fetch (null: a page that failed to load, pageFailed)
   else await refreshLists();
@@ -274,7 +275,7 @@ export function rerender() {
   }[shown];
   if (view) return view();
   if (shown === '/week' && pb.authStore.isValid) return weekRender();
-  if (shown === '/slots' && pb.authStore.isValid) return slotsRender();
+  if (shown === '/fortune') return fortuneRender();
   if (state.room) return roomPart.loaded()?.dashboard();
   if (shown === '/tasks') return tasksPart.loaded()?.tasksView();
   if (shown === '/account' && state.account) return accountPart.loaded()?.accountRender();
@@ -317,6 +318,10 @@ onAction({
   achievements: async () => {
     closeModal();
     await go('/achievements');
+  },
+  fortune: async () => {
+    closeModal();
+    await go('/fortune');
   },
   account: () => (!pb.authStore.isValid || state.demo ? go('/') : go('/account')),
   demo: () => go('/demo'),

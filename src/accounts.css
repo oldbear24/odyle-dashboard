@@ -1,10 +1,13 @@
 .discord-card {
   margin-top: 24px;
   max-width: 520px;
-  padding: 20px 22px;
-  border: 1px solid #394a3e;
-  border-radius: 10px;
-  background: #18231c;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  outline: 1px solid var(--line);
+  outline-offset: -6px;
 }
 .discord-card h2 {
   font-size: 18px;
@@ -13,12 +16,12 @@
 .discord-card p {
   font-size: 12px;
   line-height: 1.6;
-  color: #98ae9f;
+  color: var(--muted);
   margin-bottom: 14px;
 }
 .discord-card small {
   display: block;
-  color: #7f9686;
+  color: var(--muted);
   font-size: 10px;
   margin-top: 10px;
 }
@@ -40,13 +43,13 @@
   text-align: left;
   align-items: center;
   gap: 12px;
-  background: #1b271f;
-  border: 1px solid #3b5142;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 10px 14px;
 }
 .room-item:hover {
-  border-color: #61866b;
+  border-color: var(--accent);
 }
 .room-item strong {
   display: block;
@@ -55,12 +58,12 @@
 .room-item small {
   display: block;
   font-size: 10px;
-  color: #96ac9d;
+  color: var(--muted);
   margin-top: 2px;
 }
 .room-item > svg {
   margin-left: auto;
-  color: #b5f2cd;
+  color: var(--accent);
 }
 .personal-characters {
   margin-top: 20px;
@@ -72,11 +75,11 @@
   gap: 10px;
   margin: -6px 0 16px;
   padding: 7px 8px 7px 14px;
-  background: #1b2c21;
-  border: 1px solid #35513e;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 7px;
   font-size: 11px;
-  color: #b0c7b8;
+  color: var(--ink-2);
 }
 .sharing-bar .button {
   font-size: 10px;
@@ -102,9 +105,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #141c17;
-  border: 1px dashed #4a6352;
-  color: #b5d0bd;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  color: var(--ink-2);
   border-radius: 999px;
   padding: 3px 11px 3px 7px;
   font-size: 11px;
@@ -115,8 +118,8 @@
 }
 .add-chip:not(:disabled):hover {
   border-style: solid;
-  border-color: #61866b;
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 @media (max-width: 700px) {
   .room-list {
@@ -156,7 +159,7 @@
 .app-panel small {
   display: block;
   font-size: 10px;
-  color: #7d9082;
+  color: var(--muted);
   margin-top: 6px;
 }
 .app-links {
@@ -171,9 +174,9 @@
   margin-top: 20px;
 }
 .share-matrix {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--surface);
 }
 .share-matrix > .intro {
   padding: 12px 14px;
@@ -184,7 +187,7 @@
   align-items: center;
   gap: 14px;
   padding: 8px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .share-character {
   width: 170px;
@@ -202,7 +205,7 @@
 .share-character small {
   display: block;
   font-size: 10px;
-  color: #87988c;
+  color: var(--muted);
   margin-top: 2px;
 }
 .share-rooms {
@@ -219,9 +222,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #141c17;
-  border: 1px solid #344038;
-  color: #9cab9f;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
   border-radius: 999px;
   padding: 4px 11px 4px 7px;
   font-size: 11px;
@@ -230,7 +233,7 @@
   width: 22px;
   height: 12px;
   border-radius: 999px;
-  background: #2c3931;
+  background: var(--surface-2);
   position: relative;
   flex-shrink: 0;
   transition: background 0.2s;
@@ -243,30 +246,30 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #7d9082;
+  background: var(--muted);
   transition:
     transform 0.2s,
     background 0.2s;
 }
 .share-chip.on {
-  color: var(--mint);
-  background: #1f3427;
-  border-color: #53765c;
+  color: var(--accent);
+  background: var(--surface-2);
+  border-color: var(--line);
 }
 .share-chip.on i {
-  background: #3d6b4c;
+  background: var(--line-strong);
 }
 .share-chip.on i::after {
   transform: translateX(10px);
-  background: var(--mint);
+  background: var(--accent);
 }
 .share-chip:not(:disabled):hover {
-  border-color: #61866b;
+  border-color: var(--accent);
 }
 .share-note {
   padding: 8px 14px;
   font-size: 10px;
-  color: #7d9082;
+  color: var(--muted);
 }
 @media (max-width: 700px) {
   .share-row {
@@ -323,15 +326,15 @@
   margin-top: 20px;
 }
 .wish-panel {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--surface);
 }
 .wish-form {
   display: flex;
   gap: 8px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .wish-form input {
   flex: 1;
@@ -352,23 +355,23 @@
 .wish-empty {
   padding: 10px 14px;
   font-size: 11px;
-  color: #7d9082;
+  color: var(--muted);
 }
 .wish-note {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .wish-row {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 8px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .wish-row:last-child {
   border-bottom: 0;
 }
 .wish-row.mine {
-  box-shadow: inset 2px 0 var(--mint);
+  box-shadow: inset 2px 0 var(--accent);
 }
 .wish-name {
   width: 220px;
@@ -386,7 +389,7 @@
 .wish-name small {
   display: block;
   font-size: 10px;
-  color: #87988c;
+  color: var(--muted);
   margin-top: 2px;
 }
 .wish-people {
@@ -404,9 +407,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #141c17;
-  border: 1px solid #344038;
-  color: #b0c2b5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
   border-radius: 999px;
   padding: 2px 9px 2px 7px;
   font-size: 10px;
@@ -415,16 +418,16 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #4d5c52;
+  background: var(--line-strong);
   flex-shrink: 0;
 }
 .wish-person.live {
-  border-color: #3c5546;
-  color: #cfe6d6;
+  border-color: var(--line);
+  color: var(--ink);
 }
 .wish-person.live i {
-  background: var(--mint);
-  box-shadow: 0 0 6px #b5f2cd55;
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 33%, transparent);
 }
 .wish-actions {
   display: flex;
@@ -436,9 +439,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid #344038;
+  border: 1px solid var(--line);
   background: transparent;
-  color: #b4cdbd;
+  color: var(--ink-2);
   font-size: 10px;
   padding: 3px 9px;
   border-radius: 4px;
@@ -449,12 +452,12 @@
   height: 11px;
 }
 .wish-actions button:not(:disabled):hover {
-  border-color: #61866b;
-  color: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .wish-actions button.remove:not(:disabled):hover {
-  border-color: #694146;
-  color: #ffb9be;
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  color: var(--bad);
 }
 @media (max-width: 700px) {
   .wish-row {
@@ -500,14 +503,14 @@
 }
 .task-progress {
   height: 3px;
-  background: #2c3931;
+  background: var(--surface-2);
   border-radius: 8px 8px 0 0;
   overflow: hidden;
 }
 .task-progress i {
   display: block;
   height: 100%;
-  background: var(--mint);
+  background: var(--accent);
   transition: width 0.3s;
 }
 .task-row {
@@ -515,7 +518,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 8px 0 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .task-row:last-child {
   border-bottom: 0;
@@ -547,10 +550,10 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #4a6352;
+  border: 1px solid var(--line);
   border-radius: 5px;
-  background: #141c17;
-  color: #193223;
+  background: var(--surface);
+  color: var(--on-accent);
   transition:
     background 0.2s,
     border-color 0.2s;
@@ -563,15 +566,15 @@
   transition: opacity 0.2s;
 }
 .task-main:hover .task-box {
-  border-color: #61866b;
+  border-color: var(--accent);
 }
 .task-main input:focus-visible + .task-box {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .task-row.done .task-box {
-  background: var(--mint);
-  border-color: var(--mint);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .task-row.done .task-box svg {
   opacity: 1;
@@ -588,19 +591,19 @@
   white-space: nowrap;
 }
 .task-row.done .task-text strong {
-  color: #8fa697;
+  color: var(--muted);
   text-decoration: line-through;
 }
 .task-text small {
   display: block;
   font-size: 10px;
-  color: #87988c;
+  color: var(--muted);
   margin-top: 2px;
 }
 .task-remove {
   border: 0;
   background: transparent;
-  color: #7d9082;
+  color: var(--muted);
   font-size: 18px;
   line-height: 1;
   padding: 6px 8px;
@@ -608,12 +611,12 @@
   flex-shrink: 0;
 }
 .task-remove:not(:disabled):hover {
-  color: #ffb9be;
-  background: #4a272b55;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad-fill) 8%, transparent);
 }
 .task-panel .wish-form {
   border-bottom: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 @media (max-width: 900px) {
   .task-grid {
