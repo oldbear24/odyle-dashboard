@@ -233,8 +233,14 @@
   text-align: center;
   color: #f6eedb;
 }
+.deck-strip-photo::before {
+  content: attr(data-initials);
+}
 .deck-strip-roman {
   font-size: 11.5px;
+}
+.deck-strip-roman::before {
+  content: attr(data-roman);
 }
 .deck-strip-name {
   flex: 1;

@@ -20,7 +20,9 @@ export default {
   Language: 'Jazyk',
   'Used for the whole dashboard in this browser.': 'Platí pro celý dashboard v tomto prohlížeči.',
   Look: 'Vzhled',
-  'The colours of the whole dashboard in this browser.': 'Barvy celého dashboardu v tomto prohlížeči.',
+  'The colours of the whole dashboard, on every device you sign in on.':
+    'Barvy celého dashboardu na každém zařízení, kde se přihlásíš.',
+  'Choose one of the skins offered.': 'Vyber jeden z nabízených vzhledů.',
   Ivory: 'Slonovina',
   'Green felt with ivory cards': 'Zelené sukno a slonovinové karty',
   Midnight: 'Půlnoc',

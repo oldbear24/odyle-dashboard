@@ -242,7 +242,7 @@ func exportData(e *core.RequestEvent) error {
 			"notifications":     notificationsOf(user.Record),
 			"membership":        user.GetString("membership"),
 			"pushSubscriptions": pushExport(e.App, user.Id),
-			"account":           map[string]any{"id": user.Id, "displayName": user.DisplayName(), "email": user.Email(), "created": user.Created(), "lastActiveAt": user.LastActiveAt(), "signIns": signIns},
+			"account":           map[string]any{"id": user.Id, "displayName": user.DisplayName(), "email": user.Email(), "created": user.Created(), "lastActiveAt": user.LastActiveAt(), "signIns": signIns, "skin": user.GetString("skin")},
 			"fortune":           map[string]any{"readings": user.GetInt("spins"), "deck": deckOf(user.Record), "history": history},
 			"achievements":      progressOf(user.Record),
 			"calendarFeed":      calendarState(user.Record),

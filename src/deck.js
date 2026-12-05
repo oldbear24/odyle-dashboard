@@ -189,10 +189,12 @@ export function deckCard(c, o) {
 }
 
 // A strip: the top edge of another card of the deck, which brings that character to the front.
-// o: { position, now, cost, user (the deck's player), photo }.
+// o: { position, now, cost, user (the deck's player), photo }. Its initials and numeral are drawn
+// by CSS (::before), so the text it shows is the name and the value, the start of its label
+// (WCAG 2.5.3 label in name); the space between them only separates the words.
 export function deckStrip(c, o) {
   const { known } = readinessOf(c, o.now, o.cost),
     name = c.characterName || c.displayName || '',
     value = known ? c.value.toLocaleString(locale()) : '—';
-  return `<button type="button" class="deck-strip state-${stateOf(c, o.now, o.cost)}${c.main ? ' is-main' : ''}" data-deck-pick="${esc(c.id)}" data-deck-user="${esc(o.user)}" aria-label="${esc(t('Show {name} · {value} Odyle', { name, value }))}"><span class="deck-strip-photo${classKey(c)}" aria-hidden="true">${initials(c)}${photo(o.photo)}</span><span class="deck-strip-roman" aria-hidden="true">${roman(o.position)}</span><span class="deck-strip-name" aria-hidden="true">${esc(name)}</span><span class="deck-strip-value" aria-hidden="true">${value}</span></button>`;
+  return `<button type="button" class="deck-strip state-${stateOf(c, o.now, o.cost)}${c.main ? ' is-main' : ''}" data-deck-pick="${esc(c.id)}" data-deck-user="${esc(o.user)}" aria-label="${esc(t('Show {name} · {value} Odyle', { name, value }))}"><span class="deck-strip-photo${classKey(c)}" data-initials="${initials(c)}" aria-hidden="true">${photo(o.photo)}</span><span class="deck-strip-roman" data-roman="${roman(o.position)}" aria-hidden="true"></span><span class="deck-strip-name" aria-hidden="true">${esc(name)}</span> <span class="deck-strip-value" aria-hidden="true">${value}</span></button>`;
 }
