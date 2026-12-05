@@ -1,0 +1,1071 @@
+/* The damage calculator (src/calc, the armory profile's Damage tab). Built on the armory's panels;
+   one series per chart in the accent colour, statuses with an icon and a word. */
+
+.calc {
+  display: block;
+}
+.calc-intro .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.calc-intro h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+.calc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.calc-note {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.calc-warning {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.calc-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.calc-wait progress {
+  width: min(320px, 60%);
+  accent-color: var(--accent);
+}
+
+/* How sure a value is: a word in a quiet chip, never colour alone. */
+.calc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+  color: var(--muted);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.calc-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.calc-badge.is-verified {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+}
+.calc-badge.is-verified::before {
+  background: currentColor;
+}
+.calc-badge.is-observed {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.calc-badge.is-observed::before {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.calc-badge.is-user {
+  color: var(--ink-2);
+}
+.calc-badge.is-user::before {
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* What every section works with. */
+.calc-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.calc-context label:not(.calc-check),
+.calc-row label:not(.calc-check),
+.calc-fields label:not(.calc-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.calc-context label:not(.calc-check) > span,
+.calc-row label:not(.calc-check) > span,
+.calc-fields label:not(.calc-check) > span {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-context label > em {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.calc select,
+.calc-number,
+.calc-text {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field, var(--surface-2));
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.calc select {
+  max-width: 260px;
+}
+.calc-number {
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-number.is-wide {
+  width: 140px;
+}
+.calc-text {
+  width: 200px;
+}
+.calc select:focus-visible,
+.calc-number:focus-visible,
+.calc-text:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.calc-context-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.calc-context-checks legend {
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.calc-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* The headline numbers. */
+.calc-headline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.calc-headline > div {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.calc-headline dt {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-headline dd {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+}
+.calc-headline strong {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.calc-headline small {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sections' tabs, as the armory's. */
+.calc-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.calc-tabs button {
+  padding: 9px 12px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.calc-tabs button:hover {
+  color: var(--ink);
+}
+.calc-tabs button[aria-current='page'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.calc-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Panels and layout. */
+.calc-panel .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.calc-panel h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.calc-panel h3 {
+  margin-top: 14px;
+}
+.calc-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.calc-tools .button,
+.calc-row .button,
+.calc-fields .button {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+.calc-link {
+  font-size: 12.5px;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.calc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: start;
+}
+.calc-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.calc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  margin: 6px 0 10px;
+}
+.calc-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  margin: 6px 0 10px;
+}
+.calc-fields label small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Tables. */
+.calc-scroll {
+  overflow-x: auto;
+}
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-table th,
+.calc-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.calc-table thead th {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.calc-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+.calc-table td {
+  color: var(--ink-2);
+}
+.calc-table tfoot th,
+.calc-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+.calc-table .calc-final {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.calc-table tr.is-empty th,
+.calc-table tr.is-empty td {
+  color: var(--muted);
+}
+.calc-table .calc-group th {
+  padding-top: 12px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-table details summary {
+  cursor: pointer;
+}
+.calc-table small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.calc-table .calc-number {
+  width: 84px;
+  min-height: 28px;
+  padding: 3px 6px;
+}
+.calc-table .calc-text {
+  width: 150px;
+  min-height: 28px;
+}
+.calc-sources {
+  margin: 4px 0;
+  padding-left: 16px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.calc-sources li {
+  margin: 2px 0;
+}
+.calc-sources a {
+  color: var(--accent);
+}
+.calc-table-view {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.calc-table-view summary {
+  cursor: pointer;
+}
+.calc-table-view table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.calc-table-view th,
+.calc-table-view td {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* Small number lists. */
+.calc-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 6px 0 12px;
+}
+.calc-mini dt,
+.calc-pairs dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.calc-mini dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.calc-pairs {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 3px 16px;
+  margin: 0 0 10px;
+}
+.calc-pairs > div {
+  display: contents;
+}
+.calc-pairs dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.calc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.calc-chips li {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.calc-chips small {
+  color: var(--muted);
+}
+.calc-chips.is-muted li {
+  color: var(--muted);
+  border-style: dashed;
+}
+.calc-tag {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* Bars: one series, the accent colour, labels in text inks. */
+.calc-bars {
+  margin: 8px 0 4px;
+}
+.calc-bars figcaption,
+.calc-histogram figcaption,
+.calc-line figcaption {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.calc-bars ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 34%) minmax(0, 1fr) minmax(86px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 12.5px;
+}
+.calc-bars li:hover .calc-bar-track {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.calc-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.calc-bar-track {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+}
+.calc-bar-track.is-split::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--line);
+}
+.calc-bar-track i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.calc-bar-track i.is-negative {
+  border-radius: 4px 0 0 4px;
+  background: repeating-linear-gradient(135deg, var(--muted) 0 3px, transparent 3px 6px);
+  border: 1px solid var(--muted);
+}
+.calc-bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.calc-bar-value small {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* The simulation's histogram. */
+.calc-histogram {
+  margin: 8px 0 4px;
+}
+.calc-histogram-plot {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 140px;
+  border-bottom: 1px solid var(--line);
+}
+.calc-histogram-plot > span {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  height: 100%;
+}
+.calc-histogram-plot > span:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.calc-histogram-plot i {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.calc-histogram-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* DPS over the fight. */
+.calc-line {
+  margin: 12px 0 4px;
+}
+.calc-line figcaption strong {
+  margin-left: 6px;
+  color: var(--ink);
+}
+.calc-line-plot {
+  position: relative;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.calc-line-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.calc-line-plot path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.calc-line-top {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.calc-line-marks {
+  position: absolute;
+  inset: 0;
+}
+.calc-line-marks span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+}
+.calc-line-marks span:hover {
+  border-left: 1px dashed var(--muted);
+  margin-left: 0;
+}
+
+/* Buff windows over the fight. */
+.calc-timeline-track {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.calc-timeline-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Met, close, short or unknown: an icon and a word. */
+.calc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.calc-status b {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  border: 1.5px solid currentColor;
+}
+.calc-status.is-met {
+  color: var(--good);
+}
+.calc-status.is-close {
+  color: var(--warn);
+}
+.calc-status.is-short {
+  color: var(--bad);
+}
+.calc-status.is-unknown {
+  color: var(--muted);
+}
+.calc-ready,
+.calc-ready-list,
+.calc-best,
+.calc-picks {
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.calc-ready li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.calc-ready li small {
+  grid-column: 2 / -1;
+  color: var(--muted);
+}
+.calc-ready-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.calc-ready-row p {
+  margin: 3px 0 0;
+}
+.calc-best {
+  counter-reset: best;
+}
+.calc-best li,
+.calc-picks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.calc-best strong {
+  font-variant-numeric: tabular-nums;
+}
+.calc-picks li {
+  justify-content: flex-start;
+}
+
+/* Bosses. */
+.calc-boss-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 640px;
+  overflow-y: auto;
+}
+.calc-boss-pick {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.calc-boss-pick:hover {
+  border-color: var(--line-strong, var(--muted));
+}
+.calc-boss-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.calc-boss-pick strong {
+  font-size: 13px;
+}
+.calc-boss-pick span,
+.calc-boss-pick small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.calc-mechanics {
+  margin: 4px 0 10px;
+  padding-left: 16px;
+  font-size: 12.5px;
+}
+.calc-mechanics p {
+  margin: 2px 0 6px;
+  color: var(--ink-2);
+}
+
+/* Gear and swaps. */
+.calc-gear-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-gear {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.calc-gear > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.calc-gear small {
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-gear span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.calc-gear.is-swapped {
+  grid-column: 1 / -1;
+}
+.calc-swap {
+  grid-column: 1 / -1;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.calc-swap ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-swap li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.calc-unmapped {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.calc-unmapped summary {
+  cursor: pointer;
+}
+
+/* Party and buffs. */
+.calc-members {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-member {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.calc-member .calc-row {
+  margin: 0 0 4px;
+}
+.calc-buffs {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.calc-buff {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.calc-buff small {
+  grid-column: 2 / 3;
+  color: var(--muted);
+}
+.calc-saved,
+.calc-ranking {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-saved li,
+.calc-ranking li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.calc-ranking li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.calc-ranking small,
+.calc-saved small {
+  color: var(--muted);
+}
+.calc-compare {
+  margin-top: 6px;
+}
+.calc-verdict {
+  margin: 4px 0 8px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* Rotation. */
+.calc-rotation .calc-number {
+  width: 70px;
+}
+.calc-order {
+  white-space: nowrap;
+}
+.calc-order .calc-link {
+  min-width: 26px;
+  padding: 2px 4px;
+}
+
+/* Formulas. */
+.calc-formulas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.calc-formula {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.calc-formula header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.calc-formula h3 {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+/* Long expressions wrap (a scrolling box would need a keyboard stop of its own). */
+.calc-expression {
+  margin: 6px 0;
+}
+.calc-expression code {
+  font-size: 12px;
+  color: var(--ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.calc-computed {
+  align-self: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .calc-headline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calc-split,
+  .calc-formulas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .calc-grid,
+  .calc-two,
+  .calc-gear-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calc-bars li {
+    grid-template-columns: minmax(90px, 38%) minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 540px) {
+  .calc-context {
+    padding: 10px;
+  }
+  .calc-context label:not(.calc-check) {
+    flex: 1 1 140px;
+  }
+  .calc-context-checks {
+    flex: 1 1 100%;
+  }
+  .calc select {
+    max-width: 100%;
+  }
+  .calc-headline strong {
+    font-size: 20px;
+  }
+  .calc-ready-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calc-buff {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .calc-buff > span {
+    grid-column: 1 / -1;
+  }
+  .calc-buff small {
+    grid-column: 1 / -1;
+  }
+  .calc-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .calc-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .calc-text {
+    width: 100%;
+  }
+}
+
+/* Sources and the game's stacking rules. */
+.calc-sources-box {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.calc-sources-box summary {
+  cursor: pointer;
+}
+.calc-buff .calc-sources-box {
+  grid-column: 1 / -1;
+}
+.calc-rules {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}

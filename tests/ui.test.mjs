@@ -1649,6 +1649,92 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
   }
 });
 
+test('the Damage tab works the damage out from the game values, tries changes in this browser only and opens every section', async () => {
+  const at = '/armory/eu/2304/' + armorer[0] + '/damage';
+  const { page, errors, close } = await open(null, '#' + at);
+  try {
+    await page.waitForURL(url + at);
+    const headline = page.locator('.calc-headline');
+    await headline.waitFor({ timeout: 20000 });
+    assert.equal(await page.title(), "Armorer's damage calculator · Lumiel · Odyle Armory");
+    assert.match(await page.locator('.armory-tabs').innerText(), /Upgrade\s+Damage/);
+    const perCast = async () =>
+      Number((await headline.locator('dd strong').first().innerText()).replace(/[^\d.]/g, ''));
+    const base = await perCast();
+    assert.ok(base > 0);
+    await shot(page, 'armory-damage');
+    const section = page.locator('#calc-section');
+    const axe = async () => {
+      const result = await new AxeBuilder({ page })
+        .include('[data-calc-root]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      return result.violations
+        .filter(v => ['serious', 'critical'].includes(v.impact))
+        .map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', '));
+    };
+    // Every section opens at its tab with its panels, and passes the axe check.
+    for (const [key, text] of [
+      ['stats', /Loadouts[\s\S]*Stats[\s\S]*Gear/],
+      ['damage', /One hit, stage by stage[\s\S]*Expected damage[\s\S]*Simulation/],
+      ['boss', /Boss database/],
+      ['party', /Party members[\s\S]*Stacking rules of the game/],
+      ['rotation', /Skills by priority[\s\S]*Fight/],
+      ['optimizer', /What one more step adds/],
+      ['formulas', /Formula reference[\s\S]*How the damage modifiers stack/],
+      ['data', /Export and import[\s\S]*Checks against the game/],
+      ['overview', /Build[\s\S]*Best upgrades now/],
+    ]) {
+      await page.locator(`.calc-tabs [data-calc-section="${key}"]`).click();
+      await page.locator(`.calc-tabs [data-calc-section="${key}"][aria-current="page"]`).waitFor();
+      await section.filter({ hasText: text }).waitFor({ timeout: 15000 });
+      assert.deepEqual(await axe(), [], key);
+      await shot(page, 'armory-damage-' + key);
+    }
+    // The skills on the bar make a rotation, whose fight the headline counts.
+    await page.locator('.calc-tabs [data-calc-section="rotation"]').click();
+    await page.locator('[data-calc-do="rot-equipped"]').click();
+    await section.filter({ hasText: /Result[\s\S]*DPS/ }).waitFor();
+    assert.doesNotMatch(await headline.innerText(), /Add skills on the Rotation tab/);
+    await shot(page, 'armory-damage-rotation-filled');
+    // A change on the Stats tab is tried at once, kept in this browser over a reload, and undone.
+    await page.locator('.calc-tabs [data-calc-section="stats"]').click();
+    await page.locator('[data-calc-field="change.attack"]').fill('500');
+    await page.waitForFunction(
+      ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) > was,
+      ['.calc-headline dd strong', base],
+    );
+    const changed = await perCast();
+    await page.reload();
+    await headline.waitFor({ timeout: 20000 });
+    assert.equal(await perCast(), changed);
+    assert.equal(await page.locator('[data-calc-field="change.attack"]').inputValue(), '500');
+    assert.match(await page.evaluate(() => localStorage.getItem('odyle.calc')), /"attack"/);
+    await page.locator('[data-calc-do="change-clear"][data-calc-arg="attack"]').click();
+    await page.waitForFunction(
+      ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) === was,
+      ['.calc-headline dd strong', base],
+    );
+    // A boss chosen from the database is the target of every section.
+    await page.locator('.calc-tabs [data-calc-section="boss"]').click();
+    const pick = page.locator('.calc-boss-pick').first();
+    const boss = (await pick.locator('strong').innerText()).trim();
+    await pick.click();
+    await page.locator('.calc-boss-pick[aria-pressed="true"]').first().waitFor();
+    await section.filter({ hasText: /Readiness/ }).waitFor({ timeout: 15000 });
+    assert.ok((await headline.innerText()).includes(boss), boss);
+    await shot(page, 'armory-damage-boss-chosen');
+    // The simulation casts the skill with its seed and draws how the damage spread.
+    await page.locator('.calc-tabs [data-calc-section="damage"]').click();
+    await page.locator('[data-calc-do="sim-run"]').click();
+    await section.filter({ hasText: /Damage of [\d,]+ casts \(seed / }).waitFor({ timeout: 20000 });
+    await shot(page, 'armory-damage-simulated');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
 test('a profile has a player card on a page of its own that turns, and the player of its character picks its look', async () => {
   const cardAt = '/armory/eu/2304/' + armorer[0] + '/card';
   // The player whose Odyle app read the character; the daily lookup ties it to the profile.

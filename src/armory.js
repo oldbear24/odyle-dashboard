@@ -1080,8 +1080,13 @@ function upgradeTab(answer, p, images, upgrade, group = 'next', ai = false) {
   return intro + planBox + arcanaSection(images, plan) + boostSection(plan) + rows + boards + skills + note;
 }
 
+// The damage calculator's frame (app/calc.js draws the calculator into it once its part loads).
+const damageTab = () =>
+  `<div class="calc" data-calc-root><p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Loading the calculator…')}</p></div>`;
+
 // The tabs a profile has: gear and stats always, the others once the kept copy holds them; the
-// upgrades once it lists gear and a class to compare with.
+// upgrades once it lists gear and a class to compare with, the damage calculator once it lists a
+// weapon.
 export function profileTabs(p) {
   return [
     ['', t('Gear & stats')],
@@ -1090,6 +1095,7 @@ export function profileTabs(p) {
     ['titles', t('Titles'), p.titles?.total],
     ['appearance', t('Appearance'), p.skins?.length || p.gear?.some(g => companionSlots.includes(g.slot))],
     ['upgrade', t('Upgrade'), p.class && p.gear?.some(g => !companionSlots.includes(g.slot))],
+    ['damage', t('Damage'), p.class && p.gear?.some(g => g.slot === 'MainHand')],
   ].filter(([key, , has]) => key === '' || has);
 }
 
@@ -1169,6 +1175,8 @@ export function armoryProfile(answer, now, refreshable, bookmarked = false, view
             ? appearanceTab(profile, images)
             : tab === 'upgrade'
               ? upgradeTab(answer, profile, images, view.upgrade, view.upgradeGroup, view.ai)
-              : progressPanel(answer.history) + gearTab(profile, images, loading);
+              : tab === 'damage'
+                ? damageTab()
+                : progressPanel(answer.history) + gearTab(profile, images, loading);
   return `<main class="dashboard armory armory-profile">${hero}${status}${nav}<div class="armory-tab">${content}</div>${back}</main>`;
 }

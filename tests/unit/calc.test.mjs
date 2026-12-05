@@ -1,0 +1,589 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { statKeyOf, gameLayer, combine, layerOf, weaponRange, shown, internal } from '../../src/calc/stats.js';
+import { configured, defaultConfig, formulaList, paramDefs } from '../../src/calc/formulas.js';
+import {
+  context,
+  expected,
+  expectedHit,
+  simulate,
+  breakdown,
+  perCast,
+  contributionOrder,
+} from '../../src/calc/engine.js';
+import { rng } from '../../src/calc/random.js';
+import { resolve, uptime, changes, debuffed, windows } from '../../src/calc/buffs.js';
+import { buffAt, flatAt } from '../../src/calc/catalog.js';
+import { runRotation, skillTimes } from '../../src/calc/rotation.js';
+import { evaluate, score } from '../../src/calc/model.js';
+import {
+  marginalValues,
+  readiness,
+  compareLoadouts,
+  optimizeBuild,
+  rankParties,
+  criticalForChance,
+} from '../../src/calc/optimizer.js';
+import {
+  cleanStore,
+  exportStore,
+  importStore,
+  newSheet,
+  emptyStore,
+  loadStore,
+  saveStore,
+} from '../../src/calc/store.js';
+// The damage calculator's engine (src/calc): the acceptance scenarios of its spec (A–J) on a small
+// profile shaped like those the armory keeps, and each module's rules on their own.
+
+const line = (name, value, extra) => ({ name, value, ...(extra ? { extra } : {}), exceed: false });
+const profile = {
+  name: 'Kai',
+  class: 'Gladiator',
+  stats: [{ type: 'STR', name: 'Might', value: 50, primary: true, effects: ['Attack increase +5%'] }],
+  gear: [
+    {
+      slot: 'MainHand',
+      name: 'Test Claymore',
+      grade: 'Unique',
+      enchant: 10,
+      exceed: 0,
+      detail: {
+        main: [{ name: 'Attack', min: '400', value: '500', extra: '100', exceed: false }, line('Critical Hit', '150')],
+        sub: [line('Weapon Damage Boost', '10%'), line('Damage Boost', '5%')],
+        stones: [
+          { name: 'Damage Boost', value: '+100' },
+          { name: 'Accuracy Bonus', value: '+20' },
+        ],
+      },
+    },
+    {
+      slot: 'Torso',
+      name: 'Test Plate',
+      grade: 'Unique',
+      enchant: 10,
+      exceed: 0,
+      detail: { main: [line('Attack', '200'), line('Accuracy', '600')], sub: [line('Perfect Chance', '5%')] },
+    },
+  ],
+  boards: [
+    { statEffects: ['PvE Accuracy +100', 'Boss Damage Boost +4%', 'Multi-hit Chance +10%', 'Double Chance +20%'] },
+  ],
+  titles: { equipped: [] },
+};
+
+const game = gameLayer(profile);
+const plainConfig = () => ({
+  ...defaultConfig(),
+  variants: { attack: 'spec', defense: 'none', 'block-chance': 'none' },
+});
+
+test('PLAYNC stat names map to the calculator, percents become decimals and the weapon roll stands apart', () => {
+  assert.equal(statKeyOf('Attack', false), 'attack');
+  assert.equal(statKeyOf('Attack increase', true), 'attackIncrease');
+  assert.equal(statKeyOf('Multi-hit Chance', true), 'multiHitChance');
+  assert.equal(statKeyOf('Might', false), null);
+  assert.deepEqual(weaponRange(profile), { min: 500, max: 600, item: 'Test Claymore' });
+  assert.equal(game.values.weaponMin, 500);
+  assert.equal(game.values.weaponMax, 600);
+  assert.equal(game.values.attack, 200, 'the armour Attack, the weapon roll apart');
+  assert.equal(game.values.attackIncrease, 0.05);
+  assert.equal(game.values.damageBoost, 0.06, 'a +100 stone is +1 %');
+  assert.equal(game.values.accuracyBonus, 20);
+  assert.equal(game.values.pveAccuracy, 100);
+  assert.equal(shown('damageBoost', 0.06), 6);
+  assert.equal(internal('damageBoost', 6), 0.06);
+  assert.ok(game.entries.some(e => e.stat === 'damageBoost' && e.note === 'stones'));
+  assert.ok(game.unmapped.some(u => u.name === 'Might'));
+});
+
+test('layers combine with their sources, and an override replaces the game value', () => {
+  const all = combine(
+    {
+      game,
+      equipment: layerOf([{ stat: 'attack', value: 50 }], 'equipment'),
+      party: layerOf([{ stat: 'damageBoost', value: 0.1 }], 'party'),
+    },
+    { critical: 500 },
+  );
+  assert.equal(all.values.attack, 250);
+  assert.equal(all.by.attack.equipment, 50);
+  assert.ok(Math.abs(all.values.damageBoost - 0.16) < 1e-9);
+  assert.equal(all.values.critical, 500);
+  assert.equal(all.by.critical.equipment, 350);
+  assert.ok(all.entries.some(e => e.stat === 'critical' && e.note === 'override'));
+});
+
+test('formulas fall back to their defaults and keep parameters within their limits', () => {
+  const f = configured(
+    { variants: { 'critical-chance': 'nope' }, params: { 'critical-chance': { cap: 9 } } },
+    'critical-chance',
+  );
+  assert.equal(f.variantId, 'ratio');
+  assert.equal(f.params.cap, 1);
+  for (const formula of formulaList) {
+    assert.ok(formula.variants[formula.fallback], formula.id);
+    for (const v of Object.keys(formula.variants)) assert.ok(paramDefs(formula.id, v));
+  }
+  // spec 7 on its own numbers: [(500 + 200)(1.1)(1) + 0](1.05) + 0
+  const attack = configured(defaultConfig(), 'attack');
+  const a = attack.variant.fn(
+    {
+      w: 500,
+      attack: 200,
+      weaponDamageBoost: 0.1,
+      powerShard: 0,
+      attackBonus: 0,
+      attackIncrease: 0.05,
+      situational: 0,
+    },
+    attack.params,
+  );
+  assert.ok(Math.abs(a - 808.5) < 1e-9);
+  // Combat speed: 1 s at +25 % is 0.8 s, on 50 ms steps; never under 100 ms.
+  const speed = configured(defaultConfig(), 'combat-speed');
+  assert.ok(Math.abs(speed.variant.fn({ base: 1, speed: 0.25 }, speed.params) - 0.8) < 1e-9);
+  assert.ok(Math.abs(speed.variant.fn({ base: 1, speed: 0.3 }, speed.params) - 0.8) < 1e-9, '0.769 s rounds up to 0.8');
+  assert.equal(speed.variant.fn({ base: 0.12, speed: 5 }, speed.params), 0.1);
+});
+
+test('A: a skill hit in stages, every stage named and its value kept', () => {
+  const ctx = context({ stats: combine({ game }).values, skill: { coefficient: 2, flat: 100 }, config: plainConfig() });
+  const b = breakdown(ctx, 'min');
+  assert.deepEqual(
+    b.stages.map(s => s.id),
+    ['weapon', 'attack', 'skill', 'defense', 'modifiers'],
+  );
+  assert.equal(b.w, 500);
+  const attack = b.stages[1].value,
+    skill = b.stages[2].value;
+  assert.ok(Math.abs(skill - (attack * 2 + 100)) < 1e-9);
+  // Modifiers: 1 + 0.06 + 0.04 (boss) = 1.10
+  assert.ok(Math.abs(b.damage - skill * 1.1) < 1e-6);
+  assert.ok(breakdown(ctx, 'max').damage > b.damage);
+});
+
+test('B: +10 Attack against +1 % Attack increase, from the same character', () => {
+  const sheet = { game, loadout: { changes: [] }, config: plainConfig(), skill: { coefficient: 1 } };
+  const catalog = { buffs: {} };
+  const values = marginalValues(sheet, catalog);
+  const at = id => values.find(v => v.id === id);
+  assert.ok(at('attack10').gain > 0);
+  assert.ok(at('attackIncrease').gain > 0);
+  assert.ok(at('attack10').gain > at('attack1').gain);
+  // Their gains differ, and both are what the score says.
+  const base = score(sheet, catalog).value;
+  const plus = score(sheet, catalog, { extra: [{ stat: 'attackIncrease', value: 0.01 }] }).value;
+  assert.ok(Math.abs(at('attackIncrease').gain - (plus - base)) < 1e-6);
+});
+
+test('C: critical, perfect, double and multi-hit each add their own share, and the shares add up', () => {
+  const ctx = context({ stats: combine({ game }).values, config: plainConfig() });
+  const e = expected(ctx);
+  const sum = e.base + contributionOrder.reduce((n, k) => n + e.contributions[k], 0);
+  assert.ok(Math.abs(sum - e.perHit) < 1e-6);
+  for (const k of ['critical', 'perfect', 'double', 'multihit']) assert.ok(e.contributions[k] > 0, k);
+  assert.ok(Math.abs(perCast(ctx) - e.perCast) < 1e-6);
+  // A skill that cannot double gets no double share.
+  const noDouble = expected(
+    context({ stats: combine({ game }).values, skill: { canDouble: false }, config: plainConfig() }),
+  );
+  assert.equal(noDouble.contributions.double, 0);
+  // Exclusive perfect and critical: less than independent.
+  const exclusive = context({
+    stats: combine({ game }).values,
+    config: { ...plainConfig(), params: { procs: { perfectVsCritical: 1 } } },
+  });
+  assert.ok(expectedHit(exclusive) < expectedHit(ctx));
+});
+
+test('D: a boss targets show what is missing, and a capped critical gains nothing', () => {
+  const sheet = {
+    game,
+    config: plainConfig(),
+    enemy: { base: {}, accuracyTarget: 1200, criticalTarget: 1700 },
+    skill: {},
+  };
+  const catalog = { buffs: {} };
+  const r = readiness(sheet, catalog);
+  const acc = r.find(x => x.id === 'accuracy'),
+    crit = r.find(x => x.id === 'critical');
+  // Accuracy (600) × 1 + 20 bonus + 100 PvE = 720: 480 short.
+  assert.equal(Math.round(acc.current), 720);
+  assert.equal(Math.round(acc.missing), 480);
+  assert.equal(acc.state, 'short');
+  assert.equal(crit.state, 'short');
+  const none = readiness({ ...sheet, enemy: { base: {} } }, catalog);
+  assert.ok(none.every(x => x.state === 'unknown'));
+  // At the 50 % cap no Critical Hit raises the chance.
+  const capped = { ...sheet, loadout: { changes: [{ stat: 'critical', value: 1e6 }] } };
+  assert.equal(criticalForChance(capped, catalog), null);
+  assert.equal(marginalValues(capped, catalog).find(v => v.id === 'critical10').gain, 0);
+});
+
+const chanter = {
+  id: 'mantra',
+  class: 'Chanter',
+  target: 'party',
+  effects: [{ stat: 'damageBoost', value: 0.1, appliesTo: 'player' }],
+  durationSeconds: 10,
+  cooldownSeconds: 30,
+  stackCategory: 'mantra',
+};
+const otherMantra = { ...chanter, id: 'weak-mantra', effects: [{ stat: 'damageBoost', value: 0.05 }] };
+const sunder = {
+  id: 'sunder',
+  target: 'enemy',
+  effects: [{ stat: 'damageTaken', value: 0.1, appliesTo: 'enemy' }],
+  durationSeconds: 0,
+  cooldownSeconds: 0,
+};
+
+test('E: a Chanter buff changes the stats and the damage at once', () => {
+  const catalog = { buffs: { mantra: chanter } };
+  const sheet = { game, config: plainConfig(), skill: {}, party: { members: [], uptimeMode: 'full' } };
+  const before = evaluate(sheet, catalog);
+  const after = evaluate(
+    { ...sheet, party: { members: [{ id: 'm1', class: 'Chanter', buffs: ['mantra'] }], uptimeMode: 'full' } },
+    catalog,
+  );
+  assert.ok(Math.abs(after.values.damageBoost - before.values.damageBoost - 0.1) < 1e-9);
+  assert.equal(after.by.damageBoost.party, 0.1);
+  assert.ok(after.damage.perCast > before.damage.perCast);
+  // Realistic uptime: up 10 s of every 30.
+  const realistic = evaluate(
+    { ...sheet, party: { members: [{ id: 'm1', buffs: ['mantra'] }], uptimeMode: 'realistic' } },
+    catalog,
+  );
+  assert.ok(Math.abs(realistic.by.damageBoost.party - 0.1 / 3) < 1e-6);
+});
+
+test('F: buffs that do not stack: the same skill twice, a category and a replacement', () => {
+  const same = resolve(
+    [
+      { buff: chanter, from: 'a' },
+      { buff: chanter, from: 'b' },
+    ],
+    undefined,
+    'full',
+  );
+  assert.equal(same.active.length, 1);
+  assert.equal(same.dropped[0].reason, 'same');
+  const category = resolve(
+    [
+      { buff: otherMantra, from: 'a' },
+      { buff: chanter, from: 'b' },
+    ],
+    undefined,
+    'full',
+  );
+  assert.deepEqual(
+    category.active.map(x => x.buff.id),
+    ['mantra'],
+  );
+  assert.equal(category.dropped[0].reason, 'category');
+  const replacing = { ...otherMantra, id: 'stance', stackCategory: null, replaces: ['mantra'] };
+  const replaced = resolve(
+    [
+      { buff: chanter, from: 'a' },
+      { buff: replacing, from: 'b' },
+    ],
+    undefined,
+    'full',
+  );
+  assert.deepEqual(
+    replaced.active.map(x => x.buff.id),
+    ['stance'],
+  );
+  assert.equal(replaced.dropped[0].reason, 'replaced');
+  // With the rule off both stack.
+  assert.equal(
+    resolve(
+      [
+        { buff: chanter, from: 'a' },
+        { buff: chanter, from: 'b' },
+      ],
+      { sameSkill: false, category: false },
+      'full',
+    ).active.length,
+    2,
+  );
+  assert.equal(uptime(chanter, 'realistic'), 1 / 3);
+  assert.equal(uptime(chanter, 'full'), 1);
+  // Debuffs change the enemy, never the character.
+  const ch = changes(resolve([{ buff: sunder, from: 'a' }]).active);
+  assert.equal(ch.player.length, 0);
+  assert.equal(debuffed({ defense: 100 }, ch.enemy).damageTaken, 0.1);
+  assert.deepEqual(windows(chanter, 65, 'realistic'), [
+    { from: 0, to: 10 },
+    { from: 30, to: 40 },
+    { from: 60, to: 65 },
+  ]);
+});
+
+test('G: two loadouts compared for the boss chosen', () => {
+  const sheet = { game, config: plainConfig(), skill: {}, enemy: { base: {}, accuracyTarget: 1200 } };
+  const result = compareLoadouts(
+    sheet,
+    { buffs: {} },
+    { changes: [] },
+    { changes: [{ stat: 'accuracy', value: 480 }] },
+  );
+  assert.ok(result.difference >= 0);
+  assert.deepEqual(
+    result.stats.map(s => s.stat),
+    ['accuracy'],
+  );
+  // The parry rule is off in plainConfig: accuracy adds nothing. With it on, it does from the front,
+  // and not from behind, where hits are never parried.
+  const parry = position =>
+    compareLoadouts(
+      { ...sheet, config: defaultConfig(), situation: { position } },
+      { buffs: {} },
+      { changes: [] },
+      { changes: [{ stat: 'accuracy', value: 480 }] },
+    );
+  assert.ok(parry('front').difference > 0);
+  assert.equal(parry('back').difference, 0);
+});
+
+test('H: a 180-second fight with cooldowns, combat speed and buff uptime', () => {
+  const skills = [
+    { id: 'big', name: 'Big', priority: 0, coefficient: 3, hits: 1, animationSeconds: 1, cooldownSeconds: 10 },
+    { id: 'filler', name: 'Filler', priority: 1, coefficient: 1, hits: 1, animationSeconds: 1, cooldownSeconds: 0 },
+  ];
+  const input = {
+    layers: { game },
+    party: [{ buff: chanter, from: 'm1' }],
+    uptimeMode: 'realistic',
+    enemy: {},
+    config: plainConfig(),
+    skills,
+    seconds: 180,
+  };
+  const fight = runRotation(input);
+  const big = fight.skills.find(s => s.id === 'big'),
+    filler = fight.skills.find(s => s.id === 'filler');
+  assert.equal(big.casts, 18);
+  assert.equal(big.casts + filler.casts, 180);
+  assert.ok(Math.abs(fight.dps - fight.total / 180) < 1e-9);
+  assert.ok(fight.peak >= fight.dps);
+  assert.ok(Math.abs(fight.uptimes.find(u => u.id === 'mantra').uptime - 60 / 180) < 1e-9);
+  // Combat speed halves the animation, not the cooldown.
+  const fast = runRotation({
+    ...input,
+    layers: { game, equipment: layerOf([{ stat: 'combatSpeed', value: 1 }], 'equipment') },
+  });
+  assert.equal(fast.skills.find(s => s.id === 'big').casts, 18);
+  assert.equal(
+    fast.skills.reduce((n, s) => n + s.casts, 0),
+    360,
+  );
+  const times = skillTimes(
+    { animationSeconds: 1, cooldownSeconds: 10 },
+    { combatSpeed: 1, cooldownReduction: 0.2 },
+    plainConfig(),
+  );
+  assert.equal(times.animation, 0.5);
+  assert.equal(times.cooldown, 8);
+  // A self buff from a skill is up from its cast.
+  const shout = { id: 'shout', target: 'self', effects: [{ stat: 'damageBoost', value: 0.2 }], durationSeconds: 5 };
+  const own = runRotation({
+    ...input,
+    party: [],
+    selfBuffs: { shout },
+    skills: [{ ...skills[0], buff: 'shout' }, skills[1]],
+  });
+  assert.ok(own.total > runRotation({ ...input, party: [] }).total);
+  assert.ok(Math.abs(own.uptimes.find(u => u.id === 'shout').uptime - (18 * 5) / 180) < 1e-9);
+});
+
+test('I: the simulation agrees with the expected damage and repeats with its seed', () => {
+  const ctx = context({ stats: combine({ game }).values, skill: { hits: 2 }, config: defaultConfig() });
+  const e = expected(ctx);
+  const run = simulate(ctx, 40000, 'odyle');
+  assert.ok(Math.abs(run.mean - e.perCast) / e.perCast < 0.02, `${run.mean} vs ${e.perCast}`);
+  assert.deepEqual(simulate(ctx, 500, 7), simulate(ctx, 500, 7));
+  assert.notDeepEqual(simulate(ctx, 500, 7).mean, simulate(ctx, 500, 8).mean);
+  assert.ok(Math.abs(run.frequency.critical - ctx.chances.critical) < 0.02);
+  assert.ok(run.min <= run.median && run.median <= run.p95 && run.p95 <= run.max);
+  assert.equal(
+    run.histogram.reduce((n, b) => n + b.count, 0),
+    40000,
+  );
+  const a = rng('x'),
+    b = rng('x');
+  for (let i = 0; i < 5; i++) assert.equal(a(), b());
+});
+
+test('J: every stage names its formula and variant', () => {
+  const ctx = context({ stats: combine({ game }).values, config: defaultConfig() });
+  const b = breakdown(ctx, 'avg', { critical: true, perfect: true, double: true, extra: 2, blocked: true });
+  for (const s of b.stages) {
+    assert.ok(s.formula, s.id);
+    assert.ok(s.variant, s.id);
+  }
+  assert.deepEqual(
+    b.stages.map(s => s.id),
+    ['weapon', 'attack', 'skill', 'perfect', 'defense', 'modifiers', 'critical', 'double', 'multihit', 'block'],
+  );
+});
+
+test('the build optimizer reaches targets first and stops when asked for the least', () => {
+  const sheet = { game, config: defaultConfig(), skill: {}, enemy: { base: {}, accuracyTarget: 800 } };
+  const slots = [1, 2, 3, 4].map(i => ({
+    id: 'stone' + i,
+    options: [
+      { stat: 'accuracyBonus', value: 30 },
+      { stat: 'attack', value: 10 },
+    ],
+  }));
+  const least = optimizeBuild(sheet, { buffs: {} }, slots, 'minimum');
+  assert.ok(least.met.accuracy);
+  assert.equal(least.picks.length, 3, '720 + 3 × 30 reaches 800');
+  assert.ok(least.picks.every(p => p.option.stat === 'accuracyBonus'));
+  const most = optimizeBuild({ ...sheet, enemy: { base: {} } }, { buffs: {} }, slots, 'theoretical');
+  assert.equal(most.picks.length, 4);
+  assert.ok(most.after.score > most.before.score);
+});
+
+test('party compositions rank by what their buffs give the character', () => {
+  const catalog = { buffs: { mantra: chanter, sunder } };
+  const sheet = { game, config: plainConfig(), skill: {}, party: { members: [], uptimeMode: 'full' } };
+  const ranked = rankParties(sheet, catalog, {
+    classes: ['Chanter', 'Templar', 'Ranger'],
+    size: 3,
+    maxSame: 1,
+    buffsOf: c => (c === 'Chanter' ? ['mantra'] : c === 'Ranger' ? ['sunder'] : []),
+  });
+  assert.equal(ranked.tried, 3);
+  assert.deepEqual(ranked.compositions[0].classes.sort(), ['Chanter', 'Ranger']);
+  assert.ok(ranked.compositions[0].gain > 0);
+});
+
+test('the store keeps what fits, merges imports and refuses other files', () => {
+  const clean = cleanStore({
+    config: { variants: { attack: 'bonus-after', nope: 'x' }, params: { attack: { x: 'a', y: 2 } } },
+    custom: {
+      buffs: [
+        {
+          id: 'my-buff',
+          effects: [
+            { stat: 'damageBoost', value: 0.05 },
+            { stat: 'nope', value: 1 },
+          ],
+        },
+        { id: '' },
+      ],
+    },
+    characters: {
+      'eu/2304/AAAAAAAAAAAA': {
+        loadouts: [
+          {
+            id: 'a',
+            name: 'A',
+            changes: [
+              { stat: 'attack', value: '10' },
+              { stat: 'x', value: 1 },
+            ],
+          },
+        ],
+      },
+      'bad key': {},
+    },
+  });
+  assert.deepEqual(clean.config.variants, { attack: 'bonus-after' });
+  assert.deepEqual(clean.config.params, { attack: { y: 2 } });
+  assert.equal(clean.custom.buffs.length, 1);
+  assert.equal(clean.custom.buffs[0].effects.length, 1);
+  assert.equal(clean.custom.buffs[0].confidence, 'USER');
+  assert.deepEqual(Object.keys(clean.characters), ['eu/2304/AAAAAAAAAAAA']);
+  assert.deepEqual(clean.characters['eu/2304/AAAAAAAAAAAA'].loadouts[0].changes, [
+    { stat: 'attack', value: 10, note: '' },
+  ]);
+  const merged = importStore(emptyStore(), exportStore(clean));
+  assert.deepEqual(merged.characters, clean.characters);
+  assert.throws(() => importStore(emptyStore(), '{"x":1}'), /no calculator export/);
+  assert.throws(() => importStore(emptyStore(), 'not json'));
+  assert.equal(newSheet({ name: 'Kai', class: 'Gladiator' }).loadouts[0].id, 'game');
+  const memory = new Map();
+  const storage = { getItem: k => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) };
+  assert.ok(saveStore(storage, clean));
+  assert.deepEqual(loadStore(storage), clean);
+  assert.deepEqual(loadStore({ getItem: () => '{bad' }), emptyStore());
+});
+
+test('the defaults follow the research: defence once per use, perfect at the maximum roll, multi-hit by 5 %', () => {
+  const stats = { weaponMin: 100, weaponMax: 300, perfectChance: 1, multiHitChance: 0 };
+  const config = { ...defaultConfig(), variants: { 'block-chance': 'none' } };
+  const at = (skill, enemy = {}, situation = {}) => context({ stats, enemy, skill, situation, config });
+  // Defence 1000 takes 0.1 × 1000 = 100 from a use: 50 from each of two hits.
+  const one = at({ coefficient: 1, hits: 1 }, { defense: 1000 });
+  const two = at({ coefficient: 1, hits: 2 }, { defense: 1000 });
+  assert.equal(breakdown(one, 'max').stages.find(s => s.id === 'defense').value, 200);
+  assert.equal(breakdown(two, 'max').stages.find(s => s.id === 'defense').value, 250);
+  // A −30 % Defense debuff lowers the base Defense.
+  const debuff = at({ coefficient: 1, hits: 1 }, { defense: 1000, defenseIncrease: -0.3 });
+  assert.equal(breakdown(debuff, 'max').stages.find(s => s.id === 'defense').value, 230);
+  // A perfect hit rolls the maximum, about 5 % more: the minimum roll's perfect hit is the maximum's.
+  const perfect = breakdown(at({ coefficient: 1, hits: 1 }), 'min', { perfect: true });
+  assert.equal(perfect.damage, 300 * 1.05);
+  // Each extra hit of a multi-hit adds 5 %; 20 % of hits multi-hit with no Multi-hit Chance.
+  const multi = at({ coefficient: 1, hits: 1 });
+  assert.equal(multi.chances.multi, 0.2);
+  assert.deepEqual(multi.multiBonus, [0, 0.05, 0.1, 0.15, 0.2]);
+  // Critical damage is 150 % in PvE, 125 % in PvP.
+  assert.equal(at({}).critMultiplier, 1.5);
+  assert.equal(at({}, {}, { pvp: true }).critMultiplier, 1.25);
+});
+
+test('a debuff below the boss own tolerance still adds; resists stop at 0', () => {
+  const out = debuffed({ pveDamageTolerance: 0.05, criticalResist: 100 }, [
+    { stat: 'pveDamageTolerance', value: -0.21 },
+    { stat: 'criticalResist', value: -300 },
+  ]);
+  assert.equal(Math.round(out.pveDamageTolerance * 100) / 100, -0.16);
+  assert.equal(out.criticalResist, 0);
+});
+
+test('a class buff reaches whom it says, at the character skill level', () => {
+  const buff = {
+    id: 'x',
+    class: 'Gladiator',
+    skill: 'Counter',
+    skillName: 'Counter',
+    target: 'party',
+    effects: [
+      { stat: 'pveDamageBoost', value: 0.2, appliesTo: 'player' },
+      { stat: 'frontDamageBoost', value: 0.1, appliesTo: 'player', only: 'self' },
+    ],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          { stat: 'pveDamageBoost', value: 0.1, appliesTo: 'player' },
+          { stat: 'frontDamageBoost', value: 0.02, appliesTo: 'player', only: 'self' },
+        ],
+      },
+      {
+        level: 21,
+        effects: [
+          { stat: 'pveDamageBoost', value: 0.2, appliesTo: 'player' },
+          { stat: 'frontDamageBoost', value: 0.1, appliesTo: 'player', only: 'self' },
+        ],
+      },
+    ],
+  };
+  const member = changes([{ buff, from: 'm1', uptime: 1 }]).player.map(c => c.stat);
+  const own = changes([{ buff, from: 'self', uptime: 1 }]).player.map(c => c.stat);
+  assert.deepEqual(member, ['pveDamageBoost']);
+  assert.deepEqual(own, ['pveDamageBoost', 'frontDamageBoost']);
+  const at11 = buffAt(buff, 11);
+  assert.equal(at11.effects[0].value, 0.15);
+  assert.equal(at11.level, 11);
+  assert.equal(buffAt(buff, 40).effects[0].value, 0.2);
+  // A skill's flat damage between level 1 and its highest published level.
+  assert.equal(flatAt({ flat: 100, flatLevel: 1, flatMax: 500, maxLevel: 41 }, 21), 300);
+  assert.equal(flatAt({ flat: 100, flatByLevel: [100, 150, 210] }, 2), 150);
+  assert.equal(flatAt({ flat: 100 }, 30), 100);
+});

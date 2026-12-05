@@ -55,6 +55,7 @@ func TestPagesAreNamedForWhatTheyShow(t *testing.T) {
 		"titles":     {"Kai's titles · Lumiel · Odyle Armory", "The titles (94 of 304 owned"},
 		"appearance": {"Kai's appearance · Lumiel · Odyle Armory", "The look (the skins"},
 		"upgrade":    {"Kai's upgrades · Lumiel · Odyle Armory", "The upgrades (the slots, arcana, stones and Daevanion boards furthest behind the strongest Gladiators the armory keeps, and what they wear there) of Kai, a level 45"},
+		"damage":     {"Kai's damage calculator · Lumiel · Odyle Armory", "The damage calculator (expected damage, DPS, boss readiness"},
 		"card":       {"Kai's player card · Lumiel · Odyle Armory", "The player card of Kai, a level 45 Elyo Gladiator on Lumiel (Europe), legion Golden Order"},
 	} {
 		if title, description, _, _, _ := describe(profile + "/" + tab); title != want[0] || !strings.HasPrefix(description, want[1]) {

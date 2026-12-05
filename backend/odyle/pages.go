@@ -27,7 +27,7 @@ const armorySite = "Odyle Armory"
 
 // The profile tabs (src/armory.js armoryTabs) as titles name them; the player card
 // (/card, cards.go) is a page of its own.
-var tabTitles = map[string]string{"skills": "skills", "daevanion": "Daevanion boards", "titles": "titles", "appearance": "appearance", "upgrade": "upgrades"}
+var tabTitles = map[string]string{"skills": "skills", "daevanion": "Daevanion boards", "titles": "titles", "appearance": "appearance", "upgrade": "upgrades", "damage": "damage calculator"}
 
 // DescribePage tells what the dashboard page at route shows (web.Describe).
 func DescribePage(e *core.RequestEvent, route, base string) web.Page {
@@ -232,6 +232,8 @@ func tabSummary(tab string, p *armoryProfile) string {
 		return fmt.Sprintf("The titles (%d of %d owned, with the equipped ones' effects)", p.Titles.Owned, p.Titles.Total)
 	case "upgrade":
 		return fmt.Sprintf("The upgrades (the slots, arcana, stones and Daevanion boards furthest behind the strongest %ss the armory keeps, and what they wear there)", cmp.Or(p.Class, "character"))
+	case "damage":
+		return "The damage calculator (expected damage, DPS, boss readiness, party buffs and the stats worth most, from the game values and changeable formulas)"
 	}
 	return "The look (the skins worn over the gear, the pet and the wings)"
 }
