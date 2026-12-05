@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.6.3 · 2026-12-05
+
+### Fixed
+- **Hands that look like hands.** 22 tarot cards had painting slips: a hand with four or six fingers, melted or fused fingers, a missing hand on the Eight of Swords, grips that held nothing, a sword turning into a staff and stray letters. Each slip is painted over in place, and the rest of every card stays exactly as it was. Repaired: The Fool, The Magician, The Hermit, Wheel of Fortune, The Hanged Man, Death, The Tower; Ace, Four, Five and Page of Cups; Five, Eight, Queen and King of Swords; Three and Seven of Wands; Two, Three, Five, Seven and Eight of Pentacles.
+
 ## 2.6.2 · 2026-12-05
 
 ### Fixed
