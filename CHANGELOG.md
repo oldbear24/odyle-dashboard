@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.2.1 · 2026-12-05
+
+### Fixed
+- **A room that cannot load says so again.** When the server failed to send a room, the dashboard could show an empty room instead of *This page could not be loaded* with its **Try again now** button, and a slow room could flash empty before it appeared. A room now shows once it has arrived, and a failed one says so and tries again.
+
 ## 2.2.0 · 2026-12-05
 
 ### New
