@@ -34,7 +34,7 @@ const character = (fields = {}) => ({
 });
 
 test('deck colours map ids to CSS properties, fall back to the defaults and validate custom colours', () => {
-  assert.deepEqual(deckKinds, ['face', 'line', 'accent', 'main', 'custom']);
+  assert.deepEqual(deckKinds, ['face', 'pattern', 'line', 'accent', 'main', 'custom']);
   const plain = deckTheme(undefined);
   assert.equal(plain['--deck-face'], 'linear-gradient(160deg, #F6EEDB, #E7DABD)');
   assert.equal(plain['--deck-line'], '#23201A');
@@ -56,6 +56,24 @@ test('deck colours map ids to CSS properties, fall back to the defaults and vali
   assert.equal(deckTheme({ custom: { line: '#c0a0ff', accent: 'red;x' } })['--deck-accent'], '#8A6A1F');
   assert.doesNotMatch(deckStyle({ custom: { line: '#000000;background:url(x)' } }), /url/);
   assert.match(deckStyle({}), /^--deck-face:linear-gradient\(160deg, #F6EEDB, #E7DABD\);--deck-face-stale:/);
+  // No pattern by default; a pattern is drawn in the line colour, the custom one too.
+  assert.equal(plain['--deck-pattern'], 'none');
+  assert.match(
+    deckTheme({ pattern: 'pattern-pinstripe' })['--deck-pattern'],
+    /^repeating-linear-gradient\(90deg, rgba\(35, 32, 26, 0\.160\)/,
+  );
+  assert.match(
+    deckTheme({ pattern: 'pattern-pinstripe', custom: { line: '#c0a0ff', accent: '#000000' } })['--deck-pattern'],
+    /rgba\(192, 160, 255, /,
+  );
+  // On a dark face in the line's dark colour; the patterns around a point have it at the ring.
+  const wheel = deckTheme({ face: 'face-night', pattern: 'pattern-wheel', line: 'line-gold', accent: 'accent-ember' })[
+    '--deck-pattern'
+  ];
+  assert.match(wheel, /rgba\(216, 189, 126, /);
+  assert.match(wheel, /rgba\(255, 158, 107, /);
+  assert.match(wheel, /at 50px 67px/);
+  assert.deepEqual(deckTheme({ pattern: 'face-night' }), plain);
   // Achievement items have their stale and offline faces too.
   assert.equal(deckTheme({ face: 'face-midnight' })['--deck-face-stale'], 'linear-gradient(160deg, #1A2038, #0F1225)');
 });
@@ -68,6 +86,14 @@ test('deck colour swatches and names for the card reading', async () => {
   assert.equal(deckSwatch('custom', { line: '#123456' }), '#123456');
   assert.match(deckSwatch('custom', { line: 'red' }), /^conic-gradient/);
   assert.equal(deckSwatch('unknown'), null);
+  // Patterns show on ivory, in the default deck's ink and gold.
+  assert.equal(deckSwatch('pattern-none'), 'linear-gradient(160deg, #F6EEDB, #E7DABD)');
+  assert.match(
+    deckSwatch('pattern-astrolabe'),
+    /^radial-gradient\(circle at 29% 28%, .*rgba\(138, 106, 31, .*linear-gradient\(160deg, #F6EEDB, #E7DABD\)$/,
+  );
+  assert.equal(deckItemName('pattern-scales'), 'Dragon scales');
+  assert.equal(catalogVisual('pattern-dots').kind, 'pattern');
   assert.equal(deckItemName('accent-starlight'), 'Starlight accent');
   assert.equal(deckItemName('custom'), 'Your own colours');
   assert.equal(deckItemName('nope'), '');
@@ -93,7 +119,7 @@ test('every deck colour of the backend has a look of its kind and a name in both
     kind: m[2],
     rarity: m[3],
   }));
-  assert.ok(items.length >= 68, `${items.length} colours read from deckcolors.go`);
+  assert.ok(items.length >= 86, `${items.length} colours read from deckcolors.go`);
   assert.equal(new Set(items.map(i => i.id)).size, items.length, 'no id twice');
   await useLanguage('en');
   const english = new Map(items.map(i => [i.id, deckItemName(i.id)]));

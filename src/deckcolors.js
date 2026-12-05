@@ -1,5 +1,5 @@
-// Deck colours (2.0): the face, frame line, accent and main character's band a player's deck of
-// cards wears in rooms, won in the card reading. The server sends ids only; this table turns them
+// Deck colours (2.0): the face, pattern (2.4), frame line, accent and main character's band a
+// player's deck of cards wears in rooms, won in the card reading. The server sends ids only; this table turns them
 // into CSS custom properties (deckTheme), so no string from the server reaches a style attribute
 // unless it is a validated #rrggbb colour (custom). The room's decks (deck.js, deck.css) and the
 // card reading's collection and preview use it.
@@ -126,6 +126,142 @@ const faces = {
     v: shades(['#1E2440', '#11152A'], ['#1A2038', '#0F1225'], ['#171C32', '#0D1021']),
   },
 };
+// Card patterns (2.4): drawn over the face inside the frame line, in the deck's line colour (c) and,
+// for the legendary ones, its accent (a), both 'r, g, b'. k scales how strong they are (the small
+// swatches take more). hub is where the patterns that turn around a point have it: the middle of
+// the Odyle ring on a card, which a strip (the top of a card) has below it.
+const pattern = draw => (c, a, k, hub) => {
+  const p = (rgb, alpha) => `rgba(${rgb}, ${Math.min(1, alpha * k).toFixed(3)})`;
+  return draw(
+    alpha => p(c, alpha),
+    alpha => p(a, alpha),
+    hub,
+  );
+};
+const patterns = {
+  'pattern-none': { name: () => t('No pattern'), draw: () => 'none' },
+  'pattern-pinstripe': {
+    name: () => t('Pinstripe'),
+    draw: pattern(c => `repeating-linear-gradient(90deg, ${c(0.16)} 0 1px, transparent 1px 7px)`),
+  },
+  'pattern-dots': {
+    name: () => t('Polka dots'),
+    draw: pattern(
+      c =>
+        `radial-gradient(circle, ${c(0.2)} 0 1px, transparent 1.5px) 0 0 / 10px 10px, radial-gradient(circle, ${c(0.2)} 0 1px, transparent 1.5px) 5px 5px / 10px 10px`,
+    ),
+  },
+  'pattern-diagonal': {
+    name: () => t('Diagonal lines'),
+    draw: pattern(c => `repeating-linear-gradient(135deg, ${c(0.15)} 0 1px, transparent 1px 7px)`),
+  },
+  'pattern-grid': {
+    name: () => t('Grid'),
+    draw: pattern(
+      c =>
+        `repeating-linear-gradient(0deg, ${c(0.13)} 0 1px, transparent 1px 11px), repeating-linear-gradient(90deg, ${c(0.13)} 0 1px, transparent 1px 11px)`,
+    ),
+  },
+  'pattern-trellis': {
+    name: () => t('Trellis'),
+    draw: pattern(
+      c =>
+        `repeating-linear-gradient(60deg, ${c(0.13)} 0 1px, transparent 1px 12px), repeating-linear-gradient(-60deg, ${c(0.13)} 0 1px, transparent 1px 12px)`,
+    ),
+  },
+  'pattern-harlequin': {
+    name: () => t('Harlequin'),
+    draw: pattern(
+      c =>
+        `conic-gradient(from -45deg, ${c(0.09)} 0 25%, transparent 0 50%, ${c(0.09)} 0 75%, transparent 0) 0 0 / 14px 22px`,
+    ),
+  },
+  'pattern-zigzag': {
+    name: () => t('Zigzag'),
+    draw: pattern(c =>
+      [
+        ['135deg', '-8px 0'],
+        ['225deg', '-8px 0'],
+        ['315deg', '0 0'],
+        ['45deg', '0 0'],
+      ]
+        .map(([angle, at]) => `linear-gradient(${angle}, ${c(0.08)} 25%, transparent 25%) ${at} / 16px 16px`)
+        .join(', '),
+    ),
+  },
+  'pattern-waves': {
+    name: () => t('Waves'),
+    draw: pattern(
+      c =>
+        `radial-gradient(circle at 50% 0, transparent 6.4px, ${c(0.15)} 6.6px 7.6px, transparent 8px) 0 0 / 16px 9px`,
+    ),
+  },
+  'pattern-tartan': {
+    name: () => t('Tartan'),
+    draw: pattern(
+      (c, a) =>
+        `repeating-linear-gradient(0deg, ${c(0.07)} 0 7px, transparent 7px 13px, ${a(0.22)} 13px 14px, transparent 14px 20px), repeating-linear-gradient(90deg, ${c(0.07)} 0 7px, transparent 7px 13px, ${a(0.22)} 13px 14px, transparent 14px 20px)`,
+    ),
+  },
+  'pattern-scales': {
+    name: () => t('Dragon scales'),
+    draw: pattern(
+      c =>
+        `radial-gradient(circle at 50% 0, transparent 7.2px, ${c(0.16)} 7.4px 8.4px, ${c(0.05)} 8.8px 11.5px, transparent 12px) 0 0 / 16px 16px, radial-gradient(circle at 50% 0, transparent 7.2px, ${c(0.16)} 7.4px 8.4px, ${c(0.05)} 8.8px 11.5px, transparent 12px) 8px 8px / 16px 16px`,
+    ),
+  },
+  'pattern-chainmail': {
+    name: () => t('Chainmail'),
+    draw: pattern(
+      c =>
+        `radial-gradient(circle, transparent 4.6px, ${c(0.14)} 4.8px 5.8px, transparent 6.2px) 0 0 / 12px 12px, radial-gradient(circle, transparent 4.6px, ${c(0.14)} 4.8px 5.8px, transparent 6.2px) 6px 6px / 12px 12px`,
+    ),
+  },
+  'pattern-ripples': {
+    name: () => t('Ripples'),
+    draw: pattern((c, a, hub) => `repeating-radial-gradient(circle at ${hub}, transparent 0 8px, ${c(0.17)} 8px 9px)`),
+  },
+  'pattern-sunburst': {
+    name: () => t('Sunburst'),
+    draw: pattern(
+      (c, a, hub) => `repeating-conic-gradient(from 0deg at ${hub}, ${c(0.1)} 0 5deg, transparent 5deg 15deg)`,
+    ),
+  },
+  'pattern-sparkles': {
+    name: () => t('Sparkles'),
+    draw: pattern(c =>
+      [
+        [0.9, 5, '0 0 / 36px 36px', 0.42],
+        [5, 0.9, '0 0 / 36px 36px', 0.42],
+        [0.7, 3, '18px 18px / 36px 36px', 0.3],
+        [3, 0.7, '18px 18px / 36px 36px', 0.3],
+        [1, 1, '8px 26px / 36px 36px', 0.28],
+      ]
+        .map(([w, h, at, alpha]) => `radial-gradient(${w}px ${h}px at 50% 50%, ${c(alpha)}, transparent) ${at}`)
+        .join(', '),
+    ),
+  },
+  'pattern-fans': {
+    name: () => t('Art deco fans'),
+    draw: pattern(
+      c => `repeating-radial-gradient(circle at 50% 100%, ${c(0.15)} 0 1px, transparent 1px 3.5px) 0 0 / 20px 10px`,
+    ),
+  },
+  'pattern-astrolabe': {
+    name: () => t('Astrolabe'),
+    draw: pattern(
+      (c, a, hub) =>
+        `radial-gradient(circle at ${hub}, transparent 0 44px, ${a(0.35)} 44px 45px, transparent 45px 49px, ${c(0.22)} 49px 50px, transparent 50px 86px, ${c(0.2)} 86px 87px, transparent 87px 92px, ${a(0.28)} 92px 93px, transparent 93px 150px, ${c(0.16)} 150px 151px, transparent 151px), repeating-conic-gradient(from 0deg at ${hub}, ${a(0.2)} 0 0.7deg, transparent 0.7deg 7.5deg), repeating-conic-gradient(from 3.75deg at ${hub}, ${c(0.08)} 0 0.5deg, transparent 0.5deg 7.5deg)`,
+    ),
+  },
+  'pattern-wheel': {
+    name: () => t('Wheel of fate'),
+    draw: pattern(
+      (c, a, hub) =>
+        `radial-gradient(circle at ${hub}, transparent 0 43px, ${a(0.4)} 43px 45px, transparent 45px 96px, ${c(0.24)} 96px 97.5px, transparent 97.5px 101px, ${a(0.3)} 101px 102px, transparent 102px), repeating-conic-gradient(from 22.5deg at ${hub}, ${c(0.18)} 0 1.4deg, transparent 1.4deg 45deg), repeating-conic-gradient(from 0deg at ${hub}, ${a(0.08)} 0 22.5deg, transparent 22.5deg 45deg)`,
+    ),
+  },
+};
 // Lines and accents: one colour for light faces (l) and one for dark faces (d).
 const lines = {
   'line-ink': { name: () => t('Ink line'), l: '#23201A', d: '#D8BD7E' },
@@ -228,9 +364,15 @@ const mains = {
   },
   'main-crimson': { name: () => t('Crimson band'), outer: '#8E2A2A', line: '#E8C46A', ink: '#F6EEDB' },
 };
-const tables = { face: faces, line: lines, accent: accents, main: mains };
-export const deckKinds = ['face', 'line', 'accent', 'main', 'custom'];
-export const deckDefaults = { face: 'face-ivory', line: 'line-ink', accent: 'accent-gold', main: 'main-gold' };
+const tables = { face: faces, pattern: patterns, line: lines, accent: accents, main: mains };
+export const deckKinds = ['face', 'pattern', 'line', 'accent', 'main', 'custom'];
+export const deckDefaults = {
+  face: 'face-ivory',
+  pattern: 'pattern-none',
+  line: 'line-ink',
+  accent: 'accent-gold',
+  main: 'main-gold',
+};
 // The ink and status colours of a light and of a dark face.
 const inks = {
   light: {
@@ -263,6 +405,11 @@ const inks = {
   },
 };
 const hex = value => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '');
+// '#rrggbb' as 'r, g, b' for rgba().
+const rgb = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16)).join(', ');
+// Where a pattern turns around a point on a card (deck.css): the ring's middle, in px from the top
+// left of the face, so a strip, which is the top of a card, shows the same pattern's top.
+const cardHub = '50px 67px';
 // Own entries only: an id like "constructor" from elsewhere is no colour.
 const has = (kind, id) => Boolean(tables[kind]) && typeof id === 'string' && Object.hasOwn(tables[kind], id);
 const kindOf = id => (id === 'custom' ? 'custom' : deckKinds.find(kind => has(kind, id)) || '');
@@ -277,6 +424,10 @@ export function deckItemName(id) {
 export function deckSwatch(id, custom) {
   const kind = kindOf(id);
   if (kind === 'face') return faces[id].v[0];
+  if (kind === 'pattern') {
+    const drawn = patterns[id].draw(rgb(lines['line-ink'].l), rgb(accents['accent-gold'].l), 1.5, '29% 28%');
+    return drawn === 'none' ? ivory : `${drawn}, ${ivory}`;
+  }
   if (kind === 'line' || kind === 'accent') return tables[kind][id].l;
   if (kind === 'main') {
     const m = mains[id];
@@ -296,7 +447,7 @@ export function catalogVisual(id, custom) {
     : null;
 }
 
-// The CSS custom properties of a deck ({face, line, accent, main, custom?}); unknown or missing
+// The CSS custom properties of a deck ({face, pattern, line, accent, main, custom?}); unknown or missing
 // ids fall back to the defaults. A double-line main sets no --deck-main-outer, so its card keeps
 // its face (deck.css).
 export function deckTheme(deck) {
@@ -308,6 +459,8 @@ export function deckTheme(deck) {
     main = pick('main', deck?.main),
     band = main.outer === 'band';
   const custom = deck?.custom && typeof deck.custom === 'object' ? deck.custom : {};
+  const line = hex(custom.line) || pick('line', deck?.line)[side],
+    accent = hex(custom.accent) || pick('accent', deck?.accent)[side];
   const vars = {
     '--deck-face': face.v[0],
     '--deck-face-stale': face.v[1],
@@ -317,8 +470,9 @@ export function deckTheme(deck) {
     '--deck-soft': c.soft,
     '--deck-hair': c.hair,
     '--deck-track': c.track,
-    '--deck-line': hex(custom.line) || pick('line', deck?.line)[side],
-    '--deck-accent': hex(custom.accent) || pick('accent', deck?.accent)[side],
+    '--deck-pattern': pick('pattern', deck?.pattern).draw(rgb(line), rgb(accent), dark ? 0.9 : 1, cardHub),
+    '--deck-line': line,
+    '--deck-accent': accent,
     '--deck-ok': c.ok,
     '--deck-warn': c.warn,
     '--deck-old': c.old,

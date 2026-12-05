@@ -450,6 +450,46 @@ func TestWearingTakesOwnedColoursAndRoomsSeeThem(t *testing.T) {
 	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", tokenOf(t, other), `{"custom":{"line":"#a1b2c3","accent":"#0f0f0f"}}`, 400)
 }
 
+// Card patterns (2.4.0) are a part like the others: worn when owned, on their own part only, and
+// shown to rooms. A deck kept from before them wears none.
+func TestPatternsAreWornLikeColours(t *testing.T) {
+	app := newTestApp(t)
+	player := newUser(t, app, "Patterned")
+	room := saved(t, app, "party_rooms", map[string]any{"owner": player.Id, "name": "Parlour", "cost": 40})
+	saved(t, app, "room_members", map[string]any{"room": room.Id, "user": player.Id, "role": "owner"})
+	auth := tokenOf(t, player)
+	// As 2.0.0 to 2.3.x kept it: four parts.
+	old := `{"owned":["face-ivory","line-ink","accent-gold","main-gold","pattern-wheel"],"worn":{"face":"face-ivory","line":"line-ink","accent":"accent-gold","main":"main-gold"},"custom":null,"customOn":false}`
+	if _, err := app.DB().NewQuery("UPDATE users SET deck = {:deck} WHERE id = {:id}").Bind(dbx.Params{"deck": old, "id": player.Id}).Execute(); err != nil {
+		t.Fatal(err)
+	}
+	state := ask(t, app, http.MethodPost, "/api/odyle/fortune", auth, `{}`, 200)
+	d := state["deck"].(map[string]any)
+	if worn := d["worn"].(map[string]any); worn["pattern"] != "pattern-none" || !slices.Contains(anyStrings(d["owned"]), "pattern-none") {
+		t.Fatalf("an old deck wears %v and owns %v", worn, d["owned"])
+	}
+	kinds := map[string]int{}
+	for _, c := range state["catalog"].([]any) {
+		kinds[c.(map[string]any)["kind"].(string)]++
+	}
+	if kinds["pattern"] != 18 {
+		t.Fatalf("catalogue kinds %v", kinds)
+	}
+	for _, refused := range []string{`{"kind":"pattern","id":"pattern-astrolabe"}`, `{"kind":"face","id":"pattern-wheel"}`, `{"kind":"pattern","id":"face-ivory"}`} {
+		ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", auth, refused, 400)
+	}
+	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", auth, `{"kind":"pattern","id":"pattern-wheel"}`, 200)
+	members := ask(t, app, http.MethodGet, "/api/odyle/snapshot/"+room.Id, auth, "", 200)["members"].([]any)
+	if seen, _ := members[0].(map[string]any)["deck"].(map[string]any); seen["pattern"] != "pattern-wheel" || seen["face"] != "face-ivory" {
+		t.Fatalf("the room sees %v", seen)
+	}
+	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", auth, `{"kind":"pattern","id":""}`, 200)
+	members = ask(t, app, http.MethodGet, "/api/odyle/snapshot/"+room.Id, auth, "", 200)["members"].([]any)
+	if seen := members[0].(map[string]any)["deck"]; seen != nil {
+		t.Fatalf("back to no pattern, the room sees %v", seen)
+	}
+}
+
 // The card reading rules check out before they are saved.
 func TestCardReadingRulesAreChecked(t *testing.T) {
 	app := newTestApp(t)

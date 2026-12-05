@@ -41,17 +41,26 @@ const tierName = tier =>
     epic: t('Epic colours'),
     legendary: t('Legendary colours'),
   })[tier] || tier;
-const tierOne = tier =>
-  ({
-    common: t('Common colour'),
-    uncommon: t('Uncommon colour'),
-    rare: t('Rare colour'),
-    epic: t('Epic colour'),
-    legendary: t('Legendary colour'),
-  })[tier] || '';
+const tierOne = (tier, kind) =>
+  (kind === 'pattern'
+    ? {
+        common: t('Common pattern'),
+        uncommon: t('Uncommon pattern'),
+        rare: t('Rare pattern'),
+        epic: t('Epic pattern'),
+        legendary: t('Legendary pattern'),
+      }
+    : {
+        common: t('Common colour'),
+        uncommon: t('Uncommon colour'),
+        rare: t('Rare colour'),
+        epic: t('Epic colour'),
+        legendary: t('Legendary colour'),
+      })[tier] || '';
 const kindName = kind =>
   ({
     face: t('Card face'),
+    pattern: t('Card pattern'),
     line: t('Frame line'),
     accent: t('Accent'),
     main: t('Main character frame'),
@@ -154,7 +163,7 @@ function prizeCard(id, state) {
       : worn
         ? `<span class="prize-worn">${icon('tick')} ${t('Worn')}</span>`
         : `<button class="button primary" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;
-  return `<div class="prize-card rarity-${esc(item.rarity)}"><span class="prize-swatch" style="background:${deckSwatch(item.id, state.deck?.custom) || 'transparent'}"></span><span class="prize-text"><small>${esc(kindName(item.kind))}</small><strong>${esc(deckItemName(item.id))}</strong><em>${esc(tierOne(item.rarity))}</em>${action}</span></div>`;
+  return `<div class="prize-card rarity-${esc(item.rarity)}"><span class="prize-swatch" style="background:${deckSwatch(item.id, state.deck?.custom) || 'transparent'}"></span><span class="prize-text"><small>${esc(kindName(item.kind))}</small><strong>${esc(deckItemName(item.id))}</strong><em>${esc(tierOne(item.rarity, item.kind))}</em>${action}</span></div>`;
 }
 const isWorn = (state, item) =>
   item.kind === 'custom' ? Boolean(state?.deck?.customOn) : state?.deck?.worn?.[item.kind] === item.id;
@@ -215,7 +224,7 @@ function history(state) {
 function collection(state, name) {
   const catalog = state?.catalog || [],
     owned = new Set(state?.deck?.owned || []);
-  const groups = ['face', 'line', 'accent', 'main', 'custom']
+  const groups = ['face', 'pattern', 'line', 'accent', 'main', 'custom']
     .map(kind => {
       const items = catalog.filter(item => item.kind === kind);
       if (!items.length) return '';
@@ -225,7 +234,7 @@ function collection(state, name) {
             worn = isWorn(state, item),
             label = deckItemName(item.id);
           const control = !have
-            ? `<small class="swatch-note">${esc(item.achievement ? t('From an achievement') : tierOne(item.rarity))}</small>`
+            ? `<small class="swatch-note">${esc(item.achievement ? t('From an achievement') : tierOne(item.rarity, item.kind))}</small>`
             : item.kind === 'custom'
               ? ''
               : worn

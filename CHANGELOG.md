@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.4.0 · 2026-12-05
+
+### New
+- **Card patterns for your deck.** The card reading can now also win one of 17 patterns, drawn over your card face in your frame line's colour: pinstripes, polka dots, diagonal lines and a grid (common), trellis, harlequin, zigzag and waves (uncommon), tartan, dragon scales, chainmail and ripples (rare), sunburst, sparkles and art deco fans (epic), and the legendary astrolabe and wheel of fate, which turn around your character's ring. A pattern goes with every face and line, so decks can look far more different from each other. Wear one under **Card pattern** in the card reading's collection; rooms show it on your cards and their strips. Every deck starts with no pattern.
+- The card reading now gives 71 colours and patterns instead of 54; the odds of each rarity stay the same, and if you had won everything, your saved readings can win again.
+
 ## 2.3.1 · 2026-12-05
 
 ### Fixed

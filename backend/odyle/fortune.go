@@ -417,7 +417,7 @@ func fortuneWear(e *core.RequestEvent) error {
 		case b.has("custom") || b.has("customOn"):
 			err = d.wearCustom(b)
 		default:
-			err = badRequest("Choose the face, the line, the accent or the main frame.")
+			err = badRequest("Choose the face, the pattern, the line, the accent or the main frame.")
 		}
 		if err != nil {
 			return nil, err
