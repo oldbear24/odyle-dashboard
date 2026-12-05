@@ -88,7 +88,9 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
   };
   const weapon = { min: val(s, 'weaponMin'), max: Math.max(val(s, 'weaponMin'), val(s, 'weaponMax')) };
   // Chances of each outcome.
-  const hitChance = clamp01(formulas.hit.variant.fn({ accuracy: accuracy.value, evasion: val(e, 'evasion') }, formulas.hit.params));
+  const hitChance = clamp01(
+    formulas.hit.variant.fn({ accuracy: accuracy.value, evasion: val(e, 'evasion') }, formulas.hit.params),
+  );
   const blockChance = clamp01(
     formulas.block.variant.fn(
       { accuracy: accuracy.value, block: val(e, 'block'), target: val(e, 'accuracyTarget') },
@@ -318,7 +320,13 @@ export function expected(ctx) {
 // the outcome given (none by default): the step-by-step breakdown (spec 22, 31).
 export function breakdown(ctx, mode = 'avg', outcome = {}) {
   const w =
-    mode === 'min' ? ctx.weapon.min : mode === 'max' ? ctx.weapon.max : mode === 'avg' ? weaponMean(ctx) : weaponAt(ctx, Number(mode) || 0);
+    mode === 'min'
+      ? ctx.weapon.min
+      : mode === 'max'
+        ? ctx.weapon.max
+        : mode === 'avg'
+          ? weaponMean(ctx)
+          : weaponAt(ctx, Number(mode) || 0);
   return { w, ...hit(ctx, w, outcome, true) };
 }
 

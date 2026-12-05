@@ -14,8 +14,14 @@ export const references = {
       cs: 'Jak se hodnocení (Přesnost, Kritický zásah, Obrana…) sčítá ze statu X, jeho bonusu B, zvýšení I (%) a části pro PvE či bosse S. Okno postavy ukazuje jen součet; když se liší, zadejte ho jako hodnotu ve hře.',
     },
     variants: {
-      'increase-then-bonus': { name: { en: 'Increase on the stat only', cs: 'Zvýšení jen na stat' }, expression: 'X × (1 + I) + B + S' },
-      'all-increased': { name: { en: 'Increase on everything', cs: 'Zvýšení na vše' }, expression: '(X + B + S) × (1 + I)' },
+      'increase-then-bonus': {
+        name: { en: 'Increase on the stat only', cs: 'Zvýšení jen na stat' },
+        expression: 'X × (1 + I) + B + S',
+      },
+      'all-increased': {
+        name: { en: 'Increase on everything', cs: 'Zvýšení na vše' },
+        expression: '(X + B + S) × (1 + I)',
+      },
       sum: { name: { en: 'No increase', cs: 'Bez zvýšení' }, expression: 'X + B + S' },
     },
   },
@@ -29,7 +35,10 @@ export const references = {
     },
     variants: {
       uniform: { name: { en: 'Even', cs: 'Rovnoměrné' }, expression: 'q(u) = u' },
-      triangular: { name: { en: 'Middle more likely', cs: 'Střed častěji' }, expression: 'q(u) = √(u/2) for u < ½, 1 − √((1−u)/2) above' },
+      triangular: {
+        name: { en: 'Middle more likely', cs: 'Střed častěji' },
+        expression: 'q(u) = √(u/2) for u < ½, 1 − √((1−u)/2) above',
+      },
       skewed: { name: { en: 'Skewed', cs: 'Zešikmené' }, expression: 'q(u) = u^k' },
     },
   },
@@ -87,7 +96,10 @@ export const references = {
     },
     variants: {
       always: { name: { en: 'Always hits', cs: 'Vždy zasáhne' }, expression: '1' },
-      threshold: { name: { en: 'Below Evasion', cs: 'Pod Úhybem' }, expression: 'Accuracy ≥ Evasion: 1; else max(floor, 1 − (Evasion − Accuracy) × slope)' },
+      threshold: {
+        name: { en: 'Below Evasion', cs: 'Pod Úhybem' },
+        expression: 'Accuracy ≥ Evasion: 1; else max(floor, 1 − (Evasion − Accuracy) × slope)',
+      },
     },
   },
   'block-chance': {
@@ -100,7 +112,10 @@ export const references = {
     },
     variants: {
       requirement: { name: { en: 'Below the accuracy target', cs: 'Pod cílem přesnosti' } },
-      threshold: { name: { en: 'The enemy’s Block', cs: 'Blok nepřítele' }, expression: 'min(cap, (Block − Accuracy) × slope)' },
+      threshold: {
+        name: { en: 'The enemy’s Block', cs: 'Blok nepřítele' },
+        expression: 'min(cap, (Block − Accuracy) × slope)',
+      },
       none: { name: { en: 'No parries', cs: 'Bez vykrytí' }, expression: '0' },
     },
   },

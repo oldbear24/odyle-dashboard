@@ -40,7 +40,14 @@ export const bossStats = [
   'enrageSeconds',
 ];
 const typeName = type =>
-  ({ raid: t('Raid'), dungeon: t('Dungeon'), field: t('Field boss'), abyss: t('Abyss'), custom: t('Yours'), other: t('Other') })[type] ||
+  ({
+    raid: t('Raid'),
+    dungeon: t('Dungeon'),
+    field: t('Field boss'),
+    abyss: t('Abyss'),
+    custom: t('Yours'),
+    other: t('Other'),
+  })[type] ||
   type ||
   '';
 
@@ -68,15 +75,22 @@ function listPanel(vm) {
     })
     .join('');
   const search = `<input class="calc-text" type="search" data-calc-field="ui.bossFilter" value="${esc(vm.ui.bossFilter || '')}" placeholder="${esc(t('Find a boss'))}" aria-label="${esc(t('Find a boss'))}">`;
-  return panel(t('Boss database'), `${search}<ul class="calc-boss-list">${rows || `<li class="calc-note">${t('No boss matches.')}</li>`}</ul>`, {
-    note: t('NCSOFT publishes no boss stats. The values here are players’ findings with their sources; a value nobody published is unknown, and you can enter your own.'),
-  });
+  return panel(
+    t('Boss database'),
+    `${search}<ul class="calc-boss-list">${rows || `<li class="calc-note">${t('No boss matches.')}</li>`}</ul>`,
+    {
+      note: t(
+        'NCSOFT publishes no boss stats. The values here are players’ findings with their sources; a value nobody published is unknown, and you can enter your own.',
+      ),
+    },
+  );
 }
 
 function profilePanel(vm) {
   const { sheet, built } = vm;
   const boss = built.boss;
-  if (!boss) return panel(t('Boss'), `<p class="calc-note">${t('Pick a boss to see its values and what you are missing.')}</p>`);
+  if (!boss)
+    return panel(t('Boss'), `<p class="calc-note">${t('Pick a boss to see its values and what you are missing.')}</p>`);
   const d = difficultyOf(boss, sheet.boss?.difficulty);
   const overrides = sheet.boss?.overrides || {};
   const rows = bossStats
@@ -85,7 +99,10 @@ function profilePanel(vm) {
       const mine = overrides[k];
       const known = s && s.value !== null && s.value !== undefined;
       const value = known ? statValue(k, s.value, 2) : '';
-      const sources = known && s.sources?.length ? `<details><summary>${t('Sources')}</summary><ul class="calc-sources">${sourceLinks(s.sources)}</ul>${s.note ? `<p class="calc-note">${esc(s.note)}</p>` : ''}</details>` : '';
+      const sources =
+        known && s.sources?.length
+          ? `<details><summary>${t('Sources')}</summary><ul class="calc-sources">${sourceLinks(s.sources)}</ul>${s.note ? `<p class="calc-note">${esc(s.note)}</p>` : ''}</details>`
+          : '';
       return `<tr${known || mine !== undefined ? '' : ' class="is-empty"'}><th scope="row">${esc(statLabel(k))}</th><td>${known ? esc(k === 'enrageSeconds' ? `${fmt(s.value / 60, 1)} min` : value) : '–'}</td><td>${badge(known ? s.confidence : 'UNKNOWN')}</td><td>${numberField('boss.' + k, mine ?? '', { percent: isPercent(k), label: t('Your value of {stat}', { stat: statLabel(k) }) })}${mine !== undefined ? textButton('boss-clear', '×', k, t('Use the database value')) : ''}</td><td>${sources}</td></tr>`;
     })
     .join('');
@@ -106,21 +123,43 @@ function profilePanel(vm) {
 // database that add it.
 function fixes(vm, stat) {
   const sources = new Set();
-  for (const e of vm.ev.entries) if ((e.stat === stat || e.stat === stat + 'Bonus' || e.stat === 'pve' + stat[0].toUpperCase() + stat.slice(1)) && e.source === 'game') sources.add(e.note);
+  for (const e of vm.ev.entries)
+    if (
+      (e.stat === stat || e.stat === stat + 'Bonus' || e.stat === 'pve' + stat[0].toUpperCase() + stat.slice(1)) &&
+      e.source === 'game'
+    )
+      sources.add(e.note);
   const buffs = [];
   for (const cls of classNames)
     for (const b of partyBuffsOf(vm.catalog, cls))
-      if ((b.effects || []).some(e => e.stat === stat || e.stat === stat + 'Bonus' || e.stat === stat + 'Increase')) buffs.push(`${b.skill} (${cls})`);
+      if ((b.effects || []).some(e => e.stat === stat || e.stat === stat + 'Bonus' || e.stat === stat + 'Increase'))
+        buffs.push(`${b.skill} (${cls})`);
   return { sources: [...sources], buffs };
 }
 
 function readinessPanel(vm) {
   const a = vm.ui.analysis;
   if (!vm.built.boss) return '';
-  if (!a?.readiness) return panel(t('Readiness'), `<p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Working it out…')}</p>`);
+  if (!a?.readiness)
+    return panel(
+      t('Readiness'),
+      `<p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Working it out…')}</p>`,
+    );
   const best = [...(a.marginal || [])].filter(m => m.gain > 0).sort((x, y) => y.percent - x.percent)[0];
-  const bestNote = best ? `<p class="calc-note">${esc(t('For comparison, the best single step now is {step}: {p}.', { step: stepName(best), p: signedPct(best.percent) }))}</p>` : '';
-  const names = { gear: t('Gear'), soul: t('Soul binding'), stones: t('Stones'), sets: t('Sets'), boards: t('Daevanion'), titles: t('Titles'), stats: t('Primary and deity stats'), exceed: t('Exceed'), other: t('Other') };
+  const bestNote = best
+    ? `<p class="calc-note">${esc(t('For comparison, the best single step now is {step}: {p}.', { step: stepName(best), p: signedPct(best.percent) }))}</p>`
+    : '';
+  const names = {
+    gear: t('Gear'),
+    soul: t('Soul binding'),
+    stones: t('Stones'),
+    sets: t('Sets'),
+    boards: t('Daevanion'),
+    titles: t('Titles'),
+    stats: t('Primary and deity stats'),
+    exceed: t('Exceed'),
+    other: t('Other'),
+  };
   const rows = a.readiness
     .map(r => {
       if (r.state === 'unknown')
@@ -145,7 +184,9 @@ function readinessPanel(vm) {
     })
     .join('');
   return panel(t('Readiness'), `<ul class="calc-ready-list">${rows}</ul>${bestNote}`, {
-    note: t('Your totals against the boss’s targets, with the party buffs on as set on the Party tab. Green is met, yellow within 5 %, red further, grey unknown.'),
+    note: t(
+      'Your totals against the boss’s targets, with the party buffs on as set on the Party tab. Green is met, yellow within 5 %, red further, grey unknown.',
+    ),
   });
 }
 

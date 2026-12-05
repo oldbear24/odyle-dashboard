@@ -79,7 +79,16 @@ export function readiness(sheet, catalog, near = 0.05) {
     const state = !missing ? 'met' : missing <= target * near ? 'close' : 'short';
     // Closing the gap: the rating's own stat raised by what is missing (its increase would raise it more).
     const gain = missing ? score(sheet, catalog, { extra: [{ stat: r.id, value: missing }] }).value - base : 0;
-    return { id: r.id, current, target, state, missing, gain, percent: base ? gain / base : 0, parts: ev.ctx[r.id].parts };
+    return {
+      id: r.id,
+      current,
+      target,
+      state,
+      missing,
+      gain,
+      percent: base ? gain / base : 0,
+      parts: ev.ctx[r.id].parts,
+    };
   });
 }
 
@@ -136,8 +145,7 @@ export function optimizeBuild(sheet, catalog, slots, objective = 'balanced', thr
     };
   };
   const before = evalWith([]);
-  const missingOf = e =>
-    Object.entries(targets).reduce((n, [k, t]) => n + (t ? Math.max(0, t - e[k]) / t : 0), 0);
+  const missingOf = e => Object.entries(targets).reduce((n, [k, t]) => n + (t ? Math.max(0, t - e[k]) / t : 0), 0);
   const open = new Set((slots || []).map(s => s.id));
   // Slots that take the same options are tried once a round: the first of them still open.
   const kindOf = new Map((slots || []).map(s => [s.id, JSON.stringify((s.options || []).map(o => [o.stat, o.value]))]));
@@ -187,7 +195,13 @@ export function recommendations(sheet, catalog, limit = 5) {
     .sort((a, b) => b.percent - a.percent);
   const out = [];
   for (const r of ready)
-    out.push({ kind: r.gain > 0 ? 'fix' : 'no-effect', stat: r.id, missing: r.missing, gain: r.gain, percent: r.percent });
+    out.push({
+      kind: r.gain > 0 ? 'fix' : 'no-effect',
+      stat: r.id,
+      missing: r.missing,
+      gain: r.gain,
+      percent: r.percent,
+    });
   for (const m of steps.slice(0, limit)) out.push({ kind: 'step', ...m });
   return out;
 }
@@ -217,7 +231,9 @@ export function rankParties(sheet, catalog, { classes, size = 5, fixed = [], max
     const members = [...fixed, ...extraClasses].map((c, i) => ({ id: `m${i + 1}`, class: c, buffs: buffsOf(c) }));
     const s = { ...sheet, party: { ...sheet.party, members } };
     const value = score(s, catalog).value;
-    const enabled = members.flatMap(m => m.buffs.filter(id => catalog.buffs[id]).map(id => ({ buff: catalog.buffs[id], from: m.id })));
+    const enabled = members.flatMap(m =>
+      m.buffs.filter(id => catalog.buffs[id]).map(id => ({ buff: catalog.buffs[id], from: m.id })),
+    );
     const r = resolve(enabled, sheet.party?.rules, sheet.party?.uptimeMode);
     return {
       classes: members.map(m => m.class),

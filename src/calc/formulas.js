@@ -313,7 +313,14 @@ const modifiers = {
   stage: 'modifiers',
   variants: {
     // Π over groups of (1 + Σ group), never below the floor.
-    groups: { fn: (i, p) => Math.max(p.floor, i.groups.reduce((m, g) => m * (1 + g), 1)), params: {} },
+    groups: {
+      fn: (i, p) =>
+        Math.max(
+          p.floor,
+          i.groups.reduce((m, g) => m * (1 + g), 1),
+        ),
+      params: {},
+    },
   },
   shared: { floor: { value: 0, min: 0, max: 1, step: 0.01, percent: true } },
   fallback: 'groups',

@@ -46,27 +46,48 @@ const stageName = id =>
 function skillPanel(vm) {
   const s = vm.built.skill;
   if (!s)
-    return panel(t('Skill'), `<p class="calc-note">${t('PLAYNC lists no learned active skill for this character. Add your own skill on the Data tab.')}</p>`);
+    return panel(
+      t('Skill'),
+      `<p class="calc-note">${t('PLAYNC lists no learned active skill for this character. Add your own skill on the Data tab.')}</p>`,
+    );
   const f = field => `skill.${s.id}.${field}`;
   const rows = [
-    [t('Attack coefficient'), numberField(f('coefficient'), s.coefficient, { percent: true, label: t('Attack coefficient'), step: 1 }), t('% of attack per hit')],
+    [
+      t('Attack coefficient'),
+      numberField(f('coefficient'), s.coefficient, { percent: true, label: t('Attack coefficient'), step: 1 }),
+      t('% of attack per hit'),
+    ],
     [t('Flat damage per hit'), numberField(f('flat'), s.flat, { label: t('Flat damage per hit') }), ''],
-    [t('Hits'), numberField(f('hits'), s.hits, { label: t('Hits'), min: 1, max: 50, step: 1 }), t('natural hits, not multi-hits')],
+    [
+      t('Hits'),
+      numberField(f('hits'), s.hits, { label: t('Hits'), min: 1, max: 50, step: 1 }),
+      t('natural hits, not multi-hits'),
+    ],
     [t('Cast time'), numberField(f('castSeconds'), s.castSeconds, { label: t('Cast time'), step: 0.05 }), 's'],
-    [t('Animation'), numberField(f('animationSeconds'), s.animationSeconds, { label: t('Animation'), step: 0.05 }), 's'],
+    [
+      t('Animation'),
+      numberField(f('animationSeconds'), s.animationSeconds, { label: t('Animation'), step: 0.05 }),
+      's',
+    ],
     [t('Cooldown'), numberField(f('cooldownSeconds'), s.cooldownSeconds, { label: t('Cooldown'), step: 0.5 }), 's'],
   ];
   const can = `<div class="calc-context-checks">${checkField(f('canCrit'), s.canCrit, t('Can crit'))}${checkField(f('canPerfect'), s.canPerfect, t('Can be perfect'))}${checkField(f('canDouble'), s.canDouble, t('Can double'))}${checkField(f('canMultiHit'), s.canMultiHit, t('Can multi-hit'))}${checkField(f('speedCast'), s.speedCast, t('Combat Speed shortens the cast'))}${checkField(f('speedAnimation'), s.speedAnimation, t('Combat Speed shortens the animation'))}</div>`;
   const known = s.edited ? badge('USER') : badge(s.confidence || 'UNKNOWN');
-  const note = s.confidence === 'UNKNOWN' && !s.edited
-    ? t('The calculator knows no values of this skill: the defaults are one hit at 100 % attack. Enter the values from the skill’s tooltip.')
-    : s.source
-      ? esc(s.source)
-      : '';
+  const note =
+    s.confidence === 'UNKNOWN' && !s.edited
+      ? t(
+          'The calculator knows no values of this skill: the defaults are one hit at 100 % attack. Enter the values from the skill’s tooltip.',
+        )
+      : s.source
+        ? esc(s.source)
+        : '';
   return panel(
     t('Skill: {name}', { name: s.name }),
     `<div class="calc-fields">${rows.map(([label, input, unit]) => `<label><span>${esc(label)}</span>${input}<small>${esc(unit)}</small></label>`).join('')}</div>${can}`,
-    { tools: `<span class="calc-tools">${known}${s.edited ? textButton('skill-reset', t('Database values'), s.id) : ''}</span>`, note },
+    {
+      tools: `<span class="calc-tools">${known}${s.edited ? textButton('skill-reset', t('Database values'), s.id) : ''}</span>`,
+      note,
+    },
   );
 }
 
@@ -94,12 +115,21 @@ function stagesPanel(vm) {
     ['max', t('Maximum roll')],
     ['random', t('A roll of my choice')],
   ];
-  const controls = `<div class="calc-row"><label><span>${t('Weapon roll')}</span>${selectField('ui.weaponMode', mode, modes, t('Weapon roll'))}</label>${mode === 'random' ? `<label><span>${t('Where in the range (0–1)')}</span>${numberField('ui.quantile', ui.quantile, { label: t('Where in the range (0–1)'), min: 0, max: 0.999, step: 0.05 })}</label>` : ''}<div class="calc-context-checks">${checkField('ui.showCritical', outcome.critical, t('Critical'))}${checkField('ui.showPerfect', outcome.perfect, t('Perfect'))}${checkField('ui.showDouble', outcome.double, t('Double'))}${checkField('ui.showBlocked', outcome.blocked, t('Parried'))}</div><label><span>${t('Extra hits')}</span>${selectField('ui.showExtra', outcome.extra, [0, 1, 2, 3, 4].map(n => [n, String(n)]), t('Extra hits'))}</label></div>`;
+  const controls = `<div class="calc-row"><label><span>${t('Weapon roll')}</span>${selectField('ui.weaponMode', mode, modes, t('Weapon roll'))}</label>${mode === 'random' ? `<label><span>${t('Where in the range (0–1)')}</span>${numberField('ui.quantile', ui.quantile, { label: t('Where in the range (0–1)'), min: 0, max: 0.999, step: 0.05 })}</label>` : ''}<div class="calc-context-checks">${checkField('ui.showCritical', outcome.critical, t('Critical'))}${checkField('ui.showPerfect', outcome.perfect, t('Perfect'))}${checkField('ui.showDouble', outcome.double, t('Double'))}${checkField('ui.showBlocked', outcome.blocked, t('Parried'))}</div><label><span>${t('Extra hits')}</span>${selectField(
+    'ui.showExtra',
+    outcome.extra,
+    [0, 1, 2, 3, 4].map(n => [n, String(n)]),
+    t('Extra hits'),
+  )}</label></div>`;
   const weapon = `<p class="calc-note">${t('Weapon {min} – {max}, mean roll {mean}.', { min: fmt(ctx.weapon.min), max: fmt(ctx.weapon.max), mean: fmt(weaponMean(ctx), 1) })}</p>`;
   return panel(
     t('One hit, stage by stage'),
     `${controls}${weapon}<table class="calc-table"><thead><tr><th scope="col">${t('Stage')}</th><th scope="col">${t('Formula')}</th><th scope="col">${t('How sure')}</th><th scope="col">${t('After it')}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="3">${t('Damage of this hit')}</th><td class="calc-final">${fmt(b.damage)}</td></tr></tfoot></table>`,
-    { note: t('The order of the stages is the calculator’s model, not the game’s confirmed order. Defence can come after the modifiers on the Formulas tab.') },
+    {
+      note: t(
+        'The order of the stages is the calculator’s model, not the game’s confirmed order. Defence can come after the modifiers on the Formulas tab.',
+      ),
+    },
   );
 }
 
@@ -123,7 +153,9 @@ function expectedPanel(vm) {
     [t('Double'), pctText(c.double)],
     [t('Multi-hit'), pctText(c.multi)],
   ];
-  const multi = d.multiProbs.map((p, k) => `<li>${t('{n} extra', { n: k })} <strong>${pctText(p)}</strong></li>`).join('');
+  const multi = d.multiProbs
+    .map((p, k) => `<li>${t('{n} extra', { n: k })} <strong>${pctText(p)}</strong></li>`)
+    .join('');
   const multipliers = [
     [t('Damage modifiers'), `×${fmt(d.multiplier, 3)}`],
     [t('Critical hit'), `×${fmt(d.critMultiplier, 3)}`],
@@ -135,7 +167,9 @@ function expectedPanel(vm) {
     t('Expected damage'),
     `<dl class="calc-mini"><div><dt>${t('Per hit')}</dt><dd>${fmt(d.perHit)}</dd></div><div><dt>${t('Per cast')}</dt><dd>${fmt(d.perCast)}</dd></div><div><dt>${t('Hits')}</dt><dd>${fmt(d.hits)}</dd></div></dl>${bars(rows, { title: t('What makes up the expected damage per cast'), valueLabel: t('Damage') })}<div class="calc-two"><div><h3>${t('Chances per hit')}</h3><dl class="calc-pairs">${chances.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><h3>${t('Extra hits of a multi-hit')}</h3><ul class="calc-chips">${multi}</ul></div><div><h3>${t('Multipliers and totals')}</h3><dl class="calc-pairs">${multipliers.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`,
     {
-      note: t('Each special hit adds what it adds on top of those before it in this list, so the parts add up to the total. Parries lower it.'),
+      note: t(
+        'Each special hit adds what it adds on top of those before it in this list, so the parts add up to the total. Parries lower it.',
+      ),
     },
   );
 }
@@ -169,7 +203,9 @@ function simulationPanel(vm) {
     body = `<dl class="calc-mini">${stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${histogram(sim.histogram, { title: t('Damage of {n} casts (seed {seed})', { n: fmt(sim.n), seed: sim.seed }) })}<h3>${t('How often, per hit')}</h3><dl class="calc-pairs">${freq.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${pctText(v)}</dd></div>`).join('')}</dl>`;
   }
   return panel(t('Simulation'), controls + body, {
-    note: t('Casts of the skill with random rolls, by the same stages as the expected damage. The same seed gives the same run.'),
+    note: t(
+      'Casts of the skill with random rolls, by the same stages as the expected damage. The same seed gives the same run.',
+    ),
   });
 }
 

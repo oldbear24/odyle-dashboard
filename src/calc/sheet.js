@@ -30,12 +30,12 @@ export function modelSheet(sheet, profile, store, catalog, loadoutId = '') {
   const skill = skillOf(skills, sheet.skill);
   const boss = sheet.boss ? bossOf(catalog, sheet.boss.id) : null;
   const enemy = boss ? enemyOf(boss, sheet.boss.difficulty, sheet.boss.overrides) : { base: {}, known: {} };
-  const consumables = catalog.consumables
-    .filter(c => sheet.consumables.includes(c.id))
-    .map(c => ({ ...c, on: true }));
+  const consumables = catalog.consumables.filter(c => sheet.consumables.includes(c.id)).map(c => ({ ...c, on: true }));
   const rotationSkills = sheet.rotation.skills.map(r => {
     const known = skills.find(s => s.id === r.id);
-    return known && r.source !== 'own' ? { ...known, enabled: r.enabled, priority: r.priority, buff: r.buff || known.buff } : r;
+    return known && r.source !== 'own'
+      ? { ...known, enabled: r.enabled, priority: r.priority, buff: r.buff || known.buff }
+      : r;
   });
   return {
     model: {

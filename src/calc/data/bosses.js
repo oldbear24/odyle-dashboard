@@ -7,946 +7,784 @@
 // Generated from the research notes; change values here, keep the shape.
 export const bossSources = [
   {
-    "url": "https://metabot.gg/en/aion-2/dungeons/abyssal-forge-ludra",
-    "title": "MetaBot dungeon page: Abyssal Forge: Ludra (read from global client build 0.0.4387.0, patch 2026-11-04)",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/dungeons/abyssal-forge-ludra',
+    title: 'MetaBot dungeon page: Abyssal Forge: Ludra (read from global client build 0.0.4387.0, patch 2026-11-04)',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/bosses/eternal-ludra",
-    "title": "MetaBot boss page: Eternal Ludra",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/bosses/eternal-ludra',
+    title: 'MetaBot boss page: Eternal Ludra',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://patchbot.io/games/aion-2/articles/2081-notice-patch-notes-nov-3-pst-nov-4-cet",
-    "title": "NC notice (mirror): Patch Notes Nov. 3 PST / Nov. 4 CET",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://patchbot.io/games/aion-2/articles/2081-notice-patch-notes-nov-3-pst-nov-4-cet',
+    title: 'NC notice (mirror): Patch Notes Nov. 3 PST / Nov. 4 CET',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://wikily.gg/aion-2/patches/notice-patch-notes-nov-18",
-    "title": "NC notice (mirror): Patch Notes Nov. 18",
-    "region": "Global",
-    "date": "2026-11-18"
+    url: 'https://wikily.gg/aion-2/patches/notice-patch-notes-nov-18',
+    title: 'NC notice (mirror): Patch Notes Nov. 18',
+    region: 'Global',
+    date: '2026-11-18',
   },
   {
-    "url": "https://gameplay.tips/guides/aion-2-how-stats-work-damage-formula-guide.html",
-    "title": "Gameplay.tips: How Stats Work (Damage Formula Guide)",
-    "region": "KR",
-    "date": "2026-10-02"
+    url: 'https://gameplay.tips/guides/aion-2-how-stats-work-damage-formula-guide.html',
+    title: 'Gameplay.tips: How Stats Work (Damage Formula Guide)',
+    region: 'KR',
+    date: '2026-10-02',
   },
   {
-    "url": "https://game.savetip.co.kr/aion2-accuracy-efficiency-guide/",
-    "title": "Game tip repository: AION2 accuracy efficiency / Ludra accuracy cut (KR blog)",
-    "region": "KR",
-    "date": "2026-07-28"
+    url: 'https://game.savetip.co.kr/aion2-accuracy-efficiency-guide/',
+    title: 'Game tip repository: AION2 accuracy efficiency / Ludra accuracy cut (KR blog)',
+    region: 'KR',
+    date: '2026-07-28',
   },
   {
-    "url": "https://expcarry.com/aion-2-ludra-boss-guide",
-    "title": "ExpCarry Ludra guide",
-    "region": "Global",
-    "date": "2026-11"
+    url: 'https://expcarry.com/aion-2-ludra-boss-guide',
+    title: 'ExpCarry Ludra guide',
+    region: 'Global',
+    date: '2026-11',
   },
   {
-    "url": "https://game.savetip.co.kr/aion2-rudra-sanctuary-guide/",
-    "title": "Game tip repository: Ludra (Sanctuary) guide (KR blog)",
-    "region": "KR",
-    "date": "2026-07-28"
+    url: 'https://game.savetip.co.kr/aion2-rudra-sanctuary-guide/',
+    title: 'Game tip repository: Ludra (Sanctuary) guide (KR blog)',
+    region: 'KR',
+    date: '2026-07-28',
   },
   {
-    "url": "https://labs.invenglobal.com/articles/20028/aion-2-sanctuary-raid-how-poshers-party-achieved-the-rudra-second-clear-in-the-last-11-minutes",
-    "title": "Inven Global: Rudra second clear (KR)",
-    "region": "KR",
-    "date": "2025-12-30"
+    url: 'https://labs.invenglobal.com/articles/20028/aion-2-sanctuary-raid-how-poshers-party-achieved-the-rudra-second-clear-in-the-last-11-minutes',
+    title: 'Inven Global: Rudra second clear (KR)',
+    region: 'KR',
+    date: '2025-12-30',
   },
   {
-    "url": "https://timesaver.gg/blog/aion-2-accuracy-cap",
-    "title": "Timesaver: AION 2 accuracy cap (cites r/Aion2 PSA 2026-11-07, 67 upvotes; page updated 2026-12-01; seller of boosting s…",
-    "region": "Global",
-    "date": "2026-11-07"
+    url: 'https://timesaver.gg/blog/aion-2-accuracy-cap',
+    title:
+      'Timesaver: AION 2 accuracy cap (cites r/Aion2 PSA 2026-11-07, 67 upvotes; page updated 2026-12-01; seller of boosting s…',
+    region: 'Global',
+    date: '2026-11-07',
   },
   {
-    "url": "https://www.mmoso.com/news/aion-2-ludra-accuracy-guide",
-    "title": "MMOSO: Aion 2 Ludra Accuracy Guide",
-    "region": "Global",
-    "date": "2026-11-05"
+    url: 'https://www.mmoso.com/news/aion-2-ludra-accuracy-guide',
+    title: 'MMOSO: Aion 2 Ludra Accuracy Guide',
+    region: 'Global',
+    date: '2026-11-05',
   },
   {
-    "url": "https://gameplay.tips/guides/aion-2-ideal-stat-lines-guide.html",
-    "title": "Gameplay.tips: AION 2 Ideal Stat Lines Guide",
-    "region": "KR",
-    "date": "2026-10-01"
+    url: 'https://gameplay.tips/guides/aion-2-ideal-stat-lines-guide.html',
+    title: 'Gameplay.tips: AION 2 Ideal Stat Lines Guide',
+    region: 'KR',
+    date: '2026-10-01',
   },
   {
-    "url": "https://www.ezg.com/blog/aion-2-cleric-best-skills-stats-gear-stigma-build",
-    "title": "EZG Cleric build guide (seen only as a search-result summary, page not read)",
-    "region": "Global",
-    "date": "2026-11"
+    url: 'https://www.ezg.com/blog/aion-2-cleric-best-skills-stats-gear-stigma-build',
+    title: 'EZG Cleric build guide (seen only as a search-result summary, page not read)',
+    region: 'Global',
+    date: '2026-11',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/bosses/isolation-specialist-rahu",
-    "title": "MetaBot boss page: Isolation Specialist Rahu",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/bosses/isolation-specialist-rahu',
+    title: 'MetaBot boss page: Isolation Specialist Rahu',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://www.iggm.com/news/aion-2-what-does-beyond-the-abyss-explain-about-ludra-normal-mode-mechanics",
-    "title": "IGGM: Beyond the Abyss livestream (2026-11-06) summary",
-    "region": "Global",
-    "date": "2026-11-07"
+    url: 'https://www.iggm.com/news/aion-2-what-does-beyond-the-abyss-explain-about-ludra-normal-mode-mechanics',
+    title: 'IGGM: Beyond the Abyss livestream (2026-11-06) summary',
+    region: 'Global',
+    date: '2026-11-07',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/dungeons/chalice-of-muspel",
-    "title": "MetaBot dungeon page: Chalice of Muspel (global client build 0.0.4387.0)",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/dungeons/chalice-of-muspel',
+    title: 'MetaBot dungeon page: Chalice of Muspel (global client build 0.0.4387.0)',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/bosses/kaldrix",
-    "title": "MetaBot boss page: Kaldrix",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/bosses/kaldrix',
+    title: 'MetaBot boss page: Kaldrix',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/dungeons/corroded-decontamination-facility",
-    "title": "MetaBot dungeon page: Corroded Decontamination Facility",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/dungeons/corroded-decontamination-facility',
+    title: 'MetaBot dungeon page: Corroded Decontamination Facility',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/bosses",
-    "title": "MetaBot boss list (58 entries)",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/bosses',
+    title: 'MetaBot boss list (58 entries)',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://metabot.gg/en/aion-2/dungeons",
-    "title": "MetaBot dungeon list",
-    "region": "Global",
-    "date": "2026-11-04"
+    url: 'https://metabot.gg/en/aion-2/dungeons',
+    title: 'MetaBot dungeon list',
+    region: 'Global',
+    date: '2026-11-04',
   },
   {
-    "url": "https://games.gg/aion-2/guides/aion-2-where-to-find-training-dummies/",
-    "title": "games.gg: where to find training dummies",
-    "region": "Global",
-    "date": "2026-10"
+    url: 'https://games.gg/aion-2/guides/aion-2-where-to-find-training-dummies/',
+    title: 'games.gg: where to find training dummies',
+    region: 'Global',
+    date: '2026-10',
   },
   {
-    "url": "https://www.keengamer.com/articles/guides/aion-2-all-training-dummy-locations/",
-    "title": "KeenGamer: all training dummy locations",
-    "region": "Global",
-    "date": "2026-10"
+    url: 'https://www.keengamer.com/articles/guides/aion-2-all-training-dummy-locations/',
+    title: 'KeenGamer: all training dummy locations',
+    region: 'Global',
+    date: '2026-10',
   },
   {
-    "url": "https://www.inven.co.kr/board/aion2/6444/909",
-    "title": "Inven AION2 tips board: skill damage analysis from Taiwanese user experiments",
-    "region": "TW",
-    "date": "2026 (undated in fetch)"
+    url: 'https://www.inven.co.kr/board/aion2/6444/909',
+    title: 'Inven AION2 tips board: skill damage analysis from Taiwanese user experiments',
+    region: 'TW',
+    date: '2026 (undated in fetch)',
   },
   {
-    "url": "https://space4games.com/en/games-en/aion-2-dps-meter-combat-analysis/",
-    "title": "space4games: AION 2 combat analysis",
-    "region": "Global",
-    "date": "2026-10"
-  }
+    url: 'https://space4games.com/en/games-en/aion-2-dps-meter-combat-analysis/',
+    title: 'space4games: AION 2 combat analysis',
+    region: 'Global',
+    date: '2026-10',
+  },
 ];
 
 export const bosses = [
   {
-    "id": "eternal-ludra",
-    "name": "Eternal Ludra",
-    "location": "Abyssal Forge: Ludra (Sanctuary raid), stage 4 final boss",
-    "type": "raid",
-    "partySize": 10,
-    "onGlobal": true,
-    "note": "Global = 10 players as two 5-player parties; KR launch was 8 players (savetip, Inven Global 2025-12). Level 75 Hero. 2 revives per run (Conquest), 1 reward per week.",
-    "sources": [
-      0,
-      1,
-      2,
-      3
-    ],
-    "difficulties": [
+    id: 'eternal-ludra',
+    name: 'Eternal Ludra',
+    location: 'Abyssal Forge: Ludra (Sanctuary raid), stage 4 final boss',
+    type: 'raid',
+    partySize: 10,
+    onGlobal: true,
+    note: 'Global = 10 players as two 5-player parties; KR launch was 8 players (savetip, Inven Global 2025-12). Level 75 Hero. 2 revives per run (Conquest), 1 reward per week.',
+    sources: [0, 1, 2, 3],
+    difficulties: [
       {
-        "id": "easy",
-        "name": "Easy",
-        "itemLevel": 2800,
-        "stats": {
-          "criticalDamageTolerance": {
-            "value": 0.25,
-            "confidence": "OBSERVED",
-            "note": "KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.",
-            "sources": [
-              4
-            ]
+        id: 'easy',
+        name: 'Easy',
+        itemLevel: 2800,
+        stats: {
+          criticalDamageTolerance: {
+            value: 0.25,
+            confidence: 'OBSERVED',
+            note: 'KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.',
+            sources: [4],
           },
-          "doubleResist": {
-            "value": 0.3,
-            "confidence": "OBSERVED",
-            "note": "KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.",
-            "sources": [
-              4
-            ]
+          doubleResist: {
+            value: 0.3,
+            confidence: 'OBSERVED',
+            note: 'KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.',
+            sources: [4],
           },
-          "enrageSeconds": {
-            "value": 600,
-            "confidence": "VERIFIED",
-            "note": "Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: \"goes berserk after 10:00 of combat\". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …",
-            "sources": [
-              0,
-              1
-            ]
-          }
+          enrageSeconds: {
+            value: 600,
+            confidence: 'VERIFIED',
+            note: 'Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: "goes berserk after 10:00 of combat". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …',
+            sources: [0, 1],
+          },
         },
-        "mechanics": [
+        mechanics: [
           {
-            "name": "Parry (Block) vs Accuracy",
-            "effect": "Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.",
-            "affectsDamage": true,
-            "sources": [
-              5,
-              4
-            ]
+            name: 'Parry (Block) vs Accuracy',
+            effect:
+              'Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.',
+            affectsDamage: true,
+            sources: [5, 4],
           },
           {
-            "name": "Bingo (36-tile grid) ~50% HP and ~25% HP",
-            "effect": "Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.",
-            "affectsDamage": true,
-            "sources": [
-              6,
-              7,
-              8
-            ]
+            name: 'Bingo (36-tile grid) ~50% HP and ~25% HP',
+            effect:
+              'Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.',
+            affectsDamage: true,
+            sources: [6, 7, 8],
           },
           {
-            "name": "Phase 2 (below 50% HP) red/blue debuff and arena edge",
-            "effect": "Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.",
-            "affectsDamage": true,
-            "sources": [
-              7,
-              6,
-              8
-            ]
+            name: 'Phase 2 (below 50% HP) red/blue debuff and arena edge',
+            effect:
+              'Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.',
+            affectsDamage: true,
+            sources: [7, 6, 8],
           },
           {
-            "name": "Final floor (below 15% HP, KR)",
-            "effect": "Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.",
-            "affectsDamage": true,
-            "sources": [
-              7
-            ]
+            name: 'Final floor (below 15% HP, KR)',
+            effect:
+              'Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.',
+            affectsDamage: true,
+            sources: [7],
           },
           {
-            "name": "Groggy / stagger window",
-            "effect": "Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.",
-            "affectsDamage": true,
-            "sources": [
-              6
-            ]
+            name: 'Groggy / stagger window',
+            effect:
+              'Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.',
+            affectsDamage: true,
+            sources: [6],
           },
           {
-            "name": "Enrage",
-            "effect": "Berserk after 10:00 of combat (client data).",
-            "affectsDamage": true,
-            "sources": [
-              0
-            ]
+            name: 'Enrage',
+            effect: 'Berserk after 10:00 of combat (client data).',
+            affectsDamage: true,
+            sources: [0],
           },
           {
-            "name": "Red orb interception / marble",
-            "effect": "Failed red orb interception explodes for heavy raid damage; survival over uptime.",
-            "affectsDamage": false,
-            "sources": [
-              6,
-              7
-            ]
-          }
-        ]
+            name: 'Red orb interception / marble',
+            effect: 'Failed red orb interception explodes for heavy raid damage; survival over uptime.',
+            affectsDamage: false,
+            sources: [6, 7],
+          },
+        ],
       },
       {
-        "id": "normal",
-        "name": "Normal (client name: Conquest)",
-        "itemLevel": 2800,
-        "stats": {
-          "accuracyTarget": {
-            "value": 1200,
-            "confidence": "OBSERVED",
-            "note": "Global community claim (r/Aion2 PSA 2026-11-07, total = stat window Accuracy + PvE Accuracy). Spec figure \"about 1,200\" matches the Global PSA for Normal. Other reports disagree: KR Ludra 1,400-1,500 for no parry (savetip 2026-07-28, felt not tested); gamepla…",
-            "sources": [
-              9,
-              10,
-              7,
-              5,
-              11,
-              12
-            ]
+        id: 'normal',
+        name: 'Normal (client name: Conquest)',
+        itemLevel: 2800,
+        stats: {
+          accuracyTarget: {
+            value: 1200,
+            confidence: 'OBSERVED',
+            note: 'Global community claim (r/Aion2 PSA 2026-11-07, total = stat window Accuracy + PvE Accuracy). Spec figure "about 1,200" matches the Global PSA for Normal. Other reports disagree: KR Ludra 1,400-1,500 for no parry (savetip 2026-07-28, felt not tested); gamepla…',
+            sources: [9, 10, 7, 5, 11, 12],
           },
-          "criticalTarget": {
-            "value": 1700,
-            "confidence": "OBSERVED",
-            "note": "Only Global source for 1,700 is the same r/Aion2 PSA (as relayed by Timesaver; original not read, Reddit blocked), which says it applies to both modes. Other claims: gameplay.tips 1,600 (KR-derived), EZG 1,250. The Global crit-rate cap is 50% (tooltip) and th…",
-            "sources": [
-              9,
-              11,
-              12,
-              10
-            ]
+          criticalTarget: {
+            value: 1700,
+            confidence: 'OBSERVED',
+            note: 'Only Global source for 1,700 is the same r/Aion2 PSA (as relayed by Timesaver; original not read, Reddit blocked), which says it applies to both modes. Other claims: gameplay.tips 1,600 (KR-derived), EZG 1,250. The Global crit-rate cap is 50% (tooltip) and th…',
+            sources: [9, 11, 12, 10],
           },
-          "criticalDamageTolerance": {
-            "value": 0.25,
-            "confidence": "OBSERVED",
-            "note": "KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.",
-            "sources": [
-              4
-            ]
+          criticalDamageTolerance: {
+            value: 0.25,
+            confidence: 'OBSERVED',
+            note: 'KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.',
+            sources: [4],
           },
-          "doubleResist": {
-            "value": 0.3,
-            "confidence": "OBSERVED",
-            "note": "KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.",
-            "sources": [
-              4
-            ]
+          doubleResist: {
+            value: 0.3,
+            confidence: 'OBSERVED',
+            note: 'KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.',
+            sources: [4],
           },
-          "enrageSeconds": {
-            "value": 600,
-            "confidence": "VERIFIED",
-            "note": "Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: \"goes berserk after 10:00 of combat\". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …",
-            "sources": [
-              0,
-              1
-            ]
-          }
+          enrageSeconds: {
+            value: 600,
+            confidence: 'VERIFIED',
+            note: 'Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: "goes berserk after 10:00 of combat". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …',
+            sources: [0, 1],
+          },
         },
-        "mechanics": [
+        mechanics: [
           {
-            "name": "Parry (Block) vs Accuracy",
-            "effect": "Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.",
-            "affectsDamage": true,
-            "sources": [
-              5,
-              4
-            ]
+            name: 'Parry (Block) vs Accuracy',
+            effect:
+              'Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.',
+            affectsDamage: true,
+            sources: [5, 4],
           },
           {
-            "name": "Bingo (36-tile grid) ~50% HP and ~25% HP",
-            "effect": "Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.",
-            "affectsDamage": true,
-            "sources": [
-              6,
-              7,
-              8
-            ]
+            name: 'Bingo (36-tile grid) ~50% HP and ~25% HP',
+            effect:
+              'Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.',
+            affectsDamage: true,
+            sources: [6, 7, 8],
           },
           {
-            "name": "Phase 2 (below 50% HP) red/blue debuff and arena edge",
-            "effect": "Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.",
-            "affectsDamage": true,
-            "sources": [
-              7,
-              6,
-              8
-            ]
+            name: 'Phase 2 (below 50% HP) red/blue debuff and arena edge',
+            effect:
+              'Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.',
+            affectsDamage: true,
+            sources: [7, 6, 8],
           },
           {
-            "name": "Final floor (below 15% HP, KR)",
-            "effect": "Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.",
-            "affectsDamage": true,
-            "sources": [
-              7
-            ]
+            name: 'Final floor (below 15% HP, KR)',
+            effect:
+              'Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.',
+            affectsDamage: true,
+            sources: [7],
           },
           {
-            "name": "Groggy / stagger window",
-            "effect": "Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.",
-            "affectsDamage": true,
-            "sources": [
-              6
-            ]
+            name: 'Groggy / stagger window',
+            effect:
+              'Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.',
+            affectsDamage: true,
+            sources: [6],
           },
           {
-            "name": "Enrage",
-            "effect": "Berserk after 10:00 of combat (client data).",
-            "affectsDamage": true,
-            "sources": [
-              0
-            ]
+            name: 'Enrage',
+            effect: 'Berserk after 10:00 of combat (client data).',
+            affectsDamage: true,
+            sources: [0],
           },
           {
-            "name": "Red orb interception / marble",
-            "effect": "Failed red orb interception explodes for heavy raid damage; survival over uptime.",
-            "affectsDamage": false,
-            "sources": [
-              6,
-              7
-            ]
-          }
-        ]
+            name: 'Red orb interception / marble',
+            effect: 'Failed red orb interception explodes for heavy raid damage; survival over uptime.',
+            affectsDamage: false,
+            sources: [6, 7],
+          },
+        ],
       },
       {
-        "id": "hard",
-        "name": "Hard (client name: Conquest [Hard])",
-        "itemLevel": 3000,
-        "stats": {
-          "accuracyTarget": {
-            "value": 1200,
-            "confidence": "OBSERVED",
-            "note": "Global community claim (r/Aion2 PSA 2026-11-07, total = stat window Accuracy + PvE Accuracy). Spec figure \"about 1,200\" matches the Global PSA for Normal and for Hard, but the Hard thread also says maybe up to 1,400 buffed (untested). Other reports disagree: …",
-            "sources": [
-              9,
-              10,
-              7,
-              5,
-              11,
-              12
-            ]
+        id: 'hard',
+        name: 'Hard (client name: Conquest [Hard])',
+        itemLevel: 3000,
+        stats: {
+          accuracyTarget: {
+            value: 1200,
+            confidence: 'OBSERVED',
+            note: 'Global community claim (r/Aion2 PSA 2026-11-07, total = stat window Accuracy + PvE Accuracy). Spec figure "about 1,200" matches the Global PSA for Normal and for Hard, but the Hard thread also says maybe up to 1,400 buffed (untested). Other reports disagree: …',
+            sources: [9, 10, 7, 5, 11, 12],
           },
-          "criticalTarget": {
-            "value": 1700,
-            "confidence": "OBSERVED",
-            "note": "Only Global source for 1,700 is the same r/Aion2 PSA (as relayed by Timesaver; original not read, Reddit blocked), which says it applies to both modes. Other claims: gameplay.tips 1,600 (KR-derived), EZG 1,250. The Global crit-rate cap is 50% (tooltip) and th…",
-            "sources": [
-              9,
-              11,
-              12,
-              10
-            ]
+          criticalTarget: {
+            value: 1700,
+            confidence: 'OBSERVED',
+            note: 'Only Global source for 1,700 is the same r/Aion2 PSA (as relayed by Timesaver; original not read, Reddit blocked), which says it applies to both modes. Other claims: gameplay.tips 1,600 (KR-derived), EZG 1,250. The Global crit-rate cap is 50% (tooltip) and th…',
+            sources: [9, 11, 12, 10],
           },
-          "criticalDamageTolerance": {
-            "value": 0.25,
-            "confidence": "OBSERVED",
-            "note": "KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.",
-            "sources": [
-              4
-            ]
+          criticalDamageTolerance: {
+            value: 0.25,
+            confidence: 'OBSERVED',
+            note: 'KR guide assumes 25% Boss Critical Damage Resistance for boss crit-damage calculations; assumption, not a measured Ludra value.',
+            sources: [4],
           },
-          "doubleResist": {
-            "value": 0.3,
-            "confidence": "OBSERVED",
-            "note": "KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.",
-            "sources": [
-              4
-            ]
+          doubleResist: {
+            value: 0.3,
+            confidence: 'OBSERVED',
+            note: 'KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.',
+            sources: [4],
           },
-          "enrageSeconds": {
-            "value": 600,
-            "confidence": "VERIFIED",
-            "note": "Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: \"goes berserk after 10:00 of combat\". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …",
-            "sources": [
-              0,
-              1
-            ]
-          }
+          enrageSeconds: {
+            value: 600,
+            confidence: 'VERIFIED',
+            note: 'Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: "goes berserk after 10:00 of combat". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …',
+            sources: [0, 1],
+          },
         },
-        "mechanics": [
+        mechanics: [
           {
-            "name": "Parry (Block) vs Accuracy",
-            "effect": "Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.",
-            "affectsDamage": true,
-            "sources": [
-              5,
-              4
-            ]
+            name: 'Parry (Block) vs Accuracy',
+            effect:
+              'Insufficient Accuracy lets the boss parry; a parried hit deals 50% damage (crit/double/multi-hit still roll). Each +100 Accuracy raises hit rate by ~10% (savetip tests, Transcendence boss) or ~6-7% (gameplay.tips); conflicting.',
+            affectsDamage: true,
+            sources: [5, 4],
           },
           {
-            "name": "Bingo (36-tile grid) ~50% HP and ~25% HP",
-            "effect": "Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.",
-            "affectsDamage": true,
-            "sources": [
-              6,
-              7,
-              8
-            ]
+            name: 'Bingo (36-tile grid) ~50% HP and ~25% HP',
+            effect:
+              'Boss attacks continue while the party searches for the safe tile; damage uptime drops. Thresholds come from the KR/earlier fight and are unconfirmed for Global. Diagonal lasers can pierce invulnerability.',
+            affectsDamage: true,
+            sources: [6, 7, 8],
           },
           {
-            "name": "Phase 2 (below 50% HP) red/blue debuff and arena edge",
-            "effect": "Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.",
-            "affectsDamage": true,
-            "sources": [
-              7,
-              6,
-              8
-            ]
+            name: 'Phase 2 (below 50% HP) red/blue debuff and arena edge',
+            effect:
+              'Players take red or blue debuff; opposite colours standing together damage each other; leaving the arena damages every tick; melee difficulty spikes.',
+            affectsDamage: true,
+            sources: [7, 6, 8],
           },
           {
-            "name": "Final floor (below 15% HP, KR)",
-            "effect": "Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.",
-            "affectsDamage": true,
-            "sources": [
-              7
-            ]
+            name: 'Final floor (below 15% HP, KR)',
+            effect:
+              'Boss leaps and creates colored floors; players must stand on matching colour, timed. Unconfirmed for Global.',
+            affectsDamage: true,
+            sources: [7],
           },
           {
-            "name": "Groggy / stagger window",
-            "effect": "Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.",
-            "affectsDamage": true,
-            "sources": [
-              6
-            ]
+            name: 'Groggy / stagger window',
+            effect:
+              'Guides advise saving cooldowns for a vulnerability window; duration and damage-taken bonus not published for Global.',
+            affectsDamage: true,
+            sources: [6],
           },
           {
-            "name": "Enrage",
-            "effect": "Berserk after 10:00 of combat (client data).",
-            "affectsDamage": true,
-            "sources": [
-              0
-            ]
+            name: 'Enrage',
+            effect: 'Berserk after 10:00 of combat (client data).',
+            affectsDamage: true,
+            sources: [0],
           },
           {
-            "name": "Red orb interception / marble",
-            "effect": "Failed red orb interception explodes for heavy raid damage; survival over uptime.",
-            "affectsDamage": false,
-            "sources": [
-              6,
-              7
-            ]
-          }
-        ]
-      }
-    ]
+            name: 'Red orb interception / marble',
+            effect: 'Failed red orb interception explodes for heavy raid damage; survival over uptime.',
+            affectsDamage: false,
+            sources: [6, 7],
+          },
+        ],
+      },
+    ],
   },
   {
-    "id": "isolation-specialist-rahu",
-    "name": "Isolation Specialist Rahu",
-    "location": "Abyssal Forge: Ludra, stage 2 (one of the two 5-player split teams)",
-    "type": "raid",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Lv75 Hero. Raid requires splitting into two 5-player teams; Rahu/Ketu are handled by separate parties (the exact assignment is guide-level info). No accuracy/critical requirement was published for Rahu (Timesaver: \"No figure\"). Mechanics from guide summaries: purple bombs, gaze checks, orb intercep…",
-    "sources": [
-      0,
-      13,
-      14
-    ],
-    "difficulties": [
+    id: 'isolation-specialist-rahu',
+    name: 'Isolation Specialist Rahu',
+    location: 'Abyssal Forge: Ludra, stage 2 (one of the two 5-player split teams)',
+    type: 'raid',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Lv75 Hero. Raid requires splitting into two 5-player teams; Rahu/Ketu are handled by separate parties (the exact assignment is guide-level info). No accuracy/critical requirement was published for Rahu (Timesaver: "No figure"). Mechanics from guide summaries: purple bombs, gaze checks, orb intercep…',
+    sources: [0, 13, 14],
+    difficulties: [
       {
-        "id": "normal",
-        "name": "Normal (Conquest)",
-        "itemLevel": 2800,
-        "stats": {},
-        "mechanics": [
+        id: 'normal',
+        name: 'Normal (Conquest)',
+        itemLevel: 2800,
+        stats: {},
+        mechanics: [
           {
-            "name": "Soul Strike",
-            "effect": "3s cast with 3s warning (client data).",
-            "affectsDamage": false,
-            "sources": [
-              0
-            ]
+            name: 'Soul Strike',
+            effect: '3s cast with 3s warning (client data).',
+            affectsDamage: false,
+            sources: [0],
           },
           {
-            "name": "Bomb transfers / gaze checks / orb interception",
-            "effect": "Mandatory mechanics reduce uptime; no numbers published.",
-            "affectsDamage": true,
-            "sources": [
-              13
-            ]
-          }
-        ]
+            name: 'Bomb transfers / gaze checks / orb interception',
+            effect: 'Mandatory mechanics reduce uptime; no numbers published.',
+            affectsDamage: true,
+            sources: [13],
+          },
+        ],
       },
       {
-        "id": "hard",
-        "name": "Hard (Conquest [Hard])",
-        "itemLevel": 3000,
-        "stats": {},
-        "mechanics": [
+        id: 'hard',
+        name: 'Hard (Conquest [Hard])',
+        itemLevel: 3000,
+        stats: {},
+        mechanics: [
           {
-            "name": "Soul Strike",
-            "effect": "3s cast with 3s warning (client data).",
-            "affectsDamage": false,
-            "sources": [
-              0
-            ]
+            name: 'Soul Strike',
+            effect: '3s cast with 3s warning (client data).',
+            affectsDamage: false,
+            sources: [0],
           },
           {
-            "name": "Bomb transfers / gaze checks / orb interception",
-            "effect": "Mandatory mechanics reduce uptime; no numbers published.",
-            "affectsDamage": true,
-            "sources": [
-              13
-            ]
-          }
-        ]
-      }
-    ]
+            name: 'Bomb transfers / gaze checks / orb interception',
+            effect: 'Mandatory mechanics reduce uptime; no numbers published.',
+            affectsDamage: true,
+            sources: [13],
+          },
+        ],
+      },
+    ],
   },
   {
-    "id": "abyssal-wings-ketu",
-    "name": "Abyssal Wings Ketu",
-    "location": "Abyssal Forge: Ludra, stage 3 (one of the two 5-player split teams)",
-    "type": "raid",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Lv75. Mechanics (search summary of mobalytics, page 403): jump attack to be blocked by tank, two chasing scythes, rotating lasers with one safe wedge, gaze orb, crystal breaking. No stat values published.",
-    "sources": [
-      0,
-      14
-    ],
-    "difficulties": [
+    id: 'abyssal-wings-ketu',
+    name: 'Abyssal Wings Ketu',
+    location: 'Abyssal Forge: Ludra, stage 3 (one of the two 5-player split teams)',
+    type: 'raid',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Lv75. Mechanics (search summary of mobalytics, page 403): jump attack to be blocked by tank, two chasing scythes, rotating lasers with one safe wedge, gaze orb, crystal breaking. No stat values published.',
+    sources: [0, 14],
+    difficulties: [
       {
-        "id": "normal",
-        "name": "Normal (Conquest)",
-        "itemLevel": 2800,
-        "stats": {},
-        "mechanics": [
+        id: 'normal',
+        name: 'Normal (Conquest)',
+        itemLevel: 2800,
+        stats: {},
+        mechanics: [
           {
-            "name": "Crystal break timing / scythes / lasers",
-            "effect": "Positional and timing mechanics reduce DPS uptime; no numbers published.",
-            "affectsDamage": true,
-            "sources": []
-          }
-        ]
+            name: 'Crystal break timing / scythes / lasers',
+            effect: 'Positional and timing mechanics reduce DPS uptime; no numbers published.',
+            affectsDamage: true,
+            sources: [],
+          },
+        ],
       },
       {
-        "id": "hard",
-        "name": "Hard (Conquest [Hard])",
-        "itemLevel": 3000,
-        "stats": {},
-        "mechanics": [
+        id: 'hard',
+        name: 'Hard (Conquest [Hard])',
+        itemLevel: 3000,
+        stats: {},
+        mechanics: [
           {
-            "name": "Crystal break timing / scythes / lasers",
-            "effect": "Positional and timing mechanics reduce DPS uptime; no numbers published.",
-            "affectsDamage": true,
-            "sources": []
-          }
-        ]
-      }
-    ]
+            name: 'Crystal break timing / scythes / lasers',
+            effect: 'Positional and timing mechanics reduce DPS uptime; no numbers published.',
+            affectsDamage: true,
+            sources: [],
+          },
+        ],
+      },
+    ],
   },
   {
-    "id": "kaldrix",
-    "name": "Kaldrix, Underground Scourge",
-    "location": "Chalice of Muspel (raid), final boss",
-    "type": "raid",
-    "partySize": 10,
-    "onGlobal": true,
-    "note": "Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. Whether Muspel was live on Global by 2026-12-05 is likely yes (global client build 0.0.4387.0 contains it) but release/open date not verified.",
-    "sources": [
-      15,
-      16,
-      11
-    ],
-    "difficulties": [
+    id: 'kaldrix',
+    name: 'Kaldrix, Underground Scourge',
+    location: 'Chalice of Muspel (raid), final boss',
+    type: 'raid',
+    partySize: 10,
+    onGlobal: true,
+    note: 'Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. Whether Muspel was live on Global by 2026-12-05 is likely yes (global client build 0.0.4387.0 contains it) but release/open date not verified.',
+    sources: [15, 16, 11],
+    difficulties: [
       {
-        "id": "normal",
-        "name": "Normal (Conquest)",
-        "itemLevel": 4300,
-        "stats": {
-          "enrageSeconds": {
-            "value": 480,
-            "confidence": "VERIFIED",
-            "note": "Client data read by MetaBot (8:00).",
-            "sources": [
-              16
-            ]
-          }
+        id: 'normal',
+        name: 'Normal (Conquest)',
+        itemLevel: 4300,
+        stats: {
+          enrageSeconds: {
+            value: 480,
+            confidence: 'VERIFIED',
+            note: 'Client data read by MetaBot (8:00).',
+            sources: [16],
+          },
         },
-        "mechanics": []
+        mechanics: [],
       },
       {
-        "id": "hard",
-        "name": "Hard (Conquest [Hard])",
-        "itemLevel": 4500,
-        "stats": {
-          "accuracyTarget": {
-            "value": 2800,
-            "confidence": "OBSERVED",
-            "note": "KR-derived \"Muspel (Hard)\" target 2800 accuracy; page says \"not yet confirmed for Global\". Global Hard entry ilvl is 4,500, much higher than the Season-1 KR context, so applicability is doubtful. Normal: \"?\" (not provided).",
-            "sources": [
-              11
-            ]
+        id: 'hard',
+        name: 'Hard (Conquest [Hard])',
+        itemLevel: 4500,
+        stats: {
+          accuracyTarget: {
+            value: 2800,
+            confidence: 'OBSERVED',
+            note: 'KR-derived "Muspel (Hard)" target 2800 accuracy; page says "not yet confirmed for Global". Global Hard entry ilvl is 4,500, much higher than the Season-1 KR context, so applicability is doubtful. Normal: "?" (not provided).',
+            sources: [11],
           },
-          "criticalTarget": {
-            "value": 3150,
-            "confidence": "OBSERVED",
-            "note": "Same caveat as accuracy.",
-            "sources": [
-              11
-            ]
+          criticalTarget: {
+            value: 3150,
+            confidence: 'OBSERVED',
+            note: 'Same caveat as accuracy.',
+            sources: [11],
           },
-          "enrageSeconds": {
-            "value": 480,
-            "confidence": "VERIFIED",
-            "note": "Client data read by MetaBot (8:00).",
-            "sources": [
-              16
-            ]
-          }
+          enrageSeconds: {
+            value: 480,
+            confidence: 'VERIFIED',
+            note: 'Client data read by MetaBot (8:00).',
+            sources: [16],
+          },
         },
-        "mechanics": []
-      }
-    ]
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "terminator-bargott",
-    "name": "Terminator Bargott",
-    "location": "Corroded Decontamination Facility (raid)",
-    "type": "raid",
-    "partySize": 10,
-    "onGlobal": true,
-    "note": "Level shown inconsistently (80 vs 10). Other stage bosses: Hydraulic Press, Surveillance Device, Black Blood Blatt, Devouring Klawfly (Unstable Venom Sphere 20s cast).",
-    "sources": [
-      17,
-      11
-    ],
-    "difficulties": [
+    id: 'terminator-bargott',
+    name: 'Terminator Bargott',
+    location: 'Corroded Decontamination Facility (raid)',
+    type: 'raid',
+    partySize: 10,
+    onGlobal: true,
+    note: 'Level shown inconsistently (80 vs 10). Other stage bosses: Hydraulic Press, Surveillance Device, Black Blood Blatt, Devouring Klawfly (Unstable Venom Sphere 20s cast).',
+    sources: [17, 11],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Conquest (only mode)",
-        "itemLevel": 3500,
-        "stats": {
-          "accuracyTarget": {
-            "value": 2350,
-            "confidence": "OBSERVED",
-            "note": "KR-derived \"Corroded Raid\" target 2350 accuracy; \"not yet confirmed for Global\".",
-            "sources": [
-              11
-            ]
+        id: 'conquest',
+        name: 'Conquest (only mode)',
+        itemLevel: 3500,
+        stats: {
+          accuracyTarget: {
+            value: 2350,
+            confidence: 'OBSERVED',
+            note: 'KR-derived "Corroded Raid" target 2350 accuracy; "not yet confirmed for Global".',
+            sources: [11],
           },
-          "criticalTarget": {
-            "value": 2500,
-            "confidence": "OBSERVED",
-            "note": "KR-derived \"Corroded Raid\" target 2500 critical; \"not yet confirmed for Global\".",
-            "sources": [
-              11
-            ]
+          criticalTarget: {
+            value: 2500,
+            confidence: 'OBSERVED',
+            note: 'KR-derived "Corroded Raid" target 2500 critical; "not yet confirmed for Global".',
+            sources: [11],
           },
-          "enrageSeconds": {
-            "value": 480,
-            "confidence": "VERIFIED",
-            "note": "Client data read by MetaBot (8:00).",
-            "sources": [
-              17
-            ]
-          }
+          enrageSeconds: {
+            value: 480,
+            confidence: 'VERIFIED',
+            note: 'Client data read by MetaBot (8:00).',
+            sources: [17],
+          },
         },
-        "mechanics": []
-      }
-    ]
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "vakron",
-    "name": "Vakron",
-    "location": "Vakron Sky Island (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known. A Gladiator with 800 Accuracy / 1,200 Crit reported damage loss in Vakron Hard (Timesaver, unsourced).",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'vakron',
+    name: 'Vakron',
+    location: 'Vakron Sky Island (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known. A Gladiator with 800 Accuracy / 1,200 Crit reported damage loss in Vakron Hard (Timesaver, unsourced).',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 1400,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 1400,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "basilus-the-false",
-    "name": "Basilus the False",
-    "location": "Citadel of the Fallen Daeva (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'basilus-the-false',
+    name: 'Basilus the False',
+    location: 'Citadel of the Fallen Daeva (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 3800,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 3800,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "awakened-alturadon",
-    "name": "Awakened Alturadon",
-    "location": "Azure Breath Island (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'awakened-alturadon',
+    name: 'Awakened Alturadon',
+    location: 'Azure Breath Island (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 3000,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 3000,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "nathara",
-    "name": "Nathara",
-    "location": "Hall of Illusion (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'nathara',
+    name: 'Nathara',
+    location: 'Hall of Illusion (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 3000,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 3000,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "decaying-durvati",
-    "name": "Decaying Durvati",
-    "location": "Dying Dramata's Nest (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'decaying-durvati',
+    name: 'Decaying Durvati',
+    location: "Dying Dramata's Nest (Expedition, 5-player)",
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 2800,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 2800,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "afflicted-bakarma",
-    "name": "Afflicted Bakarma",
-    "location": "Cradle of Nihility / Draupnir (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'afflicted-bakarma',
+    name: 'Afflicted Bakarma',
+    location: 'Cradle of Nihility / Draupnir (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": 2800,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: 2800,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "gargaum",
-    "name": "Gargaum",
-    "location": "Abyssal Horn Den (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'gargaum',
+    name: 'Gargaum',
+    location: 'Abyssal Horn Den (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": null,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: null,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "kromedes-desolation",
-    "name": "Kromede's Desolation",
-    "location": "Mirror of Scarlet Desire (Expedition, 5-player)",
-    "type": "dungeon",
-    "partySize": 5,
-    "onGlobal": true,
-    "note": "Only the dungeon minimum item level (first/lowest mode) is known.",
-    "sources": [
-      18,
-      19
-    ],
-    "difficulties": [
+    id: 'kromedes-desolation',
+    name: "Kromede's Desolation",
+    location: 'Mirror of Scarlet Desire (Expedition, 5-player)',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
+    sources: [18, 19],
+    difficulties: [
       {
-        "id": "conquest",
-        "name": "Up to 5 modes per dungeon, names/ilvls per mode not captured",
-        "itemLevel": null,
-        "stats": {},
-        "mechanics": []
-      }
-    ]
+        id: 'conquest',
+        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
+        itemLevel: null,
+        stats: {},
+        mechanics: [],
+      },
+    ],
   },
   {
-    "id": "training-scarecrow",
-    "name": "Training Scarecrow (Melee Training Scarecrow)",
-    "location": "Safe towns/bases: Dawn Legion Base (Verteron), Safe Haven (Altgard), Lacephin Village (Eltnen), Kromede's Island (Morheim)",
-    "type": "other",
-    "partySize": null,
-    "onGlobal": true,
-    "note": "A dummy exists in the game (Training Scarecrow, unlocks at level 10; Melee variant retaliates with a telegraphed shockwave; several players can hit the same one). No source publishes its Defense, Block, Evasion or resist stats. Do not use it as a calibrated enemy profile; treat defensive values as …",
-    "sources": [
-      20,
-      21,
-      22
-    ],
-    "difficulties": [
+    id: 'training-scarecrow',
+    name: 'Training Scarecrow (Melee Training Scarecrow)',
+    location:
+      "Safe towns/bases: Dawn Legion Base (Verteron), Safe Haven (Altgard), Lacephin Village (Eltnen), Kromede's Island (Morheim)",
+    type: 'other',
+    partySize: null,
+    onGlobal: true,
+    note: 'A dummy exists in the game (Training Scarecrow, unlocks at level 10; Melee variant retaliates with a telegraphed shockwave; several players can hit the same one). No source publishes its Defense, Block, Evasion or resist stats. Do not use it as a calibrated enemy profile; treat defensive values as …',
+    sources: [20, 21, 22],
+    difficulties: [
       {
-        "id": "default",
-        "name": "Default",
-        "itemLevel": null,
-        "stats": {},
-        "mechanics": [
+        id: 'default',
+        name: 'Default',
+        itemLevel: null,
+        stats: {},
+        mechanics: [
           {
-            "name": "Level scaling",
-            "effect": "games.gg: \"Matches your current character level\"; KeenGamer says Safe Haven ones are Level 10. Conflicting; defense/block/crit-resist values unpublished.",
-            "affectsDamage": true,
-            "sources": [
-              20,
-              21
-            ]
+            name: 'Level scaling',
+            effect:
+              'games.gg: "Matches your current character level"; KeenGamer says Safe Haven ones are Level 10. Conflicting; defense/block/crit-resist values unpublished.',
+            affectsDamage: true,
+            sources: [20, 21],
           },
           {
-            "name": "Combat Analysis",
-            "effect": "Ctrl+X Combat Analysis auto-starts when you hit a scarecrow, giving DPS/total/skill contribution.",
-            "affectsDamage": false,
-            "sources": [
-              23
-            ]
+            name: 'Combat Analysis',
+            effect: 'Ctrl+X Combat Analysis auto-starts when you hit a scarecrow, giving DPS/total/skill contribution.',
+            affectsDamage: false,
+            sources: [23],
           },
           {
-            "name": "Not representative of bosses",
-            "effect": "Multi-hit shows ~2% on a dummy vs 14-16% in a boss log; boss crit resist lowers PvE crit chance, dummy crit rate fits a logistic curve 56%/80%/90% at 1048/1220/1326 crit (TW test). No boss block/parry on dummy is known.",
-            "affectsDamage": true,
-            "sources": [
-              22
-            ]
-          }
-        ]
-      }
-    ]
-  }
+            name: 'Not representative of bosses',
+            effect:
+              'Multi-hit shows ~2% on a dummy vs 14-16% in a boss log; boss crit resist lowers PvE crit chance, dummy crit rate fits a logistic curve 56%/80%/90% at 1048/1220/1326 crit (TW test). No boss block/parry on dummy is known.',
+            affectsDamage: true,
+            sources: [22],
+          },
+        ],
+      },
+    ],
+  },
 ];

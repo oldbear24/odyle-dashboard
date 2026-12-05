@@ -20,7 +20,11 @@ import {
 } from './viewkit.js';
 
 const reasonName = r =>
-  ({ same: t('the same buff from another member'), category: t('a stronger one of its kind'), replaced: t('a buff that replaces it') })[r] || r;
+  ({
+    same: t('the same buff from another member'),
+    category: t('a stronger one of its kind'),
+    replaced: t('a buff that replaces it'),
+  })[r] || r;
 const modeNames = () => [
   ['realistic', t('Realistic uptime (duration of each cooldown)')],
   ['full', t('Always up')],
@@ -55,7 +59,9 @@ function membersPanel(vm) {
     `<div class="calc-row"><label><span>${t('Uptime')}</span>${selectField('party.uptimeMode', sheet.party.uptimeMode, modeNames(), t('Uptime'))}</label></div>${rules}${members ? `<ol class="calc-members">${members}</ol>` : `<p class="calc-note">${t('No members yet: the character fights alone.')}</p>`}`,
     {
       tools,
-      note: t('Realistic uptime counts each buff for the share of time it is up (10 s every 30 s is a third). Rules the game has not confirmed can be switched off.'),
+      note: t(
+        'Realistic uptime counts each buff for the share of time it is up (10 s every 30 s is a third). Rules the game has not confirmed can be switched off.',
+      ),
     },
   );
 }
@@ -70,15 +76,24 @@ function appliedPanel(vm) {
     })
     .join('');
   const dropped = ev.buffs.dropped
-    .map(d => `<li>${esc(d.buff.skill || d.buff.id)} <small>${esc(t('left out: {why}', { why: reasonName(d.reason) }))}</small></li>`)
+    .map(
+      d =>
+        `<li>${esc(d.buff.skill || d.buff.id)} <small>${esc(t('left out: {why}', { why: reasonName(d.reason) }))}</small></li>`,
+    )
     .join('');
   const party = ev.layers.party.values,
     own = ev.layers.temporary.values;
   const statRows = [...new Set([...Object.keys(party), ...Object.keys(own)])]
-    .map(k => `<tr><th scope="row">${esc(statLabel(k))}</th><td>${party[k] ? esc(statDelta(k, party[k])) : ''}</td><td>${own[k] ? esc(statDelta(k, own[k])) : ''}</td></tr>`)
+    .map(
+      k =>
+        `<tr><th scope="row">${esc(statLabel(k))}</th><td>${party[k] ? esc(statDelta(k, party[k])) : ''}</td><td>${own[k] ? esc(statDelta(k, own[k])) : ''}</td></tr>`,
+    )
     .join('');
   const enemy = Object.entries(ev.enemy)
-    .filter(([k, v]) => v && !Object.prototype.hasOwnProperty.call(vm.built.model.enemy.base || {}, k) && k !== 'accuracyTarget')
+    .filter(
+      ([k, v]) =>
+        v && !Object.prototype.hasOwnProperty.call(vm.built.model.enemy.base || {}, k) && k !== 'accuracyTarget',
+    )
     .map(([k, v]) => `<li>${esc(statLabel(k))} ${esc(statDelta(k, v))}</li>`)
     .join('');
   return panel(
@@ -93,14 +108,19 @@ function ownPanel(vm) {
   const consumables = catalog.consumables;
   const body = `${own.length ? `<ul class="calc-buffs">${own.map(b => buffLine(b, sheet.own.includes(b.id), `own.${b.id}`)).join('')}</ul>` : `<p class="calc-note">${t('The database has no own buff of this class yet.')}</p>`}<h3>${t('Consumables')}</h3>${consumables.length ? `<ul class="calc-buffs">${consumables.map(c => `<li class="calc-buff">${checkField(`cons.${c.id}`, sheet.consumables.includes(c.id), c.name)}<span>${esc((c.effects || []).map(effectText).join(', '))}</span>${badge('USER')}</li>`).join('')}</ul>` : `<p class="calc-note">${t('No consumables yet. Add the ones you use on the Data tab.')}</p>`}`;
   return panel(t('Your own buffs and consumables'), body, {
-    note: t('Own buffs switched on here count as always up. A skill in the rotation can apply one only while it lasts.'),
+    note: t(
+      'Own buffs switched on here count as always up. A skill in the rotation can apply one only while it lasts.',
+    ),
   });
 }
 
 function savedPanel(vm) {
   const saved = vm.sheet.party.saved;
   const list = saved
-    .map((p, i) => `<li><strong>${esc(p.name)}</strong> <small>${esc(p.classes.join(', ') || t('alone'))}</small> ${textButton('party-load', t('Use'), i)} ${textButton('party-forget', t('Forget'), i)}</li>`)
+    .map(
+      (p, i) =>
+        `<li><strong>${esc(p.name)}</strong> <small>${esc(p.classes.join(', ') || t('alone'))}</small> ${textButton('party-load', t('Use'), i)} ${textButton('party-forget', t('Forget'), i)}</li>`,
+    )
     .join('');
   return panel(
     t('Saved parties'),
@@ -114,7 +134,8 @@ function rankingPanel(vm) {
   const classes = `<fieldset class="calc-context-checks"><legend>${t('Classes to choose from')}</legend>${classNames.map(c => checkField(`ui.partyClass.${c}`, !ui.partyClasses.length || ui.partyClasses.includes(c), c)).join('')}</fieldset>`;
   const controls = `<div class="calc-row"><label><span>${t('Party size')}</span>${numberField('ui.partySize', ui.partySize, { label: t('Party size'), min: 2, max: 10, step: 1 })}</label><label><span>${t('Most of one class')}</span>${numberField('ui.maxSame', ui.maxSame, { label: t('Most of one class'), min: 1, max: 4, step: 1 })}</label>${actionButton('party-rank', t('Rank parties'), { kind: 'primary' })}</div>${classes}`;
   let body = '';
-  if (r?.running) body = `<p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Working it out…')}</p>`;
+  if (r?.running)
+    body = `<p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Working it out…')}</p>`;
   else if (r?.error) body = `<p class="calc-note">${esc(r.error)}</p>`;
   else if (r?.compositions)
     body = `<p class="calc-note">${t('{n} compositions tried. Alone: {v}.', { n: fmt(r.tried), v: fmt(r.alone) })}</p><ol class="calc-ranking">${r.compositions
@@ -124,7 +145,9 @@ function rankingPanel(vm) {
       )
       .join('')}</ol>`;
   return panel(t('Best parties for your damage'), controls + body, {
-    note: t('Ranked by what the buffs of each composition add to your damage, from the buffs in the database. Survivability is listed apart: the highest damage is not always the best raid.'),
+    note: t(
+      'Ranked by what the buffs of each composition add to your damage, from the buffs in the database. Survivability is listed apart: the highest damage is not always the best raid.',
+    ),
   });
 }
 

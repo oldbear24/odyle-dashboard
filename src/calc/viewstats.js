@@ -53,7 +53,12 @@ function loadoutPanel(vm) {
   const others = [['', t('Nothing')], ...sheet.loadouts.filter(x => x.id !== l.id).map(x => [x.id, loadoutName(x)])];
   const tools = `<span class="calc-tools">${actionButton('loadout-new', t('New'))}${actionButton('loadout-copy', t('Copy'))}${sheet.loadouts.length > 1 ? actionButton('loadout-delete', t('Delete'), { kind: 'danger' }) : ''}</span>`;
   const body = `<div class="calc-row"><label><span>${t('Name')}</span>${textField('loadout.name', loadoutName(l), t('Name'))}</label><label><span>${t('Compare with')}</span>${selectField('pick.compare', sheet.compare, others, t('Compare with'))}</label></div>${sheet.compare ? comparison(vm) : ''}`;
-  return panel(t('Loadouts'), body, { tools, note: t('A loadout is a set of changes to the game values: your own stat changes, items swapped in and values the game shows that the armory does not list. The game values stay as they are.') });
+  return panel(t('Loadouts'), body, {
+    tools,
+    note: t(
+      'A loadout is a set of changes to the game values: your own stat changes, items swapped in and values the game shows that the armory does not list. The game values stay as they are.',
+    ),
+  });
 }
 
 function comparison(vm) {
@@ -72,11 +77,17 @@ function comparison(vm) {
     : t('Both do the same damage here.');
   const rows = r.stats
     .slice(0, 30)
-    .map(s => `<tr><th scope="row">${esc(statLabel(s.stat))}</th><td>${esc(statValue(s.stat, s.a))}</td><td>${esc(statValue(s.stat, s.b))}</td><td>${esc(statDelta(s.stat, s.b - s.a))}</td></tr>`)
+    .map(
+      s =>
+        `<tr><th scope="row">${esc(statLabel(s.stat))}</th><td>${esc(statValue(s.stat, s.a))}</td><td>${esc(statValue(s.stat, s.b))}</td><td>${esc(statDelta(s.stat, s.b - s.a))}</td></tr>`,
+    )
     .join('');
   const contributions = Object.entries(r.contributions)
     .filter(([, v]) => Math.abs(v) > 0.5)
-    .map(([k, v]) => `<li>${esc(contributionName(k))} <strong>${esc(fmt(v) === '0' ? '0' : (v > 0 ? '+' : '−') + fmt(Math.abs(v)))}</strong></li>`)
+    .map(
+      ([k, v]) =>
+        `<li>${esc(contributionName(k))} <strong>${esc(fmt(v) === '0' ? '0' : (v > 0 ? '+' : '−') + fmt(Math.abs(v)))}</strong></li>`,
+    )
     .join('');
   return `<div class="calc-compare"><p class="calc-verdict">${esc(verdict)}</p><dl class="calc-mini"><div><dt>${esc(loadoutName(loadoutOf(sheet)))}</dt><dd>${fmt(r.a.score)}</dd></div><div><dt>${esc(loadoutName(other))}</dt><dd>${fmt(r.b.score)}</dd></div><div><dt>${t('Difference')}</dt><dd>${esc(signedPct(r.percent))}</dd></div></dl>${contributions ? `<ul class="calc-chips">${contributions}</ul>` : ''}${rows ? `<table class="calc-table"><thead><tr><th scope="col">${t('Stat')}</th><th scope="col">${esc(loadoutName(loadoutOf(sheet)))}</th><th scope="col">${esc(loadoutName(other))}</th><th scope="col">${t('Change')}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="calc-note">${t('The two loadouts have the same stats.')}</p>`}</div>`;
 }
@@ -117,11 +128,14 @@ function statTable(vm) {
         .map(d => {
           const by = ev.by[d.key] || {};
           const list = sources(vm, d.key);
-          const cell = layer => (by[layer] ? esc(layer === 'game' ? statValue(d.key, by[layer]) : statDelta(d.key, by[layer])) : '');
+          const cell = layer =>
+            by[layer] ? esc(layer === 'game' ? statValue(d.key, by[layer]) : statDelta(d.key, by[layer])) : '';
           return `<tr${ev.values[d.key] ? '' : ' class="is-empty"'}><th scope="row">${list ? `<details><summary>${esc(statLabel(d.key))}</summary><ul class="calc-sources">${list}</ul></details>` : esc(statLabel(d.key))}</th><td>${cell('game')}</td><td>${statField('change.' + d.key, d.key, manual.get(d.key) ?? '', t('Your change to {stat}', { stat: statLabel(d.key) }))}</td><td>${cell('party')}</td><td>${cell('consumables')}</td><td>${cell('temporary')}</td><td class="calc-final">${esc(statValue(d.key, ev.values[d.key] || 0))}</td><td>${numberField('override.' + d.key, l.overrides[d.key] ?? '', { percent: isPercent(d.key), label: t('In-game value of {stat}', { stat: statLabel(d.key) }), placeholder: '' })}</td><td>${manual.has(d.key) || l.overrides[d.key] !== undefined ? textButton('change-clear', '×', d.key, t('Undo your changes to {stat}', { stat: statLabel(d.key) })) : ''}</td></tr>`;
         })
         .join('');
-      return rows ? `<tbody><tr class="calc-group"><th colspan="9" scope="rowgroup">${esc(groupLabel(group))}</th></tr>${rows}</tbody>` : '';
+      return rows
+        ? `<tbody><tr class="calc-group"><th colspan="9" scope="rowgroup">${esc(groupLabel(group))}</th></tr>${rows}</tbody>`
+        : '';
     })
     .join('');
   const head = `<thead><tr><th scope="col">${t('Stat')}</th><th scope="col">${esc(titles.game)}</th><th scope="col">${t('Your change')}</th><th scope="col">${esc(titles.party)}</th><th scope="col">${esc(titles.consumables)}</th><th scope="col">${esc(titles.temporary)}</th><th scope="col">${t('Final')}</th><th scope="col">${t('In-game value')}</th><th scope="col"><span class="sr-only">${t('Undo')}</span></th></tr></thead>`;
@@ -129,7 +143,9 @@ function statTable(vm) {
     t('Stats'),
     `<div class="calc-scroll"><table class="calc-table calc-stats">${head}${groups}</table></div>`,
     {
-      note: t('Game: what the armory adds up from gear, stones, sets, Daevanion, titles and primary and deity stats. Your change adds to it. In-game value: the total your character window shows, which replaces the game value when the armory misses a source. Open a stat to see where each point comes from.'),
+      note: t(
+        'Game: what the armory adds up from gear, stones, sets, Daevanion, titles and primary and deity stats. Your change adds to it. In-game value: the total your character window shows, which replaces the game value when the armory misses a source. Open a stat to see where each point comes from.',
+      ),
     },
   );
 }
@@ -171,4 +187,5 @@ function unmapped(vm) {
 export function statsSection(vm) {
   return loadoutPanel(vm) + statTable(vm) + gearPanel(vm) + unmapped(vm) + layerNote();
 }
-const layerNote = () => `<p class="calc-note">${esc(layerNames.map(n => layerTitles()[n]).join(' → '))} → ${t('Final')}</p>`;
+const layerNote = () =>
+  `<p class="calc-note">${esc(layerNames.map(n => layerTitles()[n]).join(' → '))} → ${t('Final')}</p>`;

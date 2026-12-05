@@ -2,7 +2,18 @@
 // the tab (app/parts.js, lazy.js), after the armory's own.
 import '../calc.css';
 export { calcPage } from '../calc/view.js';
-export { loadStore, saveStore, keyOf, newSheet, exportStore, importStore, cleanBuff, cleanConsumable, cleanSkill, cleanBoss } from '../calc/store.js';
+export {
+  loadStore,
+  saveStore,
+  keyOf,
+  newSheet,
+  exportStore,
+  importStore,
+  cleanBuff,
+  cleanConsumable,
+  cleanSkill,
+  cleanBoss,
+} from '../calc/store.js';
 export { catalogOf, partyBuffsOf, bossOf, unknownSkill } from '../calc/catalog.js';
 export { modelSheet, loadoutOf } from '../calc/sheet.js';
 export { evaluate, score } from '../calc/model.js';

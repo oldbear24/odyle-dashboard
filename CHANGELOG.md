@@ -2,6 +2,15 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.5.0 · 2026-12-05
+
+### New
+- **A damage calculator in the armory.** Every character's profile has a new **Damage** tab. It starts from the stats the armory reads from the game and shows the expected damage of a skill, stage by stage, with what critical, perfect, double and multi-hits add, a simulation of up to a million casts, and the DPS of a rotation of skills over a fight.
+- **Try changes without touching your character.** Make loadouts with your own stat changes, swap an item for another, enter values the game shows and compare two loadouts. Everything you change stays in this browser and is marked as yours; export it to a file and import it elsewhere.
+- **Bosses and readiness.** A database of AION 2 bosses with the accuracy and critical hit targets players have found (each with its source and how sure it is) shows what you are missing for a boss and what closing the gap would add.
+- **Party, buffs and the best upgrades.** Add party members and their buffs with stacking rules and uptime, rank party compositions by what they add to your damage, see what one more point of each stat is worth, and let the optimizer rearrange your manastones for a goal.
+- **Formulas you can see and change.** NCSOFT publishes no damage formula, so every formula is marked as verified, observed or unknown, with its sources, and you can switch variants and change every parameter. Keep checks against the numbers the game shows to see which fit.
+
 ## 2.4.0 · 2026-12-05
 
 ### New

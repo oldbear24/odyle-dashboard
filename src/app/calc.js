@@ -11,7 +11,17 @@ import { onData, onChange } from './actions.js';
 import { calcPart } from './parts.js';
 
 const sectionKey = 'odyle.calc.section';
-export const calcSections = ['overview', 'stats', 'damage', 'boss', 'party', 'rotation', 'optimizer', 'formulas', 'data'];
+export const calcSections = [
+  'overview',
+  'stats',
+  'damage',
+  'boss',
+  'party',
+  'rotation',
+  'optimizer',
+  'formulas',
+  'data',
+];
 let section = calcSections.includes(storage.getItem(sectionKey)) ? storage.getItem(sectionKey) : 'overview';
 let store = null,
   shown = null; // { answer, key }
@@ -318,7 +328,13 @@ const actions = {
   'loadout-new': sheet => {
     if (sheet.loadouts.length >= 20) return toast(t('You can keep up to {n} loadouts.', { n: 20 }));
     const id = newId('l');
-    sheet.loadouts.push({ id, name: t('Loadout {n}', { n: sheet.loadouts.length + 1 }), changes: [], overrides: {}, items: [] });
+    sheet.loadouts.push({
+      id,
+      name: t('Loadout {n}', { n: sheet.loadouts.length + 1 }),
+      changes: [],
+      overrides: {},
+      items: [],
+    });
     sheet.active = id;
   },
   'loadout-copy': sheet => {
@@ -351,12 +367,18 @@ const actions = {
     l.items = l.items.filter(x => x.slot !== slot);
   },
   'swap-line-add': (sheet, slot) => {
-    const swap = calcPart.loaded().loadoutOf(sheet).items.find(x => x.slot === slot);
+    const swap = calcPart
+      .loaded()
+      .loadoutOf(sheet)
+      .items.find(x => x.slot === slot);
     if (swap && swap.lines.length < 30) swap.lines.push({ stat: 'attack', value: 0 });
   },
   'swap-line-remove': (sheet, arg) => {
     const [slot, i] = arg.split(':');
-    const swap = calcPart.loaded().loadoutOf(sheet).items.find(x => x.slot === slot);
+    const swap = calcPart
+      .loaded()
+      .loadoutOf(sheet)
+      .items.find(x => x.slot === slot);
     if (swap) swap.lines.splice(Number(i), 1);
   },
   'boss-pick': (sheet, id) => pick(sheet, 'boss', sheet.boss?.id === id ? '' : id),
@@ -367,23 +389,36 @@ const actions = {
     delete sheet.skillEdits[id];
   },
   'member-add': sheet => {
-    if (sheet.party.members.length >= 9) return toast(t('A party in the calculator has up to 10 members, you included.'));
+    if (sheet.party.members.length >= 9)
+      return toast(t('A party in the calculator has up to 10 members, you included.'));
     const calc = calcPart.loaded(),
       cls = 'Chanter';
-    sheet.party.members.push({ id: newId('m'), class: cls, buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id) });
+    sheet.party.members.push({
+      id: newId('m'),
+      class: cls,
+      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+    });
   },
   'member-remove': (sheet, id) => {
     sheet.party.members = sheet.party.members.filter(m => m.id !== id);
   },
   'party-save': sheet => {
-    const name = String(uiOf(shown.key).draft.partyName || '').trim() || t('Party {n}', { n: sheet.party.saved.length + 1 });
-    sheet.party.saved = [...sheet.party.saved.filter(p => p.name !== name), { name, classes: sheet.party.members.map(m => m.class) }].slice(-20);
+    const name =
+      String(uiOf(shown.key).draft.partyName || '').trim() || t('Party {n}', { n: sheet.party.saved.length + 1 });
+    sheet.party.saved = [
+      ...sheet.party.saved.filter(p => p.name !== name),
+      { name, classes: sheet.party.members.map(m => m.class) },
+    ].slice(-20);
   },
   'party-load': (sheet, i) => {
     const calc = calcPart.loaded(),
       saved = sheet.party.saved[Number(i)];
     if (!saved) return;
-    sheet.party.members = saved.classes.map(cls => ({ id: newId('m'), class: cls, buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id) }));
+    sheet.party.members = saved.classes.map(cls => ({
+      id: newId('m'),
+      class: cls,
+      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+    }));
   },
   'party-forget': (sheet, i) => {
     sheet.party.saved.splice(Number(i), 1);
@@ -393,7 +428,11 @@ const actions = {
     const calc = calcPart.loaded(),
       found = uiOf(shown.key).ranking?.compositions?.[Number(i)];
     if (!found) return;
-    sheet.party.members = found.classes.map(cls => ({ id: newId('m'), class: cls, buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id) }));
+    sheet.party.members = found.classes.map(cls => ({
+      id: newId('m'),
+      class: cls,
+      buffs: calc.partyBuffsOf(calc.catalogOf(store), cls).map(b => b.id),
+    }));
   },
   'rot-add': (sheet, id) => {
     if (sheet.rotation.skills.length >= 40) return;
@@ -401,16 +440,35 @@ const actions = {
     const skills = calc.modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store)).skills;
     const s = skills.find(x => x.id === (id || uiOf(shown.key).draft.rotationSkill)) || skills[0];
     if (!s) return toast(t('This character lists no active skills to add.'));
-    sheet.rotation.skills.push({ id: s.id, name: s.name, enabled: true, priority: sheet.rotation.skills.length, buff: '', source: 'character' });
+    sheet.rotation.skills.push({
+      id: s.id,
+      name: s.name,
+      enabled: true,
+      priority: sheet.rotation.skills.length,
+      buff: '',
+      source: 'character',
+    });
   },
   'rot-own': sheet => {
     if (sheet.rotation.skills.length >= 40) return;
-    sheet.rotation.skills.push({ ...calcPart.loaded().unknownSkill(), id: newId('s'), name: t('Own skill'), enabled: true, priority: sheet.rotation.skills.length, buff: '', source: 'own' });
+    sheet.rotation.skills.push({
+      ...calcPart.loaded().unknownSkill(),
+      id: newId('s'),
+      name: t('Own skill'),
+      enabled: true,
+      priority: sheet.rotation.skills.length,
+      buff: '',
+      source: 'own',
+    });
   },
   'rot-equipped': sheet => {
     const calc = calcPart.loaded();
-    const skills = calc.modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store)).skills.filter(s => s.equipped);
-    sheet.rotation.skills = skills.slice(0, 12).map((s, i) => ({ id: s.id, name: s.name, enabled: true, priority: i, buff: '', source: 'character' }));
+    const skills = calc
+      .modelSheet(sheet, shown.answer.profile, store, calc.catalogOf(store))
+      .skills.filter(s => s.equipped);
+    sheet.rotation.skills = skills
+      .slice(0, 12)
+      .map((s, i) => ({ id: s.id, name: s.name, enabled: true, priority: i, buff: '', source: 'character' }));
   },
   'rot-remove': (sheet, i) => {
     sheet.rotation.skills.splice(Number(i), 1);
@@ -427,8 +485,10 @@ const actions = {
     const result = uiOf(shown.key).optimizer;
     if (!result?.picks?.length) return;
     const l = calcPart.loaded().loadoutOf(sheet);
-    for (const p of result.picks) l.changes.push({ stat: p.option.stat, value: p.option.value, note: `optimizer:${p.slot}` });
-    if (result.free) for (const f of result.free) l.changes.push({ stat: f.stat, value: -f.value, note: `optimizer:${f.slot}` });
+    for (const p of result.picks)
+      l.changes.push({ stat: p.option.stat, value: p.option.value, note: `optimizer:${p.slot}` });
+    if (result.free)
+      for (const f of result.free) l.changes.push({ stat: f.stat, value: -f.value, note: `optimizer:${f.slot}` });
     uiOf(shown.key).optimizer = null;
     toast(t('The picks are in the loadout {name}.', { name: l.name }));
   },
@@ -442,7 +502,11 @@ const actions = {
   },
   'export-all': () => download(calcPart.loaded().exportStore(store), 'odyle-calculator.json', 'application/json'),
   'export-char': () =>
-    download(calcPart.loaded().exportStore(store, shown.key), `odyle-calculator-${shown.answer.profile.name || 'character'}.json`, 'application/json'),
+    download(
+      calcPart.loaded().exportStore(store, shown.key),
+      `odyle-calculator-${shown.answer.profile.name || 'character'}.json`,
+      'application/json',
+    ),
   'import-pick': () => root()?.querySelector('[data-calc-file]')?.click(),
   'custom-add': (sheet, kind) => addCustom(kind),
   'custom-remove': (sheet, arg) => {
@@ -486,7 +550,10 @@ function addCustom(kind) {
   const name = String(d[kind + 'Name'] || '').trim();
   if (!name) return toast(t('Give it a name first.'));
   const id = newId(kind.slice(0, 1));
-  const effect = { stat: d[kind + 'Stat'] || (kind === 'consumables' ? 'attack' : 'damageBoost'), value: Number(d[kind + 'Value']) || 0 };
+  const effect = {
+    stat: d[kind + 'Stat'] || (kind === 'consumables' ? 'attack' : 'damageBoost'),
+    value: Number(d[kind + 'Value']) || 0,
+  };
   if (calc.isPercent(effect.stat)) effect.value /= 100;
   const list = store.custom[kind];
   if (list.length >= 200) return toast(t('You can keep up to {n} of these.', { n: 200 }));
@@ -599,11 +666,18 @@ onChange({
     if (file.size > 2_000_000) return toast(t('That file is too large for a calculator export.'));
     try {
       store = calcPart.loaded().importStore(store, await file.text());
-      if (shown && !store.characters[shown.key]) store.characters[shown.key] = calcPart.loaded().newSheet(shown.answer.profile);
+      if (shown && !store.characters[shown.key])
+        store.characters[shown.key] = calcPart.loaded().newSheet(shown.answer.profile);
       save();
       toast(t('Imported.'));
     } catch (error) {
-      toast(t(error?.message === 'This file is no calculator export of Odyle.' ? error.message : 'That file could not be read.'));
+      toast(
+        t(
+          error?.message === 'This file is no calculator export of Odyle.'
+            ? error.message
+            : 'That file could not be read.',
+        ),
+      );
     }
     el.value = '';
     render();

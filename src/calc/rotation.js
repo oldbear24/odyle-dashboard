@@ -17,12 +17,14 @@ export const encounterLengths = [30, 60, 180];
 export function skillTimes(skill, stats, config) {
   const speed = configured(config, 'combat-speed'),
     cd = configured(config, 'cooldown');
-  const scaled = (base, on) =>
-    on ? speed.variant.fn({ base, speed: val(stats, 'combatSpeed') }, speed.params) : base;
+  const scaled = (base, on) => (on ? speed.variant.fn({ base, speed: val(stats, 'combatSpeed') }, speed.params) : base);
   return {
     cast: scaled(Number(skill.castSeconds) || 0, skill.speedCast !== false),
     animation: scaled(Number(skill.animationSeconds) || 0, skill.speedAnimation !== false),
-    cooldown: cd.variant.fn({ base: Number(skill.cooldownSeconds) || 0, reduction: val(stats, 'cooldownReduction') }, cd.params),
+    cooldown: cd.variant.fn(
+      { base: Number(skill.cooldownSeconds) || 0, reduction: val(stats, 'cooldownReduction') },
+      cd.params,
+    ),
   };
 }
 
@@ -59,7 +61,13 @@ export function runRotation(input) {
     const up = partyWindows.filter(x => x.windows.some(w => w.from <= time && time < w.to));
     for (const [id, list] of selfWindows)
       if (list.some(w => w.from <= time && time < w.to)) up.push({ buff: input.selfBuffs[id], from: 'self' });
-    const key = up.map(x => x.buff.id + '@' + x.from).sort().join(',') + '|' + (skill?.id || '');
+    const key =
+      up
+        .map(x => x.buff.id + '@' + x.from)
+        .sort()
+        .join(',') +
+      '|' +
+      (skill?.id || '');
     let kept = contexts.get(key);
     if (kept) return kept;
     const { active } = resolve(up, input.rules, 'full');
@@ -118,7 +126,15 @@ export function runRotation(input) {
     t += busy;
   }
   const own = [...selfWindows].map(([id, list]) => ({ buff: input.selfBuffs[id], from: 'self', windows: list }));
-  return summarizeRotation({ seconds, result, timeline, casting, animating, waiting, windowed: [...partyWindows, ...own] });
+  return summarizeRotation({
+    seconds,
+    result,
+    timeline,
+    casting,
+    animating,
+    waiting,
+    windowed: [...partyWindows, ...own],
+  });
 }
 
 function castDamage(moment, random) {

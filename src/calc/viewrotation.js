@@ -43,14 +43,20 @@ function skillsPanel(vm) {
     t('Skills by priority'),
     `<div class="calc-row">${add}${actionButton('rot-equipped', t('Skills on the bar'))}${actionButton('rot-own', t('Own skill'))}</div>${rows ? `<div class="calc-scroll"><table class="calc-table calc-rotation">${head}<tbody>${rows}</tbody></table></div>` : `<p class="calc-note">${t('No skills yet. “Skills on the bar” adds those PLAYNC lists as equipped.')}</p>`}`,
     {
-      note: t('Each moment the first skill that is ready and affordable is used. Changes to a skill’s values here change it everywhere in this calculator. Skills the database does not know start as one hit of 100 % with a 1-second animation and no cooldown.'),
+      note: t(
+        'Each moment the first skill that is ready and affordable is used. Changes to a skill’s values here change it everywhere in this calculator. Skills the database does not know start as one hit of 100 % with a 1-second animation and no cooldown.',
+      ),
     },
   );
 }
 
 function fightPanel(vm) {
   const r = vm.sheet.rotation;
-  const lengths = encounterLengths.map(s => actionButton('rot-length', t('{s} s', { s }), { arg: s, kind: r.seconds === s ? 'primary' : 'secondary' })).join('');
+  const lengths = encounterLengths
+    .map(s =>
+      actionButton('rot-length', t('{s} s', { s }), { arg: s, kind: r.seconds === s ? 'primary' : 'secondary' }),
+    )
+    .join('');
   const resource = r.resource || { max: 0, start: 0, regen: 0 };
   return panel(
     t('Fight'),
@@ -65,7 +71,12 @@ function resultPanel(vm) {
   const skills = [...fight.skills]
     .filter(s => s.casts)
     .sort((a, b) => b.damage - a.damage)
-    .map(s => ({ label: s.name, value: s.damage, text: fmt(s.damage), note: `${t('{n}×', { n: fmt(s.casts) })} · ${pctText(s.share)}` }));
+    .map(s => ({
+      label: s.name,
+      value: s.damage,
+      text: fmt(s.damage),
+      note: `${t('{n}×', { n: fmt(s.casts) })} · ${pctText(s.share)}`,
+    }));
   const time = [
     [t('Casting'), fight.casting],
     [t('Animations'), fight.animating],

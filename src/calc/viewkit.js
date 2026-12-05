@@ -27,8 +27,7 @@ export const statDelta = (key, value, digits = 2) =>
   isPercent(key) ? `${signed(shown(key, value), digits)} %` : signed(value, digits);
 
 // Text kept in two languages in the calculator's data ({ en, cs }, or plain English).
-export const pick = text =>
-  text && typeof text === 'object' ? text[language()] || text.en || '' : String(text ?? '');
+export const pick = text => (text && typeof text === 'object' ? text[language()] || text.en || '' : String(text ?? ''));
 
 // The calculator's names of its stats, as PLAYNC's Global pages name them.
 export function statLabel(key) {
@@ -253,7 +252,15 @@ export function stepName(m) {
       ? t('+1 % critical chance (capped)')
       : t('+1 % critical chance ({n} Critical Hit)', { n: fmt(m.value) });
   if (m.id === 'weaponMax') return t('+1 weapon maximum');
-  const percent = ['attackIncrease', 'criticalDamageBoost', 'perfectChance', 'doubleChance', 'multiHitChance', 'damageBoost', 'weaponDamageBoost', 'combatSpeed'].includes(m.id);
+  const percent = [
+    'attackIncrease',
+    'criticalDamageBoost',
+    'perfectChance',
+    'doubleChance',
+    'multiHitChance',
+    'damageBoost',
+    'weaponDamageBoost',
+    'combatSpeed',
+  ].includes(m.id);
   return percent ? `+${fmt(m.value * 100)} % ${statLabel(m.stat)}` : `+${fmt(m.value)} ${statLabel(m.stat)}`;
 }
-

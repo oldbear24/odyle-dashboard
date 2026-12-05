@@ -46,9 +46,19 @@ const slotName = /^[A-Za-z0-9]{2,20}$/;
 export function cleanLoadout(l) {
   if (!l || !id(l.id)) return null;
   const items = list(l.items, 32)
-    .map(x => (x && slotName.test(x.slot) ? { slot: x.slot, name: text(x.name), lines: cleanChanges(x.lines).map(({ stat, value }) => ({ stat, value })) } : null))
+    .map(x =>
+      x && slotName.test(x.slot)
+        ? { slot: x.slot, name: text(x.name), lines: cleanChanges(x.lines).map(({ stat, value }) => ({ stat, value })) }
+        : null,
+    )
     .filter(Boolean);
-  return { id: l.id, name: text(l.name) || l.id, changes: cleanChanges(l.changes), overrides: cleanOverrides(l.overrides), items };
+  return {
+    id: l.id,
+    name: text(l.name) || l.id,
+    changes: cleanChanges(l.changes),
+    overrides: cleanOverrides(l.overrides),
+    items,
+  };
 }
 
 export function cleanBuff(b) {
@@ -70,7 +80,9 @@ export function cleanBuff(b) {
     cooldownSeconds: num(b.cooldownSeconds, 0, 86400),
     stackCategory: text(b.stackCategory, 60) || null,
     replaces: list(b.replaces, 20).map(id).filter(Boolean),
-    conditions: list(b.conditions, 10).map(c => text(c, 200)).filter(Boolean),
+    conditions: list(b.conditions, 10)
+      .map(c => text(c, 200))
+      .filter(Boolean),
     confidence: 'USER',
     custom: true,
   };
@@ -154,10 +166,23 @@ function cleanSheet(c) {
   if (!c || typeof c !== 'object') return null;
   const loadouts = list(c.loadouts, maxLoadouts).map(cleanLoadout).filter(Boolean);
   const members = list(c.party?.members, 7)
-    .map(m => (m && id(m.id) ? { id: m.id, class: text(m.class, 30), buffs: list(m.buffs, 40).map(id).filter(Boolean) } : null))
+    .map(m =>
+      m && id(m.id) ? { id: m.id, class: text(m.class, 30), buffs: list(m.buffs, 40).map(id).filter(Boolean) } : null,
+    )
     .filter(Boolean);
   const rotationSkills = list(c.rotation?.skills, 40)
-    .map(s => (s && id(s.id) ? { ...cleanSkill(s), custom: undefined, confidence: undefined, enabled: s.enabled !== false, priority: num(s.priority, 0, 1000) ?? 0, source: text(s.source, 20) } : null))
+    .map(s =>
+      s && id(s.id)
+        ? {
+            ...cleanSkill(s),
+            custom: undefined,
+            confidence: undefined,
+            enabled: s.enabled !== false,
+            priority: num(s.priority, 0, 1000) ?? 0,
+            source: text(s.source, 20),
+          }
+        : null,
+    )
     .filter(Boolean);
   return {
     name: text(c.name),
@@ -174,12 +199,17 @@ function cleanSheet(c) {
         replaces: c.party?.rules?.replaces !== false,
       },
       saved: list(c.party?.saved, 20)
-        .map(p => (p && text(p.name) ? { name: text(p.name), classes: list(p.classes, 7).map(x => text(x, 30)) } : null))
+        .map(p =>
+          p && text(p.name) ? { name: text(p.name), classes: list(p.classes, 7).map(x => text(x, 30)) } : null,
+        )
         .filter(Boolean),
     },
     own: list(c.own, 40).map(id).filter(Boolean),
     consumables: list(c.consumables, 40).map(id).filter(Boolean),
-    boss: c.boss && id(c.boss.id) ? { id: c.boss.id, difficulty: id(c.boss.difficulty) || '', overrides: cleanOverridesEnemy(c.boss.overrides) } : null,
+    boss:
+      c.boss && id(c.boss.id)
+        ? { id: c.boss.id, difficulty: id(c.boss.difficulty) || '', overrides: cleanOverridesEnemy(c.boss.overrides) }
+        : null,
     situation: {
       pvp: Boolean(c.situation?.pvp),
       boss: c.situation?.boss !== false,
@@ -203,13 +233,24 @@ function cleanSheet(c) {
       skills: rotationSkills,
       seconds: num(c.rotation?.seconds, 5, 3600) ?? 60,
       resource: c.rotation?.resource
-        ? { max: num(c.rotation.resource.max, 0, 1e7) ?? 0, start: num(c.rotation.resource.start, 0, 1e7) ?? 0, regen: num(c.rotation.resource.regen, 0, 1e6) ?? 0 }
+        ? {
+            max: num(c.rotation.resource.max, 0, 1e7) ?? 0,
+            start: num(c.rotation.resource.start, 0, 1e7) ?? 0,
+            regen: num(c.rotation.resource.regen, 0, 1e6) ?? 0,
+          }
         : null,
     },
     checks: list(c.checks, maxChecks)
       .map(k =>
         k && text(k.label)
-          ? { at: text(k.at, 30), label: text(k.label, 120), kind: text(k.kind, 20), observed: num(k.observed), computed: num(k.computed), note: text(k.note, 300) }
+          ? {
+              at: text(k.at, 30),
+              label: text(k.label, 120),
+              kind: text(k.kind, 20),
+              observed: num(k.observed),
+              computed: num(k.computed),
+              note: text(k.note, 300),
+            }
           : null,
       )
       .filter(Boolean),
@@ -278,7 +319,8 @@ export function exportStore(store, key = '') {
 // store's when it has any. Throws on text that is no calculator export.
 export function importStore(store, textValue) {
   const raw = JSON.parse(textValue);
-  if (!raw || typeof raw !== 'object' || raw.odyleCalc !== storeVersion) throw new Error('This file is no calculator export of Odyle.');
+  if (!raw || typeof raw !== 'object' || raw.odyleCalc !== storeVersion)
+    throw new Error('This file is no calculator export of Odyle.');
   const incoming = cleanStore(raw);
   const merge = (a, b) => [...a.filter(x => !b.some(y => y.id === x.id)), ...b].slice(0, maxCustom);
   return {

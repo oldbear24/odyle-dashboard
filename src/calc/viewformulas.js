@@ -39,7 +39,9 @@ const paramName = name =>
 const choiceName = c =>
   ({ before: t('before'), after: t('after'), independent: t('independent'), exclusive: t('never together') })[c] || c;
 const groupName = g =>
-  ({ damage: t('Damage'), taken: t('Damage taken'), 'separate-1': t('Separate 1'), 'separate-2': t('Separate 2') })[g] || g;
+  ({ damage: t('Damage'), taken: t('Damage taken'), 'separate-1': t('Separate 1'), 'separate-2': t('Separate 2') })[
+    g
+  ] || g;
 
 function params(id, variantId, config) {
   const defs = paramDefs(id, variantId),
@@ -49,7 +51,12 @@ function params(id, variantId, config) {
     .map(([name, d]) => {
       const path = `cfg.param.${id}.${name}`;
       const input = d.choice
-        ? selectField(path, now[name], d.choice.map((c, i) => [i, choiceName(c)]), paramName(name))
+        ? selectField(
+            path,
+            now[name],
+            d.choice.map((c, i) => [i, choiceName(c)]),
+            paramName(name),
+          )
         : numberField(path, mine[name] ?? '', {
             percent: d.percent,
             label: paramName(name),
@@ -66,10 +73,17 @@ function formulaCard(f, config) {
   const c = configured(config, f.id);
   const ref = referenceOf(f.id, c.variantId);
   const variants = Object.keys(f.variants);
-  const changed = Boolean(config?.variants?.[f.id] && config.variants[f.id] !== f.fallback) || Object.keys(config?.params?.[f.id] || {}).length > 0;
+  const changed =
+    Boolean(config?.variants?.[f.id] && config.variants[f.id] !== f.fallback) ||
+    Object.keys(config?.params?.[f.id] || {}).length > 0;
   const choose =
     variants.length > 1
-      ? `<label><span>${t('Variant')}</span>${selectField(`cfg.variant.${f.id}`, c.variantId, variants.map(v => [v, referenceOf(f.id, v).name || v]), t('Variant'))}</label>`
+      ? `<label><span>${t('Variant')}</span>${selectField(
+          `cfg.variant.${f.id}`,
+          c.variantId,
+          variants.map(v => [v, referenceOf(f.id, v).name || v]),
+          t('Variant'),
+        )}</label>`
       : '';
   const sources = ref.sources.length
     ? `<details><summary>${t('Sources')}</summary><ul class="calc-sources">${ref.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>${s.date ? ` <small>${esc(s.date)}</small>` : ''}</li>`).join('')}</ul></details>`
@@ -90,7 +104,9 @@ function stackingPanel(config) {
     t('How the damage modifiers stack'),
     `<table class="calc-table"><thead><tr><th scope="col">${t('Modifier')}</th><th scope="col">${t('Group')}</th></tr></thead><tbody>${rows}</tbody></table>`,
     {
-      note: t('Modifiers in one group add up; the groups multiply. Two boosts of 10 % in one group give 20 %, in two groups 21 %. Not published: an assumption, all in one group.'),
+      note: t(
+        'Modifiers in one group add up; the groups multiply. Two boosts of 10 % in one group give 20 %, in two groups 21 %. Not published: an assumption, all in one group.',
+      ),
     },
   );
 }
@@ -101,6 +117,8 @@ export function formulasSection(vm) {
   const tools = config ? actionButton('cfg-reset', t('All formulas to their defaults')) : '';
   return `${panel(t('Formula reference'), `<div class="calc-formulas">${cards}</div>`, {
     tools,
-    note: t('NCSOFT publishes no damage formula for AION 2. Verified means published or repeatably measured, observed means players measured it, unknown is the calculator’s assumption. Changes here apply to every character in this browser.'),
+    note: t(
+      'NCSOFT publishes no damage formula for AION 2. Verified means published or repeatably measured, observed means players measured it, unknown is the calculator’s assumption. Changes here apply to every character in this browser.',
+    ),
   })}${stackingPanel(config)}`;
 }

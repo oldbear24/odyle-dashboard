@@ -39,7 +39,6 @@ const sectionNames = () => ({
   data: t('Data'),
 });
 
-
 function contextBar(vm) {
   const { sheet, catalog, built } = vm;
   const loadouts = sheet.loadouts.map(l => [l.id, loadoutName(l)]);
@@ -73,7 +72,11 @@ function headline(vm) {
     fight
       ? [t('DPS in the rotation'), fmt(fight.dps), t('{s} s fight', { s: fmt(fight.seconds) })]
       : [t('DPS in the rotation'), '–', t('Add skills on the Rotation tab')],
-    [t('Critical chance'), pctText(ev.ctx.chances.critical), t('Multiplier ×{m}', { m: fmt(ev.ctx.critMultiplier, 2) })],
+    [
+      t('Critical chance'),
+      pctText(ev.ctx.chances.critical),
+      t('Multiplier ×{m}', { m: fmt(ev.ctx.critMultiplier, 2) }),
+    ],
     [
       t('Parried'),
       pctText(ev.ctx.chances.block),
@@ -120,7 +123,8 @@ function overviewSection(vm) {
     ? `<ul class="calc-chips">${active.map(b => `<li>${esc(b.skill || b.id)}${b.class ? ` <small>${esc(b.class)}</small>` : ''}</li>`).join('')}</ul>`
     : `<p class="calc-note">${t('No party buffs on. Add members on the Party tab.')}</p>`;
   const loadout = vm.built.loadout;
-  const changed = (loadout?.changes?.length || 0) + Object.keys(loadout?.overrides || {}).length + (loadout?.items?.length || 0);
+  const changed =
+    (loadout?.changes?.length || 0) + Object.keys(loadout?.overrides || {}).length + (loadout?.items?.length || 0);
   const build = `<p>${esc(loadoutName(loadout))} · ${changed ? t('{n} changes to the game values', { n: changed }) : t('the game values')}</p><p class="calc-note">${t('Every value here starts from what PLAYNC lists for this character. What you change stays in this browser and never changes the character.')}</p>`;
   const unknownSkill = built.skill && built.skill.confidence === 'UNKNOWN' && !built.skill.edited;
   return `<div class="calc-grid">

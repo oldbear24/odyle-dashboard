@@ -58,7 +58,8 @@ export function stoneSlots(profile, extra = 0) {
   }
   const choice = [...options.values()];
   const slots = [];
-  for (let i = 0; i < count + Math.max(0, Number(extra) || 0); i++) slots.push({ id: `stone${i + 1}`, options: choice });
+  for (let i = 0; i < count + Math.max(0, Number(extra) || 0); i++)
+    slots.push({ id: `stone${i + 1}`, options: choice });
   return { slots, free, options: choice };
 }
 
@@ -71,7 +72,10 @@ export function buildOptimizer(vm) {
     ...vm.built.model,
     loadout: {
       ...vm.built.model.loadout,
-      changes: [...vm.built.model.loadout.changes, ...free.map(f => ({ stat: f.stat, value: -f.value, note: 'freed' }))],
+      changes: [
+        ...vm.built.model.loadout.changes,
+        ...free.map(f => ({ stat: f.stat, value: -f.value, note: 'freed' })),
+      ],
     },
   };
   const thresholds = {
@@ -84,7 +88,16 @@ export function buildOptimizer(vm) {
 
 // The values a check can compare (spec 32 phase 9): totals the character window shows and the
 // chosen skill's hit.
-export const checkKinds = ['attackMin', 'attackMax', 'accuracyTotal', 'criticalTotal', 'hitMin', 'hitAvg', 'hitMax', 'hitCritical'];
+export const checkKinds = [
+  'attackMin',
+  'attackMax',
+  'accuracyTotal',
+  'criticalTotal',
+  'hitMin',
+  'hitAvg',
+  'hitMax',
+  'hitCritical',
+];
 export function checkValue(vm, check) {
   const ctx = vm.ev.ctx;
   switch (check.stat) {

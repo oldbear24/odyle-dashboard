@@ -37,7 +37,8 @@ export function catalogOf(store) {
 // The buffs a class brings to its party (its party and enemy ones) and those it keeps for itself.
 export const partyBuffsOf = (catalog, cls) =>
   Object.values(catalog.buffs).filter(b => b.class === cls && b.target !== 'self');
-export const ownBuffsOf = (catalog, cls) => Object.values(catalog.buffs).filter(b => b.class === cls && b.target === 'self');
+export const ownBuffsOf = (catalog, cls) =>
+  Object.values(catalog.buffs).filter(b => b.class === cls && b.target === 'self');
 
 export const bossOf = (catalog, id) => catalog.bosses.find(b => b.id === id) || null;
 export function difficultyOf(boss, id) {
@@ -112,10 +113,16 @@ export function characterSkills(profile, catalog, edits = {}) {
     const id = skillId(cls, s.name);
     const known = catalog.skills[id];
     const base = { ...unknownSkill(), ...(known || {}) };
-    out.push(withEdits({ ...base, id, name: s.name, class: cls, level: s.level, icon: s.icon, equipped: s.equipped }, edits[id]));
+    out.push(
+      withEdits(
+        { ...base, id, name: s.name, class: cls, level: s.level, icon: s.icon, equipped: s.equipped },
+        edits[id],
+      ),
+    );
   }
   for (const s of Object.values(catalog.skills))
-    if (s.custom && (!s.class || s.class === cls) && !out.some(o => o.id === s.id)) out.push(withEdits({ ...s }, edits[s.id]));
+    if (s.custom && (!s.class || s.class === cls) && !out.some(o => o.id === s.id))
+      out.push(withEdits({ ...s }, edits[s.id]));
   return out;
 }
 function withEdits(skill, edit) {
