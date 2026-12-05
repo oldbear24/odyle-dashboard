@@ -401,11 +401,15 @@ const shot = async (page, name) => {
 };
 const toast = page => page.locator('#toast.show');
 // A room shows each player's characters as a deck with one card in front; the strip of another
-// card brings it there (room.js playerGroups).
+// card brings it there (room.js playerGroups). The decks draw once the room's snapshot came, so
+// it waits for the card or its strip before asking which one is there: count() does not wait,
+// and on a page still loading it found no strip, never clicked and waited 30 s for the card.
 async function toFront(page, id) {
-  const strip = page.locator(`[data-deck-pick="${id}"]`);
+  const strip = page.locator(`[data-deck-pick="${id}"]`),
+    card = page.locator(`.deck-card[data-deck-card="${id}"]`);
+  await strip.or(card).first().waitFor();
   if (await strip.count()) await strip.click();
-  await page.locator(`.deck-card[data-deck-card="${id}"]`).waitFor();
+  await card.waitFor();
 }
 // A page in the sidebar (wide) or the bottom bar (phones); anything else is in the account menu.
 async function navigate(page, action) {
