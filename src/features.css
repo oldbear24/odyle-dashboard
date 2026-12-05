@@ -251,11 +251,19 @@ dialog select {
   font-size: 10px;
   color: var(--muted);
 }
+/* Two columns only while each gets 400px, one below. The page's width is what counts, not the
+   window's: beside the sidebar a narrow monitor or a phone on its side left a column of 330px. */
 .account-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
   gap: 10px;
   margin-bottom: 20px;
+}
+/* A card's notes wrap: one long Czech line pushed the cards under Notifications, or past a phone's edge. */
+.account-grid .account-note {
+  display: block;
+  line-height: 1.45;
+  white-space: normal;
 }
 .account-grid .setup-card .button {
   margin-top: 10px;
@@ -278,6 +286,13 @@ dialog select {
 }
 .account-page .wish-row .status {
   flex-shrink: 0;
+}
+/* A PC's reading (character, last contact, app version, update) on one line while it fits, wrapped
+   when it does not; on a phone it went past the screen's edge. */
+.account-page .wish-row > .account-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
 }
 .account-page .party-section {
   margin-top: 20px;
@@ -311,13 +326,6 @@ dialog select {
   background: var(--surface-2);
 }
 @media (max-width: 800px) {
-  .account-grid {
-    grid-template-columns: 1fr;
-  }
-  /* A card's notes wrap on phones: one long Czech line used to widen the whole page. */
-  .account-grid .account-note {
-    white-space: normal;
-  }
   .run-row {
     flex-wrap: wrap;
   }
