@@ -11,6 +11,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **The Moon:** Emlyn's hands no longer melt into the doll.
   - **Page of Cups:** no stray letters on the chalice.
   - **Two of Swords:** both swords are held by their grips, with the blades crossing above the hilts.
+  - **Eight of Pentacles:** the hand on the box is repainted with five fingers.
 
 ## 2.6.2 · 2026-12-05
 
