@@ -195,17 +195,17 @@ func TestWinsNeverRepeatAColour(t *testing.T) {
 	}
 	all := []string{}
 	for _, c := range deckColors {
-		if c.inPool() && c.Id != "line-blue" {
+		if c.inPool() && c.Id != "frame-deco" {
 			all = append(all, c.Id)
 		}
 	}
 	pool := prizePool(all, defaultFortune().Loot)
 	for range 100 {
-		if got := pickPrize(pool); got.Id != "line-blue" {
-			t.Fatalf("the last colour left is line-blue, won %s", got.Id)
+		if got := pickPrize(pool); got.Id != "frame-deco" {
+			t.Fatalf("the last colour left is frame-deco, won %s", got.Id)
 		}
 	}
-	if pool := prizePool(append(all, "line-blue"), defaultFortune().Loot); len(pool) != 0 {
+	if pool := prizePool(append(all, "frame-deco"), defaultFortune().Loot); len(pool) != 0 {
 		t.Fatalf("everything owned, pool %v", pool)
 	}
 }
@@ -329,7 +329,7 @@ func TestTheLastColourIsWonOnceAndThenReadingsWait(t *testing.T) {
 			t.Fatal("400 readings without a win")
 		}
 	}
-	if owned := anyStrings(won["deck"].(map[string]any)["owned"]); !slices.Contains(owned, "main-black") || !slices.Contains(owned, "accent-starlight") {
+	if owned := anyStrings(won["deck"].(map[string]any)["owned"]); !slices.Contains(owned, "main-black") || !slices.Contains(owned, "texture-stardust") {
 		t.Fatalf("the jackpot's colour did not come with the answer: %v", owned)
 	}
 	if p, _ := progressNow(t, app, player.Id); p.Counts["legendary"] != 1 || p.Unlocked["jackpot"] == "" {
@@ -397,9 +397,10 @@ func TestReadingsNeverGoBelowZero(t *testing.T) {
 	}
 }
 
-// A player wears only colours they own, each on its part; custom colours need custom and a valid
-// #rrggbb. Rooms see the deck while it wears more than the defaults.
-func TestWearingTakesOwnedColoursAndRoomsSeeThem(t *testing.T) {
+// A player wears only won colours they own, each on its part, and any line and accent (2.7.0): a
+// named one or a #rrggbb, without owning anything. Rooms see the deck while it wears more than the
+// defaults.
+func TestWearingTakesOwnedColoursAndFreeLinesAndRoomsSeeThem(t *testing.T) {
 	app := newTestApp(t)
 	player := newUser(t, app, "Wearer")
 	room := saved(t, app, "party_rooms", map[string]any{"owner": player.Id, "name": "Parlour", "cost": 40})
@@ -418,36 +419,38 @@ func TestWearingTakesOwnedColoursAndRoomsSeeThem(t *testing.T) {
 	if d := look(); d != nil {
 		t.Fatalf("the defaults sent: %v", d)
 	}
-	if err := saveDeck(app, player.Id, deck{Owned: []string{"face-night", "line-gold", "custom"}}); err != nil {
+	if err := saveDeck(app, player.Id, deck{Owned: []string{"face-night", "frame-deco"}}); err != nil {
 		t.Fatal(err)
 	}
 	for _, refused := range []string{`{"kind":"face","id":"face-pearl"}`, `{"kind":"face","id":"line-gold"}`, `{"kind":"hat","id":"face-night"}`, `{"kind":"face"}`, `{"kind":"face","id":7}`, `{}`,
-		`{"custom":{"line":"#12345","accent":"#abcdef"}}`, `{"custom":{"line":"red","accent":"#abcdef"}}`, `{"customOn":true}`, `{"customOn":"yes"}`} {
+		`{"kind":"frame","id":"frame-royal"}`, `{"kind":"texture","id":"frame-deco"}`, `{"kind":"line","id":"#12345"}`, `{"kind":"line","id":"red"}`, `{"kind":"line","id":"accent-gold"}`,
+		`{"kind":"accent","id":"frame-deco"}`, `{"kind":"accent"}`, `{"custom":{"line":"#a1b2c3","accent":"#0f0f0f"},"customOn":true}`} {
 		wear(refused, 400)
 	}
 	got := wear(`{"kind":"face","id":"face-night"}`, 200)
-	if worn := got["deck"].(map[string]any)["worn"].(map[string]any); worn["face"] != "face-night" || worn["line"] != "line-ink" {
+	if worn := got["deck"].(map[string]any)["worn"].(map[string]any); worn["face"] != "face-night" || worn["line"] != "line-ink" || worn["frame"] != "frame-plain" {
 		t.Fatalf("worn %v", worn)
 	}
-	if d := look(); d["face"] != "face-night" || d["main"] != "main-gold" || d["custom"] != nil {
+	wear(`{"kind":"frame","id":"frame-deco"}`, 200)
+	wear(`{"kind":"line","id":"#A1B2C3"}`, 200)
+	got = wear(`{"kind":"accent","id":"accent-ember"}`, 200)
+	if worn := got["deck"].(map[string]any)["worn"].(map[string]any); worn["line"] != "#a1b2c3" || worn["accent"] != "accent-ember" {
+		t.Fatalf("free colours worn %v", worn)
+	}
+	if d := look(); d["face"] != "face-night" || d["frame"] != "frame-deco" || d["line"] != "#a1b2c3" || d["accent"] != "accent-ember" || d["texture"] != "texture-none" {
 		t.Fatalf("the room sees %v", d)
 	}
-	got = wear(`{"custom":{"line":"#A1B2C3","accent":"#0f0f0f"},"customOn":true}`, 200)
-	if d := got["deck"].(map[string]any); d["customOn"] != true || d["custom"].(map[string]any)["line"] != "#a1b2c3" {
-		t.Fatalf("custom colours: %v", d)
-	}
-	if custom, _ := look()["custom"].(map[string]any); custom["accent"] != "#0f0f0f" {
-		t.Fatalf("the room sees no custom colours: %v", look())
-	}
 	// Taken off again: the defaults, which rooms are not sent.
-	wear(`{"customOn":false}`, 200)
-	wear(`{"kind":"face","id":""}`, 200)
+	for _, part := range []string{"face", "frame", "line", "accent"} {
+		wear(`{"kind":"`+part+`","id":""}`, 200)
+	}
 	if d := look(); d != nil {
 		t.Fatalf("back to the defaults, the room sees %v", d)
 	}
-	// Without custom, its colours are refused.
-	other := newUser(t, app, "Plain")
-	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", tokenOf(t, other), `{"custom":{"line":"#a1b2c3","accent":"#0f0f0f"}}`, 400)
+	// A player who won nothing colours the line and accent all the same.
+	other := tokenOf(t, newUser(t, app, "Plain"))
+	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", other, `{"kind":"line","id":"#a1b2c3"}`, 200)
+	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", other, `{"kind":"accent","id":"accent-starlight"}`, 200)
 }
 
 // Card patterns (2.4.0) are a part like the others: worn when owned, on their own part only, and
