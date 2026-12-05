@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.6.2 · 2026-12-05
+
+### Fixed
+- **Account & data fits narrow screens again.** On a narrow monitor or a phone turned on its side, the cards on the left slid under Notifications. The page now keeps two columns only while both have room, and shows the cards one under another otherwise.
+- **A paired PC's row stays on a phone's screen.** Its line with the character, last contact and "update available" now wraps instead of running past the edge.
+
 ## 2.6.1 · 2026-12-05
 
 ### Changed
