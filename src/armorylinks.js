@@ -5,8 +5,9 @@ import { t } from './i18n.js';
 import { escape as esc } from './model.js';
 import { regionSource, serverSource, profileRegionSource } from './regions.js';
 
-// A profile's tabs after its first one (gear and stats), as their paths name them.
-export const armoryTabs = ['skills', 'daevanion', 'titles', 'appearance', 'upgrade', 'damage'];
+// A profile's tabs after its first one (gear and stats), as their paths name them. (The path of
+// 2.5.0's Damage tab, …/damage, still opens: the router sends it to the calculator's page.)
+export const armoryTabs = ['skills', 'daevanion', 'titles', 'appearance', 'upgrade'];
 // PLAYNC's character ids are URL-safe Base64 with padding; search regions are its own codes
 // (regions.js). A profile's path may name a second profile to compare it with (/compare/…).
 const profileSource = String.raw`\/${profileRegionSource}\/[12]\d{3}\/[A-Za-z0-9_-]{8,90}={0,2}`;
@@ -98,7 +99,6 @@ export function armoryTitle(answer, tab = '') {
       titles: t("{name}'s titles · {server} · Odyle Armory", of),
       appearance: t("{name}'s appearance · {server} · Odyle Armory", of),
       upgrade: t("{name}'s upgrades · {server} · Odyle Armory", of),
-      damage: t("{name}'s damage calculator · {server} · Odyle Armory", of),
     }[tab] || t('{name} · Level {level} {class} on {server} · Odyle Armory', of)
   );
 }

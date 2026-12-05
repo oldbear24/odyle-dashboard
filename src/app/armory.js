@@ -17,7 +17,6 @@ import { go } from './router.js';
 import { failure } from './session.js';
 import { compareShow, compareShown, compareRender, leaveCompare } from './compare.js';
 import { aiAccess, aiAllowed, aiShow, aiRender, askAbout } from './armoryai.js';
-import { calcMount } from './calc.js';
 
 let armoryServers = null,
   armoryAnswer = null,
@@ -180,7 +179,6 @@ export function armoryRender(searching = false) {
   );
   armory.bindProgress(document.querySelector('.growth-chart'));
   retitle(armoryTitle(armoryAnswer, armoryTab));
-  if (armoryAnswer?.profile && document.querySelector('[data-calc-root]')) calcMount(armoryAnswer).catch(failure);
 }
 // While a profile waits for PLAYNC, it is asked for again when the backend says to.
 function armoryPoll(path, ticket) {

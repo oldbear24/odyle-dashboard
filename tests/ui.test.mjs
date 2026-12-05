@@ -1649,33 +1649,60 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
   }
 });
 
-test('the Damage tab works the damage out from the game values, tries changes in this browser only and opens every section', async () => {
-  const at = '/armory/eu/2304/' + armorer[0] + '/damage';
-  const { page, errors, close } = await open(null, '#' + at);
+// Accessibility of the calculator's page (axe: serious and critical issues only).
+const calcAxe = async page => {
+  const result = await new AxeBuilder({ page })
+    .include('[data-calc-root]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  return result.violations
+    .filter(v => ['serious', 'critical'].includes(v.impact))
+    .map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', '));
+};
+const perCastOf = async headline =>
+  Number((await headline.locator('dd strong').first().innerText()).replace(/[^\d.]/g, ''));
+
+test('the calculator page adds a character of your own, works from its character window and opens every section', async () => {
+  const { page, errors, close } = await open(null, '#/calculator');
   try {
-    await page.waitForURL(url + at);
-    const headline = page.locator('.calc-headline');
-    await headline.waitFor({ timeout: 20000 });
-    assert.equal(await page.title(), "Armorer's damage calculator · Lumiel · Odyle Armory");
-    assert.match(await page.locator('.armory-tabs').innerText(), /Upgrade\s+Damage/);
-    const perCast = async () =>
-      Number((await headline.locator('dd strong').first().innerText()).replace(/[^\d.]/g, ''));
-    const base = await perCast();
-    assert.ok(base > 0);
-    await shot(page, 'armory-damage');
+    await page.waitForURL(url + '/calculator');
+    assert.equal(await page.title(), 'AION 2 damage calculator · Odyle');
+    // Without a character yet: the two ways to add one.
+    await page.locator('#calc-new').waitFor();
+    await page.locator('#calc-find select[name="region"]').waitFor({ timeout: 15000 });
+    assert.equal(await page.locator('.sidebar a.nav-item[data-action="calculator"][aria-current="page"]').count(), 1);
+    assert.deepEqual(await calcAxe(page), [], 'start');
+    await shot(page, 'calculator-start');
+    await page.locator('#calc-new input[name="name"]').fill('Tester');
+    await page.locator('#calc-new select[name="class"]').selectOption('Gladiator');
+    await page.locator('#calc-new input[name="level"]').fill('45');
+    await page.locator('#calc-new [type="submit"]').click();
+    // The new character opens at its character window.
+    await page.locator('.calc-tabs [data-calc-section="window"][aria-current="page"]').waitFor();
+    for (const [field, value] of [
+      ['weaponMin', '900'],
+      ['weaponMax', '1100'],
+      ['attackIncrease', '5'],
+      ['attack', '2100'],
+      ['critical', '800'],
+      ['accuracy', '1500'],
+    ])
+      await page.locator(`[data-calc-field="win.${field}"]`).fill(value);
+    await page.locator('[data-calc-field="win.accuracy"]').press('Tab');
     const section = page.locator('#calc-section');
-    const axe = async () => {
-      const result = await new AxeBuilder({ page })
-        .include('[data-calc-root]')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-      return result.violations
-        .filter(v => ['serious', 'critical'].includes(v.impact))
-        .map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', '));
-    };
-    // Every section opens at its tab with its panels, and passes the axe check.
+    // 2100 / 1.05 − (900 + 1100) / 2: the Attack without the weapon's roll and the increase.
+    await section.filter({ hasText: /other Attack 1,000/ }).waitFor();
+    const headline = page.locator('.calc-headline');
+    await page.waitForFunction(
+      sel => /\d/.test(document.querySelector(sel)?.innerText || ''),
+      '.calc-headline dd strong',
+    );
+    assert.ok((await perCastOf(headline)) > 0);
+    assert.equal(await page.locator('.calc-window-field.is-typed').count(), 6);
+    assert.deepEqual(await calcAxe(page), [], 'window');
+    await shot(page, 'calculator-window');
     for (const [key, text] of [
-      ['stats', /Loadouts[\s\S]*Stats[\s\S]*Gear/],
+      ['stats', /Loadouts[\s\S]*Stats/],
       ['damage', /One hit, stage by stage[\s\S]*Expected damage[\s\S]*Simulation/],
       ['boss', /Boss database/],
       ['party', /Party members[\s\S]*Stacking rules of the game/],
@@ -1688,33 +1715,73 @@ test('the Damage tab works the damage out from the game values, tries changes in
       await page.locator(`.calc-tabs [data-calc-section="${key}"]`).click();
       await page.locator(`.calc-tabs [data-calc-section="${key}"][aria-current="page"]`).waitFor();
       await section.filter({ hasText: text }).waitFor({ timeout: 15000 });
-      assert.deepEqual(await axe(), [], key);
-      await shot(page, 'armory-damage-' + key);
+      assert.deepEqual(await calcAxe(page), [], key);
+      await shot(page, 'calculator-' + key);
     }
-    // The skills on the bar make a rotation, whose fight the headline counts.
-    await page.locator('.calc-tabs [data-calc-section="rotation"]').click();
-    await page.locator('[data-calc-do="rot-equipped"]').click();
-    await section.filter({ hasText: /Result[\s\S]*DPS/ }).waitFor();
-    assert.doesNotMatch(await headline.innerText(), /Add skills on the Rotation tab/);
-    await shot(page, 'armory-damage-rotation-filled');
-    // A change on the Stats tab is tried at once, kept in this browser over a reload, and undone.
+    // A change on the Stats tab is tried at once and undone.
+    const base = await perCastOf(headline);
     await page.locator('.calc-tabs [data-calc-section="stats"]').click();
     await page.locator('[data-calc-field="change.attack"]').fill('500');
     await page.waitForFunction(
       ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) > was,
       ['.calc-headline dd strong', base],
     );
-    const changed = await perCast();
-    await page.reload();
-    await headline.waitFor({ timeout: 20000 });
-    assert.equal(await perCast(), changed);
-    assert.equal(await page.locator('[data-calc-field="change.attack"]').inputValue(), '500');
-    assert.match(await page.evaluate(() => localStorage.getItem('odyle.calc')), /"attack"/);
     await page.locator('[data-calc-do="change-clear"][data-calc-arg="attack"]').click();
     await page.waitForFunction(
       ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) === was,
       ['.calc-headline dd strong', base],
     );
+    // The character and its window stay in this browser over a reload.
+    await page.reload();
+    await headline.waitFor({ timeout: 20000 });
+    assert.equal(await page.locator('[data-calc-field="sheet.name"]').inputValue(), 'Tester');
+    await page.locator('.calc-tabs [data-calc-section="window"]').click();
+    assert.equal(await page.locator('[data-calc-field="win.attack"]').inputValue(), '2100');
+    assert.match(await page.evaluate(() => localStorage.getItem('odyle.calc.sheet')), /^own\/[a-z0-9]+$/);
+    // Deleting asks once more, on the page.
+    await page.locator('[data-calc-do="sheet-delete-ask"]').click();
+    await page.locator('[data-calc-do="sheet-delete"]').click();
+    await page.locator('#calc-new').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+test('a character of the armory loads into the calculator with its PLAYNC values marked, from its profile or the old Damage tab', async () => {
+  // The Damage tab of 2.5.0 leads to the calculator's page of the character.
+  const at = '/calculator/eu/2304/' + armorer[0];
+  const { page, errors, close } = await open(null, '#/armory/eu/2304/' + armorer[0] + '/damage');
+  try {
+    await page.waitForURL(url + at);
+    const headline = page.locator('.calc-headline');
+    await headline.waitFor({ timeout: 20000 });
+    assert.equal(await page.title(), 'AION 2 damage calculator · Odyle');
+    assert.match(await page.locator('[data-calc-field="pick.sheet"]').innerText(), /Armorer · Chanter · Level 45/);
+    // A character new to the calculator opens at its window, every value PLAYNC's until typed.
+    await page.locator('.calc-tabs [data-calc-section="window"][aria-current="page"]').waitFor();
+    const section = page.locator('#calc-section');
+    assert.ok((await page.locator('.calc-from:not(.is-yours)').count()) > 3);
+    assert.equal(await page.locator('.calc-window-field.is-typed').count(), 0);
+    assert.deepEqual(await calcAxe(page), [], 'window');
+    await shot(page, 'calculator-armory-window');
+    const base = await perCastOf(headline);
+    assert.ok(base > 0);
+    const attack = Number(await page.locator('[data-calc-field="win.attack"]').inputValue());
+    await page.locator('[data-calc-field="win.attack"]').fill(String(attack + 400));
+    await page.locator('[data-calc-field="win.attack"]').press('Tab');
+    await page.locator('.calc-window-field.is-typed .calc-from.is-yours').waitFor();
+    await page.waitForFunction(
+      ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) > was,
+      ['.calc-headline dd strong', base],
+    );
+    // Its gear is on the Stats tab; its skill bar makes a rotation.
+    await page.locator('.calc-tabs [data-calc-section="stats"]').click();
+    await section.filter({ hasText: /Loadouts[\s\S]*Stats[\s\S]*Gear/ }).waitFor();
+    await page.locator('.calc-tabs [data-calc-section="rotation"]').click();
+    await page.locator('[data-calc-do="rot-equipped"]').click();
+    await section.filter({ hasText: /Result[\s\S]*DPS/ }).waitFor();
+    assert.doesNotMatch(await headline.innerText(), /Add skills on the Rotation tab/);
     // A boss chosen from the database is the target of every section.
     await page.locator('.calc-tabs [data-calc-section="boss"]').click();
     const pick = page.locator('.calc-boss-pick').first();
@@ -1723,12 +1790,32 @@ test('the Damage tab works the damage out from the game values, tries changes in
     await page.locator('.calc-boss-pick[aria-pressed="true"]').first().waitFor();
     await section.filter({ hasText: /Readiness/ }).waitFor({ timeout: 15000 });
     assert.ok((await headline.innerText()).includes(boss), boss);
-    await shot(page, 'armory-damage-boss-chosen');
+    await shot(page, 'calculator-armory-boss');
     // The simulation casts the skill with its seed and draws how the damage spread.
     await page.locator('.calc-tabs [data-calc-section="damage"]').click();
     await page.locator('[data-calc-do="sim-run"]').click();
     await section.filter({ hasText: /Damage of [\d,]+ casts \(seed / }).waitFor({ timeout: 20000 });
-    await shot(page, 'armory-damage-simulated');
+    // The profile has no Damage tab any more, but a way into the calculator; the value typed
+    // stays over PLAYNC's when the character loads again.
+    await page.goto(url + '/armory/eu/2304/' + armorer[0]);
+    await page.getByRole('heading', { name: 'Armorer', exact: true }).waitFor({ timeout: 15000 });
+    assert.doesNotMatch(await page.locator('.armory-tabs').innerText(), /Damage/);
+    await shot(page, 'calculator-armory-profile');
+    await page.locator('a.armory-calc-link', { hasText: 'Open in the calculator' }).click();
+    await page.waitForURL(url + at);
+    await page.locator('.calc-tabs [data-calc-section="window"]').click();
+    assert.equal(await page.locator('[data-calc-field="win.attack"]').inputValue(), String(attack + 400));
+    // A character is found in the armory from the calculator too.
+    await page.locator('[data-calc-do="add-armory"]').click();
+    await page.locator('#calc-find select[name="region"]').selectOption('GLOBAL_EU');
+    await page.locator('#calc-find select[name="server"]').selectOption('Lumiel');
+    await page.locator('#calc-find input[name="name"]').fill('Armorer');
+    await page.locator('#calc-find [type="submit"]').click();
+    const found = page.locator('.calc-found a', { hasText: 'Armorer' }).first();
+    await found.waitFor({ timeout: 15000 });
+    assert.equal(await found.getAttribute('href'), '.' + at);
+    assert.deepEqual(await calcAxe(page), [], 'armory search');
+    await shot(page, 'calculator-armory-search');
     assert.deepEqual(errors, []);
   } finally {
     await close();
@@ -2532,6 +2619,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
       'Armory',
       'Builds',
       'Card reading',
+      'Calculator',
     ]);
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="builds"]').getAttribute('href'), './builds');
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="fortune"]').getAttribute('href'), './fortune');
@@ -2583,7 +2671,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
     );
     assert.deepEqual(
       await page.locator('.topbar .account-menu .phone-only span:not(.nav-badge):not(.sr-only)').allInnerTexts(),
-      ['My week', 'Achievements', 'Timers', 'Builds', 'Card reading'],
+      ['My week', 'Achievements', 'Timers', 'Builds', 'Card reading', 'Calculator'],
     );
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topbar .account-menu[open]').count(), 0);

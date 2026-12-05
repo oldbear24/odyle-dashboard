@@ -344,7 +344,7 @@ test('a profile shows its gear, power and stats, escaped, with where its lookup 
   // The tabs, the first one shown.
   assert.match(
     html,
-    /<nav class="armory-tabs"[^>]*><a href="#\/armory\/eu\/2304\/kdPX-_ocYSqMloiCy7IXZ0CDm-uNeqFNcUjEyfl3We4=" aria-current="page">Gear &amp; stats<\/a><a href="#\/armory\/eu\/2304\/kdPX-_ocYSqMloiCy7IXZ0CDm-uNeqFNcUjEyfl3We4=\/skills">Skills<\/a><a [^>]*>Daevanion<\/a><a [^>]*>Titles<\/a><a [^>]*>Appearance<\/a><a [^>]*>Upgrade<\/a><a [^>]*\/damage">Damage<\/a><\/nav>/,
+    /<nav class="armory-tabs"[^>]*><a href="#\/armory\/eu\/2304\/kdPX-_ocYSqMloiCy7IXZ0CDm-uNeqFNcUjEyfl3We4=" aria-current="page">Gear &amp; stats<\/a><a href="#\/armory\/eu\/2304\/kdPX-_ocYSqMloiCy7IXZ0CDm-uNeqFNcUjEyfl3We4=\/skills">Skills<\/a><a [^>]*>Daevanion<\/a><a [^>]*>Titles<\/a><a [^>]*>Appearance<\/a><a [^>]*>Upgrade<\/a><\/nav>/,
   );
   assert.doesNotMatch(html, /armory-refresh/);
   assert.match(armoryProfile(answer(), now, true), /data-action="armory-refresh"/);

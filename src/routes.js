@@ -8,6 +8,7 @@
 import { t } from './i18n.js';
 import { armoryRoute, armoryTarget, armoryTitle, topTitle } from './armorylinks.js';
 import { buildsRoute, buildTitle } from './buildlinks.js';
+import { profileRegionSource } from './regions.js';
 
 let marked = null;
 // Whether pages have paths here.
@@ -85,11 +86,15 @@ export function retitle(title) {
 }
 
 // The page a route names, or '' for none: / (welcome or your rooms), /room/<id>, /join/<code>
-// (an invite link), the pages by name, the armory's pages and the builds' (buildlinks.js).
+// (an invite link), the pages by name, the armory's pages, the builds' (buildlinks.js) and the
+// calculator's: /calculator, or /calculator/<region>/<server>/<id> for a character of the armory.
 const pageRoute =
   /^(\/(?:room\/[A-Za-z0-9]{1,40}|join\/[A-Za-z0-9-]{4,24}|demo|tasks|account|changelog|privacy|fortune|timers|achievements|week)?)$/;
+export const calcRoute = new RegExp(
+  String.raw`^\/calculator(?:\/${profileRegionSource}\/[12]\d{3}\/[A-Za-z0-9_-]{8,90}={0,2})?$`,
+);
 export function pageOf(route) {
-  if (armoryRoute.test(route) || buildsRoute.test(route)) return route;
+  if (armoryRoute.test(route) || buildsRoute.test(route) || calcRoute.test(route)) return route;
   const match = route.match(pageRoute);
   return match ? match[1] : '';
 }
@@ -97,6 +102,7 @@ export function pageOf(route) {
 // armory names its profiles and comparisons, and builds their builds, once they are fetched, so
 // they keep the title shown (shownTitle).
 export function pageTitle(path, shownTitle = '') {
+  if (path.startsWith('/calculator/')) return t('AION 2 damage calculator · Odyle');
   if (path.startsWith('/builds'))
     return path === '/builds' ? buildTitle(null, path) : shownTitle || buildTitle(null, path);
   if (path.startsWith('/armory')) {
@@ -115,6 +121,7 @@ export function pageTitle(path, shownTitle = '') {
       '/timers': t('AION 2 timers: daily and weekly reset, Odyle regeneration · Odyle'),
       '/achievements': t('Achievements · Odyle'),
       '/fortune': t('Card reading · Odyle'),
+      '/calculator': t('AION 2 damage calculator · Odyle'),
       '/week': t('Your week in Odyle'),
     }[path] || t('Odyle — Party command')
   );
@@ -127,12 +134,14 @@ export const pageNav = path =>
       ? 'armory'
       : path.startsWith('/builds')
         ? 'builds'
-        : {
-            '/': 'library',
-            '/tasks': 'tasks',
-            '/week': 'week',
-            '/achievements': 'achievements',
-            '/fortune': 'fortune',
-            '/timers': 'timers',
-            '/account': 'account',
-          }[path] || '';
+        : path.startsWith('/calculator')
+          ? 'calculator'
+          : {
+              '/': 'library',
+              '/tasks': 'tasks',
+              '/week': 'week',
+              '/achievements': 'achievements',
+              '/fortune': 'fortune',
+              '/timers': 'timers',
+              '/account': 'account',
+            }[path] || '';

@@ -2906,11 +2906,80 @@ export default {
     'Každá váha pozice musí být číslo od 0 do 1 a dohromady musí dát 1.',
   'Each loot weight must be a whole number from 0 to 1000, and at least one must be above 0.':
     'Každá váha kořisti musí být celé číslo od 0 do 1000 a aspoň jedna musí být nad 0.',
-  // Armory: damage calculator (src/calc, app/calc.js)
-  'Loading the calculator…': 'Načítám kalkulačku…',
+  // Damage calculator page (/calculator, app/calc.js, calc/window.js)
+  'Load {name} into the damage calculator': 'Načíst postavu {name} do kalkulačky poškození',
+  'Open in the calculator': 'Otevřít v kalkulačce',
+  'AION 2 damage calculator · Odyle': 'Kalkulačka poškození AION 2 · Odyle',
+  'The calculator keeps up to {n} characters. Delete one first.':
+    'Kalkulačka uchová nejvýše {n} postav. Nejdřív některou smažte.',
+  'Wait until the character has loaded from the armory.': 'Počkejte, až se postava načte ze Zbrojnice.',
+  'Character window': 'Okno postavy',
+  '{n} changes to the character window': 'Změny oproti oknu postavy: {n}',
+  'the character window as typed': 'okno postavy, jak je zadané',
+  'Every value here starts from the character window. What you change stays in this browser and never changes the character.':
+    'Každá hodnota tu vychází z okna postavy. Co změníte, zůstane jen v tomto prohlížeči a postavu nikdy nezmění.',
+  'Every value is still PLAYNC’s. Type the values of the game’s character window for damage you can trust.':
+    'Všechny hodnoty jsou zatím z PLAYNC. Pro poškození, kterému můžete věřit, zadejte hodnoty z okna postavy ve hře.',
+  'The character window is empty. Type its values from the game first.':
+    'Okno postavy je prázdné. Nejdřív do něj zadejte hodnoty ze hry.',
+  'Unnamed character': 'Postava bez jména',
+  'Delete for good': 'Smazat natrvalo',
+  'Armory profile': 'Profil ve Zbrojnici',
+  'Your characters in the calculator': 'Vaše postavy v kalkulačce',
+  'New character': 'Nová postava',
+  'From the armory': 'Ze Zbrojnice',
+  'A character of your own': 'Vlastní postava',
+  'Give it a name, a class and a level, then type the values of its character window from the game.':
+    'Zadejte jméno, povolání a úroveň, potom hodnoty z okna postavy ve hře.',
+  Create: 'Vytvořit',
+  'PLAYNC lists no character with that name here.': 'PLAYNC tu žádnou postavu s tímto jménem nemá.',
+  'Bookmarked in the armory': 'Záložky ze Zbrojnice',
+  'Loading the servers…': 'Načítám servery…',
+  'A character from the armory': 'Postava ze Zbrojnice',
+  'PLAYNC’s values are only where it starts: check them against the game’s character window and type the game’s own.':
+    'Hodnoty z PLAYNC jsou jen začátek: porovnejte je s oknem postavy ve hře a zadejte ty ze hry.',
+  'Expected damage, DPS, boss readiness, party buffs and the stats worth most for your character, from the values of its character window. Everything stays in this browser.':
+    'Očekávané poškození, DPS, připravenost na bosse, buffy party a staty, které vaší postavě přinesou nejvíc, z hodnot jejího okna postavy. Vše zůstává v tomto prohlížeči.',
+  'Waiting for PLAYNC: the armory asks for one character at a time.':
+    'Čekám na PLAYNC: Zbrojnice se ptá na jednu postavu po druhé.',
+  'The armory could not load this character.': 'Zbrojnice tuto postavu nedokázala načíst.',
+  'Loading the character from the armory…': 'Načítám postavu ze Zbrojnice…',
+  'Back to the calculator': 'Zpět do kalkulačky',
+  'The calculator keeps your characters, their windows, loadouts and parties in this browser only. Export them on the Data tab to move them.':
+    'Kalkulačka uchovává vaše postavy, jejich okna, sestavy a party jen v tomto prohlížeči. Chcete-li je přenést, exportujte je na kartě Data.',
+  'What you change stays in this browser only. Formulas the game does not publish are marked, and you can change them on the Formulas tab.':
+    'Co změníte, zůstane jen v tomto prohlížeči. Vzorce, které hra nezveřejňuje, jsou označené a můžete je změnit na kartě Vzorce.',
+  'No skill to work with: the database knows none of this character’s skills. Add your own skill on the Data tab.':
+    'Není s čím počítat: databáze nezná žádnou dovednost této postavy. Přidejte vlastní dovednost na kartě Data.',
+  PLAYNC: 'PLAYNC',
+  'A loadout is a set of changes to the character window: your own stat changes and items swapped in. The window stays as it is.':
+    'Sestava je soubor změn oproti oknu postavy: vaše vlastní změny statů a vyměněné předměty. Okno zůstává, jak je.',
+  'Character window: the values typed on the Character window tab (Attack without the weapon’s roll and Attack increase, which have rows of their own). Your change adds to it. Open a stat to see where each point comes from.':
+    'Okno postavy: hodnoty zadané na kartě Okno postavy (Attack bez hodu zbraně a Attack increase, které mají vlastní řádky). Vaše změna se k nim přičítá. Otevřete stat a uvidíte, odkud se který bod bere.',
+  'Attack (the window’s total)': 'Attack (celkem z okna)',
+  'Critical Hit (total)': 'Critical Hit (celkem)',
+  'Accuracy (total)': 'Accuracy (celkem)',
+  'More: PvP, species, positions': 'Další: PvP, druhy, pozice',
+  yours: 'vaše',
+  'From PLAYNC: check it against the game.': 'Z PLAYNC: porovnejte se hrou.',
+  'Attack {total}: the weapon’s average roll {weapon}, other Attack {flat}, Attack increase {increase}.':
+    'Attack {total}: průměrný hod zbraně {weapon}, ostatní Attack {flat}, Attack increase {increase}.',
+  'The Attack entered is below the weapon’s average roll with Attack increase. Check the weapon’s range and the Attack.':
+    'Zadaný Attack je nižší než průměrný hod zbraně s Attack increase. Zkontrolujte rozsah zbraně a Attack.',
+  'Update from PLAYNC': 'Aktualizovat z PLAYNC',
+  'The armory could not load this character: its gear and skills are missing, the character window works.':
+    'Zbrojnice tuto postavu nedokázala načíst: chybí její výbava a dovednosti, okno postavy funguje.',
+  'No skills yet. Add the skills you use, in the order you use them.':
+    'Zatím žádné dovednosti. Přidejte ty, které používáte, v pořadí, v jakém je používáte.',
+  'Back to PLAYNC values': 'Vrátit hodnoty z PLAYNC',
+  'Clear the window': 'Vyprázdnit okno',
+  'Open the character window in the game and type its values here. Values marked PLAYNC come from the official character page and may differ from the game; a value you type replaces them and stays when the character is loaded again.':
+    'Otevřete ve hře okno postavy a zadejte sem jeho hodnoty. Hodnoty označené PLAYNC pocházejí z oficiální stránky postavy a mohou se od hry lišit; hodnota, kterou zadáte, je nahradí a zůstane i po dalším načtení postavy.',
+  'Open the character window in the game and type its values here. Percent values without the % sign. Leave out buffs: turn them off in the game first, the calculator adds them on the Party tab.':
+    'Otevřete ve hře okno postavy a zadejte sem jeho hodnoty. Procenta bez znaku %. Buffy vynechte: ve hře je nejdřív vypněte, kalkulačka je přidá na kartě Parta.',
+  '{n} values still from PLAYNC, {m} typed from the game.': 'Hodnoty z PLAYNC: {n}, zadané ze hry: {m}.',
+  // Damage calculator (src/calc, app/calc.js)
   Damage: 'Poškození',
-  "{name}'s damage calculator · {server} · Odyle Armory":
-    'Kalkulačka poškození postavy {name} · {server} · Zbrojnice Odyle',
   'This browser does not let Odyle keep the calculator.': 'Tento prohlížeč Odyle nedovolí kalkulačku ukládat.',
   'You can keep up to {n} loadouts.': 'Můžete mít nejvýše {n} sestav.',
   'Loadout {n}': 'Sestava {n}',
@@ -2969,10 +3038,6 @@ export default {
   '{n} missing': 'chybí {n}',
   'No party buffs on. Add members on the Party tab.':
     'Žádné buffy party nejsou zapnuté. Členy přidáte na záložce Parta.',
-  '{n} changes to the game values': 'Změny oproti hodnotám ze hry: {n}',
-  'the game values': 'hodnoty ze hry',
-  'Every value here starts from what PLAYNC lists for this character. What you change stays in this browser and never changes the character.':
-    'Každá hodnota tu vychází z toho, co PLAYNC uvádí u této postavy. Co změníte, zůstane jen v tomto prohlížeči a postavu to nijak nemění.',
   Build: 'Build',
   'Boss readiness': 'Připravenost na bosse',
   'Best upgrades now': 'Nejlepší upgrady teď',
@@ -3038,8 +3103,6 @@ export default {
   'Critical hit': 'Critical Hit',
   Double: 'Double',
   'Multi-hit': 'Multi-hit',
-  'PLAYNC lists no learned active skill for this character. Add your own skill on the Data tab.':
-    'PLAYNC u této postavy neuvádí žádnou naučenou aktivní dovednost. Vlastní dovednost přidáte na záložce Data.',
   'Attack coefficient': 'Koeficient Attack',
   '% of attack per hit': '% Attack na zásah',
   'Flat damage per hit': 'Pevné poškození na zásah',
@@ -3144,9 +3207,9 @@ export default {
   'Compare what the calculator works out with what the game shows: the totals in the character window, or the damage numbers of a skill on a training dummy (no buffs, from behind). The checks keep the values of the time; they are how a formula gets from unknown to observed.':
     'Porovnejte, co kalkulačka spočítá, s tím, co ukazuje hra: součty v okně postavy nebo čísla poškození dovednosti na tréninkové figuríně (bez buffů, zezadu). Kontroly drží hodnoty z doby uložení; tak se vzorec posune z neznámého na pozorovaný.',
   'Start again': 'Začít znovu',
-  'Forget this character’s calculator': 'Zapomenout kalkulačku této postavy',
-  'Loadouts, party, boss, rotation and checks of this character go back to the game values. Your own entries and formula settings stay.':
-    'Sestavy, parta, boss, rotace a kontroly této postavy se vrátí na herní hodnoty. Vaše vlastní záznamy a nastavení vzorců zůstanou.',
+  'Start this character again': 'Začít s touto postavou znovu',
+  'Loadouts, party, boss, rotation and checks of this character start again. Its character window, your own entries and formula settings stay.':
+    'Sestavy, parta, boss, rotace a kontroly této postavy začnou znovu. Okno postavy, vaše vlastní záznamy a nastavení vzorců zůstanou.',
   Exponent: 'Exponent',
   'Power Shard multiplier': 'Násobič Power Shard',
   Factor: 'Činitel',
@@ -3393,23 +3456,17 @@ export default {
   'DPS so far': 'DPS zatím',
   'Buff uptime': 'Doba působení buffů',
   'Your change': 'Vaše změna',
-  'In-game value': 'Hodnota ve hře',
   Copy: 'Kopírovat',
   Loadouts: 'Sestavy',
-  'A loadout is a set of changes to the game values: your own stat changes, items swapped in and values the game shows that the armory does not list. The game values stay as they are.':
-    'Sestava je sada změn herních hodnot: vaše vlastní změny statistik, vyměněné předměty a hodnoty, které hra ukazuje a zbrojnice je neuvádí. Herní hodnoty zůstávají, jak jsou.',
   '{name} does {p} more {what} against this boss.': '{name} dělá proti tomuto bossovi o {p} více {what}.',
   'Both do the same damage here.': 'Obě sestavy tu dělají stejné poškození.',
   'The two loadouts have the same stats.': 'Obě sestavy mají stejné statistiky.',
   'Swapped item ({slot})': 'Vyměněný předmět ({slot})',
   'Optimizer pick': 'Výběr optimalizace',
   'Your change to {stat}': 'Vaše změna: {stat}',
-  'In-game value of {stat}': 'Hodnota ve hře: {stat}',
   'Undo your changes to {stat}': 'Vrátit vaše změny: {stat}',
   Final: 'Výsledek',
   Undo: 'Vrátit',
-  'Game: what the armory adds up from gear, stones, sets, Daevanion, titles and primary and deity stats. Your change adds to it. In-game value: the total your character window shows, which replaces the game value when the armory misses a source. Open a stat to see where each point comes from.':
-    'Hra: co zbrojnice sečte z výbavy, kamenů, sad, Daevanionu, titulů a primárních statistik a statistik božstev. Vaše změna se k tomu přičte. Hodnota ve hře: součet z okna postavy, který nahradí herní hodnotu, když zbrojnici chybí nějaký zdroj. Otevřením statistiky uvidíte, odkud je který bod.',
   'Wear it again': 'Nasadit znovu',
   Swap: 'Vyměnit',
   'Put another item in {slot}': 'Dát jiný předmět do: {slot}',

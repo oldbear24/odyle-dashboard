@@ -17,17 +17,23 @@ import (
 )
 
 // The dashboard's pages as search engines and link previews see them (backend/web): each
-// public page (the start, the armory and its profiles, the timers, What's new, privacy, the
-// demo) is named for what it shows; signed-in pages, searches, comparisons and profiles the
+// public page (the start, the armory and its profiles, the timers, the damage calculator, What's
+// new, privacy, the demo) is named for what it shows; signed-in pages, searches, comparisons and profiles the
 // armory does not keep yet are kept out of search engines. The texts are English, like the addresses;
 // the dashboard shows the page in the reader's language once it runs. robots.txt and
 // sitemap.xml list the public pages, profiles included, under the public address.
 
 const armorySite = "Odyle Armory"
 
-// The profile tabs (src/armory.js armoryTabs) as titles name them; the player card
+// The profile tabs (src/armorylinks.js armoryTabs) as titles name them; the player card
 // (/card, cards.go) is a page of its own.
-var tabTitles = map[string]string{"skills": "skills", "daevanion": "Daevanion boards", "titles": "titles", "appearance": "appearance", "upgrade": "upgrades", "damage": "damage calculator"}
+var tabTitles = map[string]string{"skills": "skills", "daevanion": "Daevanion boards", "titles": "titles", "appearance": "appearance", "upgrade": "upgrades"}
+
+// The damage calculator (/calculator, src/app/calc.js): public, its characters in the reader's
+// browser only. A character of the armory loaded into it has an address of its own
+// (/calculator/<region>/<server id>/<character id>), as does 2.5.0's Damage tab of a profile
+// (…/damage), which the dashboard sends there; both stay out of search engines.
+const calculatorTitle = "AION 2 damage calculator · Odyle"
 
 // DescribePage tells what the dashboard page at route shows (web.Describe).
 func DescribePage(e *core.RequestEvent, route, base string) web.Page {
@@ -48,6 +54,8 @@ func DescribePage(e *core.RequestEvent, route, base string) web.Page {
 		return web.Page{Title: armorySite, Private: true}
 	case parts[0] == "armory" && len(parts) == 8 && parts[4] == "compare":
 		return comparePage(e.App, parts)
+	case parts[0] == "armory" && len(parts) == 5 && parts[4] == "damage" && armoryIds.MatchString(parts[3]):
+		return web.Page{Title: calculatorTitle, Private: true}
 	case parts[0] == "armory" && (len(parts) == 4 || len(parts) == 5):
 		return profilePage(e.App, parts, base)
 	case route == "/changelog":
@@ -59,6 +67,11 @@ func DescribePage(e *core.RequestEvent, route, base string) web.Page {
 	case route == "/timers":
 		return web.Page{Title: "AION 2 timers: daily and weekly reset, Odyle regeneration · Odyle", Description: "When the AION 2 Global daily and weekly resets come in your time, when the natural Odyle pool gains its next tick and how long it takes to fill, with the weekly maintenance and what a cube of each dungeon costs. No sign-in needed.",
 			Heading: "AION 2 timers", Text: timersText(readSettings(e.App)), Data: []any{crumbs(base, [2]string{"AION 2 timers", "/timers"})}}
+	case route == "/calculator":
+		return web.Page{Title: calculatorTitle, Description: "Expected damage, DPS, boss readiness, party buffs and the stats worth most for an AION 2 character, from the values of its character window or its armory profile, with the formulas and what is known of them. Everything stays in your browser; no sign-in needed.",
+			Heading: "Damage calculator", Text: "Type the values of your character window, or load a character from the armory, and see what each stat, buff and boss changes.", Data: []any{crumbs(base, [2]string{"Damage calculator", "/calculator"})}}
+	case parts[0] == "calculator" && len(parts) == 4 && armoryIds.MatchString(parts[3]):
+		return web.Page{Title: calculatorTitle, Private: true}
 	case route == "/achievements":
 		return web.Page{Title: "Achievements · Odyle", Private: true}
 	case route == "/fortune":
@@ -232,8 +245,6 @@ func tabSummary(tab string, p *armoryProfile) string {
 		return fmt.Sprintf("The titles (%d of %d owned, with the equipped ones' effects)", p.Titles.Owned, p.Titles.Total)
 	case "upgrade":
 		return fmt.Sprintf("The upgrades (the slots, arcana, stones and Daevanion boards furthest behind the strongest %ss the armory keeps, and what they wear there)", cmp.Or(p.Class, "character"))
-	case "damage":
-		return "The damage calculator (expected damage, DPS, boss readiness, party buffs and the stats worth most, from the game values and changeable formulas)"
 	}
 	return "The look (the skins worn over the gear, the pet and the wings)"
 }
@@ -300,7 +311,7 @@ func sitemapRoute(e *core.RequestEvent) error {
 	if base == "" {
 		return notFound("The sitemap needs the Application URL.")
 	}
-	entries := []sitemapEntry{{Loc: base + "/"}, {Loc: base + "/armory"}, {Loc: base + "/timers"}, {Loc: base + "/changelog"}, {Loc: base + "/privacy"}, {Loc: base + "/demo"}}
+	entries := []sitemapEntry{{Loc: base + "/"}, {Loc: base + "/armory"}, {Loc: base + "/timers"}, {Loc: base + "/calculator"}, {Loc: base + "/changelog"}, {Loc: base + "/privacy"}, {Loc: base + "/demo"}}
 	// The top players of each class (ranks.go).
 	classes, err := rankClasses(e.App)
 	if err != nil {

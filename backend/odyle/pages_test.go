@@ -55,7 +55,6 @@ func TestPagesAreNamedForWhatTheyShow(t *testing.T) {
 		"titles":     {"Kai's titles · Lumiel · Odyle Armory", "The titles (94 of 304 owned"},
 		"appearance": {"Kai's appearance · Lumiel · Odyle Armory", "The look (the skins"},
 		"upgrade":    {"Kai's upgrades · Lumiel · Odyle Armory", "The upgrades (the slots, arcana, stones and Daevanion boards furthest behind the strongest Gladiators the armory keeps, and what they wear there) of Kai, a level 45"},
-		"damage":     {"Kai's damage calculator · Lumiel · Odyle Armory", "The damage calculator (expected damage, DPS, boss readiness"},
 		"card":       {"Kai's player card · Lumiel · Odyle Armory", "The player card of Kai, a level 45 Elyo Gladiator on Lumiel (Europe), legion Golden Order"},
 	} {
 		if title, description, _, _, _ := describe(profile + "/" + tab); title != want[0] || !strings.HasPrefix(description, want[1]) {
@@ -88,12 +87,26 @@ func TestPagesAreNamedForWhatTheyShow(t *testing.T) {
 			t.Errorf("%s is a page", route)
 		}
 	}
+	// The calculator's page of a character, and the Damage tab of 2.5.0 that leads there.
+	for _, route := range []string{"/calculator/eu/2304/" + pageId, profile + "/damage"} {
+		if title, _, private, missing, _ := describe(route); title != "AION 2 damage calculator · Odyle" || !private || missing {
+			t.Errorf("%s: %q private %v, missing %v", route, title, private, missing)
+		}
+	}
+	if title, description, _, _, _ := describe("/calculator"); title != "AION 2 damage calculator · Odyle" || !strings.HasPrefix(description, "Expected damage, DPS, boss readiness") {
+		t.Errorf("the calculator: %q %q", title, description)
+	}
+	for _, route := range []string{"/calculator/eu/2304/short", "/calculator/eu", "/calculator/eu/2304/" + pageId + "/more"} {
+		if _, _, _, missing, _ := describe(route); !missing {
+			t.Errorf("%s is a page", route)
+		}
+	}
 	for _, route := range []string{"/tasks", "/account", "/fortune", "/achievements", "/week", "/room/abc123", "/armory/find/GLOBAL_EU/Lumiel/Kai", "/armory/find/GLOBAL_EU/Kai", "/armory/ai"} {
 		if _, _, private, missing, _ := describe(route); !private || missing {
 			t.Errorf("%s: private %v, missing %v", route, private, missing)
 		}
 	}
-	for _, route := range []string{"/", "/armory", "/timers", "/changelog", "/privacy", "/demo", "/armory/top", "/armory/top/Chanter"} {
+	for _, route := range []string{"/", "/armory", "/timers", "/calculator", "/changelog", "/privacy", "/demo", "/armory/top", "/armory/top/Chanter"} {
 		if _, _, private, missing, _ := describe(route); private || missing {
 			t.Errorf("%s: private %v, missing %v", route, private, missing)
 		}
@@ -139,7 +152,7 @@ func TestRobotsAndSitemapListThePublicPages(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := w.Body.String()
-	for _, want := range []string{`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`, "<url><loc>https://odyle.example/app/armory</loc></url>", "<url><loc>https://odyle.example/app/timers</loc></url>", "<url><loc>https://odyle.example/app/armory/top/Chanter</loc></url>", "<url><loc>https://odyle.example/app/armory/eu/2304/" + pageId + "</loc><lastmod>2026-10-27</lastmod></url>"} {
+	for _, want := range []string{`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`, "<url><loc>https://odyle.example/app/armory</loc></url>", "<url><loc>https://odyle.example/app/timers</loc></url>", "<url><loc>https://odyle.example/app/calculator</loc></url>", "<url><loc>https://odyle.example/app/armory/top/Chanter</loc></url>", "<url><loc>https://odyle.example/app/armory/eu/2304/" + pageId + "</loc><lastmod>2026-10-27</lastmod></url>"} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("the sitemap lacks %s:\n%s", want, body)
 		}

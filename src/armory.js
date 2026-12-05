@@ -1080,13 +1080,8 @@ function upgradeTab(answer, p, images, upgrade, group = 'next', ai = false) {
   return intro + planBox + arcanaSection(images, plan) + boostSection(plan) + rows + boards + skills + note;
 }
 
-// The damage calculator's frame (app/calc.js draws the calculator into it once its part loads).
-const damageTab = () =>
-  `<div class="calc" data-calc-root><p class="calc-wait"><span class="armory-spinner" aria-hidden="true"></span>${t('Loading the calculator…')}</p></div>`;
-
 // The tabs a profile has: gear and stats always, the others once the kept copy holds them; the
-// upgrades once it lists gear and a class to compare with, the damage calculator once it lists a
-// weapon.
+// upgrades once it lists gear and a class to compare with.
 export function profileTabs(p) {
   return [
     ['', t('Gear & stats')],
@@ -1095,7 +1090,6 @@ export function profileTabs(p) {
     ['titles', t('Titles'), p.titles?.total],
     ['appearance', t('Appearance'), p.skins?.length || p.gear?.some(g => companionSlots.includes(g.slot))],
     ['upgrade', t('Upgrade'), p.class && p.gear?.some(g => !companionSlots.includes(g.slot))],
-    ['damage', t('Damage'), p.class && p.gear?.some(g => g.slot === 'MainHand')],
   ].filter(([key, , has]) => key === '' || has);
 }
 
@@ -1157,7 +1151,7 @@ export function armoryProfile(answer, now, refreshable, bookmarked = false, view
     .join(
       '',
     )}${profile.legion ? `<span class="armory-legion" title="${esc(t('Legion'))}">${icon('people')}${esc(profile.legion)}</span>` : ''}</p></div>
-<div class="armory-hero-actions"><button class="button secondary armory-bookmark" data-action="armory-bookmark" aria-pressed="${bookmarked}" title="${esc(bookmarked ? t('Remove {name} from bookmarks', { name: profile.name }) : t('Bookmark {name} in this browser', { name: profile.name }))}">${bookmarked ? '★ ' + t('Bookmarked') : '☆ ' + t('Bookmark')}</button><button class="button secondary armory-compare" data-action="armory-compare" aria-haspopup="dialog">${icon('swords')} ${t('Compare')}</button>${profile.class ? `<button class="button secondary armory-build-link" data-action="build-from-profile" title="${esc(t('Copy {name} into your builds: gear, skills and open nodes', { name: profile.name }))}">${icon('copy')} ${t('Copy to builds')}</button>` : ''}${view.ai ? `<button class="button secondary armory-ai-link" data-action="ai-ask-about">${icon('spark')} ${t('Ask the AI')}</button>` : ''}<a class="button secondary armory-card-link" href="${esc(link(profilePath(answer) + '/card'))}">${icon('star')} ${t('Player card')}</a><a class="button secondary" href="${esc(playncPage(answer))}" target="_blank" rel="noopener noreferrer">${t('Official page')} ↗</a></div>
+<div class="armory-hero-actions"><button class="button secondary armory-bookmark" data-action="armory-bookmark" aria-pressed="${bookmarked}" title="${esc(bookmarked ? t('Remove {name} from bookmarks', { name: profile.name }) : t('Bookmark {name} in this browser', { name: profile.name }))}">${bookmarked ? '★ ' + t('Bookmarked') : '☆ ' + t('Bookmark')}</button><button class="button secondary armory-compare" data-action="armory-compare" aria-haspopup="dialog">${icon('swords')} ${t('Compare')}</button>${profile.class ? `<button class="button secondary armory-build-link" data-action="build-from-profile" title="${esc(t('Copy {name} into your builds: gear, skills and open nodes', { name: profile.name }))}">${icon('copy')} ${t('Copy to builds')}</button>` : ''}${view.ai ? `<button class="button secondary armory-ai-link" data-action="ai-ask-about">${icon('spark')} ${t('Ask the AI')}</button>` : ''}<a class="button secondary armory-card-link" href="${esc(link(profilePath(answer) + '/card'))}">${icon('star')} ${t('Player card')}</a>${profile.class ? `<a class="button secondary armory-calc-link" href="${esc(link(`/calculator/${answer.region}/${answer.serverId}/${answer.characterId}`))}" title="${esc(t('Load {name} into the damage calculator', { name: profile.name }))}">${icon('bolt')} ${t('Open in the calculator')}</a>` : ''}<a class="button secondary" href="${esc(playncPage(answer))}" target="_blank" rel="noopener noreferrer">${t('Official page')} ↗</a></div>
 <dl class="armory-power">${metrics.map(([label, value, small, main, change]) => `<div class="${main ? 'is-main' : ''}"><dt>${esc(label)}</dt><dd><strong>${esc(value)}</strong><small>${esc(small)}</small></dd>${change ? `<dd class="armory-power-change">${esc(change)}</dd>` : ''}</div>`).join('')}</dl></section>`;
   const nav = `<nav class="armory-tabs" aria-label="${esc(t('Profile sections'))}">${tabs.map(([key, label]) => `<a href="${esc(link(profilePath(answer, key)))}"${key === tab ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>`;
   const content =
@@ -1175,8 +1169,6 @@ export function armoryProfile(answer, now, refreshable, bookmarked = false, view
             ? appearanceTab(profile, images)
             : tab === 'upgrade'
               ? upgradeTab(answer, profile, images, view.upgrade, view.upgradeGroup, view.ai)
-              : tab === 'damage'
-                ? damageTab()
-                : progressPanel(answer.history) + gearTab(profile, images, loading);
+              : progressPanel(answer.history) + gearTab(profile, images, loading);
   return `<main class="dashboard armory armory-profile">${hero}${status}${nav}<div class="armory-tab">${content}</div>${back}</main>`;
 }

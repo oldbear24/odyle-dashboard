@@ -50,10 +50,19 @@ function skillPanel(vm) {
   if (!s)
     return panel(
       t('Skill'),
-      `<p class="calc-note">${t('PLAYNC lists no learned active skill for this character. Add your own skill on the Data tab.')}</p>`,
+      `<p class="calc-note">${t('No skill to work with: the database knows none of this character’s skills. Add your own skill on the Data tab.')}</p>`,
     );
   const f = field => `skill.${s.id}.${field}`;
   const rows = [
+    ...(s.custom
+      ? []
+      : [
+          [
+            t('Skill level'),
+            numberField(f('level'), s.level, { label: t('Skill level'), min: 1, max: 99, step: 1 }),
+            '',
+          ],
+        ]),
     [
       t('Attack coefficient'),
       numberField(f('coefficient'), s.coefficient, { percent: true, label: t('Attack coefficient'), step: 1 }),

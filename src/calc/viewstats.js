@@ -1,6 +1,6 @@
-// Stats & gear (spec 4, 5, 20): the loadouts, every stat in its layers (game, the loadout, party,
-// consumables, own buffs, final) with where each point comes from, the gear with item swaps, and two
-// loadouts compared.
+// Stats & gear (spec 4, 5, 20): the loadouts, every stat in its layers (the character window, the
+// loadout, party, consumables, own buffs, final) with where each point comes from, the gear of a
+// character from the armory with item swaps, and two loadouts compared.
 import { t } from '../i18n.js';
 import { statDefs, statGroupOrder, layerNames, itemLines, isPercent } from './stats.js';
 import { slotLabel } from '../armory.js';
@@ -37,10 +37,11 @@ const sourceNames = () => ({
   stats: t('Primary and deity stats'),
   other: t('Other'),
   manual: t('Your change'),
-  override: t('In-game value'),
+  window: t('Character window'),
+  plaync: t('PLAYNC'),
 });
 const layerTitles = () => ({
-  game: t('Game'),
+  game: t('Character window'),
   equipment: t('Loadout'),
   party: t('Party'),
   consumables: t('Consumables'),
@@ -56,16 +57,16 @@ function loadoutPanel(vm) {
   return panel(t('Loadouts'), body, {
     tools,
     note: t(
-      'A loadout is a set of changes to the game values: your own stat changes, items swapped in and values the game shows that the armory does not list. The game values stay as they are.',
+      'A loadout is a set of changes to the character window: your own stat changes and items swapped in. The window stays as it is.',
     ),
   });
 }
 
 function comparison(vm) {
-  const { sheet, catalog, store, answer } = vm;
-  const a = modelSheet(sheet, answer.profile, store, catalog).model;
+  const { sheet, catalog, store, profile } = vm;
+  const a = modelSheet(sheet, profile, store, catalog).model;
   const other = loadoutOf(sheet, sheet.compare);
-  const b = modelSheet(sheet, answer.profile, store, catalog, sheet.compare).model;
+  const b = modelSheet(sheet, profile, store, catalog, sheet.compare).model;
   const r = compareLoadouts(a, catalog, a.loadout, b.loadout);
   const better = r.difference > 0 ? loadoutName(other) : r.difference < 0 ? loadoutName(loadoutOf(sheet)) : '';
   const verdict = better
@@ -124,27 +125,27 @@ function statTable(vm) {
     .map(group => {
       const defs = statDefs.filter(d => d.group === group);
       const rows = defs
-        .filter(d => group !== 'defence' || ev.values[d.key] || manual.has(d.key) || l.overrides[d.key] !== undefined)
+        .filter(d => group !== 'defence' || ev.values[d.key] || manual.has(d.key))
         .map(d => {
           const by = ev.by[d.key] || {};
           const list = sources(vm, d.key);
           const cell = layer =>
             by[layer] ? esc(layer === 'game' ? statValue(d.key, by[layer]) : statDelta(d.key, by[layer])) : '';
-          return `<tr${ev.values[d.key] ? '' : ' class="is-empty"'}><th scope="row">${list ? `<details><summary>${esc(statLabel(d.key))}</summary><ul class="calc-sources">${list}</ul></details>` : esc(statLabel(d.key))}</th><td>${cell('game')}</td><td>${statField('change.' + d.key, d.key, manual.get(d.key) ?? '', t('Your change to {stat}', { stat: statLabel(d.key) }))}</td><td>${cell('party')}</td><td>${cell('consumables')}</td><td>${cell('temporary')}</td><td class="calc-final">${esc(statValue(d.key, ev.values[d.key] || 0))}</td><td>${numberField('override.' + d.key, l.overrides[d.key] ?? '', { percent: isPercent(d.key), label: t('In-game value of {stat}', { stat: statLabel(d.key) }), placeholder: '' })}</td><td>${manual.has(d.key) || l.overrides[d.key] !== undefined ? textButton('change-clear', '×', d.key, t('Undo your changes to {stat}', { stat: statLabel(d.key) })) : ''}</td></tr>`;
+          return `<tr${ev.values[d.key] ? '' : ' class="is-empty"'}><th scope="row">${list ? `<details><summary>${esc(statLabel(d.key))}</summary><ul class="calc-sources">${list}</ul></details>` : esc(statLabel(d.key))}</th><td>${cell('game')}</td><td>${statField('change.' + d.key, d.key, manual.get(d.key) ?? '', t('Your change to {stat}', { stat: statLabel(d.key) }))}</td><td>${cell('party')}</td><td>${cell('consumables')}</td><td>${cell('temporary')}</td><td class="calc-final">${esc(statValue(d.key, ev.values[d.key] || 0))}</td><td>${manual.has(d.key) ? textButton('change-clear', '×', d.key, t('Undo your changes to {stat}', { stat: statLabel(d.key) })) : ''}</td></tr>`;
         })
         .join('');
       return rows
-        ? `<tbody><tr class="calc-group"><th colspan="9" scope="rowgroup">${esc(groupLabel(group))}</th></tr>${rows}</tbody>`
+        ? `<tbody><tr class="calc-group"><th colspan="8" scope="rowgroup">${esc(groupLabel(group))}</th></tr>${rows}</tbody>`
         : '';
     })
     .join('');
-  const head = `<thead><tr><th scope="col">${t('Stat')}</th><th scope="col">${esc(titles.game)}</th><th scope="col">${t('Your change')}</th><th scope="col">${esc(titles.party)}</th><th scope="col">${esc(titles.consumables)}</th><th scope="col">${esc(titles.temporary)}</th><th scope="col">${t('Final')}</th><th scope="col">${t('In-game value')}</th><th scope="col"><span class="sr-only">${t('Undo')}</span></th></tr></thead>`;
+  const head = `<thead><tr><th scope="col">${t('Stat')}</th><th scope="col">${esc(titles.game)}</th><th scope="col">${t('Your change')}</th><th scope="col">${esc(titles.party)}</th><th scope="col">${esc(titles.consumables)}</th><th scope="col">${esc(titles.temporary)}</th><th scope="col">${t('Final')}</th><th scope="col"><span class="sr-only">${t('Undo')}</span></th></tr></thead>`;
   return panel(
     t('Stats'),
     `<div class="calc-scroll"><table class="calc-table calc-stats">${head}${groups}</table></div>`,
     {
       note: t(
-        'Game: what the armory adds up from gear, stones, sets, Daevanion, titles and primary and deity stats. Your change adds to it. In-game value: the total your character window shows, which replaces the game value when the armory misses a source. Open a stat to see where each point comes from.',
+        'Character window: the values typed on the Character window tab (Attack without the weapon’s roll and Attack increase, which have rows of their own). Your change adds to it. Open a stat to see where each point comes from.',
       ),
     },
   );
@@ -152,7 +153,8 @@ function statTable(vm) {
 
 function gearPanel(vm) {
   const l = loadoutOf(vm.sheet);
-  const gear = (vm.answer.profile.gear || []).filter(g => g.detail);
+  const gear = (vm.profile.gear || []).filter(g => g.detail);
+  if (!gear.length) return '';
   const rows = gear
     .map(g => {
       const swap = l.items.find(x => x.slot === g.slot);
