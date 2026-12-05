@@ -52,7 +52,9 @@ export function demoRoom(now) {
       sharing: true,
       deck: {
         face: 'face-night',
+        texture: 'texture-mist',
         pattern: 'pattern-sparkles',
+        frame: 'frame-celestial',
         line: 'line-gold',
         accent: 'accent-silver',
         main: 'main-silver',
@@ -83,7 +85,9 @@ export function demoRoom(now) {
       sharing: true,
       deck: {
         face: 'face-sage',
+        texture: 'texture-grain',
         pattern: 'pattern-trellis',
+        frame: 'frame-deco',
         line: 'line-emerald',
         accent: 'accent-emerald',
         main: 'main-green',

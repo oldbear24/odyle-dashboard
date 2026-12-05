@@ -7,7 +7,15 @@ import deck from './fortune/deck.json' with { type: 'json' };
 import { t, tn, language, locale } from './i18n.js';
 import { escape as esc, number, timestamp } from './model.js';
 import { icon } from './icons.js';
-import { deckItemName, deckSwatch, deckStyle, deckPreview } from './deckcolors.js';
+import {
+  deckItemName,
+  deckSwatch,
+  deckStyle,
+  deckPreview,
+  deckDefaults,
+  lineColours,
+  accentColours,
+} from './deckcolors.js';
 
 // The positions in the order they are laid, with the weights the server rules send.
 export const positions = ['past', 'present', 'challenge', 'advice', 'future'];
@@ -42,30 +50,49 @@ const tierName = tier =>
     legendary: t('Legendary colours'),
   })[tier] || tier;
 const tierOne = (tier, kind) =>
-  (kind === 'pattern'
-    ? {
-        common: t('Common pattern'),
-        uncommon: t('Uncommon pattern'),
-        rare: t('Rare pattern'),
-        epic: t('Epic pattern'),
-        legendary: t('Legendary pattern'),
-      }
-    : {
-        common: t('Common colour'),
-        uncommon: t('Uncommon colour'),
-        rare: t('Rare colour'),
-        epic: t('Epic colour'),
-        legendary: t('Legendary colour'),
-      })[tier] || '';
+  ({
+    pattern: {
+      common: t('Common pattern'),
+      uncommon: t('Uncommon pattern'),
+      rare: t('Rare pattern'),
+      epic: t('Epic pattern'),
+      legendary: t('Legendary pattern'),
+    },
+    frame: {
+      common: t('Common frame'),
+      uncommon: t('Uncommon frame'),
+      rare: t('Rare frame'),
+      epic: t('Epic frame'),
+      legendary: t('Legendary frame'),
+    },
+    texture: {
+      common: t('Common texture'),
+      uncommon: t('Uncommon texture'),
+      rare: t('Rare texture'),
+      epic: t('Epic texture'),
+      legendary: t('Legendary texture'),
+    },
+  })[kind]?.[tier] ||
+  {
+    common: t('Common colour'),
+    uncommon: t('Uncommon colour'),
+    rare: t('Rare colour'),
+    epic: t('Epic colour'),
+    legendary: t('Legendary colour'),
+  }[tier] ||
+  '';
 const kindName = kind =>
   ({
     face: t('Card face'),
+    texture: t('Card texture'),
     pattern: t('Card pattern'),
-    line: t('Frame line'),
-    accent: t('Accent'),
+    frame: t('Card frame'),
     main: t('Main character frame'),
-    custom: t('Your own colours'),
+    line: t('Deck line'),
+    accent: t('Deck accent'),
   })[kind] || kind;
+// The parts the Wheel gives, in the collection's order; the line and accent are free (2.7).
+const wonKinds = ['face', 'texture', 'pattern', 'frame', 'main'];
 
 // The deck's texts in the language shown (the deck has Czech and English).
 const lang = () => (language() === 'cs' ? 'cs' : 'en');
@@ -87,13 +114,16 @@ const signed = value =>
   (value > 0 ? '+' : value < 0 ? '−' : '') +
   Math.abs(value).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// The shared pool: every colour the account lacks, defaults and achievement colours aside. Each
+// The shared pool: every colour the account lacks, defaults, free line and accent colours and
+// achievement colours aside. Each
 // weighs its rarity's share split among that rarity's colours, so the shares of what is left
 // count as the server rolls them, owned colours falling out (no duplicates).
 export function pool(state) {
   const owned = new Set(state?.deck?.owned || []),
     loot = state?.rules?.loot || defaultRules.loot,
-    eligible = (state?.catalog || []).filter(item => item.rarity !== 'default' && !item.achievement);
+    eligible = (state?.catalog || []).filter(
+      item => item.rarity !== 'default' && item.rarity !== 'free' && !item.achievement,
+    );
   const size = tier => eligible.filter(item => item.rarity === tier).length;
   const items = eligible
     .filter(item => !owned.has(item.id))
@@ -157,16 +187,12 @@ function prizeCard(id, state) {
   const item = state?.catalog?.find(c => c.id === id);
   if (!item) return '';
   const worn = isWorn(state, item);
-  const action =
-    item.kind === 'custom'
-      ? `<button class="button primary" data-action="fortune-collection">${t('Pick your colours')}</button>`
-      : worn
-        ? `<span class="prize-worn">${icon('tick')} ${t('Worn')}</span>`
-        : `<button class="button primary" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;
-  return `<div class="prize-card rarity-${esc(item.rarity)}"><span class="prize-swatch" style="background:${deckSwatch(item.id, state.deck?.custom) || 'transparent'}"></span><span class="prize-text"><small>${esc(kindName(item.kind))}</small><strong>${esc(deckItemName(item.id))}</strong><em>${esc(tierOne(item.rarity, item.kind))}</em>${action}</span></div>`;
+  const action = worn
+    ? `<span class="prize-worn">${icon('tick')} ${t('Worn')}</span>`
+    : `<button class="button primary" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;
+  return `<div class="prize-card rarity-${esc(item.rarity)}"><span class="prize-swatch" style="background:${deckSwatch(item.id, state.deck?.worn) || 'transparent'}"></span><span class="prize-text"><small>${esc(kindName(item.kind))}</small><strong>${esc(deckItemName(item.id))}</strong><em>${esc(tierOne(item.rarity, item.kind))}</em>${action}</span></div>`;
 }
-const isWorn = (state, item) =>
-  item.kind === 'custom' ? Boolean(state?.deck?.customOn) : state?.deck?.worn?.[item.kind] === item.id;
+const isWorn = (state, item) => state?.deck?.worn?.[item.kind] === item.id;
 function outcome(reading, state, open) {
   if (!reading)
     return `<p class="fate-note">${t('The gold sector is your chance. The wheel turns by itself once the cards have spoken.')}</p>`;
@@ -214,49 +240,58 @@ function history(state) {
   const rows = list
     .map(
       r =>
-        `<tr><td>${esc(when(r.at))}</td><td class="history-cards">${r.cards.map(i => esc(cardName(i))).join(' · ')}</td><td class="num">${signed(r.score)}</td><td class="num">${percent(r.chance)} %</td><td class="num">${percent(r.roll, 2)}</td><td>${r.prize ? `<span class="history-prize"><i style="background:${deckSwatch(r.prize, state.deck?.custom) || 'transparent'}"></i>${esc(deckItemName(r.prize))}</span>` : `<span class="muted">${t('nothing')}</span>`}</td></tr>`,
+        `<tr><td>${esc(when(r.at))}</td><td class="history-cards">${r.cards.map(i => esc(cardName(i))).join(' · ')}</td><td class="num">${signed(r.score)}</td><td class="num">${percent(r.chance)} %</td><td class="num">${percent(r.roll, 2)}</td><td>${r.prize ? `<span class="history-prize"><i style="background:${deckSwatch(r.prize, state.deck?.worn) || 'transparent'}"></i>${esc(deckItemName(r.prize))}</span>` : `<span class="muted">${t('nothing')}</span>`}</td></tr>`,
     )
     .join('');
   return `<section class="party-section fortune-history"><div class="section-heading"><h2>${t('Your readings')} <span>${number(list.length)}</span></h2></div><div class="info-panel table-scroll"><table><thead><tr><th>${t('When')}</th><th>${t('Cards')}</th><th class="num">${t('Score')}</th><th class="num">${t('Chance')}</th><th class="num">${t('Roll')}</th><th>${t('Won')}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
-// The collection: every deck colour, the ones owned to wear, the rest to win; the deck as rooms
-// show it beside. Defaults are always owned; achievement colours come only from achievements.
+// The free line and accent colours (2.7): a chip for each named one, worn with a click, and a
+// colour field for one of the player's own (#rrggbb).
+function colourPicker(kind, ids, value) {
+  const worn = value || deckDefaults[kind];
+  const own = /^#[0-9a-f]{6}$/i.test(worn || '') ? worn.toLowerCase() : '';
+  // The colour field opens on the colour worn now, the player's own or a named one.
+  const start = own || (/^#[0-9a-f]{6}$/i.test(deckSwatch(worn) || '') ? deckSwatch(worn).toLowerCase() : '#8a6a1f');
+  const chips = ids
+    .map(id => {
+      const on = worn === id;
+      return `<li><button type="button" class="colour-chip${on ? ' is-worn' : ''}" style="background:${deckSwatch(id)}" data-fortune-wear="${esc(id)}" data-kind="${kind}" aria-pressed="${on}" title="${esc(deckItemName(id))}"><span class="sr-only">${esc(deckItemName(id))}</span></button></li>`;
+    })
+    .join('');
+  const field = `<li><label class="colour-own${own ? ' is-worn' : ''}" title="${esc(t('Your own colour'))}"><input type="color" data-fortune-colour="${kind}" value="${esc(start)}"><span>${t('Own')}</span></label></li>`;
+  return `<div class="colour-picker"><h4>${esc(kindName(kind))}</h4><ul class="colour-list">${chips}${field}</ul></div>`;
+}
+// The collection: the free line and accent colours, then every part the Wheel gives, the ones
+// owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always owned;
+// achievement colours come only from achievements.
 function collection(state, name) {
-  const catalog = state?.catalog || [],
-    owned = new Set(state?.deck?.owned || []);
-  const groups = ['face', 'pattern', 'line', 'accent', 'main', 'custom']
+  const catalog = (state?.catalog || []).filter(item => wonKinds.includes(item.kind)),
+    owned = new Set(state?.deck?.owned || []),
+    worn = state?.deck?.worn || {};
+  const free = `<div class="swatch-group colour-group"><h3>${t('Line and accent')}</h3><p class="colour-note">${t('Free for every deck: pick any colour, as often as you like.')}</p>${colourPicker('line', lineColours, worn.line)}${colourPicker('accent', accentColours, worn.accent)}</div>`;
+  const groups = wonKinds
     .map(kind => {
       const items = catalog.filter(item => item.kind === kind);
       if (!items.length) return '';
       const cells = items
         .map(item => {
           const have = owned.has(item.id) || item.rarity === 'default',
-            worn = isWorn(state, item),
+            on = isWorn(state, item),
             label = deckItemName(item.id);
           const control = !have
             ? `<small class="swatch-note">${esc(item.achievement ? t('From an achievement') : tierOne(item.rarity, item.kind))}</small>`
-            : item.kind === 'custom'
-              ? ''
-              : worn
-                ? `<small class="swatch-note is-worn">${t('Worn')}</small>`
-                : `<button class="text-button" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;
-          return `<li class="swatch-item rarity-${esc(item.rarity)}${have ? '' : ' is-locked'}${worn ? ' is-worn' : ''}"><span class="swatch" style="background:${deckSwatch(item.id, state.deck?.custom) || 'transparent'}">${have ? '' : '?'}</span><span class="swatch-name">${esc(label)}</span>${control}</li>`;
+            : on
+              ? `<small class="swatch-note is-worn">${t('Worn')}</small>`
+              : `<button class="text-button" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;
+          return `<li class="swatch-item rarity-${esc(item.rarity)}${have ? '' : ' is-locked'}${on ? ' is-worn' : ''}"><span class="swatch" style="background:${deckSwatch(item.id, worn) || 'transparent'}">${have ? '' : '?'}</span><span class="swatch-name">${esc(label)}</span>${control}</li>`;
         })
         .join('');
       return `<div class="swatch-group"><h3>${esc(kindName(kind))}</h3><ul class="swatch-list">${cells}</ul></div>`;
     })
     .join('');
-  const custom = owned.has('custom')
-    ? `<form class="custom-colours" data-fortune-custom><h3>${esc(kindName('custom'))}</h3><label>${t('Frame line')}<input type="color" name="line" value="${esc(state.deck?.custom?.line || '#8a6a1f')}"></label><label>${t('Accent')}<input type="color" name="accent" value="${esc(state.deck?.custom?.accent || '#8a6a1f')}"></label><label class="check-label"><input type="checkbox" name="on"${state.deck?.customOn ? ' checked' : ''}> ${t('Use my own colours')}</label><button class="button primary" type="submit">${t('Save colours')}</button></form>`
-    : '';
-  const preview = deckPreview(
-    {
-      ...(state?.deck?.worn || {}),
-      ...(state?.deck?.customOn && state.deck.custom ? { custom: state.deck.custom } : {}),
-    },
-    { name: name || 'Odyle', className: '', value: 265, state: 'live' },
-  );
-  return `<section class="party-section fortune-collection" id="fortune-collection"><div class="section-heading"><h2>${t('Deck colours')} <span>${number(owned.size)} / ${number(catalog.length)}</span></h2></div><div class="collection-layout"><div class="info-panel">${groups}${custom}</div><figure class="deck-preview" style="${deckStyle({ ...(state?.deck?.worn || {}), ...(state?.deck?.customOn && state.deck.custom ? { custom: state.deck.custom } : {}) })}">${preview}<figcaption>${t('Your deck as rooms show it')}</figcaption></figure></div></section>`;
+  const have = catalog.filter(item => owned.has(item.id) || item.rarity === 'default').length;
+  const preview = deckPreview(worn, { name: name || 'Odyle', className: '', value: 265, state: 'live' });
+  return `<section class="party-section fortune-collection" id="fortune-collection"><div class="section-heading"><h2>${t('Deck colours')} <span>${number(have)} / ${number(catalog.length)}</span></h2></div><div class="collection-layout"><div class="info-panel">${free}${groups}</div><figure class="deck-preview" style="${deckStyle(worn)}">${preview}<figcaption>${t('Your deck as rooms show it')}</figcaption></figure></div></section>`;
 }
 
 // The page. state: the answer of POST /api/odyle/fortune (or null while it loads); reading: the
@@ -278,7 +313,7 @@ export function fortuneView({
   const rules = { ...defaultRules, ...(state?.rules || {}) },
     left = state?.readings || 0,
     shown = !open && before ? before : state,
-    owned = shown?.deck?.owned?.length || 0;
+    owned = (shown?.deck?.owned || []).filter(id => wonKinds.includes(String(id).split('-')[0])).length;
   const tiles = state
     ? `<div class="heading-actions fortune-tiles"><span class="fortune-tile is-ivory"><strong>${number(left)}</strong><small>${esc(tn(left, 'reading', 'readings'))}</small></span><button class="fortune-tile" data-action="fortune-collection"><strong>${number(owned)}</strong><small>${t('collection')}</small></button></div>`
     : '';

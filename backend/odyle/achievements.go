@@ -63,25 +63,25 @@ var achievements = []achievement{
 	{Id: "first-cube", Group: "odyle", Counter: "spends", Goal: 1, Readings: 1},
 	{Id: "cube-hunter", Group: "odyle", Counter: "spent", Goal: 1000, Readings: 2, Reward: "face-amber"},
 	{Id: "cube-master", Group: "odyle", Counter: "spent", Goal: 5000, Readings: 3, Reward: "main-runic"},
-	{Id: "odyle-legend", Group: "odyle", Counter: "spent", Goal: 20000, Readings: 5, Reward: "custom"},
+	{Id: "odyle-legend", Group: "odyle", Counter: "spent", Goal: 20000, Readings: 5, Reward: "frame-crest"},
 	{Id: "topped-up", Group: "odyle", Counter: "items", Goal: 1, Readings: 1},
-	{Id: "no-waste", Group: "odyle", Counter: "weeks", Goal: 1, Readings: 3, Reward: "accent-aquamarine"},
+	{Id: "no-waste", Group: "odyle", Counter: "weeks", Goal: 1, Readings: 3, Reward: "texture-sand"},
 	{Id: "regular", Group: "habit", Counter: "days", Goal: 7, Readings: 2},
 	{Id: "devoted", Group: "habit", Counter: "days", Goal: 30, Readings: 3, Reward: "face-wax"},
 	{Id: "veteran", Group: "habit", Counter: "days", Goal: 100, Readings: 5, Reward: "main-laurel"},
 	{Id: "on-a-roll", Group: "habit", Counter: "best", Goal: 7, Readings: 3},
 	{Id: "recruiter", Group: "party", Counter: "invited", Goal: 1, Readings: 2},
-	{Id: "rallying-cry", Group: "party", Counter: "invited", Goal: 5, Readings: 3, Reward: "line-bronze"},
+	{Id: "rallying-cry", Group: "party", Counter: "invited", Goal: 5, Readings: 3, Reward: "frame-herald"},
 	{Id: "legion-builder", Group: "party", Counter: "invited", Goal: 15, Readings: 5, Reward: "main-crimson"},
 	{Id: "planner", Group: "party", Counter: "planned", Goal: 1, Readings: 1},
 	{Id: "raid-leader", Group: "party", Counter: "planned", Goal: 10, Readings: 3, Reward: "face-map"},
 	{Id: "town-crier", Group: "party", Counter: "discord", Goal: 1, Readings: 1},
 	{Id: "lucky-find", Group: "secret", Counter: "slots", Goal: 1, Reward: "face-midnight", Secret: true},
-	{Id: "jackpot", Group: "secret", Counter: "legendary", Goal: 1, Reward: "accent-starlight", Secret: true},
+	{Id: "jackpot", Group: "secret", Counter: "legendary", Goal: 1, Reward: "texture-stardust", Secret: true},
 }
 
-// achievementRewards are the deck colours achievements give, in the catalog's order: the
-// achievement-only ones and custom, which the Wheel gives too.
+// achievementRewards are the deck colours achievements give, in the catalog's order: all of them
+// achievement-only, never in the Wheel's pool (2.7.0; custom, which odyle-legend gave, was).
 func achievementRewards() []deckColor {
 	out := []deckColor{}
 	for _, a := range achievements {
@@ -202,7 +202,7 @@ func achieve(app core.App, userId string, at time.Time, edit progressEdit, full 
 }
 
 // grant gives the account the readings and colours of the achievements it reached. A colour it
-// already owns (custom, won on the Wheel before odyle-legend gives it) stays one.
+// already owns stays one.
 func grant(app core.App, user *core.Record, reached []achievement) error {
 	readings, colors := int64(0), []string{}
 	for _, a := range reached {
