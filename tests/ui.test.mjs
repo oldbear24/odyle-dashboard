@@ -428,6 +428,16 @@ test('the demo workspace shows the party, wishlist, planned runs and a character
     assert.equal(await page.locator('.runs .wish-row').count(), 1);
     assert.match(await page.locator('.runs .wish-row').innerText(), /Fire Temple/);
     assert.equal(await page.locator('.wishlist:not(.runs) .wish-row').count(), 3);
+    // Card patterns lie over the face of the decks that wear one; the default deck has none.
+    const face = name =>
+      page
+        .locator('.deck', { hasText: name })
+        .first()
+        .locator('.deck-face')
+        .evaluate(el => getComputedStyle(el).backgroundImage);
+    assert.match(await face('DaveCZ'), /^none, linear-gradient/);
+    assert.match(await face('Kaelen'), /^repeating-linear-gradient\(60deg/);
+    assert.match(await face('Lumina'), /^radial-gradient\(/);
     await shot(page, 'demo');
     await page.locator('[data-history="c1"]').click();
     await page.locator('#modal .history-line').waitFor();

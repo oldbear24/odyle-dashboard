@@ -50,7 +50,13 @@ export function demoRoom(now) {
       displayName: 'Lumina',
       role: 'reporter',
       sharing: true,
-      deck: { face: 'face-night', line: 'line-gold', accent: 'accent-silver', main: 'main-silver' },
+      deck: {
+        face: 'face-night',
+        pattern: 'pattern-sparkles',
+        line: 'line-gold',
+        accent: 'accent-silver',
+        main: 'main-silver',
+      },
       characters: [
         {
           id: 'c3',
@@ -75,7 +81,13 @@ export function demoRoom(now) {
       displayName: 'Kaelen',
       role: 'reporter',
       sharing: true,
-      deck: { face: 'face-sage', line: 'line-emerald', accent: 'accent-emerald', main: 'main-green' },
+      deck: {
+        face: 'face-sage',
+        pattern: 'pattern-trellis',
+        line: 'line-emerald',
+        accent: 'accent-emerald',
+        main: 'main-green',
+      },
       characters: [
         {
           id: 'c4',

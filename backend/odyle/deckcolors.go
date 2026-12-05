@@ -16,21 +16,21 @@ import (
 // dashboard's (src/fortune). Cosmetic only: nothing touches Odyle, characters or parties, and
 // nothing is bought.
 //
-// A deck has four parts, each wearing one colour: the card face, the line drawing, the accent and
-// the frame of the main character (main). Each part has a default every account owns and wears
+// A deck has five parts, each wearing one colour: the card face, the pattern drawn over it (2.4.0,
+// in the line colour), the line drawing, the accent and the frame of the main character (main). Each part has a default every account owns and wears
 // while it wears nothing else. Owning custom (legendary) lets the player pick any line and accent
 // colour, which then replace the worn line and accent.
 
 type deckColor struct {
 	Id     string `json:"id"`
-	Kind   string `json:"kind"`   // face, line, accent, main or custom
+	Kind   string `json:"kind"`   // face, pattern, line, accent, main or custom
 	Rarity string `json:"rarity"` // default, common, uncommon, rare, epic or legendary
 	// Only an achievement gives it: never in the Wheel's pool.
 	Achievement bool `json:"achievement,omitempty"`
 }
 
 // deckParts are the parts a deck wears a colour on, in the order answers list them.
-var deckParts = []string{"face", "line", "accent", "main"}
+var deckParts = []string{"face", "pattern", "line", "accent", "main"}
 
 // rarities are the Wheel's rarities, commonest first.
 var rarities = []string{"common", "uncommon", "rare", "epic", "legendary"}
@@ -51,6 +51,24 @@ var deckColors = []deckColor{
 	{Id: "face-night", Kind: "face", Rarity: "epic"},
 	{Id: "face-obsidian", Kind: "face", Rarity: "epic"},
 	{Id: "face-starfield", Kind: "face", Rarity: "legendary"},
+	{Id: "pattern-none", Kind: "pattern", Rarity: "default"},
+	{Id: "pattern-pinstripe", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-dots", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-diagonal", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-grid", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-trellis", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-harlequin", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-zigzag", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-waves", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-tartan", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-scales", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-chainmail", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-ripples", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-sunburst", Kind: "pattern", Rarity: "epic"},
+	{Id: "pattern-sparkles", Kind: "pattern", Rarity: "epic"},
+	{Id: "pattern-fans", Kind: "pattern", Rarity: "epic"},
+	{Id: "pattern-astrolabe", Kind: "pattern", Rarity: "legendary"},
+	{Id: "pattern-wheel", Kind: "pattern", Rarity: "legendary"},
 	{Id: "line-ink", Kind: "line", Rarity: "default"},
 	{Id: "line-gold", Kind: "line", Rarity: "common"},
 	{Id: "line-silver", Kind: "line", Rarity: "common"},
@@ -239,7 +257,7 @@ func decksOf(app core.App, ids []string) (map[string]map[string]any, error) {
 // (not given) or non-text id is no colour.
 func (d *deck) wearColor(part, id string, given bool) error {
 	if !slices.Contains(deckParts, part) {
-		return badRequest("Choose the face, the line, the accent or the main frame.")
+		return badRequest("Choose the face, the pattern, the line, the accent or the main frame.")
 	}
 	if given && id == "" {
 		d.Worn[part] = defaultColor(part)

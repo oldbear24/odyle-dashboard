@@ -166,7 +166,9 @@
   width: 180px;
 }
 
-/* Which face a card wears: the deck's face for its state, the main character's band around it. */
+/* Which face a card wears: the deck's face for its state, the main character's band around it.
+   The deck's pattern (--deck-pattern, none by default) lies over the face inside the frame line:
+   on the front card's face and on the strips. */
 .deck-card,
 .deck-strip {
   --card-face: var(--deck-face);
@@ -197,7 +199,7 @@
   border: 1px solid var(--deck-line);
   border-bottom: 0;
   border-radius: 11px 11px 0 0;
-  background: var(--card-face);
+  background: var(--deck-pattern, none), var(--card-face);
   color: var(--deck-ink);
   box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.35);
   font-family: var(--font-head);
@@ -209,7 +211,7 @@
 .deck-strip.is-main {
   border: var(--deck-main-edge) solid var(--deck-main-line);
   border-bottom: 0;
-  background: var(--deck-main-outer, var(--card-face));
+  background: var(--deck-main-outer, var(--deck-pattern, none), var(--card-face));
   color: var(--deck-main-ink);
 }
 .deck-strip:hover {
@@ -325,7 +327,7 @@
   padding: 2px;
   border: 1px solid var(--deck-line);
   border-radius: 7px;
-  background: var(--card-face);
+  background: var(--deck-pattern, none), var(--card-face);
 }
 .deck-card.is-main .deck-face {
   border: var(--deck-main-edge) solid var(--deck-main-line);
