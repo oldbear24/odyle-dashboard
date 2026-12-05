@@ -2715,6 +2715,7 @@ test('the main pages pass the axe accessibility check, signed out and in', async
     [null, '#/armory/top/Chanter'],
     [null, '#/changelog'],
     [null, '#/privacy'],
+    [null, '#/demo'],
     [lead, '#/'],
     [lead, '#/room/' + created.room.id],
     [lead, '#/tasks'],
@@ -3395,7 +3396,9 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
     await other.goto(url + '/#/timers');
     await other.locator('.timer-card').first().waitFor();
     // A tile puts its skin on at once, keeps it in the browser and recolours the other tab too.
+    const kept = page.waitForResponse(r => r.url().endsWith('/api/odyle/skin'));
     await page.locator('.skin-choice', { hasText: 'Midnight' }).click();
+    assert.equal((await kept).status(), 200);
     assert.equal(await skin(page), 'midnight');
     assert.notEqual(await felt(page), ivory);
     assert.equal(await page.evaluate(() => localStorage.getItem('odyle.skin')), 'midnight');
@@ -3424,6 +3427,53 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
   }
 });
 
+test('a skin chosen on the account page goes with the account to its other browsers, at once to open ones', async () => {
+  const user = await account('Skin traveller');
+  const { page, errors, close } = await open(user, '#/account');
+  // Another browser of the account (its own storage) on a page of the account, and one signed out.
+  const elsewhere = await open(user, '#/account'),
+    stranger = await open(null, '#/timers');
+  const skin = p => p.evaluate(() => document.documentElement.dataset.skin ?? '');
+  try {
+    // It hears the account's news once it subscribed to them: loaded again, it does so for sure.
+    const subscribed = elsewhere.page.waitForResponse(
+      r =>
+        r.url().includes('/api/realtime') &&
+        r.request().method() === 'POST' &&
+        (r.request().postData() || '').includes('odyle.user.'),
+    );
+    await elsewhere.page.reload();
+    await subscribed;
+    await elsewhere.page.locator('.skin-choices').waitFor();
+    await page.locator('.skin-choices').waitFor();
+    await page.locator('.skin-choice', { hasText: 'Emerald' }).click();
+    assert.equal(await skin(page), 'emerald');
+    // The open browser of the account puts it on at once and keeps it for its next visit.
+    await elsewhere.page.waitForFunction(() => document.documentElement.dataset.skin === 'emerald');
+    assert.equal(await elsewhere.page.evaluate(() => localStorage.getItem('odyle.skin')), 'emerald');
+    assert.ok(await elsewhere.page.locator('[data-skin-choice="emerald"]').isChecked());
+    assert.equal(await skin(stranger.page), '');
+    // A browser signed in later (its kept record from before the choice) wears it from the sign-in's renewal.
+    const later = await open(user, '#/');
+    try {
+      await later.page.waitForFunction(() => document.documentElement.dataset.skin === 'emerald');
+      assert.deepEqual(later.errors, []);
+    } finally {
+      await later.close();
+    }
+    // Ivory, the default, goes along like the others.
+    await page.locator('.skin-choice', { hasText: 'Ivory' }).click();
+    await elsewhere.page.waitForFunction(() => !document.documentElement.dataset.skin);
+    assert.equal(await elsewhere.page.evaluate(() => localStorage.getItem('odyle.skin')), 'ivory');
+    assert.deepEqual(errors, []);
+    assert.deepEqual(elsewhere.errors, []);
+  } finally {
+    await stranger.close();
+    await elsewhere.close();
+    await close();
+  }
+});
+
 test('the main pages pass the axe check in every skin', async () => {
   const lead = await account('Skin axe lead');
   const created = (await request('/api/odyle/create', { name: 'Skin axe room' }, lead)).data;
@@ -3434,6 +3484,7 @@ test('the main pages pass the axe check in every skin', async () => {
     [null, profileAt],
     [null, profileAt + '/upgrade'],
     [null, profileAt + '/daevanion'],
+    [null, '#/demo'],
     [lead, '#/'],
     [lead, '#/room/' + created.room.id],
     [lead, '#/tasks'],

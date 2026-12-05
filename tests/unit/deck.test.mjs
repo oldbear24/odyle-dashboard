@@ -206,6 +206,9 @@ test('the front card and its strips carry the row classes, actions and escaped t
   const strip = deckStrip(character({ id: 'c2' }), { position: 2, now, cost: 40, user: 'u1' });
   assert.match(strip, /^<button type="button" class="deck-strip state-live" data-deck-pick="c2" data-deck-user="u1"/);
   assert.match(strip, /aria-label="Show Tomixus · 265 Odyle"/);
+  // Its text is the name and the value, as in its label: the initials and numeral are CSS (WCAG 2.5.3).
+  assert.equal(strip.replace(/<[^>]*>/g, ''), 'Tomixus 265');
+  assert.match(strip, /data-initials="TO".*data-roman="II"/);
 });
 
 test('the card reading previews a deck from a sample character', async () => {

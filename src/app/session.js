@@ -16,6 +16,7 @@ import { libraryPart, roomPart, tasksPart, accountPart, notificationsPart, pairi
 import { shell, embedded, loadRoomList, loadWindowsRelease, renderAppLinks, renderConnection } from './shell.js';
 import { announced, loadAnnouncement, reloadWhenIdle } from './notes.js';
 import { reachedAchievements, forgetPages } from './pages.js';
+import { keepAccountSkin } from './skin.js';
 import { show, go, dropNavigation, refreshPage, renderPage, loadingShell, currentPath } from './router.js';
 
 // Tokens last seven days. An open dashboard renews its token every six hours and
@@ -338,6 +339,8 @@ async function ownNews(data) {
     // News for everyone: a changed announcement shows at once, and a new Windows release
     // refreshes the download links and says so.
     announced(data);
+    // A skin chosen on another device or in another tab goes on here too (skin.js).
+    if (data.skin) keepAccountSkin(data.skin);
     if (data.release?.version) {
       state.windowsReleaseAt = 0;
       await loadWindowsRelease();

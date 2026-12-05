@@ -45,14 +45,16 @@ import './features.css';
 import './layout.css';
 import './skins.css';
 import { applySkin, skinKey } from './skins.js';
+import { followAccountSkin } from './app/skin.js';
 
 const languageKey = 'odyle.language';
 // The skin public/skin.js put on before the first paint, with the browser bar's colour; a skin
-// chosen in another tab comes over (skins.js).
+// chosen in another tab comes over (skins.js), and the account's once it chose one (app/skin.js).
 applySkin(document, storage.getItem(skinKey));
 window.addEventListener('storage', e => {
   if (e.key === skinKey) applySkin(document, e.newValue);
 });
+followAccountSkin();
 
 // A form goes to its handler (by its id) one at a time; what fails says why inside the form.
 app.addEventListener('submit', async e => {

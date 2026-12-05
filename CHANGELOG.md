@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.3.0 · 2026-12-05
+
+### New
+- **Your skin follows you.** The skin you choose under **Account & data → Look** is now kept with your account, so every browser you sign in to wears it, and dashboards already open on your other devices switch at once (the armory and the timers when you next open a page). Until you choose one, each browser keeps its own.
+
+### Fixed
+- **Voice control can pick a card from a deck by what it shows.** The strip of each card under the front one now shows exactly the words it is named by (the character's name and Odyle), so saying what you see on it brings that character to the front. Nothing changes in how it looks.
+
 ## 2.2.0 · 2026-12-05
 
 ### New

@@ -29,7 +29,7 @@ function pushRow(push) {
 function skinCard(current) {
   const tile = s =>
     `<label class="skin-choice"><input type="radio" name="skin" value="${s.id}" data-skin-choice="${s.id}" ${s.id === current ? 'checked' : ''}><span class="skin-swatch" style="--sw-felt:${s.swatch.felt};--sw-panel:${s.swatch.panel};--sw-tab:${s.swatch.tab};--sw-accent:${s.swatch.accent};--sw-ink:${s.swatch.ink}" aria-hidden="true"><i></i><i></i><i></i></span><span class="skin-text"><strong>${esc(s.name())}</strong><small>${esc(s.about())}</small></span></label>`;
-  return `<div class="setup-card skin-card"><h2 id="skin-title">${t('Look')}</h2><p>${t('The colours of the whole dashboard in this browser.')}</p><div class="skin-choices" role="radiogroup" aria-labelledby="skin-title">${skins.map(tile).join('')}</div></div>`;
+  return `<div class="setup-card skin-card"><h2 id="skin-title">${t('Look')}</h2><p>${t('The colours of the whole dashboard, on every device you sign in on.')}</p><div class="skin-choices" role="radiogroup" aria-labelledby="skin-title">${skins.map(tile).join('')}</div></div>`;
 }
 function notificationsCard(n, reminders, push, paused = false) {
   const leads = [...new Set([...leadChoices, ...n.leadMinutes])].sort((a, b) => a - b);
