@@ -12,6 +12,9 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **Page of Cups:** no stray letters on the chalice.
   - **Two of Swords:** both swords are held by their grips, with the blades crossing above the hilts.
   - **Eight of Pentacles:** the hand on the box is repainted with five fingers.
+  - **The Hermit:** the hand on the lantern chain has five fingers, not six.
+  - **Justice:** the hand holding the scales has five fingers, not six.
+  - **The Sun:** the knight has one sword arm, not an extra one beside the gauntlet.
 
 ## 2.6.2 · 2026-12-05
 
