@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.6.1 · 2026-12-05
+
+### Changed
+- **New pictures for the Minor Arcana.** All 56 cards of cups, swords, wands and pentacles are painted anew in the style of the Major Arcana, and each now shows a character from Lord of the Mysteries with their name on the card. Cups bring the Morettis and Backlund society, swords the churches and the Nighthawks, wands the pirates and admirals of the sea, and pentacles the nobles, scholars and the crown.
+- **Sharper Major Arcana.** The 22 Major Arcana pictures were upscaled from their originals, so they look crisper in a reading and beside the page headings.
+
 ## 2.6.0 · 2026-12-05
 
 ### New
