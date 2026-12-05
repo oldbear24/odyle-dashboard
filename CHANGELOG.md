@@ -2,6 +2,15 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.2.0 · 2026-12-05
+
+### New
+- **30 new deck colours to win in the card reading.** Eight card faces (linen, ash, lavender, sky, velvet, burgundy, obsidian and the legendary starry sky), seven frame lines (sepia, slate, plum, teal, rose gold, indigo and amethyst), seven accents (slate, olive, plum, teal, rose, amber and ember) and eight main-character bands (pewter, sapphire, rose gold, plum, teal, mother-of-pearl and the legendary aurora and gold leaf). The card reading now gives 54 colours instead of 24, from common to legendary; the odds of each rarity stay the same.
+- If you had won every colour, your saved readings can win again.
+
+### Fixed
+- In Czech, the card reading's odds table called its columns *Sdílet* and *Vlevo* (the share button and the left side); they now read **Podíl výher** and **Zbývá barev**.
+
 ## 2.1.0 · 2026-12-05
 
 ### New
