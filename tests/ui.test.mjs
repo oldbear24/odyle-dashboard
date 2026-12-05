@@ -3350,6 +3350,8 @@ test('the account page renames, switches to Czech, exports data, deletes charact
     await page.locator('#language-select').selectOption('cs');
     await page.getByRole('heading', { name: 'Účet a data.' }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'cs');
+    // The longer Czech notes wrap inside their cards on phones, so the page never scrolls sideways.
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await shot(page, 'account-cs');
     // Characters are deleted from My rooms & characters after confirming.
     await navigate(page, 'library');
@@ -3371,6 +3373,99 @@ test('the account page renames, switches to Czech, exports data, deletes charact
   } finally {
     await close();
   }
+});
+
+test('a skin chosen on the account page colours the dashboard in this browser, before its code runs after a reload', async () => {
+  const user = await account('Skin chooser');
+  // No service worker, so the reload below fetches the dashboard's code where the test can hold it back.
+  const { page, errors, close } = await open(user, '#/account', 'en', { serviceWorkers: 'block' });
+  const other = await page.context().newPage();
+  try {
+    await page.locator('.skin-choices').waitFor();
+    const skin = p => p.evaluate(() => document.documentElement.dataset.skin ?? '');
+    const felt = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const ivory = await felt(page);
+    assert.equal(await skin(page), '');
+    assert.ok(await page.locator('[data-skin-choice="ivory"]').isChecked());
+    assert.equal(await page.locator('.skin-choice').count(), 4);
+    await other.goto(url + '/#/timers');
+    await other.locator('.timer-card').first().waitFor();
+    // A tile puts its skin on at once, keeps it in the browser and recolours the other tab too.
+    await page.locator('.skin-choice', { hasText: 'Midnight' }).click();
+    assert.equal(await skin(page), 'midnight');
+    assert.notEqual(await felt(page), ivory);
+    assert.equal(await page.evaluate(() => localStorage.getItem('odyle.skin')), 'midnight');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#0d0c0b');
+    await other.waitForFunction(() => document.documentElement.dataset.skin === 'midnight');
+    await shot(page, 'account-skin-midnight');
+    // public/skin.js puts it on before the dashboard's code: here that code never comes.
+    await page.route('**/assets/index-*.js', route => route.abort());
+    await page.reload();
+    assert.equal(await skin(page), 'midnight');
+    await page.unroute('**/assets/index-*.js');
+    await page.reload();
+    await page.locator('.skin-choices').waitFor();
+    assert.ok(await page.locator('[data-skin-choice="midnight"]').isChecked());
+    // Ivory, the default, takes the attribute off again.
+    await page.locator('.skin-choice', { hasText: 'Starlight' }).click();
+    assert.equal(await skin(page), 'starlight');
+    await page.locator('.skin-choice', { hasText: 'Ivory' }).click();
+    assert.equal(await skin(page), '');
+    assert.equal(await felt(page), ivory);
+    await other.waitForFunction(() => !document.documentElement.dataset.skin);
+    assert.deepEqual(errors, []);
+  } finally {
+    await other.close();
+    await close();
+  }
+});
+
+test('the main pages pass the axe check in every skin', async () => {
+  const lead = await account('Skin axe lead');
+  const created = (await request('/api/odyle/create', { name: 'Skin axe room' }, lead)).data;
+  const profileAt = '#/armory/eu/2304/' + armorer[0];
+  const pages = [
+    [null, '#/'],
+    [null, '#/armory'],
+    [null, profileAt],
+    [null, profileAt + '/upgrade'],
+    [null, profileAt + '/daevanion'],
+    [lead, '#/'],
+    [lead, '#/room/' + created.room.id],
+    [lead, '#/tasks'],
+    [lead, '#/account'],
+    [lead, '#/timers'],
+    [lead, '#/achievements'],
+    [lead, '#/fortune'],
+    [lead, '#/builds'],
+  ];
+  const found = [];
+  for (const skin of ['midnight', 'emerald', 'starlight'])
+    for (const [auth, path] of pages) {
+      const { page, close } = await open(auth, path);
+      try {
+        await page.evaluate(s => localStorage.setItem('odyle.skin', s), skin);
+        await page.reload();
+        await page.locator('main').first().waitFor();
+        await delay(500);
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), skin);
+        await shot(
+          page,
+          `skin-${skin}-${auth ? 'in' : 'out'}-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'start'}`,
+        );
+        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of result.violations.filter(v => ['serious', 'critical'].includes(v.impact)))
+          found.push(
+            `${skin} ${auth ? 'signed in' : 'signed out'} ${path}: ${v.id} (${v.nodes.length}) ${v.nodes
+              .slice(0, 2)
+              .map(n => n.target.join(' '))
+              .join(' | ')}`,
+          );
+      } finally {
+        await close();
+      }
+    }
+  assert.deepEqual(found, []);
 });
 
 test('pairing shows one link with a countdown, confirms the PC it paired and names the reader', async () => {

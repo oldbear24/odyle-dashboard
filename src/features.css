@@ -314,6 +314,10 @@ dialog select {
   .account-grid {
     grid-template-columns: 1fr;
   }
+  /* A card's notes wrap on phones: one long Czech line used to widen the whole page. */
+  .account-grid .account-note {
+    white-space: normal;
+  }
   .run-row {
     flex-wrap: wrap;
   }

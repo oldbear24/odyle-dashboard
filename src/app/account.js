@@ -5,10 +5,11 @@ import { escape as esc, timestamp, canonical } from '../model.js';
 import { accountView } from '../account.js';
 import { defaultNotifications } from '../notify.js';
 import { forgetPairing } from '../readers.js';
+import { skinKey, skinOf, applySkin } from '../skins.js';
 import { state, storage, leaveRoomTopic, clearRoom } from './state.js';
 import { pb, send } from './server.js';
 import { modal, ask, toast, formError, closeModal, keepingDrafts, updateAges, download } from './ui.js';
-import { onData, onAction, onSubmit } from './actions.js';
+import { onData, onAction, onSubmit, onChange } from './actions.js';
 import { shell } from './shell.js';
 import { show } from './router.js';
 import { logout, unwatchOwnTopic } from './session.js';
@@ -50,6 +51,7 @@ export function accountRender() {
         push: { state: pushState(), devices: account.push?.devices || [] },
         now: Date.now() + state.serverOffset,
         calendarLink,
+        skin: skinOf(storage.getItem(skinKey)),
       }),
       'account',
     ),
@@ -111,6 +113,12 @@ onData({
       () => toast(t('Calendar link copied.')),
       () => toast(t('Copy the link from the field.')),
     );
+  },
+});
+// A skin goes on at once and stays in this browser (skins.js).
+onChange({
+  skinChoice: el => {
+    if (el.checked) storage.setItem(skinKey, applySkin(document, el.value));
   },
 });
 onAction({

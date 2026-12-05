@@ -13,6 +13,7 @@ export default [
   { files: ['src/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
   { files: ['tests/**', 'scripts/**', 'vite.config.js', 'eslint.config.js'], languageOptions: { globals: globals.node } },
   { files: ['public/sw.js'], languageOptions: { globals: globals.serviceworker } },
+  { files: ['public/skin.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
   // Browser checks also hand functions to the page (page.evaluate, addInitScript).
   { files: ['tests/ui.test.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // The PocketBase dashboard extension: main.js is concatenated into /_/extensions.js,

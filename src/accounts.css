@@ -632,3 +632,101 @@
     padding-left: 12px;
   }
 }
+/* Skins on the account page: a tile per skin, each a small page in that skin's colours (skins.js) */
+.skin-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.skin-choice {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.skin-choice:hover {
+  border-color: var(--line-strong);
+}
+.skin-choice:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.skin-choice:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.skin-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.skin-swatch {
+  position: relative;
+  display: block;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 60% 30%, transparent 30%, rgba(0, 0, 0, 0.45) 100%), var(--sw-felt);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.skin-swatch i {
+  position: absolute;
+  display: block;
+}
+/* The navigation with its open page */
+.skin-swatch i:nth-child(1) {
+  left: 6px;
+  top: 9px;
+  width: 20%;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--sw-tab);
+  box-shadow:
+    0 13px 0 -2px color-mix(in srgb, var(--sw-tab) 30%, transparent),
+    0 24px 0 -2px color-mix(in srgb, var(--sw-tab) 30%, transparent);
+}
+/* A panel with its gold (or silver) edge */
+.skin-swatch i:nth-child(2) {
+  left: calc(20% + 14px);
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  border-radius: 3px;
+  background: var(--sw-panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sw-accent) 60%, transparent);
+}
+/* Its lines of text, the first in the accent */
+.skin-swatch i:nth-child(3) {
+  left: calc(20% + 22px);
+  top: 16px;
+  width: 30%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sw-accent);
+  box-shadow:
+    0 10px 0 0 color-mix(in srgb, var(--sw-ink) 70%, transparent),
+    28px 20px 0 0 color-mix(in srgb, var(--sw-ink) 40%, transparent);
+}
+.skin-text {
+  display: grid;
+  gap: 1px;
+  padding: 0 2px;
+}
+.skin-text strong {
+  font-family: var(--font-head);
+  font-size: 13px;
+}
+.skin-text small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}

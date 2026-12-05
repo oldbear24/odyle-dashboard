@@ -30,6 +30,9 @@
   --warn-fill: #a8531a;
   --surface: linear-gradient(160deg, #f6eedb, #e7dabd);
   --surface-solid: #efe5ce;
+  /* A panel lifted under the pointer, and the older parchment of a card not yet reached. */
+  --surface-lift: linear-gradient(160deg, #fbf5e6, #efe3c6);
+  --parchment: linear-gradient(160deg, #e9e0ca, #d6c9aa);
   --surface-2: #163228;
   --field: rgba(0, 0, 0, 0.25);
   /* The main action: a gold plate on the felt, an ink plate on ivory. */
@@ -53,6 +56,23 @@
   --i-primary-bg: #23201a;
   --i-primary-ink: #e8c46a;
   --i-primary-edge: #23201a;
+  --i-scheme: light;
+  /* The shell's own pieces: frame lines on the felt, the navigation, its open page's plate and
+     the room's mark, the velvet menus' glow and the page's vignette. skins.css sets them per skin. */
+  --edge: #e8c46a;
+  --edge-deep: #c9a24e;
+  --brand-ink: #d8bd7e;
+  --nav-ink: #e4dbc4;
+  --nav-num: #c2a86e;
+  --tab-bg: #f2e9d4;
+  --tab-hover: #f6eedb;
+  --tab-ink: #23201a;
+  --tab-muted: #5e5545;
+  --tab-num: #765818;
+  --mark-bg: linear-gradient(160deg, #e8c46a, #8a6a1f);
+  --mark-ink: #23201a;
+  --glow: #5b3e93;
+  --vignette: rgba(4, 10, 8, 0.75);
 }
 /* Ivory cards: these panels lay a card of ivory on the felt and switch their content to dark ink. */
 .ivory,
@@ -135,7 +155,7 @@ dialog,
 .build-card,
 .week-ready,
 .week-share {
-  color-scheme: light;
+  color-scheme: var(--i-scheme);
   --ink: var(--i-ink);
   --ink-2: var(--i-ink-2);
   --muted: var(--i-muted);
@@ -162,8 +182,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--felt);
-  background-image:
-    radial-gradient(ellipse at 55% 30%, rgba(13, 31, 24, 0) 30%, rgba(4, 10, 8, 0.75) 100%), var(--felt-dots);
+  background-image: radial-gradient(ellipse at 55% 30%, transparent 30%, var(--vignette) 100%), var(--felt-dots);
   background-size:
     auto,
     4px 4px;
@@ -549,11 +568,11 @@ dialog {
   max-width: 460px;
   width: calc(100% - 32px);
   box-shadow:
-    0 0 0 1px #c9a24e,
+    0 0 0 1px var(--edge-deep),
     0 20px 100px #000a;
 }
 dialog::backdrop {
-  background: rgba(8, 21, 15, 0.82);
+  background: color-mix(in srgb, var(--felt-deep) 82%, transparent);
   backdrop-filter: blur(5px);
 }
 .modal-head {
@@ -623,7 +642,7 @@ dialog .button {
   transform: translate(-50%, 15px);
   background: var(--velvet);
   color: var(--ink);
-  border: 1px solid rgba(232, 196, 106, 0.55);
+  border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent);
   box-shadow: 0 8px 30px #000a;
   padding: 13px 20px;
   border-radius: 10px;
