@@ -28,7 +28,8 @@ export const whatsnewPart = lazyPart(() => import('../parts/whatsnew.js')),
 export const armoryPart = lazyPart(() => import('../parts/armory.js')),
   buildsPart = lazyPart(() => import('../parts/builds.js')),
   cardPart = lazyPart(() => import('../parts/card.js')),
-  cardImagePart = lazyPart(() => import('../cardimage.js'));
+  cardImagePart = lazyPart(() => import('../cardimage.js')),
+  calcPart = lazyPart(() => import('../parts/calc.js'));
 export const demoPart = lazyPart(() => import('../demo.js')),
   fortunePart = lazyPart(() => import('../parts/fortune.js'));
 export const historyPart = lazyPart(() => import('../history.js')),
@@ -62,6 +63,7 @@ export function prefetchParts() {
     weekPart,
     armoryPart,
     buildsPart,
+    calcPart,
     cardPart,
     libraryPart,
     roomPart,

@@ -42,9 +42,13 @@ function cleanOverrides(v) {
   return out;
 }
 
+const slotName = /^[A-Za-z0-9]{2,20}$/;
 export function cleanLoadout(l) {
   if (!l || !id(l.id)) return null;
-  return { id: l.id, name: text(l.name) || l.id, changes: cleanChanges(l.changes), overrides: cleanOverrides(l.overrides) };
+  const items = list(l.items, 32)
+    .map(x => (x && slotName.test(x.slot) ? { slot: x.slot, name: text(x.name), lines: cleanChanges(x.lines).map(({ stat, value }) => ({ stat, value })) } : null))
+    .filter(Boolean);
+  return { id: l.id, name: text(l.name) || l.id, changes: cleanChanges(l.changes), overrides: cleanOverrides(l.overrides), items };
 }
 
 export function cleanBuff(b) {
@@ -72,6 +76,21 @@ export function cleanBuff(b) {
   };
 }
 
+export const skillFields = [
+  'coefficient',
+  'flat',
+  'hits',
+  'castSeconds',
+  'animationSeconds',
+  'cooldownSeconds',
+  'speedCast',
+  'speedAnimation',
+  'cost',
+  'canCrit',
+  'canPerfect',
+  'canDouble',
+  'canMultiHit',
+];
 export function cleanSkill(s) {
   if (!s || !id(s.id)) return null;
   const bool = (v, d = true) => (typeof v === 'boolean' ? v : d);
@@ -168,6 +187,18 @@ function cleanSheet(c) {
       position: situations.position.includes(c.situation?.position) ? c.situation.position : 'back',
     },
     skill: id(c.skill) || '',
+    // Changes the reader made to skills of the database (coefficient, hits, times …), by skill id.
+    skillEdits: Object.fromEntries(
+      Object.entries(c.skillEdits && typeof c.skillEdits === 'object' ? c.skillEdits : {})
+        .slice(0, 100)
+        .filter(([k]) => id(k))
+        .map(([k, v]) => {
+          const full = cleanSkill({ ...v, id: k });
+          const keep = {};
+          for (const f of skillFields) if (v && v[f] !== undefined) keep[f] = full[f];
+          return [k, keep];
+        }),
+    ),
     rotation: {
       skills: rotationSkills,
       seconds: num(c.rotation?.seconds, 5, 3600) ?? 60,

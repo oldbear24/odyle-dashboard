@@ -139,13 +139,17 @@ export function optimizeBuild(sheet, catalog, slots, objective = 'balanced', thr
   const missingOf = e =>
     Object.entries(targets).reduce((n, [k, t]) => n + (t ? Math.max(0, t - e[k]) / t : 0), 0);
   const open = new Set((slots || []).map(s => s.id));
+  // Slots that take the same options are tried once a round: the first of them still open.
+  const kindOf = new Map((slots || []).map(s => [s.id, JSON.stringify((s.options || []).map(o => [o.stat, o.value]))]));
   for (let round = 0; round < (slots || []).length; round++) {
     const now = evalWith([]),
       missing = useTargets ? missingOf(now) : 0;
     if (objective === 'minimum' && !missing) break;
     let best = null;
+    const tried = new Set();
     for (const slot of slots) {
-      if (!open.has(slot.id)) continue;
+      if (!open.has(slot.id) || tried.has(kindOf.get(slot.id))) continue;
+      tried.add(kindOf.get(slot.id));
       for (const option of slot.options || []) {
         const e = evalWith([{ stat: option.stat, value: option.value }]);
         const closes = missing ? missing - missingOf(e) : 0;

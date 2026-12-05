@@ -204,3 +204,23 @@ export const shown = (key, value) => round((Number(value) || 0) * (isPercent(key
 export const internal = (key, value) => round((Number(value) || 0) / (isPercent(key) ? 100 : 1));
 // A stat of a set of values, 0 when missing.
 export const val = (values, key) => Number(values?.[key]) || 0;
+
+// What one item gives, as calculator stats: [{ stat, value }] (a main-hand weapon's roll as
+// weaponMin and weaponMax). The same reading as the whole profile's, item by item.
+export function itemLines(item) {
+  if (!item?.detail) return [];
+  const { values } = gameLayer({ gear: [item] });
+  return Object.entries(values).map(([stat, value]) => ({ stat, value }));
+}
+
+// A loadout's changes to the game layer: its own stat changes and, for each slot it swaps, the new
+// item's lines less the worn item's. items: [{ slot, name, lines: [{ stat, value }] }].
+export function loadoutChanges(loadout, profile) {
+  const out = [...(loadout?.changes || [])];
+  for (const swap of loadout?.items || []) {
+    const worn = (profile?.gear || []).find(g => g.slot === swap.slot);
+    for (const l of itemLines(worn)) out.push({ stat: l.stat, value: -l.value, note: `swap:${swap.slot}` });
+    for (const l of swap.lines || []) out.push({ stat: l.stat, value: l.value, note: `swap:${swap.slot}` });
+  }
+  return out;
+}
