@@ -70,6 +70,8 @@ type userNews struct {
 	invites []runInvite
 	// achievements it reached (achievements.go)
 	achievements []achievementNotice
+	// the skin it chose meanwhile (skins.go)
+	skin string
 }
 
 // outbox collects news until its delivery.
@@ -285,6 +287,9 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 	}
 	if n.notifications != nil {
 		message["notifications"] = n.notifications
+	}
+	if n.skin != "" {
+		message["skin"] = n.skin
 	}
 	if len(n.capAlerts) > 0 {
 		message["capAlerts"] = n.capAlerts
