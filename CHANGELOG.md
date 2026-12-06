@@ -10,7 +10,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **Death:** the book reads *Theories of the Beyond*.
   - **The Moon:** Emlyn's hands no longer melt into the doll.
   - **Page of Cups:** no stray letters on the chalice.
-  - **Two of Swords:** each sword is one straight line from its tip to its pommel, and each blade enters its guard at the centre, in line with the grip below it. The blades cross above the fists, and the fists are now full adult size.
+  - **Two of Swords:** each sword is one straight line from its tip to its pommel, and each blade enters its guard at the centre, in line with the grip below it. The blades cross above the fists, and the fists are now full adult size, gripping as in the original painting.
   - **Eight of Pentacles:** the hand on the box keeps its pose and has five fingers, not six.
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
