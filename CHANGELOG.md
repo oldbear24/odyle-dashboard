@@ -18,8 +18,8 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **Five of Swords:** the sabre in Qilangos's right hand curves toward its knuckle guard, the cutting-edge side. The two blades in his left hand each run straight from guard to tip, and the extra third tip is gone.
   - **Eight of Cups:** Helene no longer has a second hand hanging below the one at her collar, and her stride is clearer.
   - **Ace of Swords:** Daly keeps her own hand. The guard is turned so its knuckle guard runs past her fingertips to the pommel, not over the back of her hand.
-  - **Ace of Wands:** Leticia holds the staff with her left hand, as it is her left arm, lower down the staff so her hand follows her forearm.
-  - **Five of Pentacles:** Kaspars's hand closes around his crutch like a hand on a walking stick, with five fingers, not six.
+  - **Ace of Wands:** painted again. Leticia sits on a fallen column in the ruin, her staff in her right hand and her left hand on her journal.
+  - **Five of Pentacles:** painted again. Kaspars limps through the snow past the lit window on a real crutch, his hand closed around its grip.
   - **Four of Swords:** each of the four sabres curves toward its knuckle guard, the cutting-edge side, as on a real sabre. The three on the wall now curve the other way, and the one on the tomb has its guard turned to the underside.
   - **Seven of Swords:** Hanass hugs the five sabres to his chest with both arms, and each runs straight from pommel to tip.
   - **Knight of Swords:** Chogo keeps his own fist. The ring over the top of it is gone, and one knuckle guard runs below his fingers, on the cutting-edge side.
