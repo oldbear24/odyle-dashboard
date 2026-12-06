@@ -5,7 +5,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 2.7.1 · 2026-12-06
 
 ### Fixed
-- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was. Only the Two of Swords is a new painting.
+- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight or curved the wrong way, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was. Only the Two of Swords is a new painting.
   - **Wheel of Fortune:** the open hand has five fingers.
   - **Death:** the book reads *Theories of the Beyond*.
   - **The Moon:** Emlyn's hands no longer melt into the doll.
@@ -15,8 +15,15 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
   - **The Sun:** the extra gauntlet on the sword is gone. The knight keeps his own arm, and the sword stands free.
-  - **Five of Swords:** below his hand, each blade continues on its own sword's line, and the extra third tip is gone.
+  - **Five of Swords:** the sabre in Qilangos's right hand curves toward its knuckle guard, the cutting-edge side. The two blades in his left hand each run straight from guard to tip, and the extra third tip is gone.
   - **Eight of Cups:** Helene no longer has a second hand hanging below the one at her collar, and her stride is clearer.
+  - **Ace of Swords:** Daly's hand closes around a straight grip inside the knuckle guard, and the guard runs over her knuckles to the pommel.
+  - **Ace of Wands:** Leticia's hand closes naturally around the staff.
+  - **Five of Pentacles:** the hand on Kaspars's crutch has five fingers, not six.
+  - **Four of Swords:** each of the four sabres curves toward its knuckle guard, the cutting-edge side, as on a real sabre. The three on the wall now curve the other way, and the one on the tomb has its guard turned to the underside.
+  - **Seven of Swords:** each sabre in Hanass's arms runs straight from pommel to tip.
+  - **Knight of Swords:** Chogo grips a real sabre hilt, with his thumb along the top and the knuckle guard on the cutting-edge side.
+  - **King of Swords:** Horamick holds a sword, not a sword on a staff. The grip ends in a pommel below his hand.
 
 ## 2.7.0 · 2026-12-05
 
