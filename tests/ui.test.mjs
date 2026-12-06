@@ -428,16 +428,17 @@ test('the demo workspace shows the party, wishlist, planned runs and a character
     assert.equal(await page.locator('.runs .wish-row').count(), 1);
     assert.match(await page.locator('.runs .wish-row').innerText(), /Fire Temple/);
     assert.equal(await page.locator('.wishlist:not(.runs) .wish-row').count(), 3);
-    // Card patterns lie over the face of the decks that wear one; the default deck has none.
+    // Frames, patterns and textures lie over the face of the decks that wear them, in that order;
+    // the default deck has none.
     const face = name =>
       page
         .locator('.deck', { hasText: name })
         .first()
         .locator('.deck-face')
         .evaluate(el => getComputedStyle(el).backgroundImage);
-    assert.match(await face('DaveCZ'), /^none, linear-gradient/);
-    assert.match(await face('Kaelen'), /^repeating-linear-gradient\(60deg/);
-    assert.match(await face('Lumina'), /^radial-gradient\(/);
+    assert.match(await face('DaveCZ'), /^none, none, none, linear-gradient/);
+    assert.match(await face('Kaelen'), /repeating-linear-gradient\(60deg.*url\("[^"]*\/deck\/grain-light\.svg"\)/);
+    assert.match(await face('Lumina'), /radial-gradient\(.*url\("[^"]*\/deck\/mist-dark\.svg"\)/);
     await shot(page, 'demo');
     await page.locator('[data-history="c1"]').click();
     await page.locator('#modal .history-line').waitFor();
@@ -4235,6 +4236,15 @@ test('the logo clicked seven times opens the card reading, whose readings win de
       await page.locator('.fate-result .prize-worn').waitFor();
     }
     await shot(page, 'fortune');
+    // The line and accent are free: a named colour with a click, one of your own from the field.
+    const preview = name =>
+      page.locator('.fortune-collection .deck-preview').evaluate((el, n) => el.style.getPropertyValue(n), name);
+    await page.locator('.colour-chip[data-kind="line"][data-fortune-wear="line-teal"]').click();
+    await page.locator('.colour-chip[data-fortune-wear="line-teal"][aria-pressed="true"]').waitFor();
+    assert.equal(await preview('--deck-line'), '#1D6B6A');
+    await page.locator('[data-fortune-colour="accent"]').fill('#e0569b');
+    await page.locator('.colour-own.is-worn [data-fortune-colour="accent"]').waitFor();
+    assert.equal(await preview('--deck-accent'), '#e0569b');
     assert.deepEqual(errors, []);
   } finally {
     await close();

@@ -2,7 +2,7 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
-## 2.6.3 · 2026-12-05
+## 2.7.1 · 2026-12-06
 
 ### Fixed
 - **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords gripped by the blade and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was.
@@ -15,6 +15,17 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
   - **The Sun:** the knight has one sword arm, not an extra one beside the gauntlet.
+
+## 2.7.0 · 2026-12-05
+
+### New
+- **Colour your deck's line and accent freely.** Under **Card reading → Deck colours**, pick any of the named colours or one of your own, as often as you like. Nobody has to win them any more.
+- **Card frames.** The Wheel of Fortune now gives 13 frames that redraw your cards' line: a double line, stitching, beads, corner brackets, ticket corners, a twisted rope, art deco, inlay, corner jewels, filigree, and the legendary royal and celestial frames. They are drawn in your line and accent colours.
+- **Card textures.** The Wheel also gives 12 textures for the surface of your cards: paper grain, laid paper, felt, watercolour, aged paper, mist, marble, brushed metal, moiré silk, gold leaf flakes, mother of pearl and the legendary holographic foil.
+
+### Changed
+- **No reading lost.** Every line and accent colour you won on the Wheel, and **Your own colours** if the Wheel gave it, came back as one card reading each. Your deck keeps the line and accent it wore, and your own colours, if they were on, are now its line and accent.
+- **Achievements give frames and textures.** **Not a drop wasted** gives the hourglass sand texture, **Rallying cry** the herald's corners, the secret **Jackpot** the stardust texture and **Odyle legend** the Odyle crest frame. If you already reached one, it is in your deck.
 
 ## 2.6.2 · 2026-12-05
 

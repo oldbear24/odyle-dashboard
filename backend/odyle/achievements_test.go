@@ -223,7 +223,7 @@ func TestTheWheelNeverGivesAchievementColours(t *testing.T) {
 		}
 	}
 	for _, a := range achievements {
-		if c, ok := deckColorById(a.Reward); a.Reward != "" && (!ok || !c.Achievement && c.Id != "custom") {
+		if c, ok := deckColorById(a.Reward); a.Reward != "" && (!ok || !c.Achievement) {
 			t.Fatalf("%s gives %s, which is no achievement colour", a.Id, a.Reward)
 		}
 		if a.Goal < 1 {

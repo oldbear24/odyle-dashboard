@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { useLanguage } from '../../src/i18n.js';
 import { roman, frontIndex, deckStatus, deckCard, deckStrip } from '../../src/deck.js';
 import {
@@ -11,6 +11,8 @@ import {
   deckItemName,
   catalogVisual,
   deckPreview,
+  lineColours,
+  accentColours,
 } from '../../src/deckcolors.js';
 import { defaultClock } from '../../src/clock.js';
 
@@ -33,14 +35,17 @@ const character = (fields = {}) => ({
   ...fields,
 });
 
-test('deck colours map ids to CSS properties, fall back to the defaults and validate custom colours', () => {
-  assert.deepEqual(deckKinds, ['face', 'pattern', 'line', 'accent', 'main', 'custom']);
+test('deck colours map ids to CSS properties, fall back to the defaults and take any line and accent', () => {
+  assert.deepEqual(deckKinds, ['face', 'texture', 'pattern', 'frame', 'main', 'line', 'accent']);
   const plain = deckTheme(undefined);
   assert.equal(plain['--deck-face'], 'linear-gradient(160deg, #F6EEDB, #E7DABD)');
   assert.equal(plain['--deck-line'], '#23201A');
   assert.equal(plain['--deck-accent'], '#8A6A1F');
   assert.equal(plain['--deck-main-outer'], 'linear-gradient(160deg, #EED9A0, #B8954E 45%, #7A5C16)');
-  assert.deepEqual(deckTheme({ face: 'nope', line: 'x', main: '"><script>' }), plain);
+  assert.deepEqual(
+    deckTheme({ face: 'nope', line: 'x', main: '"><script>', frame: 'face-ivory', texture: 'nope' }),
+    plain,
+  );
   // A dark face takes the lines' and accents' dark colours and light ink.
   const night = deckTheme({ face: 'face-night', line: 'line-silver', accent: 'accent-silver', main: 'main-black' });
   assert.equal(night['--deck-line'], '#C9D2DC');
@@ -51,21 +56,19 @@ test('deck colours map ids to CSS properties, fall back to the defaults and vali
   const band = deckTheme({ main: 'main-double' });
   assert.equal(band['--deck-main-outer'], undefined);
   assert.equal(band['--deck-main-edge'], '2px');
-  // Custom colours only as #rrggbb.
-  assert.equal(deckTheme({ custom: { line: '#c0a0ff', accent: 'red;x' } })['--deck-line'], '#c0a0ff');
-  assert.equal(deckTheme({ custom: { line: '#c0a0ff', accent: 'red;x' } })['--deck-accent'], '#8A6A1F');
-  assert.doesNotMatch(deckStyle({ custom: { line: '#000000;background:url(x)' } }), /url/);
+  // A line or accent of the player's own, only as #rrggbb, on light and dark faces alike.
+  assert.equal(deckTheme({ line: '#C0A0FF', accent: 'red;x' })['--deck-line'], '#c0a0ff');
+  assert.equal(deckTheme({ line: '#C0A0FF', accent: 'red;x' })['--deck-accent'], '#8A6A1F');
+  assert.equal(deckTheme({ face: 'face-night', accent: '#e0569b' })['--deck-accent'], '#e0569b');
+  assert.doesNotMatch(deckStyle({ line: '#000000;background:url(x)' }), /url/);
   assert.match(deckStyle({}), /^--deck-face:linear-gradient\(160deg, #F6EEDB, #E7DABD\);--deck-face-stale:/);
-  // No pattern by default; a pattern is drawn in the line colour, the custom one too.
+  // No pattern by default; a pattern is drawn in the line colour, the player's own too.
   assert.equal(plain['--deck-pattern'], 'none');
   assert.match(
     deckTheme({ pattern: 'pattern-pinstripe' })['--deck-pattern'],
     /^repeating-linear-gradient\(90deg, rgba\(35, 32, 26, 0\.160\)/,
   );
-  assert.match(
-    deckTheme({ pattern: 'pattern-pinstripe', custom: { line: '#c0a0ff', accent: '#000000' } })['--deck-pattern'],
-    /rgba\(192, 160, 255, /,
-  );
+  assert.match(deckTheme({ pattern: 'pattern-pinstripe', line: '#c0a0ff' })['--deck-pattern'], /rgba\(192, 160, 255, /);
   // On a dark face in the line's dark colour; the patterns around a point have it at the ring.
   const wheel = deckTheme({ face: 'face-night', pattern: 'pattern-wheel', line: 'line-gold', accent: 'accent-ember' })[
     '--deck-pattern'
@@ -78,22 +81,72 @@ test('deck colours map ids to CSS properties, fall back to the defaults and vali
   assert.equal(deckTheme({ face: 'face-midnight' })['--deck-face-stale'], 'linear-gradient(160deg, #1A2038, #0F1225)');
 });
 
+test('frames are drawn in the line and accent, the strips take their top, and textures lie under them', () => {
+  const plain = deckTheme(undefined);
+  for (const key of ['--deck-frame', '--deck-frame-strip', '--deck-frame-main', '--deck-texture'])
+    assert.equal(plain[key], 'none', key);
+  assert.equal(plain['--deck-frame-hair'], 'rgba(35, 32, 26, 0.45)');
+  // A frame with lines of its own hides the inner hair line; one of corners keeps it.
+  const double = deckTheme({ frame: 'frame-double', line: 'line-teal' });
+  assert.match(
+    double['--deck-frame'],
+    /^linear-gradient\(rgba\(29, 107, 106, 1\), rgba\(29, 107, 106, 1\)\) left 3px top 3px/,
+  );
+  assert.equal(double['--deck-frame-hair'], 'transparent');
+  assert.equal(deckTheme({ frame: 'frame-brackets' })['--deck-frame-hair'], 'rgba(35, 32, 26, 0.45)');
+  // A strip is a card's top: no bottom edge or bottom corners, and its corners smaller.
+  for (const frame of ['frame-double', 'frame-brackets', 'frame-royal', 'frame-celestial', 'frame-crest']) {
+    const theme = deckTheme({ frame });
+    assert.match(theme['--deck-frame'], /\bbottom -?[\d.]+px/, frame);
+    assert.doesNotMatch(theme['--deck-frame-strip'], /\bbottom -?[\d.]+px/, frame);
+  }
+  assert.match(deckTheme({ frame: 'frame-brackets' })['--deck-frame'], /left 3\.5px top 3\.5px \/ 20px 2px/);
+  assert.match(deckTheme({ frame: 'frame-brackets' })['--deck-frame-strip'], /left 1\.93px top 1\.93px \/ 11px 1\.1px/);
+  // The main character's card draws it in its band's line, its accent in the deck's.
+  const copper = deckTheme({ frame: 'frame-royal', main: 'main-copper', accent: 'accent-ember' });
+  assert.match(copper['--deck-frame-main'], /rgba\(74, 36, 16, 1\)/);
+  assert.match(copper['--deck-frame-main'], /rgba\(163, 53, 11, 1\)/);
+  assert.doesNotMatch(copper['--deck-frame'], /rgba\(74, 36, 16/);
+  // Textures: the dashboard's own noise tiles, light or dark for the face, or gradients.
+  assert.equal(
+    deckTheme({ texture: 'texture-grain' })['--deck-texture'],
+    'url(/deck/grain-light.svg) 0 0 / 180px repeat',
+  );
+  assert.match(
+    deckTheme({ face: 'face-night', texture: 'texture-marble' })['--deck-texture'],
+    /^url\(\/deck\/marble-dark\.svg\)/,
+  );
+  assert.match(
+    deckTheme({ texture: 'texture-flakes', accent: 'accent-teal' })['--deck-texture'],
+    /rgba\(29, 100, 99, 0\.85\)/,
+  );
+});
+
 test('deck colour swatches and names for the card reading', async () => {
   await useLanguage('en');
   assert.equal(deckSwatch('line-gold'), '#B8954E');
   assert.equal(deckSwatch('face-sage'), 'linear-gradient(160deg, #E4EBDD, #C9D4BF)');
   assert.match(deckSwatch('main-double'), /#B8954E 0 2px/);
-  assert.equal(deckSwatch('custom', { line: '#123456' }), '#123456');
-  assert.match(deckSwatch('custom', { line: 'red' }), /^conic-gradient/);
+  // custom (any line and accent, won before 2.7) still names and shows in old readings.
+  assert.match(deckSwatch('custom'), /^conic-gradient/);
   assert.equal(deckSwatch('unknown'), null);
-  // Patterns show on ivory, in the default deck's ink and gold.
+  // Patterns, frames and textures show on ivory, in the deck's line and accent, else ink and gold.
+  const ivory = /linear-gradient\(160deg, #F6EEDB, #E7DABD\)$/;
   assert.equal(deckSwatch('pattern-none'), 'linear-gradient(160deg, #F6EEDB, #E7DABD)');
-  assert.match(
-    deckSwatch('pattern-astrolabe'),
-    /^radial-gradient\(circle at 29% 28%, .*rgba\(138, 106, 31, .*linear-gradient\(160deg, #F6EEDB, #E7DABD\)$/,
-  );
+  assert.match(deckSwatch('pattern-astrolabe'), /^radial-gradient\(circle at 29% 28%, .*rgba\(138, 106, 31, /);
+  assert.match(deckSwatch('pattern-astrolabe'), ivory);
+  assert.match(deckSwatch('frame-royal'), /rgba\(138, 106, 31, 1\)/);
+  assert.match(deckSwatch('frame-royal'), ivory);
+  assert.match(deckSwatch('frame-double', { line: '#123456' }), /rgba\(18, 52, 86, 1\)/);
+  assert.match(deckSwatch('frame-double', { line: 'line-teal' }), /rgba\(29, 107, 106, 1\)/);
+  assert.match(deckSwatch('texture-marble'), /^url\(\/deck\/marble-light\.svg\) 0 0 \/ 120px repeat, linear-gradient/);
+  assert.equal(deckSwatch('frame-plain'), 'linear-gradient(160deg, #F6EEDB, #E7DABD)');
   assert.equal(deckItemName('pattern-scales'), 'Dragon scales');
+  assert.equal(deckItemName('frame-celestial'), 'Celestial');
+  assert.equal(deckItemName('texture-holo'), 'Holographic foil');
   assert.equal(catalogVisual('pattern-dots').kind, 'pattern');
+  assert.equal(catalogVisual('frame-deco').kind, 'frame');
+  assert.equal(catalogVisual('texture-pearl').kind, 'texture');
   assert.equal(deckItemName('accent-starlight'), 'Starlight accent');
   assert.equal(deckItemName('custom'), 'Your own colours');
   assert.equal(deckItemName('nope'), '');
@@ -105,8 +158,11 @@ test('deck colour swatches and names for the card reading', async () => {
     dark: true,
   });
   assert.equal(catalogVisual('nope'), null);
+  assert.equal(lineColours.length, 15);
+  assert.equal(accentColours.length, 15);
   await useLanguage('cs');
   assert.equal(deckItemName('main-runic'), 'Runová zeleň');
+  assert.equal(deckItemName('frame-crest'), 'Erb Odyle');
   await useLanguage('en');
 });
 
@@ -119,8 +175,29 @@ test('every deck colour of the backend has a look of its kind and a name in both
     kind: m[2],
     rarity: m[3],
   }));
-  assert.ok(items.length >= 86, `${items.length} colours read from deckcolors.go`);
+  assert.ok(items.length >= 116, `${items.length} colours read from deckcolors.go`);
   assert.equal(new Set(items.map(i => i.id)).size, items.length, 'no id twice');
+  // Every named line and accent is free, and every free one is a line or accent.
+  for (const { id, kind, rarity } of items)
+    assert.equal(
+      rarity === 'free' || (rarity === 'default' && /^(line|accent)-/.test(id)),
+      kind === 'line' || kind === 'accent',
+      id,
+    );
+  assert.deepEqual(
+    items
+      .filter(i => i.kind === 'line')
+      .map(i => i.id)
+      .sort(),
+    [...lineColours].sort(),
+  );
+  assert.deepEqual(
+    items
+      .filter(i => i.kind === 'accent')
+      .map(i => i.id)
+      .sort(),
+    [...accentColours].sort(),
+  );
   await useLanguage('en');
   const english = new Map(items.map(i => [i.id, deckItemName(i.id)]));
   await useLanguage('cs');
@@ -130,11 +207,11 @@ test('every deck colour of the backend has a look of its kind and a name in both
     assert.equal(look.kind, kind, `${id} is a ${kind}`);
     assert.ok(look.swatch, `${id} has a swatch`);
     assert.ok(english.get(id), `${id} has an English name`);
-    if (id !== 'custom') assert.notEqual(deckItemName(id), english.get(id), `${id} has a Czech name`);
+    if (id !== 'frame-deco') assert.notEqual(deckItemName(id), english.get(id), `${id} has a Czech name`);
   }
   await useLanguage('en');
-  // Patterned faces keep their pattern in every state and stay valid CSS backgrounds: no quotes,
-  // no url(), only the deck's own layers.
+  // Patterned faces keep their pattern in every state and stay valid CSS backgrounds: no quotes
+  // and no url() but the dashboard's own texture tiles, which exist.
   const stars = deckTheme({ face: 'face-starfield', main: 'main-aurora' });
   assert.equal(stars['--deck-ink'], '#F2E9D4');
   for (const key of ['--deck-face', '--deck-face-stale', '--deck-face-off']) {
@@ -142,9 +219,19 @@ test('every deck colour of the backend has a look of its kind and a name in both
     assert.match(stars[key], /linear-gradient\(160deg, #1[0-9A-D]{5}, #0[0-9A-F]{5}\)$/);
   }
   assert.match(deckTheme({ face: 'face-linen' })['--deck-face-off'], /^repeating-linear-gradient\(0deg/);
+  const tiles = new Set();
   for (const { id, kind } of items)
-    if (kind !== 'custom')
-      for (const value of Object.values(deckTheme({ [kind]: id }))) assert.doesNotMatch(value, /["'<>;]|url\(/);
+    for (const face of ['face-ivory', 'face-night'])
+      for (const value of Object.values(deckTheme({ face, [kind]: id }))) {
+        assert.doesNotMatch(
+          value.replace(/url\(\/deck\/[a-z]+-(light|dark)\.svg\)/g, m => (tiles.add(m), '')),
+          /["'<>;]|url\(/,
+          id,
+        );
+      }
+  assert.equal(tiles.size, 8, [...tiles].join(' '));
+  for (const tile of tiles)
+    assert.ok(existsSync(new URL(`../../public${tile.slice(4, -1)}`, import.meta.url)), `${tile} is in public/`);
 });
 
 test('a deck numbers its cards and puts the picked, else the first live, else the main character in front', () => {

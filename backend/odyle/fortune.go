@@ -399,9 +399,9 @@ func fortuneRead(e *core.RequestEvent) error {
 	})
 }
 
-// POST /api/odyle/fortune-wear { kind, id } or { custom?: { line, accent }, customOn? }: wears an
-// owned colour on a part of the deck ("" for its default), or sets and turns on or off the custom
-// colours. The account's rooms show the new look.
+// POST /api/odyle/fortune-wear { kind, id }: wears a colour on a part of the deck ("" for its
+// default): an owned one on a won part, a named one or a #rrggbb on the line or accent. The
+// account's rooms show the new look.
 func fortuneWear(e *core.RequestEvent) error {
 	return mutate(e, func(app core.App, user *core.Record, b body, affected *[]string) (any, error) {
 		user, err := app.FindRecordById("users", user.Id)
@@ -409,17 +409,9 @@ func fortuneWear(e *core.RequestEvent) error {
 			return nil, err
 		}
 		d := deckOf(user)
-		switch {
-		case b.has("kind"):
-			part, _ := b.text("kind")
-			id, given := b.text("id")
-			err = d.wearColor(part, id, given)
-		case b.has("custom") || b.has("customOn"):
-			err = d.wearCustom(b)
-		default:
-			err = badRequest("Choose the face, the pattern, the line, the accent or the main frame.")
-		}
-		if err != nil {
+		part, _ := b.text("kind")
+		id, given := b.text("id")
+		if err := d.wearColor(part, id, given); err != nil {
 			return nil, err
 		}
 		if err := saveDeck(app, user.Id, d); err != nil {

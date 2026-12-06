@@ -17,9 +17,12 @@ const catalog = [
   { id: 'face-ivory', kind: 'face', rarity: 'default' },
   { id: 'face-parchment', kind: 'face', rarity: 'common' },
   { id: 'face-pearl', kind: 'face', rarity: 'common' },
-  { id: 'line-copper', kind: 'line', rarity: 'uncommon' },
+  { id: 'frame-beads', kind: 'frame', rarity: 'uncommon' },
   { id: 'main-double', kind: 'main', rarity: 'legendary' },
-  { id: 'custom', kind: 'custom', rarity: 'legendary' },
+  { id: 'texture-holo', kind: 'texture', rarity: 'legendary' },
+  { id: 'line-ink', kind: 'line', rarity: 'default' },
+  { id: 'line-gold', kind: 'line', rarity: 'free' },
+  { id: 'accent-ember', kind: 'accent', rarity: 'free' },
   { id: 'face-amber', kind: 'face', rarity: 'common', achievement: true },
 ];
 const state = (extra = {}) => ({
@@ -57,15 +60,15 @@ test('the chance follows the curve, doubled, and the score weighs the five place
   assert.equal(scoreOf([sun, sun, sun, sun, sun]), 2);
 });
 
-test('the pool leaves out owned, default and achievement colours and splits each rarity', () => {
+test('the pool leaves out owned, default, free and achievement colours and splits each rarity', () => {
   const { items, total } = pool(state());
   assert.deepEqual(
     items.map(i => [i.id, i.weight]),
     [
       ['face-pearl', 25],
-      ['line-copper', 30],
+      ['frame-beads', 30],
       ['main-double', 0.5],
-      ['custom', 0.5],
+      ['texture-holo', 0.5],
     ],
   );
   assert.equal(total, 56);
@@ -127,8 +130,17 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   const all = state({ deck: { owned: catalog.map(c => c.id), worn: {} } });
   assert.match(fortuneView({ state: all }), /There is no deck colour left for you to win/);
   assert.doesNotMatch(fortuneView({ state: all }), /data-action="fortune-read"/);
-  // The legendary own colours are picked in the collection, validated by the server.
-  assert.match(fortuneView({ state: all }), /<form class="custom-colours" data-fortune-custom>/);
+  // The line and accent are free: every named colour and one of your own, owned or not; the
+  // collection counts only what the Wheel gives.
+  const free = fortuneView({ state: state({ deck: { owned: ['face-ivory'], worn: { line: '#1d6b8a' } } }) });
+  assert.match(free, /class="colour-chip" style="background:#B8954E" data-fortune-wear="line-gold" data-kind="line"/);
+  assert.match(free, /data-fortune-wear="accent-gold" data-kind="accent" aria-pressed="true"/);
+  assert.match(free, /class="colour-own is-worn"[^>]*><input type="color" data-fortune-colour="line" value="#1d6b8a">/);
+  assert.match(free, /<h2>Deck colours <span>1 \/ 7<\/span><\/h2>/);
+  assert.doesNotMatch(
+    free,
+    /swatch-item[^"]*"><span class="swatch"[^>]*>[^<]*<\/span><span class="swatch-name">Gold line/,
+  );
   // Signed out: what it is and how to start.
   assert.match(fortuneView({ state: null, signedIn: false }), /data-action="discord"/);
 });

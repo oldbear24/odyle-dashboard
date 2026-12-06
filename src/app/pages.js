@@ -426,12 +426,11 @@ document.addEventListener('click', e => {
     go('/fortune');
   }
 });
-document.addEventListener('submit', e => {
-  const form = e.target.closest?.('[data-fortune-custom]');
-  if (!form) return;
-  e.preventDefault();
-  const data = new FormData(form);
-  wearFortune({ custom: { line: data.get('line'), accent: data.get('accent') }, customOn: data.get('on') === 'on' })
+// A line or accent colour of the player's own, worn once the colour field closes on it.
+document.addEventListener('change', e => {
+  const field = e.target.closest?.('[data-fortune-colour]');
+  if (!field) return;
+  wearFortune({ kind: field.dataset.fortuneColour, id: field.value })
     .then(worn => worn && toast(t('Your deck wears your own colours now.')))
     .catch(() => toast(t('The colours could not be saved. Try again in a moment.')));
 });

@@ -134,9 +134,9 @@ export function reachedText(notices) {
     .join(' · ');
 }
 
-// The kind of a deck colour from its id (face-…, line-…, accent-…, main-…, custom), for answers
+// The kind of a deck colour from its id (face-…, texture-…, pattern-…, frame-…, main-…), for answers
 // that send only the id.
-const kindOf = id => (id === 'custom' ? 'custom' : String(id).split('-')[0]);
+const kindOf = id => String(id).split('-')[0];
 const roman = n => {
   const marks = [
     [10, 'X'],
@@ -159,23 +159,21 @@ function card(a, { data, signedIn, number: place }) {
     count = Math.min(data.counts?.[a.counter] || 0, a.goal),
     hidden = a.secret && !at;
   const fresh = at && data.seen !== undefined && at > (data.seen || '');
-  // The deck colour it gives, worn from here once reached (the colours of your own pick on the card reading's page).
+  // The deck colour it gives, worn from here once reached.
   const item = a.reward ? { id: a.reward, kind: kindOf(a.reward) } : null,
-    worn = item && (item.kind === 'custom' ? data.deck?.customOn : data.deck?.worn?.[item.kind] === item.id);
+    worn = item && data.deck?.worn?.[item.kind] === item.id;
   const wear =
     item && at && signedIn
-      ? item.kind === 'custom'
-        ? `<a class="text-button" href="${link('/fortune')}">${t('Pick your colours')}</a>`
-        : worn
-          ? `<small class="ach-worn">${t('Worn')}</small>`
-          : `<button class="text-button" data-wear-item="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`
+      ? worn
+        ? `<small class="ach-worn">${t('Worn')}</small>`
+        : `<button class="text-button" data-wear-item="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`
       : '';
   const reward = [
     a.readings
       ? `<span class="ach-spins">${esc(tn(a.readings, '+{n} card reading', '+{n} card readings'))}</span>`
       : '',
     item && !hidden
-      ? `<span class="ach-item" title="${esc(t('Only this achievement gives it'))}"><i class="ach-swatch" style="background:${deckSwatch(item.id) || 'transparent'}"></i><span>${esc(deckItemName(item.id))}</span></span>`
+      ? `<span class="ach-item" title="${esc(t('Only this achievement gives it'))}"><i class="ach-swatch" style="background:${deckSwatch(item.id, data.deck?.worn) || 'transparent'}"></i><span>${esc(deckItemName(item.id))}</span></span>`
       : '',
   ]
     .filter(Boolean)
