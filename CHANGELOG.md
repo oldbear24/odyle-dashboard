@@ -10,7 +10,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **Death:** the book reads *Theories of the Beyond*.
   - **The Moon:** Emlyn's hands no longer melt into the doll.
   - **Page of Cups:** no stray letters on the chalice.
-  - **Two of Swords:** a new painting. Ince sits blindfolded in his study with his hands folded and empty, and two whole sabres hang crossed on the wall behind him, mirror images of each other, each with its blade, guard, grip and pommel in one line. On the old card his fists held bare blades while the hilts hung empty below them.
+  - **Two of Swords:** a new painting. Ince sits blindfolded in his study with his hands folded and empty, and two sabres hang crossed on the wall behind him, mirror images of each other: curved blades, each grip straight in line with its blade, and the knuckle guard on the cutting edge's side as on a real sabre. On the old card his fists held bare blades while the hilts hung empty below them.
   - **Eight of Pentacles:** the hand on the box keeps its pose and has five fingers, not six.
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
