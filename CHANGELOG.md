@@ -5,12 +5,12 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 2.7.1 · 2026-12-06
 
 ### Fixed
-- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was.
+- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was. Only the Two of Swords is a new painting.
   - **Wheel of Fortune:** the open hand has five fingers.
   - **Death:** the book reads *Theories of the Beyond*.
   - **The Moon:** Emlyn's hands no longer melt into the doll.
   - **Page of Cups:** no stray letters on the chalice.
-  - **Two of Swords:** back to the original painting's sabres, fists and pose. The right blade now ends in the left fist instead of the same fist as the left blade, and both hilts sit in the fists: the guard above each fist, the grip inside it and the pommel just below it, where the old hilts hung empty under the fists.
+  - **Two of Swords:** a new painting. Ince sits blindfolded in his study with his hands folded and empty, and two whole sabres hang crossed on the wall behind him, mirror images of each other, each with its blade, guard, grip and pommel in one line. On the old card his fists held bare blades while the hilts hung empty below them.
   - **Eight of Pentacles:** the hand on the box keeps its pose and has five fingers, not six.
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
