@@ -15,6 +15,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
   - **The Sun:** the knight has one sword arm, not an extra one beside the gauntlet.
+  - **Five of Swords:** the two swords in his hand are held by their grips, with long steel blades like the ones on the floor.
 
 ## 2.7.0 · 2026-12-05
 
