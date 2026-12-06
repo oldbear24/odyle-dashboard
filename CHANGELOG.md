@@ -5,17 +5,18 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 2.7.1 · 2026-12-06
 
 ### Fixed
-- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords gripped by the blade and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was.
+- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was.
   - **Wheel of Fortune:** the open hand has five fingers.
-  - **Death:** the gloved hand holds the skull, and the book reads *Theories of the Beyond*.
+  - **Death:** the book reads *Theories of the Beyond*.
   - **The Moon:** Emlyn's hands no longer melt into the doll.
   - **Page of Cups:** no stray letters on the chalice.
-  - **Two of Swords:** both swords are held by their grips, with the blades crossing above the hilts.
-  - **Eight of Pentacles:** the hand on the box is repainted with five fingers.
+  - **Two of Swords:** each sword is one straight line from its tip to its pommel. The blades cross above the fists, and each fist holds its grip.
+  - **Eight of Pentacles:** the hand on the box keeps its pose and has five fingers, not six.
   - **The Hermit:** the hand on the lantern chain has five fingers, not six.
   - **Justice:** the hand holding the scales has five fingers, not six.
   - **The Sun:** the extra gauntlet on the sword is gone. The knight keeps his own arm, and the sword stands free.
-  - **Five of Swords:** the two swords in his hand are held by their grips, with long steel blades like the ones on the floor.
+  - **Five of Swords:** below his hand, each blade continues on its own sword's line, and the extra third tip is gone.
+  - **Eight of Cups:** Helene shows one hand, at her collar. Her other arm hangs at her side with its hand in her coat pocket, and her stride is clearer.
 
 ## 2.7.0 · 2026-12-05
 
