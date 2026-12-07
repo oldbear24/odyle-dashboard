@@ -2,6 +2,29 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.7.1 · 2026-12-06
+
+### Fixed
+- **Hands that look like hands.** Some tarot cards had painting slips: tangled fingers, hands melting into what they hold, swords that did not run straight or curved the wrong way, and stray letters. Each slip is painted over in place, and the rest of the card stays exactly as it was. Only the Two of Swords is a new painting.
+  - **Wheel of Fortune:** the open hand has five fingers.
+  - **Death:** the book reads *Theories of the Beyond*.
+  - **The Moon:** Emlyn's hands no longer melt into the doll.
+  - **Page of Cups:** no stray letters on the chalice.
+  - **Two of Swords:** a new painting. Ince sits blindfolded in his study with his hands folded and empty, and two sabres hang crossed on the wall behind him, mirror images of each other: curved blades, each grip straight in line with its blade, and the knuckle guard on the cutting edge's side as on a real sabre. On the old card his fists held bare blades while the hilts hung empty below them.
+  - **Eight of Pentacles:** the hand on the box keeps its pose and has five fingers, not six.
+  - **The Hermit:** the hand on the lantern chain has five fingers, not six.
+  - **Justice:** the hand holding the scales has five fingers, not six.
+  - **The Sun:** the extra gauntlet on the sword is gone. The knight keeps his own arm, and the sword stands free.
+  - **Five of Swords:** the sabre in Qilangos's right hand curves toward its knuckle guard, the cutting-edge side. The two blades in his left hand each run straight from guard to tip, and the extra third tip is gone.
+  - **Eight of Cups:** Helene no longer has a second hand hanging below the one at her collar, and her stride is clearer.
+  - **Ace of Swords:** Daly keeps her own hand. The guard is turned so its knuckle guard runs past her fingertips to the pommel, not over the back of her hand.
+  - **Ace of Wands:** painted again. Leticia sits on a fallen column in the ruin, her staff in her right hand and her left hand on her journal.
+  - **Five of Pentacles:** painted again. Kaspars limps through the snow past the lit window on a real crutch, his hand closed around its grip.
+  - **Four of Swords:** each of the four sabres curves toward its knuckle guard, the cutting-edge side, as on a real sabre. The three on the wall now curve the other way, and the one on the tomb has its guard turned to the underside.
+  - **Seven of Swords:** Hanass hugs the five sabres to his chest with both arms, and each runs straight from pommel to tip.
+  - **Knight of Swords:** Chogo keeps his own fist. The ring over the top of it is gone, and one knuckle guard runs below his fingers, on the cutting-edge side.
+  - **King of Swords:** Horamick holds a sword, not a sword on a staff. The grip ends in a pommel below his hand, with his satin robe behind it.
+
 ## 2.7.0 · 2026-12-05
 
 ### New
