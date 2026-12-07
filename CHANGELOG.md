@@ -2,6 +2,13 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.7.2 · 2026-12-07
+
+### Fixed
+- **Three more hands on the tarot cards.** Each one is painted over in place, and the rest of the card stays exactly as it was.
+  - **The Hierophant:** the hand at Pallez Zoroast's chin is one hand again: the index finger crooked under his lip, the other three curled below it from their own knuckles, the thumb hidden under his jaw and one ring on the ring finger.
+  - **Knight of Swords:** Chogo's fist on the sabre is a real hand, seen from the back: a row of knuckles along the grip and the fingers wrapped under it inside the knuckle guard.
+
 ## 2.7.1 · 2026-12-06
 
 ### Fixed
