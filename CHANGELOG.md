@@ -7,11 +7,11 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ### Fixed
 - **More hands on the tarot cards.** Each one is painted over in place, and the rest of the card stays exactly as it was.
   - **The Hierophant:** the hand at Pallez Zoroast's chin is one hand again: the index finger crooked under his lip, the other three curled below it from their own knuckles, the thumb hidden under his jaw and one ring on the ring finger.
-  - **The Hermit:** Cattleya's arms are painted again as one natural pose: both hands are a young woman's, the same size, slim and smooth, and both arms come out of matching dark embroidered sleeves with white cuffs. Her chin rests on the back of her hand, and she holds the lantern chain between thumb and finger.
-  - **Knight of Swords:** Chogo's fist on the sabre is a strong old man's hand that shows its inside, as it should with his arm stretched out: the thumb along the top of the grip, four even fingers curled around it toward you.
+  - **The Hermit:** the picture inside the frame is painted again as one scene, so Cattleya's hands look natural: her cheek rests in her open hand, and she holds the lantern firmly in her fist by its top ring. Both hands are a young woman's, the same size, and both arms come out of matching dark embroidered sleeves with white cuffs. The frame, the IX badge and the scroll stay as they were.
+  - **Knight of Swords:** Chogo's fist and sabre are one grip: the hilt runs on the blade's line straight through the middle of his fist, the guard sits at his index finger, the pommel shows past his little finger and the knuckle-bow runs over his fingers. It is a strong old man's hand with the thumb along the top of the grip and four even fingers curled around it.
   - **Two of Swords:** Ince's Quill of Alzuhod, a plain white quill with a silver nib that writes without ink, lies on the side table across the sealed letter. His folded hands stay as they were.
   - **Ten of Wands:** both of Cohinem's hands have four fingers again, not three: her fist on the rope at her shoulder and her hand on the book.
-  - **Six of Pentacles:** Quentin's hand dropping the coins has a thumb and four fingers, not five, and its fingers are as long as the back of the hand instead of twice as long.
+  - **Six of Pentacles:** Quentin's hand dropping the coins has a thumb and four fingers, not five, and it is now as big as his hand on the scales, an old man's hand with knuckles and veins and the gold ring on the ring finger.
 
 ## 2.7.1 · 2026-12-06
 
