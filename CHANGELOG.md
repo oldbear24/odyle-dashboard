@@ -9,7 +9,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
   - **The Hierophant:** the hand at Pallez Zoroast's chin is one hand again: the index finger crooked under his lip, the other three curled below it from their own knuckles, the thumb hidden under his jaw and one ring on the ring finger.
   - **The Hermit:** Cattleya's hand on the lantern chain is a young woman's hand: slim fingers, a narrow back of the hand and a slender wrist.
   - **Knight of Swords:** Chogo's fist on the sabre shows its inside, as it should with his arm stretched out: the thumb along the top of the grip, the four fingers curled around it toward you.
-  - **Two of Swords:** Ince holds his Quill of Alzuhod, a plain white quill with a silver nib that writes without ink.
+  - **Two of Swords:** Ince's Quill of Alzuhod, a plain white quill with a silver nib that writes without ink, lies on the side table across the sealed letter. His folded hands stay as they were.
   - **Ten of Wands:** Cohinem's fist on the rope has four fingers again, not three.
   - **Six of Pentacles:** Quentin's hand dropping the coins has five fingers, not six.
 
