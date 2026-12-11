@@ -487,7 +487,7 @@ func TestPatternsAreWornLikeColours(t *testing.T) {
 	for _, c := range state["catalog"].([]any) {
 		kinds[c.(map[string]any)["kind"].(string)]++
 	}
-	if kinds["pattern"] != 24 {
+	if kinds["pattern"] != 34 {
 		t.Fatalf("catalogue kinds %v", kinds)
 	}
 	for _, refused := range []string{`{"kind":"pattern","id":"pattern-astrolabe"}`, `{"kind":"face","id":"pattern-wheel"}`, `{"kind":"pattern","id":"face-ivory"}`} {
