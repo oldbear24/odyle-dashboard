@@ -99,7 +99,9 @@ func TestTheMembershipJobWarnsAndEnds(t *testing.T) {
 	main := newGameCharacter(t, app, player.Id, "Main")
 	pushed := []membershipAlert{}
 	before := pushMembershipAlert
-	pushMembershipAlert = func(_ core.App, _ *core.Record, _ notificationSettings, a membershipAlert) { pushed = append(pushed, a) }
+	pushMembershipAlert = func(_ core.App, _ *core.Record, _ notificationSettings, a membershipAlert) {
+		pushed = append(pushed, a)
+	}
 	t.Cleanup(func() { pushMembershipAlert = before })
 	own := listen(t, app, player, userTopic+player.Id)
 	set := func(left time.Duration, membership, told string) {

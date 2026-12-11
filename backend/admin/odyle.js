@@ -2445,7 +2445,7 @@ const jobInfo = {
     schedule: () => 'Every 10 minutes',
     unit: 'warnings sent',
     about:
-      "Switches accounts whose game membership ended, by the end their Windows app read in the game, to no membership, so the Odyle clock counts with the smaller cap. Warns players three days before the end, on its last day and when it ended: in their Windows app, open dashboards and by Web Push, outside their quiet hours.",
+      'Switches accounts whose game membership ended, by the end their Windows app read in the game, to no membership, so the Odyle clock counts with the smaller cap. Warns players three days before the end, on its last day and when it ended: in their Windows app, open dashboards and by Web Push, outside their quiet hours.',
   },
   'odyle-push': {
     label: 'Push reminders',

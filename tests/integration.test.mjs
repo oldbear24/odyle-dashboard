@@ -1433,6 +1433,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
       'active',
       'active',
       'active',
+      'active',
     ],
   );
   // A body id never replaces a packet's own number.
