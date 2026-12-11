@@ -46,12 +46,26 @@ async function readerApp(auth) {
   return readerApps.get(auth.token);
 }
 async function request(path, body, auth, method = 'POST') {
-  if (auth?.record && ['/api/odyle/session', '/api/odyle/report', '/api/odyle/character'].includes(path)) {
+  if (
+    auth?.record &&
+    ['/api/odyle/session', '/api/odyle/report', '/api/odyle/character', '/api/odyle/game-membership'].includes(path)
+  ) {
     if (path === '/api/odyle/session' && body?.deviceKey) return send(path, body, auth, method);
     const app = await readerApp(auth);
     return send(path, path === '/api/odyle/session' ? { deviceKey: app.deviceKey, ...body } : body, app, method);
   }
   return send(path, body, auth, method);
+}
+// The membership's end a character login read, as Odyle for Windows 1.5.0 sends it (the test build
+// accepts only its own fixture adapter).
+async function gameMembership(auth, sessionId, left) {
+  const res = await request(
+    '/api/odyle/game-membership',
+    { sessionId, adapter: 'test-fixture-v1', until: new Date(Date.now() + left).toISOString() },
+    auth,
+  );
+  assert.equal(res.status, 200, JSON.stringify(res.data));
+  return res;
 }
 async function send(path, body, auth, method) {
   const res = await fetch(url + path, {
@@ -1935,7 +1949,8 @@ test('a profile has a player card on a page of its own that turns, and the playe
     await page.locator('#card-form [type="submit"]').click();
     await toast(page).filter({ hasText: 'Card saved. Everyone who opens it sees this look.' }).waitFor();
     assert.equal(await page.locator('#card-form [type="submit"]').isDisabled(), true);
-    assert.equal((await request('/api/odyle/membership', { membership: 'yes' }, player)).status, 200);
+    const reading = (await request('/api/odyle/session', {}, player)).data;
+    assert.equal((await gameMembership(player, reading.sessionId, 20 * 24 * 3600000)).status, 200);
     await page.reload();
     await page.locator('#card-form').waitFor();
     // The arrow keys move between the tabs, round from the last to the first.
@@ -2139,7 +2154,7 @@ test('the armory keeps bookmarked characters in this browser, without an account
   }
 });
 
-test("the membership answer settles the clock's cap, a reading that contradicts it is pointed out, and a pool near its cap stands out", async () => {
+test("the game's membership settles the clock's cap and shows on every page, a reading that contradicts it is pointed out, and a pool near its cap stands out", async () => {
   const me = await account('Member');
   const session = (await request('/api/odyle/session', {}, me)).data;
   assert.equal(
@@ -2166,17 +2181,14 @@ test("the membership answer settles the clock's cap, a reading that contradicts 
     200,
   );
   const { page, errors, close } = await open(me, '#/account');
+  const wide = (Number(process.env.ODYLE_UI_WIDTH) || 1280) > 900;
   try {
-    const form = page.locator('#membership-form');
-    assert.equal(
-      await form.locator('input[name="membership"]:checked').getAttribute('value'),
-      'no',
-      'no membership until answered',
-    );
-    await form.locator('[type="submit"]').click();
-    await toast(page)
-      .filter({ hasText: 'Saved: the Odyle clock counts with the cap without the membership.' })
-      .waitFor();
+    // No membership the game reported: the card says how it gets one, with nothing to answer, and
+    // the sidebar says none (the top bar on phones leaves it out).
+    await page.locator('.membership-card .membership-reported', { hasText: 'No membership reported.' }).waitFor();
+    assert.equal(await page.locator('#membership-form, .membership-card input').count(), 0);
+    if (wide) assert.equal(await page.locator('.sidebar .membership-chip.is-none').innerText(), 'No membership');
+    else assert.equal(await page.locator('.membership-chip:visible').count(), 0);
     await shot(page, 'account-membership');
     // The character's pool held 700, more than the 560 without the membership: its card says so,
     // and in red, as a full pool.
@@ -2186,12 +2198,12 @@ test("the membership answer settles the clock's cap, a reading that contradicts 
       .locator('.cap-mismatch', { hasText: 'Its natural pool held 700, more than 560: has the membership started?' })
       .waitFor();
     assert.equal(await page.locator('.member-card.cap-full .cap-flag', { hasText: 'Full' }).count(), 1);
-    // With the membership the readings fit, and the hint goes.
+    // A login reads the membership: the badge shows what is left without a reload, the card says
+    // what the game reported, and with the membership the readings fit, so the hint goes.
+    assert.equal((await gameMembership(me, session.sessionId, (18 * 24 + 20) * 3600000 + 30 * 60000)).status, 200);
+    await page.locator('.membership-chip.is-active:visible', { hasText: wide ? '18 days 20 h' : '18 d' }).waitFor();
     await navigate(page, 'account');
-    assert.equal(await form.locator('input[name="membership"]:checked').getAttribute('value'), 'no');
-    await form.locator('input[value="yes"]').check();
-    await form.locator('[type="submit"]').click();
-    await toast(page).filter({ hasText: 'Saved: the Odyle clock counts with the membership cap.' }).waitFor();
+    await page.locator('.membership-card .membership-reported', { hasText: 'The game reports it until' }).waitFor();
     await navigate(page, 'library');
     await card.waitFor();
     assert.equal(await card.locator('.cap-mismatch').count(), 0);

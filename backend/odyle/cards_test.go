@@ -54,7 +54,7 @@ func TestPlayerCardsAreChosenByTheCharactersPlayer(t *testing.T) {
 		t.Fatalf("everyone sees the design: %v", card)
 	}
 	// With the membership a holo finish, seen by everyone while the answer stays yes.
-	ask(t, app, "POST", "/api/odyle/membership", ownerAuth, `{"membership":"yes"}`, 200)
+	setMembership(t, app, owner.Id, "yes")
 	if card := cardFor(ownerAuth); card["holo"] != true {
 		t.Fatalf("a member: %v", card)
 	}
@@ -110,7 +110,7 @@ func TestPlayerCardsAreChosenByTheCharactersPlayer(t *testing.T) {
 	if saved := withOptions(`{"line":"none"}`, 200); saved["options"].(map[string]any)["layout"] != "classic" || saved["options"].(map[string]any)["line"] != "none" {
 		t.Fatalf("defaults: %v", saved)
 	}
-	ask(t, app, "POST", "/api/odyle/membership", ownerAuth, `{"membership":"no"}`, 200)
+	setMembership(t, app, owner.Id, "no")
 	if card := cardFor(nil); card["design"] != "balaur" || card["finish"] != "" {
 		t.Fatalf("without the membership the holo is gone: %v", card)
 	}

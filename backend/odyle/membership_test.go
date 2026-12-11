@@ -1,10 +1,28 @@
 package odyle
 
 import (
+	"net/http"
 	"testing"
+	"time"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-func TestTheMembershipAnswerSettlesEachCharactersCap(t *testing.T) {
+// setMembership settles an account's membership answer as a game report would.
+func setMembership(t *testing.T, app core.App, userId, answer string) {
+	t.Helper()
+	user, err := app.FindRecordById("users", userId)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := settleMembership(app, user, answer); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Only the game says whether an account has the membership (3.0.0): the end it reports settles each
+// character's cap, rooms see the cap and never the answer, and players have no route to answer it.
+func TestTheGamesMembershipSettlesEachCharactersCap(t *testing.T) {
 	app := newTestApp(t)
 	if _, err := writeSettings(app, body{"portraitsPaused": true}); err != nil {
 		t.Fatal(err)
@@ -27,17 +45,8 @@ func TestTheMembershipAnswerSettlesEachCharactersCap(t *testing.T) {
 	if capOf(main) != 560 || capOf(alt) != 560 || ask(t, app, "GET", "/api/odyle/account", auth, "", 200)["membership"] != "no" {
 		t.Fatalf("no membership by default: caps %d %d", capOf(main), capOf(alt))
 	}
-	// Not sure: the readings decide; saying no again settles 560, and the answer itself is the account's.
-	ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":""}`, 200)
-	if capOf(main) != 0 || capOf(alt) != 0 {
-		t.Fatal("open")
-	}
-	if out := ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":"no"}`, 200); out["membership"] != "no" {
-		t.Fatalf("answer: %v", out)
-	}
-	if capOf(main) != 560 || capOf(alt) != 560 || ask(t, app, "GET", "/api/odyle/account", auth, "", 200)["membership"] != "no" {
-		t.Fatalf("caps %d %d", capOf(main), capOf(alt))
-	}
+	// Players no longer answer it themselves.
+	ask(t, app, http.MethodPost, "/api/odyle/membership", auth, `{"membership":"yes"}`, 404)
 	// Rooms see the cap of the shared character, never the answer.
 	snapshot := ask(t, app, "GET", "/api/odyle/snapshot/"+room.Id, tokenOf(t, lead), "", 200)
 	members, _ := snapshot["members"].([]any)
@@ -56,8 +65,9 @@ func TestTheMembershipAnswerSettlesEachCharactersCap(t *testing.T) {
 	if !found {
 		t.Fatalf("snapshot %v", snapshot)
 	}
-	// With the membership: the largest cap; a character saved later gets it too.
-	ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":"yes"}`, 200)
+	// The game reports the membership: the largest cap; a character saved later gets it too.
+	reader, session := pairedReader(t, app, player)
+	ask(t, app, http.MethodPost, "/api/odyle/game-membership", reader, `{"sessionId":"`+session.Id+`","adapter":"global-reference-v2","until":"`+iso(time.Now().Add(20*24*time.Hour))+`"}`, 200)
 	later := newGameCharacter(t, app, player.Id, "Later")
 	if capOf(main) != 840 || capOf(later) != 840 {
 		t.Fatalf("caps %d %d", capOf(main), capOf(later))
@@ -69,17 +79,8 @@ func TestTheMembershipAnswerSettlesEachCharactersCap(t *testing.T) {
 	if capOf(main) != 900 || capOf(newGameCharacter(t, app, lead.Id, "Lead")) != 500 {
 		t.Fatalf("after new caps %d", capOf(main))
 	}
-	// Not sure again: the readings decide; anything else is refused.
-	ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":""}`, 200)
-	if capOf(main) != 0 || capOf(later) != 0 {
-		t.Fatal("open again")
-	}
-	if out := ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":"maybe"}`, 400); out["message"] != "Answer yes, no, or leave the membership open." {
-		t.Fatalf("bad answer: %v", out)
-	}
-	ask(t, app, "POST", "/api/odyle/membership", auth, `{"membership":"no"}`, 200)
-	if export := ask(t, app, "GET", "/api/odyle/export", auth, "", 200); export["membership"] != "no" {
-		t.Fatalf("export: %v", export["membership"])
+	if export := ask(t, app, "GET", "/api/odyle/export", auth, "", 200); export["membership"] != "yes" || export["membershipUntil"] == "" {
+		t.Fatalf("export: %v %v", export["membership"], export["membershipUntil"])
 	}
 }
 

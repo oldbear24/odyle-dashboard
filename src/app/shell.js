@@ -14,7 +14,7 @@ import { pb } from './server.js';
 import { app, announce, modal, toast, badgeOf, copyText } from './ui.js';
 import { onData, onAction } from './actions.js';
 import { helpPart, pairingPart } from './parts.js';
-import { announcementBar, membershipBar, updateNote, appVersion } from './notes.js';
+import { announcementBar, membershipChip, updateNote, appVersion } from './notes.js';
 import { noteAchievements } from './pages.js';
 import { numerals, spread } from './heading.js';
 
@@ -203,7 +203,7 @@ export function shell(content, active = 'overview') {
     .map(([action, name, label]) => navItem(action, active, name, label))
     .join(
       '',
-    )}</nav><div class="sidebar-foot">${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${accountMenu()}</header><div class="main">${announcementBar()}${membershipBar()}${updateNote()}${spread(content, active)}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
+    )}</nav><div class="sidebar-foot">${membershipChip()}${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${membershipChip()}${accountMenu()}</header><div class="main">${announcementBar()}${updateNote()}${spread(content, active)}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
 }
 
 // Browsers built into other apps often cannot finish the Discord sign-in (signin.js); an

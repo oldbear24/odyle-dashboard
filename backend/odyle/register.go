@@ -31,7 +31,7 @@ var accountActions = []action{
 	{"desktop-code", desktopCode}, {"forget-device", forgetDevice}, {"sign-out-everywhere", signOutEverywhere},
 	{"delete-account", deleteAccount}, {"delete-character", deleteCharacter}, {"notifications", notifications},
 	{"push-subscribe", pushSubscribe}, {"push-unsubscribe", pushUnsubscribe}, {"push-test", pushTest}, {"share-new", shareNewSetting},
-	{"membership", membershipAnswer}, {"no-odyle", noOdyle}, {"main-character", mainCharacter},
+	{"no-odyle", noOdyle}, {"main-character", mainCharacter},
 	{"fortune", fortune}, {"fortune-read", fortuneRead}, {"fortune-wear", fortuneWear}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
 	{"location", location}, {"location-sharing", locationSharing}, {"card", cardChoice}, {"game-group", group},
 	{"achievements", achievementsRoute}, {"pvp-stats", pvpSetting}, {"teammates-sharing", teammatesSharing}, {"keys", gameKeys}, {"game-membership", gameMembership}, {"skin", skinChoice},

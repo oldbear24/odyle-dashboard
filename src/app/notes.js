@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 import { escape as esc } from '../model.js';
 import { icon } from '../icons.js';
 import { updated, updatedNote, newerNote, newerRelease } from '../updatenote.js';
-import { membershipNote } from '../membership.js';
+import { membershipBadge } from '../membership.js';
 import { link } from '../routes.js';
 import { state, storage, tabStorage } from './state.js';
 import { pb } from './server.js';
@@ -131,34 +131,25 @@ function showAnnouncement(next) {
   if (next?.text && storage.getItem(hiddenAnnouncementKey) !== next.text) announce(next.text, next.level === 'warning');
 }
 
-// The game membership's end (membership.js), from the account's record: a week before it, on its
-// last day and for three days after it. Hiding it lasts until the next of those steps.
-const hiddenMembershipKey = 'odyle.membershipNote.hidden';
-let membershipShown = null;
-const membershipHideKey = note => `${note.kind}@${note.end}`;
-export function membershipBar() {
-  const record = pb.authStore.isValid ? pb.authStore.record : null;
-  const note = state.demo ? null : membershipNote(record?.membershipUntil, Date.now());
-  membershipShown = note;
-  if (!note || storage.getItem(hiddenMembershipKey) === membershipHideKey(note))
-    return '<div class="membership-slot"></div>';
-  return `<div class="membership-slot"><div class="membership-note is-${note.kind}" role="status">${icon(note.kind === 'ended' ? 'alert' : 'star')}<p>${esc(note.text)}</p><a class="note-action" href="${link('/account')}">${t('Account & data')}</a><button class="close-button" data-action="hide-membership-note" aria-label="${esc(t('Hide this message'))}" title="${esc(t('Hide this message'))}">×</button></div></div>`;
+// The game membership (membership.js), from the account's record: what is left, always, at the
+// bottom left of every page and in the top bar on phones, where "none" takes no room.
+export function membershipChip() {
+  if (state.demo || !pb.authStore.isValid) return '';
+  const badge = membershipBadge(pb.authStore.record?.membershipUntil, Date.now());
+  return `<a class="membership-chip is-${badge.kind}" href="${link('/account')}" title="${esc(badge.title)}" aria-label="${esc(`${t('Membership')}: ${badge.title}`)}">${icon(badge.kind === 'ended' ? 'alert' : 'star')}<span class="membership-chip-label">${badge.kind === 'none' ? '' : t('Membership')}</span><strong class="membership-chip-long">${esc(badge.text)}</strong><strong class="membership-chip-short">${esc(badge.short)}</strong></a>`;
 }
-export function renderMembershipBar() {
-  const el = document.querySelector('.membership-slot'),
-    html = membershipBar();
-  if (el && el.outerHTML !== html) el.outerHTML = html;
+export function renderMembershipChips() {
+  const html = membershipChip();
+  document.querySelectorAll('.membership-chip').forEach(el => {
+    if (el.outerHTML !== html) el.outerHTML = html;
+  });
 }
 // The account's record changes with a sign-in, a renewal and the membership's news; the time left
-// changes by itself, so the note is looked at again every minute.
-pb.authStore.onChange(() => renderMembershipBar());
-setInterval(renderMembershipBar, 60000);
+// changes by itself, so the badges are looked at again every minute.
+pb.authStore.onChange(() => renderMembershipChips());
+setInterval(renderMembershipChips, 60000);
 
 onAction({
-  'hide-membership-note': () => {
-    if (membershipShown) storage.setItem(hiddenMembershipKey, membershipHideKey(membershipShown));
-    renderMembershipBar();
-  },
   'hide-update-note': () => seenVersion(),
   'hide-release-note': () => {
     releaseHidden = releaseOut;

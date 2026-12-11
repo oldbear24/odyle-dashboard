@@ -283,21 +283,6 @@ onSubmit({
           ? t("Saved: your characters' PvP kills, assists and deaths are counted from now on.")
           : t('Saved: PvP stats are off, and the saved events are deleted.'),
     ),
-  'membership-form': (form, data) =>
-    saved(
-      'membership',
-      { membership: data.membership || '' },
-      result => {
-        state.account.membership = result.membership;
-        state.account.membershipUntil = result.membershipUntil || '';
-      },
-      result =>
-        result.membership === 'yes'
-          ? t('Saved: the Odyle clock counts with the membership cap.')
-          : result.membership === 'no'
-            ? t('Saved: the Odyle clock counts with the cap without the membership.')
-            : t('Saved: the Odyle clock goes by your readings again.'),
-    ),
   'profile-form': (form, data) =>
     saved(
       'profile',

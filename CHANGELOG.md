@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.0.0 · 2026-12-11
+
+### Changed
+
+- Your game membership is always in sight: at the bottom left of every page, under the menu, with the time left (gold in its last week), and on phones next to your avatar in the top bar.
+- Only the game says whether you have the membership: Odyle for Windows 1.5.0 or later reads it at each character login. The choice under **Account & data → Membership** is gone, and accounts the game has not reported a membership for count without it until their next login with Odyle running.
+- The note above the page in the membership's last week is gone; the badge at the bottom left turns gold instead.
+
 ## 2.9.0 · 2026-12-11
 
 ### New
