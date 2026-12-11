@@ -180,7 +180,7 @@ func TestJobRunsUpdatesAndVacuumsAreAudited(t *testing.T) {
 	if d := entries[2]["details"].(map[string]any); d["job"] != "odyle-expiry" || d["done"] != float64(0) {
 		t.Fatalf("job details %v", d)
 	}
-	if s := entries[1]["summary"]; s != "Asked every running Windows app to update now to the newest release they find: 0 connections told" {
+	if s := entries[1]["summary"]; s != "Asked every running Windows app to update now to the newest release they find: 0 apps told (0 connections in all)" {
 		t.Fatalf("update %v", s)
 	}
 	if s := entries[0]["summary"].(string); !strings.HasPrefix(s, "Vacuumed auxiliary.db: ") || !strings.Contains(s, " MB → ") {

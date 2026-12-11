@@ -133,8 +133,9 @@ func TestReleaseNotesGiveTheChangesBetweenTheirMarkers(t *testing.T) {
 }
 
 // Update all apps now (Apps & packets): every signed-in client hears windowsUpdate on its own
-// account's topic with the release the backend knows, the answer counts them, and only
-// superusers may ask.
+// account's topic with the release the backend knows, and only superusers may ask. The answer
+// counts the connections told and, apart, the Windows apps: a dashboard in a browser is no app,
+// and a PC with two connections (an older one the server has not seen drop) is one.
 func TestSuperusersAskEveryRunningAppToUpdate(t *testing.T) {
 	app := newTestApp(t)
 	lead, other, operator := newUser(t, app, "Lead"), newUser(t, app, "Other"), newOperator(t, app)
@@ -143,6 +144,10 @@ func TestSuperusersAskEveryRunningAppToUpdate(t *testing.T) {
 	ask(t, app, http.MethodPost, url, tokenOf(t, lead), "", 403)
 
 	mine, theirs := listen(t, app, lead, userTopic+lead.Id), listen(t, app, other, userTopic+other.Id)
+	stale := listen(t, app, lead, userTopic+lead.Id)
+	for _, l := range []*listener{mine, stale} {
+		l.client.Set(deviceClaim, "lead-pc")
+	}
 	// A connection without its account's topic is not told.
 	quiet := listen(t, app, other)
 	update := func(l *listener) map[string]any {
@@ -160,10 +165,10 @@ func TestSuperusersAskEveryRunningAppToUpdate(t *testing.T) {
 
 	// No release known: the version is left out and the apps ask GitHub themselves.
 	out := ask(t, app, http.MethodPost, url, tokenOf(t, operator), "", 200)
-	if out["told"] != float64(2) || out["version"] != "" {
+	if out["told"] != float64(3) || out["apps"] != float64(1) || out["version"] != "" {
 		t.Fatalf("answer %v", out)
 	}
-	for _, l := range []*listener{mine, theirs} {
+	for _, l := range []*listener{mine, stale, theirs} {
 		if u := update(l); u["version"] != nil {
 			t.Fatalf("a version without a release: %v", u)
 		}
@@ -175,10 +180,10 @@ func TestSuperusersAskEveryRunningAppToUpdate(t *testing.T) {
 	s.release, s.releaseChecked, s.releaseAt = map[string]any{"version": "0.30.0"}, true, time.Now()
 	s.mu.Unlock()
 	out = ask(t, app, http.MethodPost, url, tokenOf(t, operator), "", 200)
-	if out["told"] != float64(2) || out["version"] != "0.30.0" {
+	if out["told"] != float64(3) || out["apps"] != float64(1) || out["version"] != "0.30.0" {
 		t.Fatalf("answer %v", out)
 	}
-	for _, l := range []*listener{mine, theirs} {
+	for _, l := range []*listener{mine, stale, theirs} {
 		if u := update(l); u["version"] != "0.30.0" {
 			t.Fatalf("version %v", u)
 		}

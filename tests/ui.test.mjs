@@ -4761,7 +4761,7 @@ test('superusers ask every connected Windows app to update now, after confirming
     await confirm.waitFor({ state: 'hidden' });
     assert.match(
       await result.innerText(),
-      /^Sent to \d+ connections? · apps (older than \d+(\.\d+)+ update now|look up the newest release and update if it is newer)$/,
+      /^Sent to \d+ Windows apps? \(\d+ connections? in all, web dashboards included\) · apps (older than \d+(\.\d+)+ update now|look up the newest release and update if it is newer)$/,
     );
     await shot(page, 'admin-update-apps');
     assert.deepEqual(

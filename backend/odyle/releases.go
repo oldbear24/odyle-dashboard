@@ -347,7 +347,8 @@ func windowsRelease(e *core.RequestEvent) error {
 // backend knows, never looked up here; without one it is left out and the apps ask GitHub
 // themselves. Apps whose connection is down now hear it when they subscribe again within
 // updateReplay (replayUpdate); apps started later install new releases at their next start
-// anyway. The answer counts the connections told, dashboards in browsers included.
+// anyway. The answer counts the Windows apps told (apps) and all the connections told (told),
+// dashboards in browsers included.
 func updateAppsRoute(e *core.RequestEvent) error {
 	s, now := stateOf(e.App), time.Now()
 	s.mu.Lock()
@@ -358,10 +359,10 @@ func updateAppsRoute(e *core.RequestEvent) error {
 	}
 	s.updateAsked, s.updateAskedAt = update, now
 	s.mu.Unlock()
-	told := tellEveryone(e.App, map[string]any{"windowsUpdate": update})
-	info(e.App, "Windows apps were asked to update", "version", version, "connections", told)
-	auditedUpdate(e.App, e.Auth, version, told)
-	return e.JSON(200, map[string]any{"told": told, "version": version})
+	told, apps := tellEveryone(e.App, map[string]any{"windowsUpdate": update})
+	info(e.App, "Windows apps were asked to update", "version", version, "apps", apps, "connections", told)
+	auditedUpdate(e.App, e.Auth, version, apps, told)
+	return e.JSON(200, map[string]any{"apps": apps, "told": told, "version": version})
 }
 
 // updateReplay is how long Update all apps now is told again to connections that start

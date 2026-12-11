@@ -336,16 +336,22 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 
 // tellEveryone tells every signed-in client, on its own account's topic, news that concerns
 // everyone: a new Windows release, a changed announcement or a superuser's call to update.
-// Clients that know no such key ignore it. It answers how many connections it went to.
-func tellEveryone(app core.App, message map[string]any) int {
-	told := 0
+// Clients that know no such key ignore it. It answers how many connections it went to, and
+// how many Windows apps among them: the paired PCs whose token opened one (watchDevices).
+// Browsers are not apps, and a PC counts once even while the server still holds an older
+// connection of it (one dropped by sleep, say, that it has not noticed yet).
+func tellEveryone(app core.App, message map[string]any) (connections, apps int) {
+	devices := map[string]bool{}
 	for _, c := range app.SubscriptionsBroker().Clients() {
 		if id := clientAccount(c); id != "" && c.HasSubscription(userTopic+id) {
 			post(c, userTopic+id, message)
-			told++
+			connections++
+			if device, _ := c.Get(deviceClaim).(string); device != "" {
+				devices[device] = true
+			}
 		}
 	}
-	return told
+	return connections, len(devices)
 }
 
 // changes are delivered at once (150 ms), heartbeats every two seconds.

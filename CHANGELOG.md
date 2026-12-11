@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.0.1 · 2026-12-11
+
+### Fixed
+- For server operators: **Update all apps now** says how many Windows apps it reached. It used to count every connection to the server, dashboards open in browsers included, so it showed about twice as many apps as were running. The connections in all are still shown beside it, and the audit log keeps both numbers.
+
 ## 3.0.0 · 2026-12-11
 
 ### Changed
