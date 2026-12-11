@@ -412,13 +412,15 @@ export function monitorPage(route) {
   }
   // Update all apps now (backend/odyle/releases.go): every connected Windows app older than the
   // newest release the server knows downloads it, installs it and restarts; the others do
-  // nothing. The server counts every realtime connection it told, dashboards in browsers included.
+  // nothing. The server counts the Windows apps it told (one per paired PC) and, apart, every
+  // realtime connection, dashboards in browsers included.
   const updateHint = () =>
     (state.latestVersion
       ? 'Every connected Windows app older than ' + state.latestVersion + ' downloads it and restarts.'
       : 'Every connected Windows app looks up the newest release and, if it is newer, downloads it and restarts.') +
     ' The reader hands the live character over.';
   const connections = n => number(n) + (n === 1 ? ' connection' : ' connections');
+  const windowsApps = n => number(n) + (n === 1 ? ' Windows app' : ' Windows apps');
   function updateApps() {
     app.modals.confirm(
       'Update all Windows apps now? ' +
@@ -441,8 +443,10 @@ export function monitorPage(route) {
   }
   const updated = () =>
     'Sent to ' +
+    windowsApps(state.updated.apps) +
+    ' (' +
     connections(state.updated.told) +
-    ' · ' +
+    ' in all, web dashboards included) · ' +
     (state.updated.version
       ? 'apps older than ' + state.updated.version + ' update now'
       : 'apps look up the newest release and update if it is newer');
@@ -5493,6 +5497,7 @@ export function auditPage(route) {
       body = t.dl(
         { className: 'odyle-fields' },
         fact('Version sent', d.version || 'none: each app looked up the newest release'),
+        d.apps === undefined ? null : fact('Windows apps told', number(d.apps)),
         fact('Connections told', number(d.told)),
       );
     else if (e.kind === 'vacuum')

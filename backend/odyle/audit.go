@@ -407,15 +407,16 @@ func auditedJob(app core.App, by *core.Record, name string, out result) {
 	noted(app, by, auditJob, summary, map[string]any{"job": name, "done": out.Done, "failed": out.Failed, "skipped": out.Skipped, "error": out.Error})
 }
 
-// auditedUpdate records Update all apps now: the version the apps were sent and how many
-// connections heard it.
-func auditedUpdate(app core.App, by *core.Record, version string, told int) {
+// auditedUpdate records Update all apps now: the version the apps were sent, how many Windows
+// apps heard it and how many connections in all, dashboards in browsers included.
+func auditedUpdate(app core.App, by *core.Record, version string, apps, told int) {
 	sent := "the newest release they find"
 	if version != "" {
 		sent = version
 	}
-	noted(app, by, auditUpdate, fmt.Sprintf("Asked every running Windows app to update now to %s: %d %s told", sent, told, map[bool]string{true: "connection", false: "connections"}[told == 1]),
-		map[string]any{"version": version, "told": told})
+	plural := func(n int, one, many string) string { return map[bool]string{true: one, false: many}[n == 1] }
+	noted(app, by, auditUpdate, fmt.Sprintf("Asked every running Windows app to update now to %s: %d %s told (%d %s in all)", sent, apps, plural(apps, "app", "apps"), told, plural(told, "connection", "connections")),
+		map[string]any{"version": version, "apps": apps, "told": told})
 }
 
 // megabytes writes a size for a summary.
