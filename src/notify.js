@@ -7,7 +7,7 @@ import { timestamp } from './model.js';
 export const defaultNotifications = {
   channels: { tray: true, browser: true, push: true, discord: false },
   leadMinutes: [15],
-  kinds: { runs: true, cap: false, tasks: true, ready: true },
+  kinds: { runs: true, cap: false, tasks: true, ready: true, membership: true },
   capTicks: 1,
   quiet: { from: '', to: '', timeZone: '' },
   saved: false,

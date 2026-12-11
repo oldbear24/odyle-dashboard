@@ -100,7 +100,7 @@ func (s *senders) waiting(id string) int {
 // stands only when the latest message says it, characters give way to refresh; anything else
 // (news for everyone, notification settings) is the latest.
 var (
-	addedUp = map[string]bool{"capAlerts": true, "partyReady": true, "invites": true, "achievements": true}
+	addedUp = map[string]bool{"capAlerts": true, "membershipAlerts": true, "partyReady": true, "invites": true, "achievements": true}
 	merged  = map[string]bool{"seen": true, "contact": true}
 )
 

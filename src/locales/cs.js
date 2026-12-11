@@ -997,6 +997,32 @@ export default {
   'Its natural pool held {max}, more than {cap}: has the membership started? Account & data → Membership.':
     'Přirozená zásoba měla {max}, víc než {cap}: začalo členství? Účet a data → Členství.',
   'Answer yes, no, or leave the membership open.': 'Odpověz ano, ne, nebo nech členství otevřené.',
+  "Send the membership's end as the game showed it.": 'Pošli konec členství tak, jak ho ukázala hra.',
+  'Your game membership ended {when}. The Odyle clock now counts with the cap without it.':
+    'Členství ve hře ti skončilo {when}. Hodiny Odyle teď počítají se stropem bez něj.',
+  'Your game membership ends in {left} · {when}': 'Členství ve hře ti končí za {left} · {when}',
+  'Odyle for Windows 1.5.0 or later reads the end from the game at each character login.':
+    'Odyle pro Windows 1.5.0 a novější čte jeho konec ze hry při každém přihlášení postavy.',
+  'The game reported its end on {when}: no membership since.': 'Hra hlásila konec {when}: od té doby bez členství.',
+  'The game reports it until {when} · {left} left. When it ends, this switches to No membership.':
+    'Podle hry trvá do {when} · zbývá {left}. Až skončí, přepne se samo na Bez členství.',
+  "The game's membership ends {when}. Renew it in the game to keep its benefits.":
+    'Členství ve hře končí {when}. Prodluž si ho ve hře, ať ti zůstanou jeho výhody.',
+  'Your membership ends today': 'Členství ti končí dnes',
+  'Your membership ends tomorrow': 'Členství ti končí zítra',
+  "The game's membership ends at {time}.": 'Členství ve hře končí v {time}.',
+  'Your membership has ended': 'Členství ti skončilo',
+  'The Odyle clock now counts with the cap without the membership. Renewed it? Log in to the game with Odyle running and it reads the new end.':
+    'Hodiny Odyle teď počítají se stropem bez členství. Prodlouženo? Přihlas se do hry se spuštěným Odyle a načte nový konec.',
+  'Game membership': 'Členství ve hře',
+  'Tell me before my membership ends': 'Upozorni mě, než mi členství skončí',
+  'Three days before, on its last day and when it ends, from the end Odyle for Windows reads in the game.':
+    'Tři dny předem, v poslední den a po skončení, podle konce, který Odyle pro Windows přečte ve hře.',
+  'Your membership ends in {n} day|Your membership ends in {n} days': [
+    'Členství ti skončí za {n} den',
+    'Členství ti skončí za {n} dny',
+    'Členství ti skončí za {n} dní',
+  ],
   New: 'Nové',
   Fixed: 'Opravy',
   'this version': 'tato verze',

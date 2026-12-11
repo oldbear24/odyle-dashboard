@@ -72,6 +72,9 @@ type userNews struct {
 	achievements []achievementNotice
 	// the skin it chose meanwhile (skins.go)
 	skin string
+	// its membership answer and the game's end after a change, and warnings of that end (membership.go)
+	membership       *membershipNews
+	membershipAlerts []membershipAlert
 }
 
 // outbox collects news until its delivery.
@@ -293,6 +296,12 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 	}
 	if len(n.capAlerts) > 0 {
 		message["capAlerts"] = n.capAlerts
+	}
+	if n.membership != nil {
+		message["membership"] = n.membership
+	}
+	if len(n.membershipAlerts) > 0 {
+		message["membershipAlerts"] = n.membershipAlerts
 	}
 	if len(n.partyReady) > 0 {
 		message["partyReady"] = n.partyReady

@@ -341,6 +341,17 @@ async function ownNews(data) {
     announced(data);
     // A skin chosen on another device or in another tab goes on here too (skin.js).
     if (data.skin) keepAccountSkin(data.skin);
+    // The membership's answer and the game's end changed (a login read it, it ended, another tab's
+    // answer): the account's record carries them to the note above every page (notes.js).
+    if (data.membership) {
+      const { membership, membershipUntil } = data.membership;
+      if (pb.authStore.record)
+        pb.authStore.save(pb.authStore.token, { ...pb.authStore.record, membership, membershipUntil });
+      if (state.account) {
+        Object.assign(state.account, { membership, membershipUntil });
+        if (state.shown === '/account' && !later()) accountPart.loaded()?.newsArrived();
+      }
+    }
     if (data.release?.version) {
       state.windowsReleaseAt = 0;
       await loadWindowsRelease();
@@ -414,6 +425,7 @@ async function ownNews(data) {
 async function notify(data) {
   const kinds = [
     ['capAlerts', 'showCapAlerts'],
+    ['membershipAlerts', 'showMembershipAlerts'],
     ['partyReady', 'showPartyReady'],
     ['invites', 'showInvites'],
   ].filter(([key]) => Array.isArray(data[key]));

@@ -61,6 +61,28 @@ func capAlertPush(language string, a capAlert, at time.Time) pushMessage {
 	return message
 }
 
+// membershipAlertPush words a warning of the membership's end, in days or hours left as push
+// messages carry no time zone; its tag is the one open dashboards use.
+func membershipAlertPush(language string, a membershipAlert, at time.Time) pushMessage {
+	message := pushMessage{Tag: "membership-" + a.State + "-" + a.Until, Page: "#/account"}
+	left := time.Duration(0)
+	if until, err := time.Parse(isoLayout, a.Until); err == nil {
+		left = until.Sub(at)
+	}
+	switch a.State {
+	case "soon":
+		message.Title = pushText(language, "membershipSoon", max(1, int(math.Ceil(left.Hours()/24))))
+		message.Body = pushText(language, "membershipRenew")
+	case "today":
+		message.Title = pushText(language, "membershipToday", max(1, int(math.Ceil(left.Hours()))))
+		message.Body = pushText(language, "membershipRenew")
+	default:
+		message.Title = pushText(language, "membershipEnded")
+		message.Body = pushText(language, "membershipEndedBody")
+	}
+	return message
+}
+
 // runPush words a run reminder; its tag is the dashboard's reminder key (src/notify.js).
 func runPush(language string, r *Run, room string, roomId string, lead int64, left time.Duration) pushMessage {
 	minutes := max(1, int(math.Ceil(left.Minutes())))
