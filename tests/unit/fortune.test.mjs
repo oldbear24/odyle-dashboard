@@ -23,7 +23,6 @@ const catalog = [
   { id: 'line-ink', kind: 'line', rarity: 'default' },
   { id: 'line-gold', kind: 'line', rarity: 'free' },
   { id: 'accent-ember', kind: 'accent', rarity: 'free' },
-  { id: 'face-amber', kind: 'face', rarity: 'common', achievement: true },
 ];
 const state = (extra = {}) => ({
   readings: 2,
@@ -60,7 +59,7 @@ test('the chance follows the curve, doubled, and the score weighs the five place
   assert.equal(scoreOf([sun, sun, sun, sun, sun]), 2);
 });
 
-test('the pool leaves out owned, default, free and achievement colours and splits each rarity', () => {
+test('the pool leaves out owned, default and free colours and splits each rarity', () => {
   const { items, total } = pool(state());
   assert.deepEqual(
     items.map(i => [i.id, i.weight]),
@@ -139,7 +138,7 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   assert.match(free, /class="colour-chip" style="background:#B8954E" data-fortune-wear="line-gold" data-kind="line"/);
   assert.match(free, /data-fortune-wear="accent-gold" data-kind="accent" aria-pressed="true"/);
   assert.match(free, /class="colour-own is-worn"[^>]*><input type="color" data-fortune-colour="line" value="#1d6b8a">/);
-  assert.match(free, /<h2>Deck colours <span>1 \/ 7<\/span><\/h2>/);
+  assert.match(free, /<h2>Deck colours <span>1 \/ 6<\/span><\/h2>/);
   assert.doesNotMatch(
     free,
     /swatch-item[^"]*"><span class="swatch"[^>]*>[^<]*<\/span><span class="swatch-name">Gold line/,

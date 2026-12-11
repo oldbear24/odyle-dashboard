@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.1.0 · 2026-12-11
+
+### Changed
+- Achievements give card readings only, no deck looks. The eleven looks they used to give (Amber face, Wax face, Old map face, Midnight face, Hourglass sand, Stardust, Herald's corners, Odyle crest, Runic green band, Laurel band and Crimson band) can now be won in the card reading, at their rarity. If you already have one, you keep it.
+- The two secret achievements now give card readings: Lucky find 1, Jackpot 3.
+
 ## 3.0.1 · 2026-12-11
 
 ### Fixed

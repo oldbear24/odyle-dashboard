@@ -148,7 +148,7 @@ const faces = {
         `linear-gradient(115deg, transparent 30%, rgba(255, 250, 225, ${shine}) 45%, transparent 60%), radial-gradient(ellipse at 28% 18%, rgba(255, 246, 214, ${shine}), transparent 55%), linear-gradient(160deg, ${from}, ${middle} 50%, ${to})`,
     ),
   },
-  // Achievement items.
+  // Achievements gave these until 3.1.0; the card reading gives them since.
   'face-amber': {
     name: () => t('Amber face'),
     v: shades(['#F2DDB0', '#D9B97A'], ['#EAD5A8', '#D1B172'], ['#DDCAA2', '#C2A66E']),
@@ -792,7 +792,7 @@ const frames = {
       ];
     }),
   },
-  // Achievement items.
+  // Achievements gave these until 3.1.0; the card reading gives them since.
   'frame-herald': {
     name: () => t("Herald's corners"),
     draw: ornament(({ C, A, p, q, strip }) => [
@@ -999,7 +999,7 @@ const textures = {
       return `radial-gradient(circle at 100% 0, rgba(255, 255, 255, ${(0.55 * k).toFixed(2)}), transparent 22%), ${beam(196, 22, 0.24)}, ${beam(232, 14, 0.18)}, ${beam(258, 9, 0.14)}`;
     },
   },
-  // Achievement items.
+  // Achievements gave these until 3.1.0; the card reading gives them since.
   'texture-sand': {
     name: () => t('Hourglass sand'),
     // Grains on tiles of prime sizes, so they never line up, settled into a drift at the bottom.

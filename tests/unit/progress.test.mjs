@@ -104,23 +104,22 @@ test('the week page shows its numbers, escapes names and offers to share', async
 
 const catalog = [
   { id: 'first-cube', group: 'odyle', counter: 'spends', goal: 1, readings: 1 },
-  { id: 'cube-hunter', group: 'odyle', counter: 'spent', goal: 1000, readings: 2, reward: 'face-amber' },
-  { id: 'lucky-find', group: 'secret', counter: 'slots', goal: 1, reward: 'face-midnight', secret: true },
-  { id: 'jackpot', group: 'secret', counter: 'legendary', goal: 1, reward: 'accent-starlight', secret: true },
+  { id: 'cube-hunter', group: 'odyle', counter: 'spent', goal: 1000, readings: 2 },
+  { id: 'lucky-find', group: 'secret', counter: 'slots', goal: 1, readings: 1, secret: true },
+  { id: 'jackpot', group: 'secret', counter: 'legendary', goal: 1, readings: 3, secret: true },
 ];
 
-test('achievements show progress, hide secrets until reached and offer to wear the deck colours they gave', async () => {
+test('achievements show progress, hide secrets until reached and give card readings only', async () => {
   await useLanguage('en');
   const data = {
     catalog,
     counts: { spends: 3, spent: 720, slots: 1 },
     unlocked: { 'first-cube': '2026-10-30 12:00:00.000Z', 'lucky-find': '2026-11-02 10:00:00.000Z' },
     seen: '2026-11-01 00:00:00.000Z',
-    deck: { owned: ['face-ivory', 'face-midnight'], worn: { face: 'face-midnight' } },
     found: true,
     noWasteDays: 5,
   };
-  assert.deepEqual(standing(data), { reached: 2, total: 4, readings: 1, items: 1, rewards: 3 });
+  assert.deepEqual(standing(data), { reached: 2, total: 4, readings: 2 });
   const html = achievementsView({ data, signedIn: true });
   assert.match(html, /720 of 1,000/);
   assert.match(html, /aria-valuenow="720"/);
@@ -130,15 +129,16 @@ test('achievements show progress, hide secrets until reached and offer to wear t
     /<span class="ach-number" aria-hidden="true">I<\/span><span class="ach-sign" aria-hidden="true">◆<\/span>/,
   );
   assert.match(html, /\+1 card reading/);
-  // The find was reached after the last look: new, its colour worn, and its secret told.
+  // The find was reached after the last look: new, and its secret told.
   assert.match(
     html,
     /<span class="ach-new">New<\/span><span class="ach-number" aria-hidden="true">III<\/span><span class="ach-sign" aria-hidden="true">✠/,
   );
-  assert.match(html, /<small class="ach-worn">Worn<\/small>/);
-  // The jackpot stays a secret, its colour too.
+  // The jackpot stays a secret, its readings too; no achievement gives a deck colour (3.1.0) or
+  // offers one to wear.
   assert.equal((html.match(/Secret achievement/g) || []).length, 1);
-  assert.doesNotMatch(html, /accent-starlight/);
+  assert.doesNotMatch(html, /\+3 card readings/);
+  assert.doesNotMatch(html, /ach-swatch|ach-worn|data-wear-item|Deck colours/);
   assert.match(html, /href="#\/fortune"/);
   const out = achievementsView({ data: { catalog, noWasteDays: 5 }, signedIn: false });
   assert.match(out, /data-action="discord"/);
@@ -147,12 +147,13 @@ test('achievements show progress, hide secrets until reached and offer to wear t
   assert.equal(
     reachedText([
       { id: 'first-cube', readings: 1 },
-      { id: 'cube-hunter', readings: 2, reward: 'face-amber' },
+      { id: 'cube-hunter', readings: 2 },
     ]),
-    'Achievements reached: First cube, Cube hunter · +3 card readings · +1 deck colour',
+    'Achievements reached: First cube, Cube hunter · +3 card readings',
   );
+  // A notice from a server before 3.1.0 still names a colour: only its readings are told.
   assert.equal(
-    reachedText([{ id: 'jackpot', readings: 0, reward: 'accent-starlight' }]),
-    'Achievement reached: Jackpot · +1 deck colour',
+    reachedText([{ id: 'jackpot', readings: 0, reward: 'texture-stardust' }]),
+    'Achievement reached: Jackpot',
   );
 });

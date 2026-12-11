@@ -61,19 +61,20 @@ func TestReadingsReachAchievementsWithTheirReadingsAndColours(t *testing.T) {
 	if user.GetInt("spins") != 7 {
 		t.Fatalf("spins: %d", user.GetInt("spins"))
 	}
-	// A snapshot that dropped (spent on a PC without the reader) counts too; 1,000 spent gives amber.
+	// A snapshot that dropped (spent on a PC without the reader) counts too; 1,000 spent gives 2
+	// readings and no deck colour (3.1.0).
 	read(15, "snapshot", 0, 15)
 	for i := 0; i < 12; i++ {
 		read(int64(15+(i+1)*80), "regen", 80, 15)
 		read(15, "spend", -80, 15)
 	}
 	p, user = progressNow(t, app, player.Id)
-	if p.Counts["spent"] != 40+500+960 || p.Unlocked["cube-hunter"] == "" || !slices.Contains(deckOf(user).Owned, "face-amber") {
-		t.Fatalf("after spending 1,500: %v, owned %v", p.Counts, deckOf(user).Owned)
+	if p.Counts["spent"] != 40+500+960 || p.Unlocked["cube-hunter"] == "" || user.GetInt("spins") != 7+2 || slices.Contains(deckOf(user).Owned, "face-amber") {
+		t.Fatalf("after spending 1,500: %v, %d spins, owned %v", p.Counts, user.GetInt("spins"), deckOf(user).Owned)
 	}
 	// The page: the catalog, the counts, what was reached since the last look, then nothing new.
 	got := ask(t, app, http.MethodPost, "/api/odyle/achievements", auth, `{}`, 200)
-	if got["seen"] != "" || len(got["unlocked"].(map[string]any)) < 4 || len(got["catalog"].([]any)) != len(achievements) || !slices.Contains(anyStrings(got["deck"].(map[string]any)["owned"]), "face-amber") {
+	if got["seen"] != "" || len(got["unlocked"].(map[string]any)) < 4 || len(got["catalog"].([]any)) != len(achievements) || got["deck"] != nil || got["items"] != nil {
 		t.Fatalf("the page: %v", got)
 	}
 	if again := ask(t, app, http.MethodPost, "/api/odyle/achievements", auth, `{}`, 200); again["seen"] == "" {
@@ -82,13 +83,13 @@ func TestReadingsReachAchievementsWithTheirReadingsAndColours(t *testing.T) {
 	if p, _ := progressNow(t, app, player.Id); p.unseen() != 0 {
 		t.Fatalf("unseen after looking: %d", p.unseen())
 	}
-	// Rooms carry how many are new; nobody else sees the achievements, only worn colours.
+	// Rooms carry how many are new; nobody else sees the achievements.
 	rooms := ask(t, app, http.MethodGet, "/api/odyle/rooms", auth, "", 200)
 	if rooms["achievements"].(map[string]any)["new"] != float64(0) {
 		t.Fatalf("rooms: %v", rooms["achievements"])
 	}
-	// The colour is worn like one the Wheel gave; the export lists the progress.
-	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", auth, `{"kind":"face","id":"face-amber"}`, 200)
+	// No achievement colour to wear; the export lists the progress.
+	ask(t, app, http.MethodPost, "/api/odyle/fortune-wear", auth, `{"kind":"face","id":"face-amber"}`, 400)
 	export := ask(t, app, http.MethodGet, "/api/odyle/export", auth, "", 200)
 	if export["achievements"].(map[string]any)["counts"].(map[string]any)["spent"] != float64(1500) {
 		t.Fatalf("export: %v", export["achievements"])
@@ -169,8 +170,8 @@ func TestInvitesRunsAndWhatTheAccountKeepsCount(t *testing.T) {
 	if unlocked["open-book"] != nil || unlocked["lucky-find"] != nil {
 		t.Fatalf("reached without doing it: %v", unlocked)
 	}
-	// Opening the card reading is no find; finding it by the easter egg is a secret one: its colour
-	// comes with the answer, beside the readings of the PC (2), the room (1) and the task (1).
+	// Opening the card reading is no find; finding it by the easter egg is a secret one: its reading
+	// comes with the answer, beside those of the PC (2), the room (1) and the task (1).
 	ask(t, app, http.MethodPost, "/api/odyle/fortune", friendAuth, `{}`, 200)
 	if p, _ := progressNow(t, app, friend.Id); p.Unlocked["lucky-find"] != "" {
 		t.Fatalf("found without the easter egg: %v", p.Unlocked)
@@ -179,7 +180,7 @@ func TestInvitesRunsAndWhatTheAccountKeepsCount(t *testing.T) {
 	if p, _ := progressNow(t, app, friend.Id); p.Unlocked["lucky-find"] == "" {
 		t.Fatalf("the reading found: %v", p.Unlocked)
 	}
-	if owned := anyStrings(found["deck"].(map[string]any)["owned"]); found["readings"] != float64(2+1+1) || !slices.Contains(owned, "face-midnight") {
+	if owned := anyStrings(found["deck"].(map[string]any)["owned"]); found["readings"] != float64(2+1+1+1) || slices.Contains(owned, "face-midnight") {
 		t.Fatalf("the reading's answer: %v readings, owned %v", found["readings"], owned)
 	}
 	if got := ask(t, app, http.MethodPost, "/api/odyle/achievements", friendAuth, `{}`, 200); got["found"] != true {
@@ -214,25 +215,18 @@ func TestAchievementsStartFromWhatTheServerKept(t *testing.T) {
 	}
 }
 
-// The Wheel never gives the colours only achievements give, and every achievement's colour is a
-// deck colour.
-func TestTheWheelNeverGivesAchievementColours(t *testing.T) {
-	for _, p := range prizePool(nil, defaultFortune().Loot) {
-		if p.color.Achievement {
-			t.Fatalf("%s can be won", p.color.Id)
-		}
-	}
+// Every achievement has a goal and gives card readings; the colours achievements gave before
+// 3.1.0 are the Wheel's now.
+func TestAchievementsGiveReadingsAndTheWheelTheirColours(t *testing.T) {
 	for _, a := range achievements {
-		if c, ok := deckColorById(a.Reward); a.Reward != "" && (!ok || !c.Achievement) {
-			t.Fatalf("%s gives %s, which is no achievement colour", a.Id, a.Reward)
-		}
-		if a.Goal < 1 {
-			t.Fatalf("%s has no goal", a.Id)
+		if a.Goal < 1 || a.Readings < 1 {
+			t.Fatalf("%s: goal %d, readings %d", a.Id, a.Goal, a.Readings)
 		}
 	}
-	for _, c := range deckColors {
-		if c.Achievement && !slices.ContainsFunc(achievements, func(a achievement) bool { return a.Reward == c.Id }) {
-			t.Fatalf("no achievement gives %s", c.Id)
+	pool := prizePool(nil, defaultFortune().Loot)
+	for _, id := range []string{"face-amber", "main-runic", "texture-sand", "face-wax", "main-laurel", "frame-herald", "main-crimson", "face-map", "face-midnight", "texture-stardust", "frame-crest"} {
+		if !slices.ContainsFunc(pool, func(p prizeChance) bool { return p.color.Id == id }) {
+			t.Fatalf("the Wheel cannot give %s", id)
 		}
 	}
 }
