@@ -460,13 +460,6 @@ onData(
       await loadWeek();
       weekRender();
     },
-    wearItem: async el => {
-      if (!el.dataset.kind || !achievementsData) return;
-      const worn = await send('fortune-wear', { kind: el.dataset.kind, id: el.dataset.wearItem });
-      achievementsData = { ...achievementsData, deck: worn.deck };
-      achievementsRender();
-      toast(t('Your deck wears it in your rooms now.'));
-    },
   },
   true,
 );

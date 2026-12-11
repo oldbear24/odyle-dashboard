@@ -114,16 +114,13 @@ const signed = value =>
   (value > 0 ? '+' : value < 0 ? '−' : '') +
   Math.abs(value).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// The shared pool: every colour the account lacks, defaults, free line and accent colours and
-// achievement colours aside. Each
-// weighs its rarity's share split among that rarity's colours, so the shares of what is left
-// count as the server rolls them, owned colours falling out (no duplicates).
+// The shared pool: every colour the account lacks, defaults and free line and accent colours
+// aside. Each weighs its rarity's share split among that rarity's colours, so the shares of what
+// is left count as the server rolls them, owned colours falling out (no duplicates).
 export function pool(state) {
   const owned = new Set(state?.deck?.owned || []),
     loot = state?.rules?.loot || defaultRules.loot,
-    eligible = (state?.catalog || []).filter(
-      item => item.rarity !== 'default' && item.rarity !== 'free' && !item.achievement,
-    );
+    eligible = (state?.catalog || []).filter(item => item.rarity !== 'default' && item.rarity !== 'free');
   const size = tier => eligible.filter(item => item.rarity === tier).length;
   const items = eligible
     .filter(item => !owned.has(item.id))
@@ -262,8 +259,7 @@ function colourPicker(kind, ids, value) {
   return `<div class="colour-picker"><h4>${esc(kindName(kind))}</h4><ul class="colour-list">${chips}${field}</ul></div>`;
 }
 // The collection: the free line and accent colours, then every part the Wheel gives, the ones
-// owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always owned;
-// achievement colours come only from achievements.
+// owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always owned.
 function collection(state, name) {
   const catalog = (state?.catalog || []).filter(item => wonKinds.includes(item.kind)),
     owned = new Set(state?.deck?.owned || []),
@@ -279,7 +275,7 @@ function collection(state, name) {
             on = isWorn(state, item),
             label = deckItemName(item.id);
           const control = !have
-            ? `<small class="swatch-note">${esc(item.achievement ? t('From an achievement') : tierOne(item.rarity, item.kind))}</small>`
+            ? `<small class="swatch-note">${esc(tierOne(item.rarity, item.kind))}</small>`
             : on
               ? `<small class="swatch-note is-worn">${t('Worn')}</small>`
               : `<button class="text-button" data-fortune-wear="${esc(item.id)}" data-kind="${esc(item.kind)}">${t('Wear')}</button>`;

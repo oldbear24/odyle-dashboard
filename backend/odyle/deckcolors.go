@@ -11,14 +11,15 @@ import (
 )
 
 // Deck colours (2.0.0): what a player's tarot deck looks like to the members of their rooms, won
-// on the Wheel of Fortune (fortune.go) or given by achievements. They replaced the slot machine's
+// on the Wheel of Fortune (fortune.go). They replaced the slot machine's
 // cosmetics. The backend keeps ids, kinds and rarities only: what each one looks like is the
 // dashboard's (src/deckcolors.js). Cosmetic only: nothing touches Odyle, characters or parties,
 // and nothing is bought.
 //
 // A deck has seven parts. Five are won: the card face, its texture (2.7.0), the pattern drawn over
 // it (2.4.0), the frame its line is drawn as (2.7.0) and the band of the main character (main).
-// The Wheel gives 100 of them (2.8.0 added 30, six for each won part).
+// The Wheel gives 111 of them (2.8.0 added 30, six for each won part; 3.1.0 the 11 achievements
+// gave before).
 // The line and accent colours are free (2.7.0, they hardly showed as prizes): every deck wears any
 // named one or a #rrggbb of its own. Each part has a default every account owns and wears while it
 // wears nothing else.
@@ -27,8 +28,6 @@ type deckColor struct {
 	Id     string `json:"id"`
 	Kind   string `json:"kind"`   // face, texture, pattern, frame, main, line or accent
 	Rarity string `json:"rarity"` // default, free (line and accent), common, uncommon, rare, epic or legendary
-	// Only an achievement gives it: never in the Wheel's pool.
-	Achievement bool `json:"achievement,omitempty"`
 }
 
 // deckParts are the parts a deck wears, in the order answers list them.
@@ -176,18 +175,18 @@ var deckColors = []deckColor{
 	{Id: "accent-ember", Kind: "accent", Rarity: "free"},
 	{Id: "accent-aquamarine", Kind: "accent", Rarity: "free"},
 	{Id: "accent-starlight", Kind: "accent", Rarity: "free"},
-	// Achievement items (achievements.go gives each one).
-	{Id: "face-amber", Kind: "face", Rarity: "rare", Achievement: true},
-	{Id: "main-runic", Kind: "main", Rarity: "epic", Achievement: true},
-	{Id: "texture-sand", Kind: "texture", Rarity: "rare", Achievement: true},
-	{Id: "face-wax", Kind: "face", Rarity: "rare", Achievement: true},
-	{Id: "main-laurel", Kind: "main", Rarity: "epic", Achievement: true},
-	{Id: "frame-herald", Kind: "frame", Rarity: "rare", Achievement: true},
-	{Id: "main-crimson", Kind: "main", Rarity: "epic", Achievement: true},
-	{Id: "face-map", Kind: "face", Rarity: "rare", Achievement: true},
-	{Id: "face-midnight", Kind: "face", Rarity: "epic", Achievement: true},
-	{Id: "texture-stardust", Kind: "texture", Rarity: "legendary", Achievement: true},
-	{Id: "frame-crest", Kind: "frame", Rarity: "legendary", Achievement: true},
+	// Achievements gave these until 3.1.0; the Wheel gives them since, and owners kept them.
+	{Id: "face-amber", Kind: "face", Rarity: "rare"},
+	{Id: "main-runic", Kind: "main", Rarity: "epic"},
+	{Id: "texture-sand", Kind: "texture", Rarity: "rare"},
+	{Id: "face-wax", Kind: "face", Rarity: "rare"},
+	{Id: "main-laurel", Kind: "main", Rarity: "epic"},
+	{Id: "frame-herald", Kind: "frame", Rarity: "rare"},
+	{Id: "main-crimson", Kind: "main", Rarity: "epic"},
+	{Id: "face-map", Kind: "face", Rarity: "rare"},
+	{Id: "face-midnight", Kind: "face", Rarity: "epic"},
+	{Id: "texture-stardust", Kind: "texture", Rarity: "legendary"},
+	{Id: "frame-crest", Kind: "frame", Rarity: "legendary"},
 }
 
 func deckColorById(id string) (deckColor, bool) {
@@ -217,10 +216,9 @@ func defaultColors() []string {
 	return out
 }
 
-// inPool says whether the Wheel can give the colour: no default, no free colour and no
-// achievement item.
+// inPool says whether the Wheel can give the colour: no default and no free colour.
 func (c deckColor) inPool() bool {
-	return c.Rarity != "default" && c.Rarity != "free" && !c.Achievement
+	return c.Rarity != "default" && c.Rarity != "free"
 }
 
 var hexColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -236,7 +234,7 @@ func freeColor(part, value string) (string, bool) {
 }
 
 // deck is what an account keeps of its deck colours (users.deck, hidden from every answer but
-// the card reading's, the achievements' and the export).
+// the card reading's and the export).
 type deck struct {
 	Owned []string          `json:"owned"`
 	Worn  map[string]string `json:"worn"` // part → colour (line and accent: an id or #rrggbb)

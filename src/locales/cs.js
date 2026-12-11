@@ -2150,7 +2150,6 @@ export default {
     '+{n} předměty ke jménu',
     '+{n} předmětů ke jménu',
   ],
-  'Only this achievement gives it': 'Dává ho jen tento úspěch',
   '{count} of {goal}': '{count} z {goal}',
   'Reached {date}': 'Splněno {date}',
   'Secret achievement': 'Tajný úspěch',
@@ -2189,7 +2188,6 @@ export default {
   Banner: 'Prapor',
   'Secret key': 'Tajný klíč',
   // The slot machine's items from achievements (slots.js)
-  'From an achievement': 'Z úspěchu',
   'Achievements bring more spins': 'Úspěchy přinášejí další zatočení',
   // Your week in Odyle (week.js)
   'same as the week before': 'stejně jako týden předtím',
@@ -2822,15 +2820,13 @@ export default {
   'The colours could not be saved. Try again in a moment.': 'Barvy se nepodařilo uložit. Zkus to za chvíli znovu.',
   'Your deck wears it in your rooms now.': 'Tvůj balíček ji teď nosí ve tvých místnostech.',
   'Win a legendary deck colour in a card reading.': 'Vyhraj ve výkladu karet legendární barvu balíčku.',
-  'Reached by playing with Odyle. Nobody else sees them, only the colours your deck wears. No rankings.':
-    'Plníš je hraním s Odyle. Nikdo jiný je nevidí, jen barvy, které nosí tvůj balíček. Žádné žebříčky.',
+  'Reached by playing with Odyle. Nobody else sees them. No rankings.':
+    'Plníš je hraním s Odyle. Nikdo jiný je nevidí. Žádné žebříčky.',
   'Card readings earned': 'Získané výklady',
   'Lay them out in a card reading': 'Vylož je ve výkladu karet',
-  'Only achievements give these': 'Dávají je jen úspěchy',
-  'Sign in with Discord and pair the Windows reader: the Odyle your characters spend, the days you play and the friends you bring count by themselves. Each achievement brings card readings, some a deck colour that nothing else gives.':
-    'Přihlas se přes Discord a spáruj čtečku ve Windows: Odyle, které tvoje postavy utratí, dny, kdy hraješ, i přátelé, které přivedeš, se počítají samy. Každý úspěch přinese výklady karet, některé i barvu balíčku, kterou nic jiného nedává.',
+  'Sign in with Discord and pair the Windows reader: the Odyle your characters spend, the days you play and the friends you bring count by themselves. Each achievement brings card readings.':
+    'Přihlas se přes Discord a spáruj čtečku ve Windows: Odyle, které tvoje postavy utratí, dny, kdy hraješ, i přátelé, které přivedeš, se počítají samy. Každý úspěch přinese výklady karet.',
   '+{n} card reading|+{n} card readings': ['+{n} výklad', '+{n} výklady', '+{n} výkladů'],
-  '+{n} deck colour|+{n} deck colours': ['+{n} barva balíčku', '+{n} barvy balíčku', '+{n} barev balíčku'],
   // Party decks (deck.css)
   'Reading ended': 'Čtení skončilo',
   'Stale reading · {age}': 'Starší čtení · {age}',

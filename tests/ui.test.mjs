@@ -2949,7 +2949,7 @@ test('the main pages pass the axe accessibility check, signed out and in', async
   assert.deepEqual(found, []);
 });
 
-test('timers, achievements and your week: open game rules, milestones with their items and a week to share', async () => {
+test('timers, achievements and your week: open game rules, milestones with their card readings and a week to share', async () => {
   // Signed out: the timers count down by the second, and the achievements show what there is to reach.
   const visitor = await open(null, '#/timers');
   try {
@@ -3029,17 +3029,19 @@ test('timers, achievements and your week: open game rules, milestones with their
     );
     await page.locator('#achievement-toast.show', { hasText: 'Cube hunter' }).waitFor({ timeout: 5000 });
     assert.match(
-      await page.locator('#achievement-toast').innerText(),
-      /First cube, Cube hunter · \+3 card readings · \+1 deck colour/,
+      await page.locator('#achievement-toast p').textContent(),
+      /First cube, Cube hunter · \+3 card readings$/,
     );
     await navigate(page, 'achievements');
     await page.locator('.ach-card.is-reached').first().waitFor();
     assert.ok((await page.locator('.ach-card.is-reached').count()) >= 4);
     assert.ok((await page.locator('.ach-new').count()) >= 4);
-    // The amber card face is worn by the player's deck in their rooms, like a colour won in a reading.
-    await page.locator('[data-wear-item="face-amber"]').click();
-    await toast(page).filter({ hasText: 'Your deck wears it in your rooms now.' }).waitFor();
-    assert.equal(await page.locator('.ach-card', { hasText: 'Cube hunter' }).locator('.ach-worn').innerText(), 'Worn');
+    // Achievements give card readings only: no deck colour to wear (3.1.0).
+    assert.equal(
+      await page.locator('.ach-card', { hasText: 'Cube hunter' }).locator('.ach-spins').textContent(),
+      '+2 card readings',
+    );
+    assert.equal(await page.locator('.ach-summary .metric').count(), 3);
     assert.equal(await page.locator('a[data-action="achievements"] .nav-badge').count(), 0);
     await shot(page, 'achievements');
     // Your week: its numbers, a picture and a text to share.

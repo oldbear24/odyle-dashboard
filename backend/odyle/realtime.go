@@ -24,7 +24,7 @@ import (
 //   - odyle.user.<account id>, that account only: {"refresh": true} when its own
 //     characters, rooms, tasks, Windows apps or profile changed, {"characters": […]}
 //     when only its characters did, {"seen": {…}, "contact": {<reader session id>:
-//     <time>}} for its readers' heartbeats and {"achievements": [{id, readings, reward}]} for
+//     <time>}} for its readers' heartbeats and {"achievements": [{id, readings}]} for
 //     the achievements it reached (achievements.go). News for everyone comes on each account's topic
 //     too: {"release": {version, publishedAt, url}} when a newer Windows release is out,
 //     {"announcement": {text, level} | null} when the announcement changed,

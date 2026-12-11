@@ -2161,9 +2161,8 @@ dialog .place-main .place-note {
   white-space: nowrap;
 }
 /* What the pages that bring players back (progress.css) need on every page: the account menu's
-   phone-only items, the heading buttons' icons, the items only achievements give as rooms show
-   them, the note on Rooms & characters that the week before is ready, and achievements reached
-   while the dashboard is open. */
+   phone-only items, the heading buttons' icons, the note on Rooms & characters that the week
+   before is ready, and achievements reached while the dashboard is open. */
 .menu-item.phone-only {
   display: none;
 }

@@ -315,7 +315,7 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 	ask(t, app, http.MethodGet, "/api/collections/fortune_readings/records", auth, "", 403)
 }
 
-// The last colour left is every win's; a legendary one is the secret jackpot, whose colour comes
+// The last colour left is every win's; a legendary one is the secret jackpot, whose readings come
 // with the answer; then the pool is empty and a reading is refused without spending one.
 func TestTheLastColourIsWonOnceAndThenReadingsWait(t *testing.T) {
 	app := newTestApp(t)
@@ -327,6 +327,7 @@ func TestTheLastColourIsWonOnceAndThenReadingsWait(t *testing.T) {
 	ownAllBut(t, app, player.Id, "main-black")
 	setReadings(t, app, player.Id, 400)
 	var won map[string]any
+	before := float64(400)
 	for won == nil {
 		got := ask(t, app, http.MethodPost, "/api/odyle/fortune-read", auth, `{}`, 200)
 		if r := got["reading"].(map[string]any); r["win"] == true {
@@ -336,10 +337,12 @@ func TestTheLastColourIsWonOnceAndThenReadingsWait(t *testing.T) {
 			won = got
 		} else if got["readings"] == float64(0) {
 			t.Fatal("400 readings without a win")
+		} else {
+			before = got["readings"].(float64)
 		}
 	}
-	if owned := anyStrings(won["deck"].(map[string]any)["owned"]); !slices.Contains(owned, "main-black") || !slices.Contains(owned, "texture-stardust") {
-		t.Fatalf("the jackpot's colour did not come with the answer: %v", owned)
+	if owned := anyStrings(won["deck"].(map[string]any)["owned"]); !slices.Contains(owned, "main-black") || won["readings"] != before-1+3 {
+		t.Fatalf("the jackpot's 3 readings did not come with the answer: %v readings (%v before), owned %v", won["readings"], before, owned)
 	}
 	if p, _ := progressNow(t, app, player.Id); p.Counts["legendary"] != 1 || p.Unlocked["jackpot"] == "" {
 		t.Fatalf("the jackpot: %v", p)

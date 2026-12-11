@@ -2,7 +2,6 @@ package odyle
 
 import (
 	"encoding/json"
-	"slices"
 	"strconv"
 	"time"
 
@@ -14,10 +13,10 @@ import (
 // own, from what the readings of its own characters show and from what it does in Odyle:
 // pairing the reader, the first reading, a room, sharing, the Odyle its characters spend on
 // cubes, the days the reader reads, friends who join with its invite links, runs it plans and
-// a week without a tick lost at the cap. Each one gives card readings (fortune.go), some a deck
-// colour (deckcolors.go) the Wheel of Fortune never gives. Never ranked or compared: nobody else
-// sees an account's achievements, only the deck colours it wears. The counts come
-// from the game's readings and the account's own actions only; nothing can be typed in.
+// a week without a tick lost at the cap. Each one gives card readings (fortune.go); deck colours
+// come from the Wheel of Fortune only (3.1.0: some achievements gave one before). Never ranked or
+// compared: nobody else sees an account's achievements. The counts come from the game's readings
+// and the account's own actions only; nothing can be typed in.
 
 type achievement struct {
 	Id       string `json:"id"`
@@ -25,7 +24,6 @@ type achievement struct {
 	Counter  string `json:"counter"`          // the count it needs
 	Goal     int64  `json:"goal"`             // how much of it
 	Readings int64  `json:"readings"`         // the card readings it gives
-	Reward   string `json:"reward,omitempty"` // the deck colour it gives
 	Secret   bool   `json:"secret,omitempty"` // hidden until reached
 }
 
@@ -61,35 +59,23 @@ var achievements = []achievement{
 	{Id: "in-the-loop", Group: "start", Counter: "push", Goal: 1, Readings: 1},
 	{Id: "show-off", Group: "start", Counter: "card", Goal: 1, Readings: 1},
 	{Id: "first-cube", Group: "odyle", Counter: "spends", Goal: 1, Readings: 1},
-	{Id: "cube-hunter", Group: "odyle", Counter: "spent", Goal: 1000, Readings: 2, Reward: "face-amber"},
-	{Id: "cube-master", Group: "odyle", Counter: "spent", Goal: 5000, Readings: 3, Reward: "main-runic"},
-	{Id: "odyle-legend", Group: "odyle", Counter: "spent", Goal: 20000, Readings: 5, Reward: "frame-crest"},
+	{Id: "cube-hunter", Group: "odyle", Counter: "spent", Goal: 1000, Readings: 2},
+	{Id: "cube-master", Group: "odyle", Counter: "spent", Goal: 5000, Readings: 3},
+	{Id: "odyle-legend", Group: "odyle", Counter: "spent", Goal: 20000, Readings: 5},
 	{Id: "topped-up", Group: "odyle", Counter: "items", Goal: 1, Readings: 1},
-	{Id: "no-waste", Group: "odyle", Counter: "weeks", Goal: 1, Readings: 3, Reward: "texture-sand"},
+	{Id: "no-waste", Group: "odyle", Counter: "weeks", Goal: 1, Readings: 3},
 	{Id: "regular", Group: "habit", Counter: "days", Goal: 7, Readings: 2},
-	{Id: "devoted", Group: "habit", Counter: "days", Goal: 30, Readings: 3, Reward: "face-wax"},
-	{Id: "veteran", Group: "habit", Counter: "days", Goal: 100, Readings: 5, Reward: "main-laurel"},
+	{Id: "devoted", Group: "habit", Counter: "days", Goal: 30, Readings: 3},
+	{Id: "veteran", Group: "habit", Counter: "days", Goal: 100, Readings: 5},
 	{Id: "on-a-roll", Group: "habit", Counter: "best", Goal: 7, Readings: 3},
 	{Id: "recruiter", Group: "party", Counter: "invited", Goal: 1, Readings: 2},
-	{Id: "rallying-cry", Group: "party", Counter: "invited", Goal: 5, Readings: 3, Reward: "frame-herald"},
-	{Id: "legion-builder", Group: "party", Counter: "invited", Goal: 15, Readings: 5, Reward: "main-crimson"},
+	{Id: "rallying-cry", Group: "party", Counter: "invited", Goal: 5, Readings: 3},
+	{Id: "legion-builder", Group: "party", Counter: "invited", Goal: 15, Readings: 5},
 	{Id: "planner", Group: "party", Counter: "planned", Goal: 1, Readings: 1},
-	{Id: "raid-leader", Group: "party", Counter: "planned", Goal: 10, Readings: 3, Reward: "face-map"},
+	{Id: "raid-leader", Group: "party", Counter: "planned", Goal: 10, Readings: 3},
 	{Id: "town-crier", Group: "party", Counter: "discord", Goal: 1, Readings: 1},
-	{Id: "lucky-find", Group: "secret", Counter: "slots", Goal: 1, Reward: "face-midnight", Secret: true},
-	{Id: "jackpot", Group: "secret", Counter: "legendary", Goal: 1, Reward: "texture-stardust", Secret: true},
-}
-
-// achievementRewards are the deck colours achievements give, in the catalog's order: all of them
-// achievement-only, never in the Wheel's pool (2.7.0; custom, which odyle-legend gave, was).
-func achievementRewards() []deckColor {
-	out := []deckColor{}
-	for _, a := range achievements {
-		if c, ok := deckColorById(a.Reward); ok {
-			out = append(out, c)
-		}
-	}
-	return out
+	{Id: "lucky-find", Group: "secret", Counter: "slots", Goal: 1, Readings: 1, Secret: true},
+	{Id: "jackpot", Group: "secret", Counter: "legendary", Goal: 1, Readings: 3, Secret: true},
 }
 
 // A week without waste needs readings on this many of its days, so a week the reader hardly
@@ -133,7 +119,6 @@ func (p progress) unseen() int {
 type achievementNotice struct {
 	Id       string `json:"id"`
 	Readings int64  `json:"readings"`
-	Reward   string `json:"reward,omitempty"`
 }
 
 // progressEdit edits an account's progress before achieve reaches what it can.
@@ -142,8 +127,8 @@ type progressEdit func(p *progress)
 // achieve brings an account's achievements up to date inside the caller's transaction. The first
 // time it starts the counts from what the server kept (seedProgress); then it applies the edit,
 // and with full set counts what the account keeps now and checks the last reset week for one
-// without waste. It reaches every achievement whose goal is met: its readings and colour go to the
-// account and its open dashboards hear of it. Only these fields are written, so a save of the
+// without waste. It reaches every achievement whose goal is met: its readings go to the account
+// and its open dashboards hear of it. Only these fields are written, so a save of the
 // account elsewhere in the request must come before.
 func achieve(app core.App, userId string, at time.Time, edit progressEdit, full bool) (progress, []achievement, error) {
 	user, err := app.FindRecordById("users", userId)
@@ -179,7 +164,7 @@ func achieve(app core.App, userId string, at time.Time, edit progressEdit, full 
 			reached = append(reached, a)
 		}
 	}
-	if err := grant(app, user, reached); err != nil {
+	if err := grant(app, userId, reached); err != nil {
 		return p, nil, err
 	}
 	raw, err := json.Marshal(p)
@@ -194,38 +179,24 @@ func achieve(app core.App, userId string, at time.Time, edit progressEdit, full 
 	if len(reached) > 0 {
 		notices := make([]achievementNotice, len(reached))
 		for i, a := range reached {
-			notices[i] = achievementNotice{Id: a.Id, Readings: a.Readings, Reward: a.Reward}
+			notices[i] = achievementNotice{Id: a.Id, Readings: a.Readings}
 		}
 		changes(app).user(app, userId, func(n *userNews) { n.achievements = append(n.achievements, notices...) })
 	}
 	return p, reached, nil
 }
 
-// grant gives the account the readings and colours of the achievements it reached. A colour it
-// already owns stays one.
-func grant(app core.App, user *core.Record, reached []achievement) error {
-	readings, colors := int64(0), []string{}
+// grant gives the account the card readings of the achievements it reached.
+func grant(app core.App, userId string, reached []achievement) error {
+	readings := int64(0)
 	for _, a := range reached {
 		readings += a.Readings
-		if a.Reward != "" {
-			colors = append(colors, a.Reward)
-		}
 	}
-	if readings > 0 {
-		if _, err := app.DB().NewQuery("UPDATE users SET spins = spins + {:n} WHERE id = {:id}").Bind(dbx.Params{"n": readings, "id": user.Id}).Execute(); err != nil {
-			return err
-		}
-	}
-	if len(colors) == 0 {
+	if readings == 0 {
 		return nil
 	}
-	d := deckOf(user)
-	for _, id := range colors {
-		if !slices.Contains(d.Owned, id) {
-			d.Owned = append(d.Owned, id)
-		}
-	}
-	return saveDeck(app, user.Id, d)
+	_, err := app.DB().NewQuery("UPDATE users SET spins = spins + {:n} WHERE id = {:id}").Bind(dbx.Params{"n": readings, "id": userId}).Execute()
+	return err
 }
 
 // achieved is achieve for the routes whose own work comes first: a failure is logged and leaves
@@ -523,18 +494,16 @@ func lostAtCap(points []weekPoint, from, until time.Time, cap, tick int64, hours
 	return lost, true
 }
 
-// achievementsAnswer is what the achievements page shows: the catalog with the colours it gives,
-// the account's counts, what it reached and when it last looked, its deck (owned and worn) for
-// wearing what it got, and whether it found the card reading.
-func achievementsAnswer(user *core.Record, p progress, seen string) map[string]any {
-	d := deckOf(user)
-	return map[string]any{"catalog": achievements, "items": achievementRewards(), "counts": p.Counts, "unlocked": p.Unlocked, "seen": seen,
-		"deck": map[string]any{"owned": d.Owned, "worn": d.Worn}, "found": p.Counts["slots"] > 0, "noWasteDays": noWasteDays}
+// achievementsAnswer is what the achievements page shows: the catalog, the account's counts, what
+// it reached and when it last looked, and whether it found the card reading.
+func achievementsAnswer(p progress, seen string) map[string]any {
+	return map[string]any{"catalog": achievements, "counts": p.Counts, "unlocked": p.Unlocked, "seen": seen,
+		"found": p.Counts["slots"] > 0, "noWasteDays": noWasteDays}
 }
 
-// GET /api/odyle/achievements: the catalog with the colours it gives, for anyone.
+// GET /api/odyle/achievements: the catalog, for anyone.
 func achievementsCatalog(e *core.RequestEvent) error {
-	return e.JSON(200, map[string]any{"catalog": achievements, "items": achievementRewards(), "noWasteDays": noWasteDays})
+	return e.JSON(200, map[string]any{"catalog": achievements, "noWasteDays": noWasteDays})
 }
 
 // POST /api/odyle/achievements: the account's achievements, brought up to date and marked seen;
@@ -546,10 +515,6 @@ func achievementsRoute(e *core.RequestEvent) error {
 		if err != nil {
 			return nil, err
 		}
-		fresh, err := app.FindRecordById("users", user.Id)
-		if err != nil {
-			return nil, err
-		}
-		return achievementsAnswer(fresh, p, seen), nil
+		return achievementsAnswer(p, seen), nil
 	})
 }
