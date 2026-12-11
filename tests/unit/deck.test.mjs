@@ -11,6 +11,7 @@ import {
   deckItemName,
   catalogVisual,
   deckPreview,
+  previewStack,
   lineColours,
   accentColours,
 } from '../../src/deckcolors.js';
@@ -324,12 +325,36 @@ test('the front card and its strips carry the row classes, actions and escaped t
   assert.match(strip, /data-initials="TO".*data-roman="II"/);
 });
 
-test('the card reading previews a deck from a sample character', async () => {
+// The card reading previews the deck as rooms show it: the player's name with You and the count,
+// the strips of the other sample characters in each state over the main one in front, its class,
+// level, clock, cubes, party stamp and keys, and none of the buttons that open dialogs.
+test('the card reading previews a whole deck of sample characters as rooms show it', async () => {
   await useLanguage('en');
-  const html = deckPreview({ face: 'face-rose' }, { name: 'Lumina', className: 'Cleric', value: 180 }, now);
+  const html = deckPreview({ face: 'face-rose' }, { name: 'Lumina' }, now);
   assert.match(html, /^<div class="deck is-preview" style="--deck-face:linear-gradient\(160deg, #F4E1DC, #E0C3BB\);/);
+  assert.match(html, /<span class="group-name">Lumina<\/span><span class="deck-you">You<\/span>/);
+  assert.match(html, /4 characters · \d ready/);
+  const strips = [...html.matchAll(/class="deck-strip state-(\w+)( is-main)?" data-preview-pick="([\w-]+)"/g)].map(
+    m => [m[1], m[3]],
+  );
+  assert.deepEqual(strips, [
+    ['live', 'preview-cleric'],
+    ['stale', 'preview-sorcerer'],
+    ['offline', 'preview-ranger'],
+  ]);
+  assert.doesNotMatch(html, /data-deck-pick/, 'a room does not take its strips');
   assert.match(html, /state-live is-ready is-main/);
-  assert.match(html, /LUMINA|Lumina/);
-  assert.doesNotMatch(html, /data-history|data-share/);
-  assert.match(deckPreview({}, { name: 'X', value: 0, state: 'offline' }, now), /state-offline/);
+  assert.match(html, /Templar · Lv 45 · main/);
+  assert.match(html, /class="deck-stamp is-party"/);
+  assert.match(html, /class="deck-pips"/);
+  assert.match(html, /keys-line/);
+  assert.match(html, /deck-clock energy-clock/);
+  assert.doesNotMatch(html, /data-history|data-share|data-location|data-pvp/);
+  // A strip brings its card to the front; the main one is a strip then.
+  const back = previewStack('Lumina', 'preview-ranger', now);
+  assert.match(back, /state-offline is-offline/);
+  assert.match(back, /class="deck-strip state-live is-main" data-preview-pick="preview-main"/);
+  assert.match(back, /Ranger · Lv 45 · alt/);
+  // Without a name the deck is Odyle's.
+  assert.match(deckPreview({}, {}, now), /<span class="group-name">Odyle<\/span>/);
 });

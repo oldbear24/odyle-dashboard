@@ -4250,12 +4250,21 @@ test('the logo clicked seven times opens the card reading, whose readings win de
       await page.locator('.fate-result .prize-worn').waitFor();
     }
     await shot(page, 'fortune');
+    // The preview is the deck as rooms show it: strips of the other sample characters over the
+    // main one, and a strip brings its card to the front, which keeps the focus and stays there.
+    const decked = page.locator('.fortune-collection .deck-preview');
+    assert.equal(await decked.locator('.deck-strip').count(), 3);
+    assert.match(await decked.locator('.deck-card').getAttribute('class'), /is-main/);
+    await decked.locator('[data-preview-pick="preview-ranger"]').click();
+    await decked.locator('.deck-card.state-offline:focus').waitFor();
+    assert.equal(await decked.locator('.deck-strip.is-main').count(), 1);
     // The line and accent are free: a named colour with a click, one of your own from the field.
     const preview = name =>
       page.locator('.fortune-collection .deck-preview').evaluate((el, n) => el.style.getPropertyValue(n), name);
     await page.locator('.colour-chip[data-kind="line"][data-fortune-wear="line-teal"]').click();
     await page.locator('.colour-chip[data-fortune-wear="line-teal"][aria-pressed="true"]').waitFor();
     assert.equal(await preview('--deck-line'), '#1D6B6A');
+    assert.equal(await decked.locator('.deck-card.state-offline').count(), 1, 'the picked card stays in front');
     await page.locator('[data-fortune-colour="accent"]').fill('#e0569b');
     await page.locator('.colour-own.is-worn [data-fortune-colour="accent"]').waitFor();
     assert.equal(await preview('--deck-accent'), '#e0569b');

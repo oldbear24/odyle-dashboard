@@ -16,6 +16,8 @@ import {
   lineColours,
   accentColours,
 } from './deckcolors.js';
+// The preview deck's cards, for the page to draw again when a strip brings another to the front.
+export { previewStack } from './deckcolors.js';
 
 // The positions in the order they are laid, with the weights the server rules send.
 export const positions = ['past', 'present', 'challenge', 'advice', 'future'];
@@ -260,7 +262,7 @@ function colourPicker(kind, ids, value) {
 }
 // The collection: the free line and accent colours, then every part the Wheel gives, the ones
 // owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always owned.
-function collection(state, name) {
+function collection(state, name, front) {
   const catalog = (state?.catalog || []).filter(item => wonKinds.includes(item.kind)),
     owned = new Set(state?.deck?.owned || []),
     worn = state?.deck?.worn || {};
@@ -286,7 +288,7 @@ function collection(state, name) {
     })
     .join('');
   const have = catalog.filter(item => owned.has(item.id) || item.rarity === 'default').length;
-  const preview = deckPreview(worn, { name: name || 'Odyle', className: '', value: 265, state: 'live' });
+  const preview = deckPreview(worn, { name, front });
   return `<section class="party-section fortune-collection" id="fortune-collection"><div class="section-heading"><h2>${t('Deck colours')} <span>${number(have)} / ${number(catalog.length)}</span></h2></div><div class="collection-layout"><div class="info-panel">${free}${groups}</div><figure class="deck-preview" style="${deckStyle(worn)}">${preview}<figcaption>${t('Your deck as rooms show it')}</figcaption></figure></div></section>`;
 }
 
@@ -305,6 +307,7 @@ export function fortuneView({
   signedIn = true,
   failed = false,
   name = '',
+  front = '',
 }) {
   const rules = { ...defaultRules, ...(state?.rules || {}) },
     left = state?.readings || 0,
@@ -338,7 +341,7 @@ export function fortuneView({
     `<main class="dashboard fortune-page${quick ? ' is-quick' : ''}">${heading}<div class="fortune-bar"><p>${esc(tn(rules.perCharacter ?? state.perCharacter ?? 1, 'The first character the reader reads each day brings {n} reading, and achievements bring more. Unused readings stay.', 'The first character the reader reads each day brings {n} readings, and achievements bring more. Unused readings stay.'))}</p><button class="chip-toggle" data-action="fortune-quick" aria-pressed="${quick}">${t('Quick reading')}</button></div>` +
     `<section class="fortune-table" aria-label="${esc(t('The table'))}"><div class="fortune-felt"><div class="fortune-pile"><span class="pile-stack" aria-hidden="true"><span class="tarot-back pile-under"></span><span class="tarot-back pile-mid"></span>${back.replace('tarot-back', 'tarot-back pile-top')}</span>${button}</div><ol class="fortune-spread">${positions.map((p, i) => slot(p, i, reading, rules, open)).join('')}</ol></div></section>` +
     `<div class="fortune-fate"><section class="fate-panel" aria-label="${esc(t('Your fate'))}"><span class="fate-title">${t('Your fate')}</span>${gauge(chance, rules, reading && open)}<span class="fate-caption">${t('Chance of any colour')}</span><table class="fate-odds"><thead><tr><th>${t('Rarity')}</th><th>${t('Share of wins')}</th><th>${t('Chance now')}</th><th>${t('Colours left')}</th></tr></thead><tbody>${odds}</tbody></table></section><section class="fate-panel" aria-label="${esc(t('Wheel of fate'))}" aria-live="polite"><span class="fate-title">${t('Wheel of fate')}</span>${wheel(reading, open)}${outcome(reading, state, open)}</section></div>` +
-    `${meanings(reading, rules, open)}${statistics(shown)}${collection(shown, name)}${history(shown)}</main>`
+    `${meanings(reading, rules, open)}${statistics(shown)}${collection(shown, name, front)}${history(shown)}</main>`
   );
 }
 

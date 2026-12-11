@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.3.0 · 2026-12-11
+
+### New
+- **The Wheel of Fortune shows your whole deck as rooms do.** Next to your collection, the preview is no longer one plain card. It is a deck under your name, with the strips of three more sample characters over your main one. The card in front shows everything a card in a room does: class and level, the Odyle clock, cubes, the party stamp and the keys. Each card is in its own state, so you see every shade of your face: live, a minute without the reader, offline. Click a strip to bring that card to the front, as in rooms, and see your main band on a strip too.
+- The preview is a little larger and stays in sight while you scroll the collection. On phones it is above the collection.
+
 ## 3.2.0 · 2026-12-11
 
 ### New
