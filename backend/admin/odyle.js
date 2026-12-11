@@ -3773,7 +3773,7 @@ export function settingsPage() {
           ),
           field(
             'odyle-fortune-character',
-            'Readings per character read',
+            'Readings a day',
             t.input({
               id: 'odyle-fortune-character',
               type: 'number',
@@ -3784,7 +3784,7 @@ export function settingsPage() {
               value: () => fortune().perCharacter ?? '',
               oninput: e => (state.form.fortune = { ...fortune(), perCharacter: integer(e.target.value) }),
             }),
-            'Earned once a day for each character the reader reads; they carry over. 0 turns them off. Achievements give more.',
+            "Earned once a day by the account's first character the reader reads, not by each one; they carry over. 0 turns them off. Achievements give more.",
           ),
           field(
             'odyle-fortune-multiplier',

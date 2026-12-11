@@ -321,8 +321,9 @@ func report(e *core.RequestEvent) error {
 		if err := app.Save(session); err != nil {
 			return nil, err
 		}
-		// The Wheel of Fortune (fortune.go): the first accepted reading of the day earns its account a card reading.
-		if err := grantDailyReading(app, character, time.Now()); err != nil {
+		// The Wheel of Fortune (fortune.go): the account's first accepted reading of the day, of any of
+		// its characters, earns it the day's card readings.
+		if err := grantDailyReading(app, character.User(), time.Now()); err != nil {
 			return nil, err
 		}
 		// Achievements (achievements.go): the day the reader read, a spend or an item, a first reading.

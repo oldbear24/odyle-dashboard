@@ -2,6 +2,23 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.8.0 · 2026-12-11
+
+### New
+- **30 new looks for your deck.** The Wheel of Fortune now gives 100 deck looks instead of 70, six new ones for each part of the deck:
+  - **Card faces:** mint, peach, terracotta, sapphire, nebula and the legendary gilded face.
+  - **Textures:** painter's canvas, speckled paper, satin, pebbled leather, aurora veil and the legendary prism light.
+  - **Patterns:** little crosses, brickwork, interlocking circles, Greek key, flower of life and the legendary orbits round your card's ring.
+  - **Frames:** triple line, dash-dot line, crossed lines, scalloped edge, chain and the legendary phases of the moon.
+  - **Main character's bands:** bronze, slate, amethyst, ruby, sunset and the legendary starry band.
+- If you had already won everything, your saved readings can win again.
+
+### Changed
+- **One card reading a day.** Each day, the first of your characters that the Windows reader reads brings your account its card reading. Your other characters that day no longer bring one each. Readings you saved stay yours, and achievements still bring more.
+
+### Fixed
+- The server is built with Go 1.27.5 and an updated golang.org/x/net, which fix ways to slow it down or crash it with crafted requests (GO-2026-7037, 7038, 7039, 7049, 7051 and 7052).
+
 ## 2.7.1 · 2026-12-06
 
 ### Fixed

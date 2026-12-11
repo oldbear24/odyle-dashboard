@@ -229,7 +229,7 @@ test('every deck colour of the backend has a look of its kind and a name in both
           id,
         );
       }
-  assert.equal(tiles.size, 8, [...tiles].join(' '));
+  assert.equal(tiles.size, 10, [...tiles].join(' '));
   for (const tile of tiles)
     assert.ok(existsSync(new URL(`../../public${tile.slice(4, -1)}`, import.meta.url)), `${tile} is in public/`);
 });

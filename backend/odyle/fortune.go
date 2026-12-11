@@ -20,9 +20,10 @@ import (
 // of its own decides whether the reading wins: then one deck colour from a pool shared by every
 // rarity, which never holds a colour the player owns. Everything is rolled here with crypto/rand.
 //
-// Readings are earned, never bought, and carry over (users.spins, the slot machine's column): one
-// a day for each character the reader reads (fortuneRules.PerCharacter), and more from
-// achievements. There are no free daily readings. The last readings of each account are kept
+// Readings are earned, never bought, and carry over (users.spins, the slot machine's column): the
+// first character the reader reads in a day earns its account the day's readings
+// (fortuneRules.PerDay; 2.8.0, it used to be every character), and achievements give more. There
+// are no free daily readings. The last readings of each account are kept
 // (fortune_readings, readingsKept), so every reading can be checked again from its record.
 
 // tarotCard is a card of the deck as src/fortune/deck.json lists it: its picture's file name and
@@ -188,21 +189,17 @@ func pickPrize(pool []prizeChance) deckColor {
 	return pool[len(pool)-1].color
 }
 
-// grantDailyReading gives the character's account its readings (fortuneRules.PerCharacter) for
-// the first accepted reading of the character in a daily period. Single-field updates: the day is
-// claimed first in the character's bookkeeping (character_jobs.spinDay, named in the slot
-// machine's days), so a character earns them once a day however many readings come.
-func grantDailyReading(app core.App, c *Character, at time.Time) error {
+// grantDailyReading gives the account its readings of the day (fortuneRules.PerDay) for the
+// first accepted reading of any of its characters in a daily period. One statement claims the day
+// on the account (users.readingDay) and adds them, so the account earns them once a day however
+// many characters the reader reads and however many readings come at once.
+func grantDailyReading(app core.App, userId string, at time.Time) error {
 	rules := readSettings(app)
-	if rules.Fortune.PerCharacter < 1 {
+	if rules.Fortune.PerDay < 1 {
 		return nil
 	}
-	day := spinDay(at, rules.DailyResetHour)
-	claimed, err := upsertJobs(app, c.Id, map[string]any{"spinDay": day}, "{{character_jobs}}.[[spinDay]] != excluded.[[spinDay]]")
-	if err != nil || !claimed {
-		return err
-	}
-	_, err = app.DB().NewQuery("UPDATE users SET spins = spins + {:n} WHERE id = {:user}").Bind(dbx.Params{"n": rules.Fortune.PerCharacter, "user": c.User()}).Execute()
+	_, err := app.DB().NewQuery("UPDATE users SET spins = spins + {:n}, readingDay = {:day} WHERE id = {:user} AND readingDay != {:day}").
+		Bind(dbx.Params{"n": rules.Fortune.PerDay, "day": spinDay(at, rules.DailyResetHour), "user": userId}).Execute()
 	return err
 }
 
@@ -226,7 +223,7 @@ func spendReading(app core.App, userId string) error {
 	}
 	spent, err := result.RowsAffected()
 	if err == nil && spent == 0 {
-		err = badRequest("No readings left. Every character the reader reads brings one a day, and achievements bring more.")
+		err = badRequest("No readings left. The first character the reader reads each day brings one, and achievements bring more.")
 	}
 	return err
 }
@@ -319,7 +316,7 @@ func fortuneState(app core.App, userId string) (map[string]any, error) {
 	for i := range history {
 		history[i] = history[i].shown()
 	}
-	return map[string]any{"readings": user.GetInt("spins"), "perCharacter": rules.PerCharacter, "deck": deckOf(user), "catalog": deckColors,
+	return map[string]any{"readings": user.GetInt("spins"), "perCharacter": rules.PerDay, "deck": deckOf(user), "catalog": deckColors,
 		"rules": map[string]any{"weights": rules.Weights, "multiplier": rules.Multiplier, "loot": rules.Loot}, "stats": stats, "history": history}, nil
 }
 
@@ -344,7 +341,7 @@ func fortuneRead(e *core.RequestEvent) error {
 			return nil, err
 		}
 		if user.GetInt("spins") <= 0 {
-			return nil, badRequest("No readings left. Every character the reader reads brings one a day, and achievements bring more.")
+			return nil, badRequest("No readings left. The first character the reader reads each day brings one, and achievements bring more.")
 		}
 		rules, d := readSettings(app).Fortune, deckOf(user)
 		pool := prizePool(d.Owned, rules.Loot)

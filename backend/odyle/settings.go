@@ -213,14 +213,15 @@ type settings struct {
 	aiKey       string
 }
 
-// fortuneRules are the Wheel of Fortune's (fortune.go): the readings each character the reader
-// reads earns a day (they carry over), the multiplier on the chance curve, the weights of a
+// fortuneRules are the Wheel of Fortune's (fortune.go): the readings the account's first
+// character the reader reads earns a day (they carry over; the key keeps its name from when every
+// character earned them, as stored settings and open pages read it), the multiplier on the chance curve, the weights of a
 // reading's five positions (together 1) and the loot weights of the rarities (0 turns one off).
 type fortuneRules struct {
-	PerCharacter int64          `json:"perCharacter"`
-	Multiplier   float64        `json:"multiplier"`
-	Weights      fortuneWeights `json:"weights"`
-	Loot         fortuneLoot    `json:"loot"`
+	PerDay     int64          `json:"perCharacter"`
+	Multiplier float64        `json:"multiplier"`
+	Weights    fortuneWeights `json:"weights"`
+	Loot       fortuneLoot    `json:"loot"`
 }
 
 type fortuneWeights struct {
@@ -263,20 +264,20 @@ func (l fortuneLoot) of(rarity string) int64 {
 }
 
 func defaultFortune() fortuneRules {
-	return fortuneRules{PerCharacter: 1, Multiplier: 2,
+	return fortuneRules{PerDay: 1, Multiplier: 2,
 		Weights: fortuneWeights{Past: 0.10, Present: 0.20, Challenge: 0.15, Advice: 0.25, Future: 0.30},
 		Loot:    fortuneLoot{Common: 50, Uncommon: 30, Rare: 15, Epic: 4, Legendary: 1}}
 }
 
-// checkFortune reads the card reading rules: 0 to 10 readings per character read, a multiplier
+// checkFortune reads the card reading rules: 0 to 10 readings a day, a multiplier
 // from 0.5 to 2.5, position weights from 0 to 1 that make 1 (to 0.001, as typed decimals add
 // up), and loot weights from 0 to 1000 with at least one above 0.
 func checkFortune(value any) (fortuneRules, error) {
 	v, ok := value.(map[string]any)
 	if !ok {
-		return fortuneRules{}, badRequest("The card reading rules must be readings per character, a multiplier, position weights and loot weights.")
+		return fortuneRules{}, badRequest("The card reading rules must be readings a day, a multiplier, position weights and loot weights.")
 	}
-	perCharacter, err := integer(v["perCharacter"], "Readings per character read", 0, 10)
+	perDay, err := integer(v["perCharacter"], "Readings a day", 0, 10)
 	if err != nil {
 		return fortuneRules{}, err
 	}
@@ -308,7 +309,7 @@ func checkFortune(value any) (fortuneRules, error) {
 	if !someOn {
 		return fortuneRules{}, badRequest("Each loot weight must be a whole number from 0 to 1000, and at least one must be above 0.")
 	}
-	return fortuneRules{PerCharacter: perCharacter, Multiplier: multiplier,
+	return fortuneRules{PerDay: perDay, Multiplier: multiplier,
 		Weights: fortuneWeights{Past: weights[0], Present: weights[1], Challenge: weights[2], Advice: weights[3], Future: weights[4]},
 		Loot:    fortuneLoot{Common: weightOf["common"], Uncommon: weightOf["uncommon"], Rare: weightOf["rare"], Epic: weightOf["epic"], Legendary: weightOf["legendary"]}}, nil
 }

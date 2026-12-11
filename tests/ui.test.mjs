@@ -4212,7 +4212,7 @@ test('the logo clicked seven times opens the card reading, whose readings win de
           status: 400,
           json: {
             message:
-              'No readings left. Every character the reader reads brings one a day, and achievements bring more.',
+              'No readings left. The first character the reader reads each day brings one, and achievements bring more.',
           },
         }),
       { times: 1 },

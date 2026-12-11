@@ -107,6 +107,47 @@ const faces = {
         `${stars(a)}, radial-gradient(ellipse at 78% 22%, rgba(150, 120, 230, ${(0.24 - i * 0.06).toFixed(2)}), transparent 58%), ${shades(['#1D1A4A', '#0A0920'], ['#1A1842', '#0A091D'], ['#17163A', '#09081A'])[i]}`,
     ),
   },
+  // 2.8.0
+  'face-mint': {
+    name: () => t('Mint face'),
+    v: shades(['#E3F1EA', '#C4DDD0'], ['#DBE8E2', '#BCD4C8'], ['#D2DFD9', '#B4CABF']),
+  },
+  'face-peach': {
+    name: () => t('Peach face'),
+    v: shades(['#F8E3D2', '#E8C3A6'], ['#EFDACB', '#DFBB9F'], ['#E4D2C4', '#D3B399']),
+  },
+  'face-terracotta': {
+    name: () => t('Terracotta face'),
+    v: shades(['#EDCDB6', '#D29E80'], ['#E4C5AF', '#C9977A'], ['#D9BCA8', '#BE9075']),
+  },
+  'face-sapphire': {
+    name: () => t('Sapphire face'),
+    dark: true,
+    v: sheen('radial-gradient(ellipse at 72% 14%, rgba(140, 180, 255, 0.18), transparent 62%)', [
+      ['#1D3B74', '#0B1A3D'],
+      ['#1A3567', '#0B1836'],
+      ['#172E59', '#0A152F'],
+    ]),
+  },
+  'face-nebula': {
+    name: () => t('Nebula face'),
+    dark: true,
+    v: [1, 0.75, 0.5].map(
+      (a, i) =>
+        `${stars(a * 0.7)}, radial-gradient(ellipse at 24% 72%, rgba(226, 92, 168, ${(0.3 * a).toFixed(2)}), transparent 52%), radial-gradient(ellipse at 78% 26%, rgba(86, 140, 236, ${(0.28 * a).toFixed(2)}), transparent 50%), radial-gradient(ellipse at 52% 50%, rgba(150, 92, 214, ${(0.24 * a).toFixed(2)}), transparent 68%), ${shades(['#1C1231', '#09060F'], ['#1A112C', '#09060E'], ['#170F27', '#08060C'])[i]}`,
+    ),
+  },
+  'face-gilded': {
+    name: () => t('Gilded face'),
+    v: [
+      [0.55, ['#EDD292', '#C9A458', '#A8843C']],
+      [0.32, ['#E3CC9C', '#C1A267', '#A28750']],
+      [0.18, ['#D8C8A6', '#B8A27A', '#9C8A62']],
+    ].map(
+      ([shine, [from, middle, to]]) =>
+        `linear-gradient(115deg, transparent 30%, rgba(255, 250, 225, ${shine}) 45%, transparent 60%), radial-gradient(ellipse at 28% 18%, rgba(255, 246, 214, ${shine}), transparent 55%), linear-gradient(160deg, ${from}, ${middle} 50%, ${to})`,
+    ),
+  },
   // Achievement items.
   'face-amber': {
     name: () => t('Amber face'),
@@ -138,6 +179,9 @@ const pattern = draw => (c, a, k, hub) => {
     hub,
   );
 };
+// A filled box w × h at x, y of a tile w0 × h0 that repeats: a conic quadrant, so one layer each.
+const box = (col, x, y, w, h, w0, h0) =>
+  `conic-gradient(from 270deg at ${w}px ${h}px, ${col} 0 25%, transparent 0) ${x}px ${y}px / ${w0}px ${h0}px`;
 const patterns = {
   'pattern-none': { name: () => t('No pattern'), draw: () => 'none' },
   'pattern-pinstripe': {
@@ -260,6 +304,93 @@ const patterns = {
       (c, a, hub) =>
         `radial-gradient(circle at ${hub}, transparent 0 43px, ${a(0.4)} 43px 45px, transparent 45px 96px, ${c(0.24)} 96px 97.5px, transparent 97.5px 101px, ${a(0.3)} 101px 102px, transparent 102px), repeating-conic-gradient(from 22.5deg at ${hub}, ${c(0.18)} 0 1.4deg, transparent 1.4deg 45deg), repeating-conic-gradient(from 0deg at ${hub}, ${a(0.08)} 0 22.5deg, transparent 22.5deg 45deg)`,
     ),
+  },
+  // 2.8.0
+  'pattern-crosses': {
+    name: () => t('Little crosses'),
+    draw: pattern(c =>
+      [box(c(0.2), 4, 7, 7, 1, 14, 14), box(c(0.2), 7, 4, 1, 3, 14, 14), box(c(0.2), 7, 8, 1, 3, 14, 14)].join(', '),
+    ),
+  },
+  'pattern-bricks': {
+    name: () => t('Brickwork'),
+    draw: pattern(c =>
+      [
+        `repeating-linear-gradient(180deg, ${c(0.14)} 0 1px, transparent 1px 9px)`,
+        box(c(0.14), 0, 1, 1, 8, 18, 18),
+        box(c(0.14), 9, 10, 1, 8, 18, 18),
+      ].join(', '),
+    ),
+  },
+  'pattern-shippo': {
+    name: () => t('Interlocking circles'),
+    draw: pattern(c =>
+      ['0 0', '100% 0', '0 100%', '100% 100%']
+        .map(
+          at =>
+            `radial-gradient(circle at ${at}, transparent 10.7px, ${c(0.15)} 10.9px 11.9px, transparent 12.1px) 0 0 / 16px 16px`,
+        )
+        .join(', '),
+    ),
+  },
+  'pattern-meander': {
+    name: () => t('Greek key'),
+    // A running key, a step 4 px: up the left, along the top, a hook in, and out along the bottom
+    // into the next one.
+    draw: pattern(c =>
+      [
+        [0, 0, 1, 9],
+        [0, 0, 13, 1],
+        [12, 0, 1, 5],
+        [4, 4, 9, 1],
+        [4, 4, 1, 5],
+        [4, 8, 13, 1],
+      ]
+        .map(([x, y, w, h]) => box(c(0.16), x, y + 4, w, h, 16, 17))
+        .join(', '),
+    ),
+  },
+  'pattern-rosette': {
+    name: () => t('Flower of life'),
+    // Seven circles round the ring (one under it, six round that), in a circle twice as wide.
+    draw: pattern((c, a, hub) => {
+      const [x, y] = hub.split(' '),
+        r = 46;
+      const circle = (dx, dy, radius, col) =>
+        `radial-gradient(circle at calc(${x} + ${dx}px) calc(${y} + ${dy}px), transparent ${radius - 0.7}px, ${col} ${radius - 0.5}px ${radius + 0.5}px, transparent ${radius + 0.7}px)`;
+      return [
+        circle(0, 0, 2 * r, a(0.34)),
+        circle(0, 0, 2 * r + 4, c(0.16)),
+        ...[0, 60, 120, 180, 240, 300].map(deg => {
+          const rad = (deg * Math.PI) / 180;
+          return circle(+(r * Math.cos(rad)).toFixed(2), +(r * Math.sin(rad)).toFixed(2), r, c(0.2));
+        }),
+      ].join(', ');
+    }),
+  },
+  'pattern-orbits': {
+    name: () => t('Orbits'),
+    // The ring is the sun: orbits round it, a planet in the accent on each, and far stars.
+    draw: pattern((c, a, hub) => {
+      const [x, y] = hub.split(' ');
+      // Planets keep clear of the card's value, status and name.
+      const orbits = [
+        [58, 115, 3],
+        [78, 100, 4.2],
+        [100, 50, 2.6],
+        [126, 40, 5],
+        [158, 47, 3.4],
+      ];
+      return [
+        ...orbits.map(([r, deg, size]) => {
+          const rad = (deg * Math.PI) / 180;
+          return `radial-gradient(circle at calc(${x} + ${+(r * Math.cos(rad)).toFixed(2)}px) calc(${y} + ${+(r * Math.sin(rad)).toFixed(2)}px), ${a(0.7)} 0 ${size}px, transparent ${size + 0.6}px)`;
+        }),
+        `radial-gradient(circle at ${hub}, ${orbits.map(([r]) => `transparent ${r - 0.6}px, ${c(0.2)} ${r - 0.5}px ${r + 0.5}px, transparent ${r + 0.6}px`).join(', ')})`,
+        `radial-gradient(circle, ${c(0.3)} 0 0.7px, transparent 1.1px) 5px 9px / 37px 41px`,
+        `radial-gradient(circle, ${c(0.22)} 0 0.6px, transparent 1px) 23px 27px / 29px 31px`,
+      ].join(', ');
+    }),
   },
 };
 // Frames (2.7): how the deck's line is drawn on the card face, in the line colour (c) and the accent
@@ -533,6 +664,134 @@ const frames = {
       strip ? [] : midSparkle(A(), p(4.5), p(12), 1),
     ]),
   },
+  // 2.8.0
+  'frame-triple': {
+    name: () => t('Triple line'),
+    hair: false,
+    draw: ornament(({ C, p, strip }) => [
+      outline(C(), p(2.5), thin(p, 1), strip),
+      outline(C(0.75), p(5), thin(p, 1), strip),
+      outline(C(0.5), p(7.5), thin(p, 1), strip),
+    ]),
+  },
+  'frame-dashdot': {
+    name: () => t('Dash-dot line'),
+    hair: false,
+    draw: ornament(({ C, p, strip }) => {
+      const dashes = deg =>
+        `repeating-linear-gradient(${deg}deg, ${C(0.9)} 0 ${p(7)}px, transparent ${p(7)}px ${p(9.5)}px, ${C(0.9)} ${p(9.5)}px ${p(11)}px, transparent ${p(11)}px ${p(13.5)}px)`;
+      return outline(C(), p(3.5), thin(p, 1), strip, { x: dashes(90), y: dashes(180) });
+    }),
+  },
+  'frame-crossed': {
+    name: () => t('Crossed lines'),
+    hair: false,
+    // Lines a little in from each edge, run from edge to edge so they cross at the corners.
+    draw: ornament(({ C, A, p, q, strip }) => [
+      at(fill(C()), 0, p(6), '100%', thin(p, 1)),
+      strip ? [] : at(fill(C()), 0, p(6), '100%', thin(p, 1), 0, 1),
+      at(fill(C()), p(6), 0, thin(p, 1), '100%'),
+      at(fill(C()), p(6), 0, thin(p, 1), '100%', 1),
+      outline(C(0.35), p(2.5), thin(p, 1), strip),
+      corners(strip, (fx, fy) => diamond(A(), q(6.5), q(6.5), q(2.6), fx, fy)),
+    ]),
+  },
+  'frame-scallop': {
+    name: () => t('Scalloped edge'),
+    hair: false,
+    // Half rings hanging from a line round the face, a lace edge; round fits them to each side.
+    draw: ornament(({ C, A, p, q, strip }) => {
+      const r = p(4),
+        w = thin(p, 1),
+        arc = centre =>
+          `radial-gradient(circle at ${centre}, transparent ${(r - w / 2 - 0.3).toFixed(2)}px, ${C(0.85)} ${(r - w / 2).toFixed(2)}px ${(r + w / 2).toFixed(2)}px, transparent ${(r + w / 2 + 0.3).toFixed(2)}px)`;
+      const y0 = p(3);
+      return [
+        outline(C(), y0, w, strip),
+        `${arc('50% 0')} left 0 top ${y0}px / ${2 * r}px ${r + w}px round no-repeat`,
+        strip ? [] : `${arc('50% 100%')} left 0 bottom ${y0}px / ${2 * r}px ${r + w}px round no-repeat`,
+        `${arc('0 50%')} left ${y0}px top 0 / ${r + w}px ${2 * r}px no-repeat round`,
+        `${arc('100% 50%')} right ${y0}px top 0 / ${r + w}px ${2 * r}px no-repeat round`,
+        corners(strip, (fx, fy) => dot(A(), q(3.5), q(3.5), q(2.4), fx, fy)),
+      ];
+    }),
+  },
+  'frame-chain': {
+    name: () => t('Chain'),
+    hair: false,
+    // Oval links and the short ones between them round the face, a jewel at each corner.
+    draw: ornament(({ C, A, p, q, strip }) => {
+      const long = p(14),
+        side = p(6),
+        y0 = p(1.5),
+        link = (deg, rx, ry) =>
+          `radial-gradient(ellipse ${rx}px ${ry}px at ${deg ? '50% 36%' : '36% 50%'}, transparent 52%, ${C(0.9)} 60% 86%, transparent 96%)`,
+        bar = deg => `linear-gradient(${deg}deg, transparent 72%, ${C(0.9)} 72% 100%)`,
+        inset = (side - thin(p, 1)) / 2;
+      return [
+        `${link(0, p(5), p(2.6))} left 0 top ${y0}px / ${long}px ${side}px round no-repeat`,
+        `${bar(90)} left 0 top ${+(y0 + inset).toFixed(2)}px / ${long}px ${thin(p, 1)}px round no-repeat`,
+        strip
+          ? []
+          : [
+              `${link(0, p(5), p(2.6))} left 0 bottom ${y0}px / ${long}px ${side}px round no-repeat`,
+              `${bar(90)} left 0 bottom ${+(y0 + inset).toFixed(2)}px / ${long}px ${thin(p, 1)}px round no-repeat`,
+            ],
+        ...[0, 1].flatMap(fx => [
+          `${link(1, p(2.6), p(5))} ${fx ? 'right' : 'left'} ${y0}px top 0 / ${side}px ${long}px no-repeat round`,
+          `${bar(180)} ${fx ? 'right' : 'left'} ${+(y0 + inset).toFixed(2)}px top 0 / ${thin(p, 1)}px ${long}px no-repeat round`,
+        ]),
+        corners(strip, (fx, fy) => [
+          dot(C(), q(4.5), q(4.5), q(3.4), fx, fy),
+          dot(A(), q(4.5), q(4.5), q(2.2), fx, fy),
+        ]),
+      ];
+    }),
+  },
+  'frame-moon': {
+    name: () => t('Phases of the moon'),
+    hair: false,
+    // The moon from new to full and back along the top, under the line; the bottom keeps clear of
+    // the class line.
+    draw: ornament(({ C, A, p, q, strip }) => {
+      const r = q(4),
+        gap = q(11.5),
+        cy = q(9.5);
+      const moons = fy => {
+        const place = (dx, img, w, edge = 'center') =>
+          at(
+            img,
+            edge === 'left'
+              ? `calc(50% + ${dx}px)`
+              : edge === 'right'
+                ? `calc(50% + ${dx - w}px)`
+                : `calc(50% + ${dx - w / 2}px)`,
+            cy - r - 0.5,
+            w,
+            2 * r + 1,
+            0,
+            fy,
+          );
+        const empty = `radial-gradient(circle, transparent ${r - 1.3}px, ${C(0.9)} ${r - 1}px ${r}px, transparent ${r + 0.4}px)`,
+          disc = col => `radial-gradient(circle, ${col} ${r - 0.2}px, transparent ${r + 0.4}px)`,
+          half = (side, col) => `radial-gradient(circle at ${side} 50%, ${col} ${r - 0.2}px, transparent ${r + 0.4}px)`;
+        return [
+          place(-2 * gap, empty, 2 * r + 1),
+          place(-gap, empty, 2 * r + 1),
+          place(-gap, half('0', C(0.9)), r + 0.5, 'left'),
+          place(0, disc(A()), 2 * r + 1),
+          place(gap, empty, 2 * r + 1),
+          place(gap, half('100%', C(0.9)), r + 0.5, 'right'),
+          place(2 * gap, empty, 2 * r + 1),
+        ];
+      };
+      return [
+        outline(C(0.8), p(3), thin(p, 1), strip),
+        moons(0),
+        corners(strip, (fx, fy) => sparkle(A(0.9), q(8.5), q(8.5), q(5), fx, fy)),
+      ];
+    }),
+  },
   // Achievement items.
   'frame-herald': {
     name: () => t("Herald's corners"),
@@ -675,6 +934,71 @@ const textures = {
       return `repeating-linear-gradient(120deg, rgba(255, 255, 255, ${0.1 * k}) 0 ${s}px, transparent ${s}px ${4 * s}px), repeating-linear-gradient(115deg, ${hues.map((h, i) => `rgba(${h}, ${0.2 * k}) ${i * 14 * s}px`).join(', ')}), linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, ${0.28 * k}) 46%, transparent 62%)`;
     },
   },
+  // 2.8.0
+  'texture-canvas': {
+    name: () => t("Painter's canvas"),
+    draw: ({ dark, s }) => {
+      const ink = dark ? '242, 233, 212' : '90, 70, 40',
+        thread = (deg, alpha) =>
+          `repeating-linear-gradient(${deg}deg, rgba(${ink}, ${alpha}) 0 ${1.4 * s}px, transparent ${1.4 * s}px ${3.4 * s}px)`;
+      return `${thread(0, 0.07)}, ${thread(90, 0.06)}, repeating-linear-gradient(90deg, transparent 0 ${23 * s}px, rgba(${ink}, 0.05) ${23 * s}px ${25 * s}px, transparent ${25 * s}px ${61 * s}px)`;
+    },
+  },
+  'texture-speckle': {
+    name: () => t('Speckled paper'),
+    // Flecks of the line and the accent on tiles of prime sizes, so they never line up.
+    draw: ({ c, a, s }) =>
+      [
+        [c, 0.7, 0.32, 3, 5, 17, 19],
+        [c, 0.5, 0.28, 11, 2, 23, 13],
+        [a, 0.8, 0.4, 7, 13, 29, 31],
+        [c, 0.6, 0.3, 19, 21, 37, 29],
+        [a, 0.6, 0.35, 2, 30, 41, 43],
+      ]
+        .map(
+          ([rgb, r, alpha, x, y, tw, th]) =>
+            `radial-gradient(circle at ${x * s}px ${y * s}px, rgba(${rgb}, ${alpha}) 0 ${r * s}px, transparent ${(r + 0.5) * s}px) 0 0 / ${tw * s}px ${th * s}px`,
+        )
+        .join(', '),
+  },
+  'texture-silk': {
+    name: () => t('Satin'),
+    draw: ({ dark, s }) => {
+      const k = dark ? 0.45 : 1;
+      return `linear-gradient(105deg, transparent 8%, rgba(255, 255, 255, ${0.3 * k}) 20%, transparent 32%, rgba(255, 255, 255, ${0.2 * k}) 50%, transparent 64%, rgba(255, 255, 255, ${0.26 * k}) 80%, transparent 92%), linear-gradient(105deg, rgba(0, 0, 0, ${dark ? 0.12 : 0.04}), transparent 40%, rgba(0, 0, 0, ${dark ? 0.12 : 0.05})), repeating-linear-gradient(0deg, rgba(255, 255, 255, ${0.06 * k}) 0 ${s}px, transparent ${s}px ${2 * s}px)`;
+    },
+  },
+  'texture-leather': { name: () => t('Pebbled leather'), draw: tile('leather', 220) },
+  'texture-aurora': {
+    name: () => t('Aurora veil'),
+    // Curtains of green and violet light from the top, fading down.
+    draw: ({ dark, s }) => {
+      const k = dark ? 1 : 0.7;
+      return [
+        ...[
+          [22, 30, 120, 34, '110, 240, 190'],
+          [70, 18, 110, 30, '140, 120, 240'],
+          [118, 26, 130, 36, '110, 240, 190'],
+          [160, 16, 100, 28, '200, 120, 230'],
+        ].map(
+          ([x, rx, ry, alpha, rgb]) =>
+            `radial-gradient(ellipse ${rx * s}px ${ry * s}px at ${x * s}px 0, rgba(${rgb}, ${((alpha / 100) * k).toFixed(2)}), transparent)`,
+        ),
+        `repeating-linear-gradient(90deg, rgba(160, 255, 220, ${(0.08 * k).toFixed(2)}) 0 ${2 * s}px, transparent ${2 * s}px ${7 * s}px)`,
+      ].join(', ');
+    },
+  },
+  'texture-prism': {
+    name: () => t('Prism light'),
+    // Rainbow beams fanning out of the top right corner, where the light comes in.
+    draw: ({ dark }) => {
+      const k = dark ? 0.8 : 1,
+        hues = ['255, 120, 160', '255, 200, 110', '150, 240, 160', '110, 200, 255', '190, 140, 255'];
+      const beam = (from, width, alpha) =>
+        `conic-gradient(from ${from}deg at 100% 0, transparent 0, ${hues.map((h, i) => `rgba(${h}, ${(alpha * k).toFixed(2)}) ${((i + 0.5) * width) / hues.length}deg`).join(', ')}, transparent ${width}deg)`;
+      return `radial-gradient(circle at 100% 0, rgba(255, 255, 255, ${(0.55 * k).toFixed(2)}), transparent 22%), ${beam(196, 22, 0.24)}, ${beam(232, 14, 0.18)}, ${beam(258, 9, 0.14)}`;
+    },
+  },
   // Achievement items.
   'texture-sand': {
     name: () => t('Hourglass sand'),
@@ -805,6 +1129,38 @@ const mains = {
     outer: 'linear-gradient(115deg, #E9CF86, #F9EDBE 18%, #C29D52 36%, #FFF4C8 52%, #B48F3E 72%, #F0D58A)',
     line: '#3E2E08',
     ink: '#23201A',
+  },
+  // 2.8.0
+  'main-bronze': {
+    name: () => t('Bronze band'),
+    outer: 'linear-gradient(160deg, #D8C08A, #8C7034 45%, #4E3C14)',
+    line: '#2E230A',
+    ink: '#23201A',
+  },
+  'main-slate': { name: () => t('Slate band'), outer: '#3E4A56', line: '#C9D2DC', ink: '#F2F4F6' },
+  'main-amethyst': {
+    name: () => t('Amethyst band'),
+    outer: 'linear-gradient(160deg, #A57AD6, #6B3FA0 50%, #3C1F63)',
+    line: '#F0E2FF',
+    ink: '#F8F2FF',
+  },
+  'main-ruby': {
+    name: () => t('Ruby band'),
+    outer: 'linear-gradient(160deg, #D24A60, #A0162D 40%, #640A1A 75%, #8E1226)',
+    line: '#E8C46A',
+    ink: '#FFF3F4',
+  },
+  'main-sunset': {
+    name: () => t('Sunset band'),
+    outer: 'linear-gradient(160deg, #C8582A, #A8325A 45%, #5C2C7E)',
+    line: '#FFE3B0',
+    ink: '#FFF8EE',
+  },
+  'main-starry': {
+    name: () => t('Starry band'),
+    outer: `${stars(0.9)}, linear-gradient(160deg, #26226E, #0C0A2A)`,
+    line: '#E8C46A',
+    ink: '#F2E9D4',
   },
   'main-runic': { name: () => t('Runic green band'), outer: '#2E6B4F', line: '#E8C46A', ink: '#F6EEDB' },
   'main-laurel': {

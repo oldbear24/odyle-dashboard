@@ -91,7 +91,7 @@ var auditFields = []struct{ path, label string }{
 	{"clock.caps", "Natural pool caps"},
 	{"clock.bonusCap", "Items' Odyle limit"},
 	{"clock.paused", "Hide the Odyle clock"},
-	{"fortune.perCharacter", "Readings per character read"},
+	{"fortune.perCharacter", "Readings a day"},
 	{"fortune.multiplier", "Chance multiplier"},
 	{"fortune.weights", "Position weights"},
 	{"fortune.loot", "Loot weights"},

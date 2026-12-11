@@ -2770,16 +2770,16 @@ export default {
   'Deck colours': 'Barvy balíčku',
   'Your deck as rooms show it': 'Tvůj balíček, jak ho uvidí místnosti',
   collection: 'sbírka',
-  'A reading for every character you play': 'Výklad za každou postavu, kterou hraješ',
-  'Each day, every character the Windows reader reads brings one card reading, and achievements bring more. Five cards give a chance, and the wheel of fate decides whether a new colour for your deck comes out. You never win a colour twice.':
-    'Každý den ti každá postava, kterou čtečka ve Windows přečte, přinese jeden výklad karet a další přidají úspěchy. Pět karet dá šanci a kolo osudu rozhodne, jestli padne nová barva pro tvůj balíček. Žádnou barvu nevyhraješ dvakrát.',
+  'A reading for every day you play': 'Výklad za každý den, kdy hraješ',
+  'Each day, the first character the Windows reader reads brings one card reading, and achievements bring more. Five cards give a chance, and the wheel of fate decides whether a new colour for your deck comes out. You never win a colour twice.':
+    'Každý den ti první postava, kterou čtečka ve Windows přečte, přinese jeden výklad karet a další přidají úspěchy. Pět karet dá šanci a kolo osudu rozhodne, jestli padne nová barva pro tvůj balíček. Žádnou barvu nevyhraješ dvakrát.',
   'The card reading could not be loaded. Try again in a moment.':
     'Výklad karet se nepodařilo načíst. Zkus to za chvíli znovu.',
   'The cards are speaking…': 'Karty mluví…',
   'New reading': 'Nový výklad',
   'Lay out the cards': 'Vyložit karty',
-  'Another reading comes with each character the reader reads tomorrow.':
-    'Další výklad přinese každá postava, kterou čtečka zítra přečte.',
+  'Another reading comes tomorrow with the first character the reader reads.':
+    'Další výklad ti zítra přinese první postava, kterou čtečka přečte.',
   'Quick reading': 'Rychlý výklad',
   'The table': 'Stůl',
   'Your fate': 'Tvůj osud',
@@ -2791,11 +2791,11 @@ export default {
   'Wheel of fate': 'Kolo osudu',
   '{n} won a colour|{n} won a colour': ['{n} přinesl barvu', '{n} přinesly barvu', '{n} přineslo barvu'],
   'reading|readings': ['výklad', 'výklady', 'výkladů'],
-  'Every character the reader reads brings {n} reading a day, and achievements bring more. Unused readings stay.|Every character the reader reads brings {n} readings a day, and achievements bring more. Unused readings stay.':
+  'The first character the reader reads each day brings {n} reading, and achievements bring more. Unused readings stay.|The first character the reader reads each day brings {n} readings, and achievements bring more. Unused readings stay.':
     [
-      'Každá postava, kterou čtečka přečte, přinese {n} výklad denně a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
-      'Každá postava, kterou čtečka přečte, přinese {n} výklady denně a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
-      'Každá postava, kterou čtečka přečte, přinese {n} výkladů denně a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
+      'První postava, kterou čtečka každý den přečte, přinese {n} výklad a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
+      'První postava, kterou čtečka každý den přečte, přinese {n} výklady a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
+      'První postava, kterou čtečka každý den přečte, přinese {n} výkladů a další přidají úspěchy. Nevyužité výklady ti zůstávají.',
     ],
   'Your deck wears your own colours now.': 'Tvůj balíček teď nosí tvoje vlastní barvy.',
   'The colours could not be saved. Try again in a moment.': 'Barvy se nepodařilo uložit. Zkus to za chvíli znovu.',
@@ -2838,6 +2838,12 @@ export default {
   'Burgundy face': 'Bordó',
   'Obsidian face': 'Obsidián',
   'Starry sky face': 'Hvězdné nebe',
+  'Mint face': 'Máta',
+  'Peach face': 'Broskev',
+  'Terracotta face': 'Terakota',
+  'Sapphire face': 'Safír',
+  'Nebula face': 'Mlhovina',
+  'Gilded face': 'Zlacení',
   'Ink line': 'Inkoust',
   'Gold line': 'Zlatá',
   'Silver line': 'Stříbrná',
@@ -2885,6 +2891,11 @@ export default {
   Sparkles: 'Jiskry',
   'Art deco fans': 'Art deco vějíře',
   Astrolabe: 'Astroláb',
+  'Little crosses': 'Křížky',
+  Brickwork: 'Cihlová zeď',
+  'Interlocking circles': 'Propletené kruhy',
+  'Greek key': 'Řecký meandr',
+  'Flower of life': 'Květ života',
   'Plain line': 'Prostá linka',
   'Double frame': 'Dvojitý rámeček',
   'Bold line': 'Silná linka',
@@ -2901,6 +2912,12 @@ export default {
   Celestial: 'Nebeský rám',
   "Herald's corners": 'Heroldovy rohy',
   'Odyle crest': 'Erb Odyle',
+  'Triple line': 'Trojitá linka',
+  'Dash-dot line': 'Čerchovaná linka',
+  'Crossed lines': 'Křížené linky',
+  'Scalloped edge': 'Vroubkovaný okraj',
+  Chain: 'Řetěz',
+  'Phases of the moon': 'Měsíční fáze',
   'No texture': 'Bez textury',
   'Paper grain': 'Zrno papíru',
   'Laid paper': 'Žebrovaný papír',
@@ -2914,6 +2931,12 @@ export default {
   'Mother of pearl': 'Perleť',
   'Holographic foil': 'Holografická fólie',
   'Hourglass sand': 'Písek přesýpacích hodin',
+  "Painter's canvas": 'Malířské plátno',
+  'Speckled paper': 'Kropenatý papír',
+  Satin: 'Satén',
+  'Pebbled leather': 'Zrnitá kůže',
+  'Aurora veil': 'Polární závoj',
+  'Prism light': 'Lom světla',
   'Gold band': 'Zlatý pás',
   'Silver band': 'Stříbrný pás',
   'Copper band': 'Měděný pás',
@@ -2932,9 +2955,15 @@ export default {
   'Mother-of-pearl band': 'Perleťový pás',
   'Aurora band': 'Polární záře',
   'Gold leaf band': 'Plátkové zlato',
+  'Bronze band': 'Bronzový pás',
+  'Slate band': 'Břidlicový pás',
+  'Amethyst band': 'Ametystový pás',
+  'Ruby band': 'Rubínový pás',
+  'Sunset band': 'Západ slunce',
+  'Starry band': 'Hvězdný pás',
   // Card reading (fortune.go)
-  'No readings left. Every character the reader reads brings one a day, and achievements bring more.':
-    'Došly ti výklady. Každá postava, kterou čtečka přečte, ti denně přinese jeden a další dávají úspěchy.',
+  'No readings left. The first character the reader reads each day brings one, and achievements bring more.':
+    'Došly ti výklady. První postava, kterou čtečka každý den přečte, ti přinese jeden a další dávají úspěchy.',
   'There is no deck colour left for you to win. Your readings wait for new ones.':
     'Už pro tebe nezbývá žádná barva balíčku k výhře. Tvoje výklady počkají na nové.',
   'Choose a part of the deck: the face, texture, pattern, frame, main band, line or accent.':
@@ -2942,8 +2971,8 @@ export default {
   'That colour is not in your deck.': 'Tuhle barvu ve svém balíčku nemáš.',
   "Pick one of the deck's colours or your own as #rrggbb.":
     'Vyber jednu z barev balíčku, nebo vlastní ve tvaru #rrggbb.',
-  'The card reading rules must be readings per character, a multiplier, position weights and loot weights.':
-    'Pravidla výkladu karet tvoří výklady za postavu, násobitel, váhy pozic a váhy kořisti.',
+  'The card reading rules must be readings a day, a multiplier, position weights and loot weights.':
+    'Pravidla výkladu karet tvoří výklady za den, násobitel, váhy pozic a váhy kořisti.',
   'The chance multiplier must be a number from 0.5 to 2.5.': 'Násobitel šance musí být číslo od 0,5 do 2,5.',
   'Each position weight must be a number from 0 to 1, and together they must make 1.':
     'Každá váha pozice musí být číslo od 0 do 1 a dohromady musí dát 1.',
