@@ -695,7 +695,7 @@ button.fortune-tile:hover {
 }
 .collection-layout {
   display: grid;
-  grid-template-columns: 1fr 230px;
+  grid-template-columns: 1fr 250px;
   gap: 18px;
   align-items: start;
 }
@@ -849,11 +849,19 @@ button.fortune-tile:hover {
     transform: none;
   }
 }
+/* The preview deck is a room's deck (deck.css) a fifth larger, and stays in sight beside the
+   collection while it scrolls by. */
 .deck-preview {
   margin: 0;
   display: grid;
   justify-items: center;
   gap: 8px;
+  position: sticky;
+  top: 16px;
+}
+.deck-preview .deck {
+  zoom: 1.2;
+  margin-bottom: 0;
 }
 .deck-preview figcaption {
   font-family: var(--font-serif);
@@ -1051,5 +1059,9 @@ button.fortune-tile:hover {
   }
   .collection-layout {
     grid-template-columns: 1fr;
+  }
+  .deck-preview {
+    position: static;
+    order: -1;
   }
 }

@@ -3,9 +3,10 @@
 // into CSS custom properties (deckTheme), so no string from the server reaches a style attribute
 // unless it is a validated #rrggbb colour (custom). The room's decks (deck.js, deck.css) and the
 // card reading's collection and preview use it.
-import { t } from './i18n.js';
+import { t, tn } from './i18n.js';
 import { escape as esc } from './model.js';
-import { deckCard } from './deck.js';
+import { deckCard, deckStrip, frontIndex } from './deck.js';
+import { character as readinessOf } from './readiness.js';
 import { defaultClock } from './clock.js';
 
 const ivory = 'linear-gradient(160deg, #F6EEDB, #E7DABD)',
@@ -2371,22 +2372,76 @@ export const deckStyle = deck =>
       .join(';'),
   );
 
-// One front card in a deck's colours for the card reading's preview, without actions: a sample
-// { name, className, value, state: 'live' | 'stale' | 'offline', main }. Needs deck.css.
-export function deckPreview(deck, sample = {}, now = Date.now()) {
-  const seen = { live: 0, stale: 60000, offline: 3 * 3600000 }[sample.state] ?? 0;
-  const c = {
-    id: '',
-    characterName: String(sample.name || ''),
-    className: String(sample.className || ''),
-    value: Math.max(0, Number(sample.value) || 0),
-    main: sample.main ?? true,
+// The card reading's preview: a deck as rooms show it, in the deck's colours, of four sample
+// characters in each state a card shows (live and in a party, live, a minute without the reader,
+// offline), the main one named after the player. Over the card in front lie the strips of the
+// others; a strip brings its card to the front (data-preview-pick, app/pages.js), as in rooms.
+// Without the buttons that open a character's dialogs. Needs deck.css.
+const previewCost = 40;
+export function previewCharacters(name, now = Date.now()) {
+  const minute = 60000,
+    before = ago => new Date(now - ago).toISOString();
+  const sample = (id, characterName, className, value, seen, more = {}) => ({
+    id: `preview-${id}`,
+    user: 'preview',
+    displayName: name,
+    characterName,
+    className,
+    level: 45,
+    value,
+    main: false,
     sharing: true,
     confirmed: true,
     valid: true,
     source: 'packet',
-    lastReadingAt: new Date(now - seen).toISOString(),
-    lastSeenAt: new Date(now - seen).toISOString(),
-  };
-  return `<div class="deck is-preview" style="${deckStyle(deck)}"><div class="deck-stack">${deckCard(c, { position: 1, now, cost: 40, rules: defaultClock })}</div></div>`;
+    lastSeenAt: before(seen),
+    lastReadingAt: before(seen + 2 * minute),
+    ...more,
+  });
+  return [
+    sample('main', name || 'Odyle', 'Templar', 265, 0, {
+      main: true,
+      gameGroup: 'party',
+      parts: { base: 225, bonus: 40 },
+      keys: {
+        shugo: { base: 3, bonus: 2, at: before(40 * minute) },
+        invasion: { base: 4, bonus: 0, at: before(40 * minute) },
+      },
+    }),
+    sample('cleric', 'Kaixel', 'Cleric', 180, 0, { gameGroup: 'party' }),
+    sample('sorcerer', 'Mirae', 'Sorcerer', 410, minute),
+    sample('ranger', 'Odyssa', 'Ranger', 95, 4 * 60 * minute),
+  ];
+}
+// The cards of the preview with the character of id front (else the main one) in front.
+export function previewStack(name, front = '', now = Date.now()) {
+  const group = previewCharacters(name, now),
+    shown = frontIndex(group, now, front),
+    c = group[shown];
+  const strips = group
+    .map((x, i) =>
+      i === shown
+        ? ''
+        : deckStrip(x, { position: i + 1, now, cost: previewCost, user: 'preview', pick: 'preview-pick' }),
+    )
+    .join('');
+  const card = deckCard(c, {
+    position: shown + 1,
+    now,
+    cost: previewCost,
+    rules: defaultClock,
+    counted: new Set([group[0].id]),
+    stamp: 'party',
+    mains: true,
+  });
+  return strips + card;
+}
+// The whole deck under the player's name, with its count, as a room's deck section.
+export function deckPreview(deck, { name = '', front = '' } = {}, now = Date.now()) {
+  const group = previewCharacters(name, now),
+    ready = group.filter(x => readinessOf(x, now, previewCost).ready).length;
+  const count = [tn(group.length, '{n} character', '{n} characters'), ready ? tn(ready, '{n} ready', '{n} ready') : '']
+    .filter(Boolean)
+    .join(' · ');
+  return `<div class="deck is-preview" style="${deckStyle(deck)}" aria-label="${esc(name || 'Odyle')}"><div class="deck-caption"><p class="deck-player"><span class="group-name">${esc(name || 'Odyle')}</span><span class="deck-you">${t('You')}</span></p><p class="deck-count"><span class="group-count">${esc(count)}</span></p></div><div class="deck-stack">${previewStack(name, front, now)}</div></div>`;
 }

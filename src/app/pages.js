@@ -304,6 +304,8 @@ let fortuneState = null,
   fortunePlayed = Promise.resolve(),
   fortuneFailed = false,
   fortuneFound = false,
+  // The card of the collection's preview deck a strip brought to the front.
+  fortuneFront = '',
   logoClicks = [];
 // Quick readings play the same reading in a third of the time; this browser remembers the choice.
 const fortuneQuickKey = 'odyle.fortuneQuick',
@@ -328,6 +330,7 @@ export function fortuneRender() {
         signedIn: pb.authStore.isValid && !state.demo,
         failed: fortuneFailed,
         name: pb.authStore.record?.displayName || '',
+        front: fortuneFront,
       }),
       'fortune',
     );
@@ -452,6 +455,22 @@ onData(
       if (!el.dataset.kind) return;
       if (await wearFortune({ kind: el.dataset.kind, id: el.dataset.fortuneWear }))
         toast(t('Your deck wears it in your rooms now.'));
+    },
+    // A strip of the preview deck brings its card to the front, as in rooms: only the cards are
+    // drawn again (a reading playing goes on), and the new front card takes the focus.
+    previewPick: el => {
+      const stack = el.closest('.deck-stack'),
+        page = fortunePart.loaded();
+      fortuneFront = el.dataset.previewPick;
+      if (!stack || !page) return;
+      stack.innerHTML = page.previewStack(
+        pb.authStore.record?.displayName || '',
+        fortuneFront,
+        Date.now() + state.serverOffset,
+      );
+      const front = stack.querySelector('.deck-card');
+      front?.classList.add('is-turned');
+      front?.focus();
     },
     weekBack: async el => {
       if (!weekData) return;
