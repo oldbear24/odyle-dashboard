@@ -175,7 +175,7 @@ test('every deck colour of the backend has a look of its kind and a name in both
     kind: m[2],
     rarity: m[3],
   }));
-  assert.ok(items.length >= 116, `${items.length} colours read from deckcolors.go`);
+  assert.ok(items.length >= 196, `${items.length} colours read from deckcolors.go`);
   assert.equal(new Set(items.map(i => i.id)).size, items.length, 'no id twice');
   // Every named line and accent is free, and every free one is a line or accent.
   for (const { id, kind, rarity } of items)
@@ -229,7 +229,7 @@ test('every deck colour of the backend has a look of its kind and a name in both
           id,
         );
       }
-  assert.equal(tiles.size, 10, [...tiles].join(' '));
+  assert.equal(tiles.size, 20, [...tiles].join(' '));
   for (const tile of tiles)
     assert.ok(existsSync(new URL(`../../public${tile.slice(4, -1)}`, import.meta.url)), `${tile} is in public/`);
 });

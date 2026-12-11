@@ -2,6 +2,17 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.2.0 · 2026-12-11
+
+### New
+- **50 new deck looks to win in the card reading**, ten for each part the Wheel gives and two of each rarity, every one drawn on its own:
+  - Faces: Birch bark, Lagoon, Dawn, Moss, Denim, Sandstone, Terrazzo, Ice, Dusk and Rose window.
+  - Textures: Mulberry paper, Wood grain, Carbon fibre, Reeded glass, Crumpled paper, Quilting, Crackle glaze, Contour lines, Raindrops and Bokeh lights.
+  - Patterns: Morse code (it spells ODYLE), Herringbone, Houndstooth, Basket weave, Honeycomb, Pyramid studs, Tumbling blocks, Compass rose, Constellations and Card suits.
+  - Frames: Rounded corners, Bevelled frame, Sawtooth, Taped corners, Postage stamp, Corner fans, Neon, Crown, Ivy and Temple pillars.
+  - Main bands: Magenta, Coral, Turquoise, Chocolate, Porcelain, Malachite, Tiger, Damascus steel, Black opal and Rainbow.
+- The Wheel now gives 161 looks. If you had won every look before, your readings can win again.
+
 ## 3.1.0 · 2026-12-11
 
 ### Changed

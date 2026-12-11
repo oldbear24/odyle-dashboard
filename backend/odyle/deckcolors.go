@@ -18,8 +18,8 @@ import (
 //
 // A deck has seven parts. Five are won: the card face, its texture (2.7.0), the pattern drawn over
 // it (2.4.0), the frame its line is drawn as (2.7.0) and the band of the main character (main).
-// The Wheel gives 111 of them (2.8.0 added 30, six for each won part; 3.1.0 the 11 achievements
-// gave before).
+// The Wheel gives 161 of them (2.8.0 added 30, six for each won part; 3.1.0 the 11 achievements
+// gave before; 3.2.0 50, ten for each won part).
 // The line and accent colours are free (2.7.0, they hardly showed as prizes): every deck wears any
 // named one or a #rrggbb of its own. Each part has a default every account owns and wears while it
 // wears nothing else.
@@ -187,6 +187,57 @@ var deckColors = []deckColor{
 	{Id: "face-midnight", Kind: "face", Rarity: "epic"},
 	{Id: "texture-stardust", Kind: "texture", Rarity: "legendary"},
 	{Id: "frame-crest", Kind: "frame", Rarity: "legendary"},
+	// 3.2.0: ten more of each won part, two of each rarity.
+	{Id: "face-birch", Kind: "face", Rarity: "common"},
+	{Id: "face-lagoon", Kind: "face", Rarity: "common"},
+	{Id: "face-dawn", Kind: "face", Rarity: "uncommon"},
+	{Id: "face-moss", Kind: "face", Rarity: "uncommon"},
+	{Id: "face-denim", Kind: "face", Rarity: "rare"},
+	{Id: "face-sandstone", Kind: "face", Rarity: "rare"},
+	{Id: "face-terrazzo", Kind: "face", Rarity: "epic"},
+	{Id: "face-ice", Kind: "face", Rarity: "epic"},
+	{Id: "face-dusk", Kind: "face", Rarity: "legendary"},
+	{Id: "face-rosewindow", Kind: "face", Rarity: "legendary"},
+	{Id: "texture-fibres", Kind: "texture", Rarity: "common"},
+	{Id: "texture-wood", Kind: "texture", Rarity: "common"},
+	{Id: "texture-carbon", Kind: "texture", Rarity: "uncommon"},
+	{Id: "texture-reeded", Kind: "texture", Rarity: "uncommon"},
+	{Id: "texture-crumpled", Kind: "texture", Rarity: "rare"},
+	{Id: "texture-quilted", Kind: "texture", Rarity: "rare"},
+	{Id: "texture-crackle", Kind: "texture", Rarity: "epic"},
+	{Id: "texture-contour", Kind: "texture", Rarity: "epic"},
+	{Id: "texture-raindrops", Kind: "texture", Rarity: "legendary"},
+	{Id: "texture-bokeh", Kind: "texture", Rarity: "legendary"},
+	{Id: "pattern-morse", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-herringbone", Kind: "pattern", Rarity: "common"},
+	{Id: "pattern-houndstooth", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-basketweave", Kind: "pattern", Rarity: "uncommon"},
+	{Id: "pattern-honeycomb", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-studs", Kind: "pattern", Rarity: "rare"},
+	{Id: "pattern-cubes", Kind: "pattern", Rarity: "epic"},
+	{Id: "pattern-compass", Kind: "pattern", Rarity: "epic"},
+	{Id: "pattern-constellations", Kind: "pattern", Rarity: "legendary"},
+	{Id: "pattern-suits", Kind: "pattern", Rarity: "legendary"},
+	{Id: "frame-rounded", Kind: "frame", Rarity: "common"},
+	{Id: "frame-bevel", Kind: "frame", Rarity: "common"},
+	{Id: "frame-sawtooth", Kind: "frame", Rarity: "uncommon"},
+	{Id: "frame-tape", Kind: "frame", Rarity: "uncommon"},
+	{Id: "frame-stamp", Kind: "frame", Rarity: "rare"},
+	{Id: "frame-fans", Kind: "frame", Rarity: "rare"},
+	{Id: "frame-neon", Kind: "frame", Rarity: "epic"},
+	{Id: "frame-crown", Kind: "frame", Rarity: "epic"},
+	{Id: "frame-ivy", Kind: "frame", Rarity: "legendary"},
+	{Id: "frame-pillars", Kind: "frame", Rarity: "legendary"},
+	{Id: "main-magenta", Kind: "main", Rarity: "common"},
+	{Id: "main-coral", Kind: "main", Rarity: "common"},
+	{Id: "main-turquoise", Kind: "main", Rarity: "uncommon"},
+	{Id: "main-chocolate", Kind: "main", Rarity: "uncommon"},
+	{Id: "main-porcelain", Kind: "main", Rarity: "rare"},
+	{Id: "main-malachite", Kind: "main", Rarity: "rare"},
+	{Id: "main-tiger", Kind: "main", Rarity: "epic"},
+	{Id: "main-damascus", Kind: "main", Rarity: "epic"},
+	{Id: "main-opal", Kind: "main", Rarity: "legendary"},
+	{Id: "main-rainbow", Kind: "main", Rarity: "legendary"},
 }
 
 func deckColorById(id string) (deckColor, bool) {

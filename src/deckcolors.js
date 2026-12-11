@@ -31,6 +31,18 @@ const stars = a =>
         `radial-gradient(circle, rgba(${rgb}, ${(a * alpha).toFixed(2)}) 0 ${dot}px, transparent ${edge}px) ${place}`,
     )
     .join(', ');
+const n2 = v => +v.toFixed(2);
+// A #rrggbb share of the way from a to b, for the duller states of faces drawn in several colours.
+const mix = (a, b, share) =>
+  `#${[1, 3, 5]
+    .map(i =>
+      Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - share) + parseInt(b.slice(i, i + 2), 16) * share)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+// The live, stale and offline variants of a face drawn by draw(k, i), k how bright its marks are.
+const states = draw => [1, 0.8, 0.6].map((k, i) => draw(k, i));
 // Each face has its live, stale and offline variants: the older the reading, the duller the card.
 const faces = {
   'face-ivory': { name: () => t('Ivory face'), v: [ivory, ...shades(['#EFE6D0', '#DFD2B6'], ['#E6DDC8', '#D3C7AC'])] },
@@ -166,6 +178,174 @@ const faces = {
     dark: true,
     v: shades(['#1E2440', '#11152A'], ['#1A2038', '#0F1225'], ['#171C32', '#0D1021']),
   },
+  // 3.2.0
+  'face-birch': {
+    name: () => t('Birch bark face'),
+    // White bark with the dark dashes of its pores, on tiles of prime sizes so they never line up.
+    v: states((k, i) =>
+      [
+        ...[
+          [7, 1.1, 20, 14, 61, 47, 0.55],
+          [4, 0.9, 44, 31, 53, 59, 0.5],
+          [10, 1.4, 9, 40, 89, 71, 0.45],
+          [3, 0.8, 30, 5, 41, 37, 0.4],
+          [14, 2, 60, 52, 113, 97, 0.35],
+        ].map(
+          ([rx, ry, x, y, tw, th, alpha]) =>
+            `radial-gradient(${rx}px ${ry}px at ${x}px ${y}px, rgba(38, 34, 30, ${(alpha * k).toFixed(2)}) 55%, transparent) 0 0 / ${tw}px ${th}px`,
+        ),
+        `repeating-linear-gradient(0deg, rgba(120, 108, 88, ${(0.05 * k).toFixed(3)}) 0 1px, transparent 1px 5px)`,
+        shades(['#F8F5EE', '#E6E1D4'], ['#EFECE5', '#DDD8CB'], ['#E5E2DB', '#D3CEC1'])[i],
+      ].join(', '),
+    ),
+  },
+  'face-lagoon': {
+    name: () => t('Lagoon face'),
+    v: states(
+      (k, i) =>
+        `radial-gradient(ellipse at 30% 12%, rgba(255, 255, 255, ${(0.4 * k).toFixed(2)}), transparent 55%), ${shades(['#D2EFEC', '#86CBC6'], ['#CBE4E2', '#89BFBB'], ['#C3D9D7', '#88B2AF'])[i]}`,
+    ),
+  },
+  'face-dawn': {
+    name: () => t('Dawn face'),
+    // The sky before sunrise: lilac above, rose, then gold at the horizon.
+    v: states(
+      (k, i) =>
+        `linear-gradient(180deg, ${['#E7D8EF', '#F5D7D3', '#F6E2B6'].map((c, n) => `${mix(c, '#DAD4C9', i * 0.28)} ${n * 50}%`).join(', ')})`,
+    ),
+  },
+  'face-moss': {
+    name: () => t('Moss face'),
+    dark: true,
+    v: states((k, i) =>
+      [
+        `radial-gradient(circle, rgba(185, 205, 115, ${(0.16 * k).toFixed(2)}) 0 0.6px, transparent 1px) 0 0 / 5px 5px`,
+        `radial-gradient(circle, rgba(185, 205, 115, ${(0.12 * k).toFixed(2)}) 0 0.6px, transparent 1px) 2px 3px / 7px 6px`,
+        ...[
+          [42, 24, 22, 30, '150, 175, 80', 0.18],
+          [38, 26, 78, 64, '150, 175, 80', 0.14],
+          [30, 18, 30, 84, '150, 175, 80', 0.12],
+          [34, 20, 72, 18, '8, 12, 2', 0.3],
+        ].map(
+          ([w, h, x, y, rgb, alpha]) =>
+            `radial-gradient(ellipse ${w}% ${h}% at ${x}% ${y}%, rgba(${rgb}, ${(alpha * k).toFixed(2)}), transparent)`,
+        ),
+        shades(['#3B4524', '#1F2613'], ['#353E21', '#1D2312'], ['#2F371E', '#1A1F10'])[i],
+      ].join(', '),
+    ),
+  },
+  'face-denim': {
+    name: () => t('Denim face'),
+    dark: true,
+    // Twill: fine diagonal ribs, worn paler in the middle.
+    v: states(
+      (k, i) =>
+        `repeating-linear-gradient(135deg, rgba(255, 255, 255, ${(0.08 * k).toFixed(3)}) 0 1px, transparent 1px 3px), repeating-linear-gradient(45deg, rgba(0, 0, 12, ${(0.12 * k).toFixed(3)}) 0 0.7px, transparent 0.7px 4px), radial-gradient(ellipse 60% 42% at 50% 46%, rgba(255, 255, 255, ${(0.09 * k).toFixed(3)}), transparent), ${shades(['#41638F', '#263F66'], ['#3C5B82', '#243A5D'], ['#375174', '#223553'])[i]}`,
+    ),
+  },
+  'face-sandstone': {
+    name: () => t('Sandstone face'),
+    // Layers of sand, ochre and rose laid down over ages.
+    v: states((k, i) => {
+      const bands = ['#F1DDC2', '#E6C7A0', '#F2E1C8', '#DDB690', '#EDD6B6', '#E3C09B', '#F0DCC1', '#E8CCAA'],
+        at = [0, 13, 21, 37, 44, 61, 69, 86, 100];
+      const stops = bands.flatMap((c, n) => {
+        const col = mix(c, '#D8D2C6', i * 0.3);
+        return [`${col} ${at[n] + 1.5}%`, `${col} ${at[n + 1] - 1.5}%`];
+      });
+      return `radial-gradient(ellipse 130% 34% at 50% 58%, rgba(196, 140, 96, ${(0.12 * k).toFixed(2)}), transparent), linear-gradient(174deg, ${stops.join(', ')})`;
+    }),
+  },
+  'face-terrazzo': {
+    name: () => t('Terrazzo face'),
+    // Chips of brick, sage, slate, ochre and black set in pale stone, on tiles of prime sizes.
+    v: states((k, i) =>
+      [
+        ...[
+          ['181, 101, 62', 2.6, 1.8, 11, 14, 59, 53, 0.85],
+          ['126, 154, 120', 1.8, 2.4, 34, 10, 71, 67, 0.85],
+          ['91, 108, 125', 2.2, 1.5, 22, 40, 83, 73, 0.85],
+          ['201, 154, 62', 1.5, 1.2, 40, 29, 47, 43, 0.85],
+          ['58, 54, 49', 1.2, 1, 8, 19, 31, 29, 0.7],
+          ['181, 101, 62', 1.1, 0.9, 18, 5, 37, 43, 0.75],
+          ['126, 154, 120', 3, 2, 64, 48, 97, 89, 0.75],
+          ['91, 108, 125', 1, 1.4, 80, 19, 107, 101, 0.8],
+          ['201, 154, 62', 2.4, 1.6, 96, 80, 127, 113, 0.7],
+        ].map(
+          ([rgb, rx, ry, x, y, tw, th, alpha]) =>
+            `radial-gradient(${n2(rx * 1.7)}px ${n2(ry * 1.7)}px at ${x}px ${y}px, rgba(${rgb}, ${(alpha * k).toFixed(2)}) 82%, transparent) 0 0 / ${tw}px ${th}px`,
+        ),
+        shades(['#F4EFE6', '#E2DACB'], ['#EBE7DF', '#D9D2C4'], ['#E1DED7', '#CFC9BD'])[i],
+      ].join(', '),
+    ),
+  },
+  'face-ice': {
+    name: () => t('Ice face'),
+    // Pale ice cut into facets that catch the light from two points, and a few glints.
+    v: states((k, i) => {
+      const lit = alpha => `rgba(255, 255, 255, ${(alpha * k).toFixed(2)})`,
+        blue = alpha => `rgba(140, 185, 220, ${(alpha * k).toFixed(2)})`;
+      return [
+        ...[
+          [13, 21, 41, 53, 0.95],
+          [31, 7, 67, 43, 0.85],
+          [5, 37, 97, 89, 0.9],
+        ].map(
+          ([x, y, tw, th, alpha]) =>
+            `radial-gradient(circle at ${x}px ${y}px, ${lit(alpha)} 0 0.7px, transparent 1.3px) 0 0 / ${tw}px ${th}px`,
+        ),
+        `conic-gradient(from 12deg at 24% 16%, ${lit(0.5)} 0 9deg, transparent 0 31deg, ${blue(0.2)} 0 47deg, transparent 0 88deg, ${lit(0.38)} 0 97deg, transparent 0 151deg, ${blue(0.16)} 0 171deg, transparent 0 214deg, ${lit(0.32)} 0 226deg, transparent 0 281deg, ${blue(0.22)} 0 300deg, transparent 0)`,
+        `conic-gradient(from 200deg at 80% 74%, ${blue(0.18)} 0 14deg, transparent 0 40deg, ${lit(0.4)} 0 52deg, transparent 0 103deg, ${blue(0.14)} 0 125deg, transparent 0 168deg, ${lit(0.3)} 0 180deg, transparent 0 242deg, ${blue(0.2)} 0 262deg, transparent 0)`,
+        shades(['#F1F7FB', '#CBDFEE'], ['#EAF0F4', '#C8D7E3'], ['#E2E8EC', '#C3CFD8'])[i],
+      ].join(', ');
+    }),
+  },
+  'face-dusk': {
+    name: () => t('Dusk face'),
+    dark: true,
+    // The first stars above, the last of the sun below.
+    v: states((k, i) =>
+      [
+        ...[
+          [18, 7, 1.1],
+          [64, 4, 0.9],
+          [83, 15, 1.3],
+          [41, 13, 0.8],
+          [91, 31, 0.9],
+          [8, 25, 0.8],
+          [55, 23, 0.7],
+          [29, 33, 0.6],
+        ].map(
+          ([x, y, r]) =>
+            `radial-gradient(circle at ${x}% ${y}%, rgba(255, 246, 225, ${(0.9 * k).toFixed(2)}) 0 ${r}px, transparent ${r + 0.8}px)`,
+        ),
+        `radial-gradient(ellipse 75% 24% at 50% 100%, rgba(240, 140, 90, ${(0.38 * k).toFixed(2)}), transparent)`,
+        `linear-gradient(180deg, ${['#17163A', '#2C1F52', '#5A2A5E', '#8A4256']
+          .map((c, n) => `${mix(c, '#1C1A20', i * 0.22)} ${[0, 38, 70, 100][n]}%`)
+          .join(', ')})`,
+      ].join(', '),
+    ),
+  },
+  'face-rosewindow': {
+    name: () => t('Rose window face'),
+    dark: true,
+    // A cathedral's rose window round the ring: panes of coloured glass in lead.
+    v: states((k, i) => {
+      const hub = '28% 27%',
+        lead = '#120E0C',
+        panes = ['#5C1824', '#1A2E58', '#1A402D', '#5C3E12', '#381F52', '#153E42'].map(c =>
+          mix(c, '#141210', 0.22 + i * 0.16),
+        );
+      return [
+        `radial-gradient(circle at ${hub}, transparent 0 24px, ${lead} 24px 26px, transparent 26px 54px, ${lead} 54px 56px, transparent 56px 100px, ${lead} 100px 102px, transparent 102px 160px, ${lead} 160px 162px, transparent 162px)`,
+        `repeating-conic-gradient(from 0deg at ${hub}, ${lead} 0 0.8deg, transparent 0.8deg 30deg)`,
+        `repeating-conic-gradient(from 15deg at ${hub}, transparent 0 29.4deg, rgba(18, 14, 12, 0.6) 29.4deg 30deg)`,
+        `radial-gradient(circle at ${hub}, rgba(255, 240, 210, ${(0.1 * k).toFixed(2)}) 0 56px, transparent 56px 102px, rgba(0, 0, 0, 0.18) 102px)`,
+        `radial-gradient(ellipse at 70% 80%, rgba(255, 230, 190, ${(0.08 * k).toFixed(2)}), transparent 60%)`,
+        `conic-gradient(from 0deg at ${hub}, ${Array.from({ length: 12 }, (_, n) => `${panes[n % 6]} ${n * 30}deg ${(n + 1) * 30}deg`).join(', ')})`,
+      ].join(', ');
+    }),
+  },
 };
 // Card patterns (2.4): drawn over the face inside the frame line, in the deck's line colour (c) and,
 // for the legendary ones, its accent (a), both 'r, g, b'. k scales how strong they are (the small
@@ -182,6 +362,89 @@ const pattern = draw => (c, a, k, hub) => {
 // A filled box w × h at x, y of a tile w0 × h0 that repeats: a conic quadrant, so one layer each.
 const box = (col, x, y, w, h, w0, h0) =>
   `conic-gradient(from 270deg at ${w}px ${h}px, ${col} 0 25%, transparent 0) ${x}px ${y}px / ${w0}px ${h0}px`;
+// A right triangle of a tile w0 × h0 that repeats: its right angle at x, y and its legs lx across
+// and ly down (negative: left or up). A corner of the layer's tile sits on the right angle, so the
+// tile cuts the legs and one gradient draws the long side.
+const corner = (col, x, y, lx, ly, w0, h0) => {
+  const ax = Math.abs(lx),
+    ay = Math.abs(ly),
+    deg = (Math.atan2(ay * Math.sign(lx), -ax * Math.sign(ly)) * 180) / Math.PI,
+    d = (ax * ay) / Math.hypot(ax, ay);
+  return `linear-gradient(${n2(deg)}deg, ${col} ${n2(d - 0.3)}px, transparent ${n2(d + 0.3)}px) ${n2(lx > 0 ? x : x - w0)}px ${n2(ly > 0 ? y : y - h0)}px / ${w0}px ${h0}px`;
+};
+// A line w px wide through x1, y1 and x2, y2 of a tile w0 × h0 that repeats, moved by x, y. It
+// ends where it leaves the tile, so a line from one edge of the tile to another is a segment.
+const tileLine = (col, x1, y1, x2, y2, w, w0, h0, x = 0, y = 0) => {
+  const len = Math.hypot(x2 - x1, y2 - y1),
+    rad = Math.atan2(-(y2 - y1) / len, -(x2 - x1) / len);
+  const across = Math.abs(w0 * Math.sin(rad)) + Math.abs(h0 * Math.cos(rad)),
+    d = (x1 - w0 / 2) * Math.sin(rad) - (y1 - h0 / 2) * Math.cos(rad) + across / 2;
+  return `linear-gradient(${n2((rad * 180) / Math.PI)}deg, transparent ${n2(d - w / 2 - 0.4)}px, ${col} ${n2(d - w / 2)}px ${n2(d + w / 2)}px, transparent ${n2(d + w / 2 + 0.4)}px) ${x}px ${y}px / ${w0}px ${h0}px`;
+};
+// Pieces drawn once round the pattern's hub: 'x y' in px on a card face, or percentages on a
+// swatch, which is the face drawn small, so there px on the face (170 × 242) become fractions of
+// it. hubAt is a point dx, dy px from the hub; hubPiece a box w × h with its top left there; hubLine
+// a line from one point to another; hubCorner a right triangle with its right angle at a point and
+// legs lx across, ly down.
+const faceSize = [170, 242];
+const hubOf = hub => {
+  const [x, y] = hub.split(' ');
+  return { x, y, small: x.endsWith('%') };
+};
+const hubAt = (hub, dx, dy) => {
+  const { x, y, small } = hubOf(hub);
+  return small
+    ? `${n2(parseFloat(x) + (dx / faceSize[0]) * 100)}% ${n2(parseFloat(y) + (dy / faceSize[1]) * 100)}%`
+    : `calc(${x} + ${n2(dx)}px) calc(${y} + ${n2(dy)}px)`;
+};
+const hubPiece = (hub, img, dx, dy, w, h) => {
+  const { x, y, small } = hubOf(hub);
+  if (!small) return `${img} calc(${x} + ${n2(dx)}px) calc(${y} + ${n2(dy)}px) / ${n2(w)}px ${n2(h)}px no-repeat`;
+  // A percentage puts that share of the box on the same share of the swatch.
+  const fw = w / faceSize[0],
+    fh = h / faceSize[1],
+    at = (from, size) => (size >= 1 ? 0 : n2((from / (1 - size)) * 100));
+  return `${img} ${at(parseFloat(x) / 100 + dx / faceSize[0], fw)}% ${at(parseFloat(y) / 100 + dy / faceSize[1], fh)}% / ${n2(fw * 100)}% ${n2(fh * 100)}% no-repeat`;
+};
+// Rings round the hub: [colour, radius, width] in px on a card face.
+const hubRings = (hub, rings) => {
+  const { small } = hubOf(hub),
+    outer = Math.max(...rings.map(([, r, w]) => r + w)) + 1;
+  const stop = v => (small ? `${n2((v / outer) * 100)}%` : `${n2(v)}px`);
+  const size = small ? `ellipse ${n2((outer / faceSize[0]) * 100)}% ${n2((outer / faceSize[1]) * 100)}%` : 'circle';
+  return `radial-gradient(${size} at ${hubAt(hub, 0, 0)}, ${rings
+    .map(
+      ([col, r, w]) =>
+        `transparent ${stop(r - w / 2 - 0.2)}, ${col} ${stop(r - w / 2)} ${stop(r + w / 2)}, transparent ${stop(r + w / 2 + 0.2)}`,
+    )
+    .join(', ')}, transparent ${small ? '100%' : `${n2(outer)}px`})`;
+};
+const hubLine = (hub, col, x1, y1, x2, y2, w = 1) => {
+  const dx = x2 - x1,
+    dy = y2 - y1;
+  if (Math.abs(dx) < 0.5 || Math.abs(dy) < 0.5) {
+    const flat = Math.abs(dy) < 0.5;
+    return hubPiece(
+      hub,
+      fill(col),
+      Math.min(x1, x2) - (flat ? 0 : w / 2),
+      Math.min(y1, y2) - (flat ? w / 2 : 0),
+      flat ? Math.abs(dx) : w,
+      flat ? w : Math.abs(dy),
+    );
+  }
+  const img = `linear-gradient(to ${dx * dy > 0 ? 'top' : 'bottom'} right, transparent calc(50% - ${w / 2 + 0.4}px), ${col} calc(50% - ${w / 2}px) calc(50% + ${w / 2}px), transparent calc(50% + ${w / 2 + 0.4}px))`;
+  return hubPiece(hub, img, Math.min(x1, x2), Math.min(y1, y2), Math.abs(dx), Math.abs(dy));
+};
+const hubCorner = (hub, col, x, y, lx, ly) =>
+  hubPiece(
+    hub,
+    `linear-gradient(to ${ly > 0 ? 'top' : 'bottom'} ${lx > 0 ? 'left' : 'right'}, transparent calc(50% - 0.3px), ${col} calc(50% + 0.3px))`,
+    Math.min(x, x + lx),
+    Math.min(y, y + ly),
+    Math.abs(lx),
+    Math.abs(ly),
+  );
 const patterns = {
   'pattern-none': { name: () => t('No pattern'), draw: () => 'none' },
   'pattern-pinstripe': {
@@ -389,6 +652,306 @@ const patterns = {
         `radial-gradient(circle at ${hub}, ${orbits.map(([r]) => `transparent ${r - 0.6}px, ${c(0.2)} ${r - 0.5}px ${r + 0.5}px, transparent ${r + 0.6}px`).join(', ')})`,
         `radial-gradient(circle, ${c(0.3)} 0 0.7px, transparent 1.1px) 5px 9px / 37px 41px`,
         `radial-gradient(circle, ${c(0.22)} 0 0.6px, transparent 1px) 23px 27px / 29px 31px`,
+      ].join(', ');
+    }),
+  },
+  // 3.2.0
+  'pattern-morse': {
+    name: () => t('Morse code'),
+    // ODYLE in Morse, a row of dots and dashes again and again, every other row moved by half.
+    draw: pattern(c => {
+      const u = 2,
+        marks = [];
+      let x = 0;
+      for (const letter of [[3, 3, 3], [3, 1, 1], [3, 1, 3, 3], [1, 3, 1, 1], [1]]) {
+        for (const len of letter) {
+          marks.push([x, len]);
+          x += len + 1;
+        }
+        x += 2;
+      }
+      const width = (x + 4) * u;
+      return [3, 11]
+        .flatMap((y, row) =>
+          marks.map(([at, len]) => box(c(0.22), (at * u + (row * width) / 2) % width, y, len * u, u, width, 16)),
+        )
+        .join(', ');
+    }),
+  },
+  'pattern-herringbone': {
+    name: () => t('Herringbone'),
+    // Columns of slanting lines, each column leaning the other way and half a step lower.
+    draw: pattern(c =>
+      [
+        ['135deg', '0 0'],
+        ['45deg', '8px 4px'],
+      ]
+        .map(
+          ([deg, at]) =>
+            `linear-gradient(${deg}, transparent calc(50% - 0.9px), ${c(0.17)} calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.9px)) ${at} / 16px 8px`,
+        )
+        .join(', '),
+    ),
+  },
+  'pattern-houndstooth': {
+    name: () => t('Houndstooth'),
+    // A 2/2 twill of four dark and four light threads each way, cell by cell.
+    draw: pattern(c =>
+      [
+        [0, 0, 4, 4],
+        [6, 0, 2, 1],
+        [5, 1, 2, 1],
+        [4, 2, 2, 1],
+        [4, 3, 1, 1],
+        [7, 3, 1, 1],
+        [0, 4, 2, 1],
+        [0, 5, 1, 1],
+        [3, 5, 1, 1],
+        [2, 6, 2, 1],
+        [1, 7, 2, 1],
+      ]
+        .map(([x, y, w, h]) => box(c(0.12), x * 3, y * 3, w * 3, h * 3, 24, 24))
+        .join(', '),
+    ),
+  },
+  'pattern-basketweave': {
+    name: () => t('Basket weave'),
+    // Squares of three strands, lying across and standing up in turn.
+    draw: pattern(c =>
+      [0, 1, 2]
+        .flatMap(i => [
+          box(c(0.09), 0, 4 * i, 11, 3, 24, 24),
+          box(c(0.09), 12, 12 + 4 * i, 11, 3, 24, 24),
+          box(c(0.09), 12 + 4 * i, 0, 3, 11, 24, 24),
+          box(c(0.09), 4 * i, 12, 3, 11, 24, 24),
+        ])
+        .join(', '),
+    ),
+  },
+  'pattern-honeycomb': {
+    name: () => t('Honeycomb'),
+    // Two rows of cells a tile: the slopes of a cell's top and its left side, then the same moved
+    // half a cell across and a row down.
+    draw: pattern(c =>
+      [
+        [0, 0],
+        [7, 12],
+      ]
+        .flatMap(([x, y]) => [
+          tileLine(c(0.18), 0, 4, 7, 0, 1, 14, 24, x, y),
+          tileLine(c(0.18), 7, 0, 14, 4, 1, 14, 24, x, y),
+          box(c(0.18), x - 0.5, y + 4, 1, 8, 14, 24),
+        ])
+        .join(', '),
+    ),
+  },
+  'pattern-studs': {
+    name: () => t('Pyramid studs'),
+    // Little pyramids lit from the top left: four faces, four shades.
+    draw: pattern(
+      c =>
+        `conic-gradient(from -45deg, ${c(0.02)} 0 25%, ${c(0.12)} 0 50%, ${c(0.17)} 0 75%, ${c(0.06)} 0) 0 0 / 14px 14px`,
+    ),
+  },
+  'pattern-cubes': {
+    name: () => t('Tumbling blocks'),
+    // Cubes seen from above a corner: the top keeps the face, the left side is shaded, the right
+    // side more. Each side is a triangle, a box and a triangle; two cubes a tile.
+    draw: pattern(c => {
+      const w = 9,
+        r = 10,
+        W = 2 * w,
+        H = 3 * r,
+        left = c(0.08),
+        right = c(0.17);
+      return [
+        [0, 0],
+        [w, H / 2],
+      ]
+        .flatMap(([x, y]) => [
+          corner(left, x - w, y, w, -r / 2, W, H),
+          box(left, x - w, y, w, r / 2, W, H),
+          corner(left, x, y + r / 2, -w, r / 2, W, H),
+          corner(right, x + w, y, -w, -r / 2, W, H),
+          box(right, x, y, w, r / 2, W, H),
+          corner(right, x, y + r / 2, w, r / 2, W, H),
+        ])
+        .join(', ');
+    }),
+  },
+  'pattern-compass': {
+    name: () => t('Compass rose'),
+    // Round the ring: four long points, each half filled (one half in the accent), four short ones
+    // drawn in outline, and a circle between them.
+    draw: pattern((c, a, hub) => {
+      const long = 92,
+        short = 58,
+        b = 10,
+        e = 7 / Math.SQRT2;
+      const points = [
+        [0, -1],
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+      ].flatMap(([ux, uy]) => {
+        const tip = [ux * long, uy * long],
+          side = [uy * b, -ux * b];
+        return [
+          hubCorner(hub, c(0.2), 0, 0, ux ? tip[0] : side[0], uy ? tip[1] : side[1]),
+          hubCorner(hub, a(0.16), 0, 0, ux ? tip[0] : -side[0], uy ? tip[1] : -side[1]),
+          hubLine(hub, c(0.32), side[0], side[1], tip[0], tip[1]),
+          hubLine(hub, c(0.32), -side[0], -side[1], tip[0], tip[1]),
+        ];
+      });
+      const diagonals = [
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+      ].flatMap(([sx, sy]) => {
+        const tip = [(sx * short) / Math.SQRT2, (sy * short) / Math.SQRT2];
+        return [
+          hubLine(hub, c(0.28), sx * e, -sy * e, tip[0], tip[1]),
+          hubLine(hub, c(0.28), -sx * e, sy * e, tip[0], tip[1]),
+        ];
+      });
+      return [
+        ...points,
+        ...diagonals,
+        hubRings(hub, [
+          [a(0.3), 70, 1],
+          [c(0.16), 74, 0.8],
+        ]),
+      ].join(', ');
+    }),
+  },
+  'pattern-constellations': {
+    name: () => t('Constellations'),
+    // Cassiopeia over the value, Orion at the left and the Plough along the bottom, stars in the
+    // accent joined by fine lines, and faint stars between them. Points are px on the card face.
+    draw: pattern((c, a, hub) => {
+      const [hx, hy] = [50, 67];
+      const groups = [
+        {
+          points: [
+            [100, 24, 1.5],
+            [112, 34, 1.3],
+            [124, 25, 1.7],
+            [137, 36, 1.3],
+            [150, 27, 1.5],
+          ],
+          lines: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+          ],
+        },
+        {
+          points: [
+            [12, 128, 1.8],
+            [38, 126, 1.4],
+            [20, 146, 1.2],
+            [25, 148, 1.3],
+            [30, 150, 1.2],
+            [14, 170, 1.5],
+            [39, 168, 1.7],
+          ],
+          lines: [
+            [0, 2],
+            [1, 4],
+            [2, 3],
+            [3, 4],
+            [2, 5],
+            [4, 6],
+          ],
+        },
+        {
+          points: [
+            [60, 166, 1.5],
+            [80, 160, 1.4],
+            [98, 162, 1.4],
+            [116, 170, 1.2],
+            [118, 188, 1.4],
+            [146, 191, 1.6],
+            [144, 170, 1.7],
+          ],
+          lines: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 5],
+            [5, 6],
+            [6, 3],
+          ],
+        },
+      ];
+      return [
+        ...groups.flatMap(({ points }) =>
+          points.map(
+            ([x, y, r]) =>
+              `radial-gradient(circle at ${hubAt(hub, x - hx, y - hy)}, ${a(0.95)} 0 ${r}px, ${a(0.25)} ${r + 0.6}px, transparent ${r + 3}px)`,
+          ),
+        ),
+        ...groups.flatMap(({ points, lines }) =>
+          lines.map(([i, j]) =>
+            hubLine(hub, c(0.3), points[i][0] - hx, points[i][1] - hy, points[j][0] - hx, points[j][1] - hy, 0.8),
+          ),
+        ),
+        `radial-gradient(circle, ${c(0.28)} 0 0.6px, transparent 1px) 7px 11px / 43px 37px`,
+        `radial-gradient(circle, ${c(0.2)} 0 0.5px, transparent 0.9px) 29px 3px / 31px 47px`,
+      ].join(', ');
+    }),
+  },
+  'pattern-suits': {
+    name: () => t('Card suits'),
+    // Hearts and diamonds in the accent, spades and clubs in the line, each built of discs, half
+    // discs and triangles that only touch, so nothing is drawn twice.
+    draw: pattern((c, a) => {
+      const W = 32,
+        H = 32,
+        r = 2.2;
+      const disc = (col, x, y) =>
+        `radial-gradient(circle at ${x}px ${y}px, ${col} ${r - 0.3}px, transparent ${r + 0.3}px) 0 0 / ${W}px ${H}px`;
+      // Half a disc above (up) or below a line y: the tile ends on the line.
+      const half = (col, x, y, up) =>
+        `radial-gradient(circle at ${x}px ${up ? '100%' : '0'}, ${col} ${r - 0.3}px, transparent ${r + 0.3}px) 0 ${up ? y - H : y}px / ${W}px ${H}px`;
+      const stem = (col, x, y) => [
+        corner(col, x, y + 1.6 * r, -0.6 * r, -r, W, H),
+        corner(col, x, y + 1.6 * r, 0.6 * r, -r, W, H),
+      ];
+      const heart = (col, x, y) => [
+        half(col, x - r, y, true),
+        half(col, x + r, y, true),
+        corner(col, x, y, -2 * r, 2.6 * r, W, H),
+        corner(col, x, y, 2 * r, 2.6 * r, W, H),
+      ];
+      const spade = (col, x, y) => [
+        half(col, x - r, y, false),
+        half(col, x + r, y, false),
+        corner(col, x, y, -2 * r, -2.6 * r, W, H),
+        corner(col, x, y, 2 * r, -2.6 * r, W, H),
+        ...stem(col, x, y),
+      ];
+      const diamond = (col, x, y) =>
+        [
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ].map(([sx, sy]) => corner(col, x, y, sx * 1.7 * r, sy * 2.5 * r, W, H));
+      const club = (col, x, y) => [
+        disc(col, x, y - r * Math.sqrt(3)),
+        disc(col, x - r, y),
+        disc(col, x + r, y),
+        ...stem(col, x, y),
+      ];
+      return [
+        ...heart(a(0.3), 8, 6.5),
+        ...club(c(0.2), 24, 10),
+        ...spade(c(0.2), 8, 25),
+        ...diamond(a(0.3), 24, 24),
       ].join(', ');
     }),
   },
@@ -831,6 +1394,289 @@ const frames = {
       strip ? [] : [midDiamond(A(), p(5.5), p(5.5), 1), midDiamond(C(), p(5.5), p(2.5), 1)],
     ]),
   },
+  // 3.2.0
+  'frame-rounded': {
+    name: () => t('Rounded corners'),
+    hair: false,
+    draw: ornament(({ C, p, strip }) => {
+      const i = p(3.5),
+        w = thin(p, 1),
+        r = p(9),
+        e = i + r,
+        o = n2(i - w / 2);
+      const arc = (fx, fy) =>
+        at(
+          `radial-gradient(circle at ${fx ? 0 : 100}% ${fy ? 0 : 100}%, transparent ${n2(r - w / 2 - 0.4)}px, ${C()} ${n2(r - w / 2)}px ${n2(r + w / 2)}px, transparent ${n2(r + w / 2 + 0.4)}px)`,
+          o,
+          o,
+          n2(r + w / 2),
+          n2(r + w / 2),
+          fx,
+          fy,
+        );
+      const along = `calc(100% - ${n2(2 * e)}px)`;
+      return [
+        at(fill(C()), e, o, along, w),
+        strip ? [] : at(fill(C()), e, o, along, w, 0, 1),
+        at(fill(C()), o, e, w, strip ? '100%' : along),
+        at(fill(C()), o, e, w, strip ? '100%' : along, 1),
+        corners(strip, arc),
+      ];
+    }),
+  },
+  'frame-bevel': {
+    name: () => t('Bevelled frame'),
+    hair: false,
+    // A raised edge lit from the top left, and an inner line in the accent.
+    draw: ornament(({ C, A, p, strip }) => {
+      const b = p(4),
+        down = strip ? '100%' : `calc(100% - ${n2(2 * b)}px)`;
+      return [
+        at(`linear-gradient(180deg, ${C(0.12)}, ${C(0.32)})`, 0, 0, '100%', b),
+        at(`linear-gradient(90deg, ${C(0.12)}, ${C(0.32)})`, 0, b, b, down),
+        at(`linear-gradient(270deg, ${C(0.55)}, ${C(0.85)})`, 0, b, b, down, 1),
+        strip ? [] : at(`linear-gradient(0deg, ${C(0.55)}, ${C(0.85)})`, 0, 0, '100%', b, 0, 1),
+        outline(C(), b, thin(p, 1), strip),
+        outline(A(0.9), b + p(2), thin(p, 1), strip),
+      ];
+    }),
+  },
+  'frame-sawtooth': {
+    name: () => t('Sawtooth'),
+    // Teeth along every edge, pointing in, and a line in the accent just inside their points.
+    draw: ornament(({ C, A, p, strip }) => {
+      const T = p(7),
+        tooth = deg => `linear-gradient(${deg}deg, ${C(0.9)} 25%, transparent 25%)`;
+      const row = (degs, side) => degs.map(deg => `${tooth(deg)} left 0 ${side} 0 / ${T}px ${T}px repeat-x`),
+        column = (degs, side) => degs.map(deg => `${tooth(deg)} ${side} 0 top 0 / ${T}px ${T}px repeat-y`);
+      return [
+        row([135, 225], 'top'),
+        strip ? [] : row([45, 315], 'bottom'),
+        column([135, 45], 'left'),
+        column([225, 315], 'right'),
+        outline(A(0.85), p(4.5), thin(p, 1), strip),
+      ];
+    }),
+  },
+  'frame-tape': {
+    name: () => t('Taped corners'),
+    // A strip of tape across each corner, in the accent, as if the card were stuck in an album.
+    draw: ornament(({ A, q, strip }) =>
+      corners(strip, (fx, fy) => {
+        // The band runs across the corner where x + y is from 6 to 19 px, clear of the number.
+        const deg = { '00': 135, 10: 225, '01': 45, 11: 315 }[`${fx}${fy}`],
+          S = q(22),
+          from = n2((q(6) / (2 * S)) * 100),
+          to = n2((q(19) / (2 * S)) * 100);
+        return at(
+          `linear-gradient(${deg}deg, transparent ${from}%, ${A(0.85)} ${from}% ${n2(from + 1.5)}%, ${A(0.5)} ${n2(from + 1.5)}% ${n2(to - 1.5)}%, ${A(0.85)} ${n2(to - 1.5)}% ${to}%, transparent ${to}%)`,
+          0,
+          0,
+          S,
+          S,
+          fx,
+          fy,
+        );
+      }),
+    ),
+  },
+  'frame-stamp': {
+    name: () => t('Postage stamp'),
+    hair: false,
+    // A perforated edge: a band with round bites out of its outer side, and a line inside it.
+    draw: ornament(({ C, p, strip }) => {
+      const b = p(3.2),
+        r = p(1.5),
+        T = p(5.2);
+      const bite = centre => `radial-gradient(circle at ${centre}, transparent ${r}px, ${C()} ${n2(r + 0.5)}px)`;
+      return [
+        `${bite('50% 0')} left 0 top 0 / ${T}px ${b}px round no-repeat`,
+        strip ? [] : `${bite('50% 100%')} left 0 bottom 0 / ${T}px ${b}px round no-repeat`,
+        `${bite('0 50%')} left 0 top 0 / ${b}px ${T}px no-repeat round`,
+        `${bite('100% 50%')} right 0 top 0 / ${b}px ${T}px no-repeat round`,
+        outline(C(0.8), p(5.5), thin(p, 1), strip),
+      ];
+    }),
+  },
+  'frame-fans': {
+    name: () => t('Corner fans'),
+    // An art deco fan in each corner: rays from the corner and an arc across them.
+    draw: ornament(({ C, A, q, strip }) =>
+      corners(strip, (fx, fy) => {
+        const R = q(14),
+          w = thin(q, 0.9),
+          dir = fx === fy ? 'top right' : 'bottom right';
+        const ray = deg => {
+          const rad = (deg * Math.PI) / 180;
+          return at(
+            `linear-gradient(to ${dir}, transparent calc(50% - ${n2(w / 2 + 0.4)}px), ${C(0.9)} calc(50% - ${n2(w / 2)}px) calc(50% + ${n2(w / 2)}px), transparent calc(50% + ${n2(w / 2 + 0.4)}px))`,
+            0,
+            0,
+            n2(R * Math.cos(rad)),
+            n2(R * Math.sin(rad)),
+            fx,
+            fy,
+          );
+        };
+        return [
+          [18, 36, 54, 72].map(ray),
+          ring(A(), 0, 0, n2(R + q(1.2)), thin(q, 1.3), fx, fy),
+          ring(C(0.85), 0, 0, q(5), thin(q, 1), fx, fy),
+        ];
+      }),
+    ),
+  },
+  'frame-neon': {
+    name: () => t('Neon'),
+    hair: false,
+    // Four glowing tubes in the accent, one along each edge, apart at the corners as on a sign.
+    draw: ornament(({ A, p, strip }) => {
+      const i = p(1),
+        w = p(8),
+        g = p(9);
+      const glow = deg =>
+        `linear-gradient(${deg}deg, transparent, ${A(0.28)} 22%, ${A(0.8)} 38%, ${A()} 44%, rgba(255, 255, 255, 0.85) 48% 52%, ${A()} 56%, ${A(0.8)} 62%, ${A(0.28)} 78%, transparent)`;
+      const along = `calc(100% - ${n2(2 * g)}px)`;
+      return [
+        at(glow(180), g, i, along, w),
+        strip ? [] : at(glow(180), g, i, along, w, 0, 1),
+        at(glow(90), i, g, w, strip ? '100%' : along),
+        at(glow(90), i, g, w, strip ? '100%' : along, 1),
+      ];
+    }),
+  },
+  'frame-crown': {
+    name: () => t('Crown'),
+    hair: false,
+    // A crown on the middle of the top edge, jewels at its points, on a double line.
+    draw: ornament(({ C, A, p, q, strip }) => {
+      // A point of the crown: two right triangles, its middle dx from the card's, base at y.
+      const point = (dx, y, half, height) =>
+        [
+          ['bottom right', -half / 2],
+          ['bottom left', half / 2],
+        ].map(([to, off]) =>
+          at(
+            `linear-gradient(to ${to}, transparent calc(50% - 0.3px), ${C()} calc(50% + 0.3px))`,
+            `calc(50% + ${n2(dx + off)}px)`,
+            n2(y - height),
+            n2(half),
+            n2(height),
+          ),
+        );
+      const jewel = (dx, y, r) =>
+        at(
+          `radial-gradient(circle, ${A()} ${n2(r - 0.4)}px, transparent ${n2(r + 0.4)}px)`,
+          `calc(50% + ${n2(dx)}px)`,
+          n2(y - r - 1),
+          n2(2 * r + 2),
+          n2(2 * r + 2),
+        );
+      const base = p(14.5);
+      return [
+        outline(C(), p(2.5), thin(p, 1), strip),
+        outline(C(0.55), p(5), thin(p, 1), strip),
+        // The crown would sit on a strip's name: strips keep the lines only.
+        strip
+          ? []
+          : [
+              mid(fill(C()), n2(base), p(28), p(3.6)),
+              point(0, base, p(6), p(11.5)),
+              point(-p(9), base, p(4.8), p(8)),
+              point(p(9), base, p(4.8), p(8)),
+              jewel(0, base - p(11.5), p(2)),
+              jewel(-p(9), base - p(8), p(1.6)),
+              jewel(p(9), base - p(8), p(1.6)),
+              jewel(0, base + p(1.8), p(1.3)),
+              jewel(-p(8), base + p(1.8), p(1)),
+              jewel(p(8), base + p(1.8), p(1)),
+            ],
+        corners(strip, (fx, fy) => dot(A(), q(5.5), q(5.5), q(1.6), fx, fy)),
+      ];
+    }),
+  },
+  'frame-ivy': {
+    name: () => t('Ivy'),
+    hair: false,
+    // A vine waving along every edge, a leaf in the accent at each bend towards the edge, and a
+    // cluster of leaves at each corner where the vines meet. Nothing reaches 10 px in.
+    draw: ornament(({ C, A, q, strip }) => {
+      // On a strip it is drawn small, above the name.
+      const r = q(2.8),
+        w = thin(q, 1),
+        c0 = q(6.6),
+        T = n2(4 * r),
+        lw = q(1.5);
+      const arc = (x, y) =>
+        `radial-gradient(circle at ${x} ${y}, transparent ${n2(r - w / 2 - 0.3)}px, ${C()} ${n2(r - w / 2)}px ${n2(r + w / 2)}px, transparent ${n2(r + w / 2 + 0.3)}px)`;
+      // A leaf in the room between each outer bend and the edge, pointing at the edge.
+      const room = n2(c0 - r);
+      const leaf = (x, y, across) =>
+        `radial-gradient(${n2(across ? room / 2 : lw)}px ${n2(across ? lw : room / 2)}px at ${x} ${y}, ${A()} 62%, transparent)`;
+      const band = n2(r + w);
+      const sides = [
+        // top, bottom: inner arcs bulge away from the edge, outer arcs towards it
+        ...[0, 1]
+          .filter(fy => !strip || !fy)
+          .flatMap(fy => {
+            const edge = fy ? 'bottom' : 'top',
+              near = fy ? '100%' : '0',
+              far = fy ? '0' : '100%';
+            return [
+              `${arc(`${n2(r)}px`, near)} left 0 ${edge} ${c0}px / ${T}px ${band}px repeat-x`,
+              `${arc(`${n2(3 * r)}px`, far)} left 0 ${edge} ${n2(c0 - band)}px / ${T}px ${band}px repeat-x`,
+              `${leaf(`${n2(3 * r)}px`, '50%', false)} left 0 ${edge} 0 / ${T}px ${room}px repeat-x`,
+            ];
+          }),
+        // left, right
+        ...[0, 1].flatMap(fx => {
+          const edge = fx ? 'right' : 'left',
+            near = fx ? '100%' : '0',
+            far = fx ? '0' : '100%';
+          return [
+            `${arc(near, `${n2(r)}px`)} ${edge} ${c0}px top 0 / ${band}px ${T}px repeat-y`,
+            `${arc(far, `${n2(3 * r)}px`)} ${edge} ${n2(c0 - band)}px top 0 / ${band}px ${T}px repeat-y`,
+            `${leaf('50%', `${n2(3 * r)}px`, true)} ${edge} 0 top 0 / ${room}px ${T}px repeat-y`,
+          ];
+        }),
+      ];
+      return [
+        corners(strip, (fx, fy) => [
+          dot(A(), q(6.5), q(6.5), q(2.6), fx, fy),
+          dot(A(0.9), q(11), q(4), q(1.8), fx, fy),
+          dot(A(0.9), q(4), q(11), q(1.8), fx, fy),
+          dot(C(), q(6.5), q(6.5), q(1), fx, fy),
+        ]),
+        sides,
+      ];
+    }),
+  },
+  'frame-pillars': {
+    name: () => t('Temple pillars'),
+    hair: false,
+    // The two pillars of the temple, one in the line and one in the accent, under a lintel: a
+    // fluted shaft, a capital on top and a base below.
+    draw: ornament(({ C, A, p, strip }) => {
+      const pillar = (col, fx) => {
+        const shaft = strip ? '100%' : `calc(100% - ${n2(2 * p(10))}px)`;
+        return [
+          at(fill(col), p(2.5), p(10), p(2.4), shaft, fx),
+          at(fill(col), p(5.6), p(10), p(2.4), shaft, fx),
+          at(fill(col), p(1.5), p(7.5), p(7.5), p(2), fx),
+          at(fill(col), p(0.5), p(5), p(9.5), p(2), fx),
+          strip
+            ? []
+            : [at(fill(col), p(1.5), p(7.5), p(7.5), p(2), fx, 1), at(fill(col), p(0.5), p(5), p(9.5), p(2), fx, 1)],
+        ];
+      };
+      return [
+        at(fill(C()), 0, p(2.2), '100%', thin(p, 1)),
+        strip ? [] : at(fill(C()), 0, p(2.2), '100%', thin(p, 1), 0, 1),
+        pillar(C(), 0),
+        pillar(A(), 1),
+      ];
+    }),
+  },
 };
 // Textures (2.7): the surface of the card face, under its pattern. draw({ c, a, dark, s }) gives
 // background layers; the noise tiles are the dashboard's own files (public/deck), so the page's
@@ -1035,6 +1881,102 @@ const textures = {
           ', ',
         )}, radial-gradient(ellipse at 75% 25%, rgba(${a}, 0.16), transparent 60%), radial-gradient(ellipse at 20% 85%, rgba(${a}, 0.12), transparent 55%)`,
   },
+  // 3.2.0
+  'texture-fibres': { name: () => t('Mulberry paper'), draw: tile('fibres', 200) },
+  'texture-wood': { name: () => t('Wood grain'), draw: tile('wood', 260) },
+  'texture-carbon': {
+    name: () => t('Carbon fibre'),
+    // A twill of little squares, each shaded across one diagonal, the next across the other.
+    draw: ({ dark, s }) => {
+      const n = 4 * s,
+        lit = `rgba(255, 255, 255, ${dark ? 0.12 : 0.3})`,
+        shade = `rgba(0, 0, 0, ${dark ? 0.24 : 0.1})`;
+      const square = (from, to, x, y) =>
+        `conic-gradient(from 270deg at ${n}px ${n}px, ${from} 0, ${to} 25%, transparent 0) ${x}px ${y}px / ${2 * n}px ${2 * n}px`;
+      return [
+        square(shade, lit, 0, 0),
+        square(shade, lit, n, n),
+        square(lit, shade, n, 0),
+        square(lit, shade, 0, n),
+      ].join(', ');
+    },
+  },
+  'texture-reeded': {
+    name: () => t('Reeded glass'),
+    // Upright reeds, each lit on its left and in shadow on its right, and a sheen across them.
+    draw: ({ dark, s }) => {
+      const w = 7 * s,
+        k = dark ? 0.5 : 1;
+      return `linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, ${0.16 * k}) 48%, transparent 66%), repeating-linear-gradient(90deg, rgba(255, 255, 255, ${0.36 * k}) 0, rgba(255, 255, 255, 0) ${0.45 * w}px, rgba(0, 0, 0, ${dark ? 0.16 : 0.06}) ${0.85 * w}px, rgba(0, 0, 0, ${dark ? 0.3 : 0.12}) ${w}px)`;
+    },
+  },
+  'texture-crumpled': { name: () => t('Crumpled paper'), draw: tile('crumpled', 300) },
+  'texture-quilted': {
+    name: () => t('Quilting'),
+    // Diamond quilting: seams across both diagonals, and each diamond padded up from its seams to
+    // its middle (a tile's diagonals are seams, its corners and middle lie on them).
+    draw: ({ c, dark, s }) => {
+      const W = 24 * s;
+      const seam = deg =>
+        `linear-gradient(${deg}deg, transparent calc(50% - ${0.9 * s}px), rgba(${c}, 0.2) calc(50% - ${0.45 * s}px) calc(50% + ${0.45 * s}px), transparent calc(50% + ${0.9 * s}px)) 0 0 / ${W}px ${W}px`;
+      const low = `rgba(0, 0, 0, ${dark ? 0.2 : 0.08})`,
+        high = `rgba(255, 255, 255, ${dark ? 0.06 : 0.3})`;
+      const pad = deg =>
+        `linear-gradient(${deg}deg, ${low}, ${high} 25%, ${low} 50%, ${high} 75%, ${low}) 0 0 / ${W}px ${W}px`;
+      return [seam(45), seam(-45), pad(45), pad(-45)].join(', ');
+    },
+  },
+  'texture-crackle': { name: () => t('Crackle glaze'), draw: tile('crackle', 240) },
+  'texture-contour': { name: () => t('Contour lines'), draw: tile('contour', 320) },
+  'texture-raindrops': {
+    name: () => t('Raindrops'),
+    // Drops on glass: a clear body, a shadow under it and a glint, on tiles of prime sizes.
+    draw: ({ dark, s }) => {
+      const rim = dark ? 'rgba(0, 0, 0, 0.38)' : 'rgba(40, 52, 64, 0.24)',
+        body = `rgba(255, 255, 255, ${dark ? 0.07 : 0.28})`;
+      return [
+        [3.2, 12, 14, 47, 61],
+        [2, 30, 40, 53, 43],
+        [4.2, 20, 22, 89, 97],
+        [1.4, 8, 30, 29, 37],
+        [2.6, 40, 9, 71, 59],
+        [1.1, 18, 6, 23, 19],
+      ]
+        .flatMap(([r0, x0, y0, w0, h0]) => {
+          const [r, x, y, tw, th] = [r0 * 1.5, x0, y0, w0, h0].map(v => n2(v * s));
+          return [
+            `radial-gradient(circle at ${n2(x - 0.35 * r)}px ${n2(y - 0.35 * r)}px, rgba(255, 255, 255, 0.9) 0 ${n2(0.2 * r)}px, transparent ${n2(0.2 * r + 0.6)}px) 0 0 / ${tw}px ${th}px`,
+            `radial-gradient(circle at ${x}px ${y}px, ${body} 0 ${n2(0.75 * r)}px, transparent ${n2(r)}px) 0 0 / ${tw}px ${th}px`,
+            `radial-gradient(circle at ${x}px ${n2(y + 0.3 * r)}px, transparent ${n2(0.7 * r)}px, ${rim} ${n2(r)}px, transparent ${n2(r + 0.6)}px) 0 0 / ${tw}px ${th}px`,
+          ];
+        })
+        .join(', ');
+    },
+  },
+  'texture-bokeh': {
+    name: () => t('Bokeh lights'),
+    // Out-of-focus lights: soft discs with brighter rims, in the line, the accent and white.
+    draw: ({ c, a, dark, s }) => {
+      const k = dark ? 1.5 : 1,
+        white = '255, 250, 235';
+      return [
+        [26, 140, 40, a, 0.14],
+        [18, 30, 200, a, 0.12],
+        [12, 150, 120, c, 0.1],
+        [22, 64, 150, dark ? white : a, 0.1],
+        [9, 110, 20, dark ? white : c, 0.14],
+        [14, 20, 60, c, 0.08],
+        [30, 122, 214, a, 0.1],
+        [8, 84, 96, a, 0.16],
+        [11, 160, 180, dark ? white : c, 0.12],
+      ]
+        .map(([r, x, y, rgb, alpha]) => {
+          const al = v => n2(Math.min(1, v * k));
+          return `radial-gradient(circle at ${n2(x * s)}px ${n2(y * s)}px, rgba(${rgb}, ${al(alpha)}) 0 ${n2((r - 2) * s)}px, rgba(${rgb}, ${al(alpha * 1.7)}) ${n2((r - 0.8) * s)}px ${n2(r * s)}px, transparent ${n2((r + 0.8) * s)}px)`;
+        })
+        .join(', ');
+    },
+  },
 };
 // Line and accent colours (free since 2.7: every deck wears any of them or a #rrggbb of its own):
 // one colour for light faces (l) and one for dark faces (d).
@@ -1170,6 +2112,103 @@ const mains = {
     ink: '#23201A',
   },
   'main-crimson': { name: () => t('Crimson band'), outer: '#8E2A2A', line: '#E8C46A', ink: '#F6EEDB' },
+  // 3.2.0
+  'main-magenta': {
+    name: () => t('Magenta band'),
+    outer: 'linear-gradient(160deg, #E065AE, #A8226E 45%, #5C0E3C)',
+    line: '#FFD6EC',
+    ink: '#FFF4FA',
+  },
+  'main-coral': {
+    name: () => t('Coral band'),
+    outer: 'linear-gradient(160deg, #F9B5A3, #E9725C 45%, #B4453A)',
+    line: '#4E1610',
+    ink: '#23201A',
+  },
+  'main-turquoise': {
+    name: () => t('Turquoise band'),
+    // The stone with the dark threads of its matrix running through it.
+    outer: `${[
+      [104, 22],
+      [71, 58],
+      [137, 81],
+      [18, 40],
+      [160, 64],
+    ]
+      .map(
+        ([deg, pos]) =>
+          `linear-gradient(${deg}deg, transparent calc(${pos}% - 0.7px), rgba(70, 52, 30, 0.5) ${pos}%, transparent calc(${pos}% + 0.7px))`,
+      )
+      .join(', ')}, linear-gradient(160deg, #7EDBD0, #36ABA2 45%, #1E7671)`,
+    line: '#0E3B38',
+    ink: '#0F2E2C',
+  },
+  'main-chocolate': {
+    name: () => t('Chocolate band'),
+    outer: 'linear-gradient(160deg, #8C5D40, #5B3723 45%, #2F1B0F)',
+    line: '#E9C9A3',
+    ink: '#FBEFE2',
+  },
+  'main-porcelain': {
+    name: () => t('Porcelain band'),
+    // White glaze painted with cobalt waves.
+    outer: `${['0 0', '5px 3px']
+      .map(
+        place =>
+          `radial-gradient(circle at 50% 100%, transparent 1.6px, rgba(42, 75, 168, 0.4) 1.8px 2.4px, transparent 2.6px 3.4px, rgba(42, 75, 168, 0.55) 3.6px 4.3px, transparent 4.5px) ${place} / 10px 6px`,
+      )
+      .join(', ')}, linear-gradient(160deg, #FFFFFF, #E8ECF2)`,
+    line: '#2A4BA8',
+    ink: '#1A2550',
+  },
+  'main-malachite': {
+    name: () => t('Malachite band'),
+    // Bands of light and dark green curving round a point off the card.
+    outer:
+      'repeating-radial-gradient(ellipse 120% 90% at -20% 115%, #1E6A48 0 2px, #2C8761 2px 4px, #17573B 4px 5.5px, #3C9870 5.5px 6.5px, #1E6A48 6.5px 8px)',
+    line: '#E8C46A',
+    ink: '#F2FBF6',
+  },
+  'main-tiger': {
+    name: () => t('Tiger band'),
+    outer:
+      'repeating-linear-gradient(112deg, transparent 0 10px, rgba(26, 14, 4, 0.85) 10px 13px, transparent 13px 18px, rgba(26, 14, 4, 0.8) 18px 19.5px, transparent 19.5px 31px), linear-gradient(160deg, #E58A2E, #C0590C 50%, #8A3A05)',
+    line: '#1A0E04',
+    ink: '#FFF3E6',
+  },
+  'main-damascus': {
+    name: () => t('Damascus steel band'),
+    // Forged steel: layers folded into waves, and a second set crossing them.
+    outer:
+      'repeating-radial-gradient(ellipse 120% 90% at 110% 120%, rgba(170, 180, 190, 0.18) 0 1px, transparent 1px 4px), repeating-radial-gradient(ellipse 160% 70% at 10% -20%, #4A525B 0 2px, #6D757E 2px 3px, #3A4148 3px 4.5px, #59616A 4.5px 5.5px)',
+    line: '#C9D2DC',
+    ink: '#F2F4F6',
+  },
+  'main-opal': {
+    name: () => t('Black opal band'),
+    // Dark stone with flashes of every colour in it, on tiles of prime sizes.
+    outer: `${[
+      ['80, 220, 160', 4, 2.5, 7, 5, 23, 17, 0.6],
+      ['90, 160, 255', 3, 4, 15, 12, 29, 31, 0.55],
+      ['255, 140, 80', 2.5, 2, 6, 20, 37, 41, 0.5],
+      ['230, 100, 200', 3, 2, 21, 4, 43, 23, 0.5],
+      ['120, 240, 230', 2, 3, 10, 30, 47, 53, 0.55],
+      ['250, 220, 90', 2, 1.5, 30, 9, 53, 29, 0.45],
+    ]
+      .map(
+        ([rgb, rx, ry, x, y, tw, th, alpha]) =>
+          `radial-gradient(${rx * 1.6}px ${ry * 1.6}px at ${x}px ${y}px, rgba(${rgb}, ${alpha + 0.2}), transparent) 0 0 / ${tw}px ${th}px`,
+      )
+      .join(', ')}, linear-gradient(160deg, #262A40, #111320)`,
+    line: '#BFF5E0',
+    ink: '#F4F2FF',
+  },
+  'main-rainbow': {
+    name: () => t('Rainbow band'),
+    outer: 'linear-gradient(160deg, #F08A8F, #F4B183 17%, #F2DC7E 33%, #9CD69A 50%, #8CBDEB 67%, #AE9CE6 83%, #E7A0D8)',
+    line: '#3A2E5C',
+    ink: '#23201A',
+  },
 };
 const tables = {
   face: faces,
