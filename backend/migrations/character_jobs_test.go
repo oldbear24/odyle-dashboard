@@ -22,6 +22,10 @@ func TestJobBookkeepingMovesOffTheCharacter(t *testing.T) {
 	if err := app.Save(user); err != nil {
 		t.Fatal(err)
 	}
+	// The characters' spinDay as 1791763275 moved it (1791763299 has taken it to the account since).
+	if err := oneReadingADayDown(app); err != nil {
+		t.Fatal(err)
+	}
 	if err := characterJobsDown(app); err != nil {
 		t.Fatal(err)
 	}

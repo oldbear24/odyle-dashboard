@@ -319,7 +319,7 @@ export function fortuneView({
     : '';
   const heading = `<section class="heading"><div><h1>${t('The Wheel of Fortune')}</h1><p>${t('Five cards. One prophecy. An uncertain fate.')}</p></div>${tiles}</section>`;
   if (!signedIn)
-    return `<main class="dashboard fortune-page">${heading}<section class="party-section"><div class="setup-card"><h2>${t('A reading for every character you play')}</h2><p>${t('Each day, every character the Windows reader reads brings one card reading, and achievements bring more. Five cards give a chance, and the wheel of fate decides whether a new colour for your deck comes out. You never win a colour twice.')}</p><div class="timers-actions"><button class="button discord-button" data-action="discord">${t('Continue with Discord')} ${icon('arrow')}</button><button class="button secondary" data-action="demo">${t('Explore the demo workspace')}</button></div></div></section></main>`;
+    return `<main class="dashboard fortune-page">${heading}<section class="party-section"><div class="setup-card"><h2>${t('A reading for every day you play')}</h2><p>${t('Each day, the first character the Windows reader reads brings one card reading, and achievements bring more. Five cards give a chance, and the wheel of fate decides whether a new colour for your deck comes out. You never win a colour twice.')}</p><div class="timers-actions"><button class="button discord-button" data-action="discord">${t('Continue with Discord')} ${icon('arrow')}</button><button class="button secondary" data-action="demo">${t('Explore the demo workspace')}</button></div></div></section></main>`;
   if (!state)
     return `<main class="dashboard fortune-page">${heading}<p class="intro">${failed ? t('The card reading could not be loaded. Try again in a moment.') : t('Loading…')}</p></main>`;
   const { items } = pool(state),
@@ -331,7 +331,7 @@ export function fortuneView({
       ? `<p class="fortune-note">${t('There is no deck colour left for you to win. Your readings wait for new ones.')}</p>`
       : left > 0
         ? `<button class="button fortune-go" data-action="fortune-read">${reading ? t('New reading') : t('Lay out the cards')}</button>`
-        : `<p class="fortune-note">${t('Another reading comes with each character the reader reads tomorrow.')}</p>`;
+        : `<p class="fortune-note">${t('Another reading comes tomorrow with the first character the reader reads.')}</p>`;
   const odds = tierOdds(reading && before ? before : state, chance)
     .map(
       o =>
@@ -339,7 +339,7 @@ export function fortuneView({
     )
     .join('');
   return (
-    `<main class="dashboard fortune-page${quick ? ' is-quick' : ''}">${heading}<div class="fortune-bar"><p>${esc(tn(rules.perCharacter ?? state.perCharacter ?? 1, 'Every character the reader reads brings {n} reading a day, and achievements bring more. Unused readings stay.', 'Every character the reader reads brings {n} readings a day, and achievements bring more. Unused readings stay.'))}</p><button class="chip-toggle" data-action="fortune-quick" aria-pressed="${quick}">${t('Quick reading')}</button></div>` +
+    `<main class="dashboard fortune-page${quick ? ' is-quick' : ''}">${heading}<div class="fortune-bar"><p>${esc(tn(rules.perCharacter ?? state.perCharacter ?? 1, 'The first character the reader reads each day brings {n} reading, and achievements bring more. Unused readings stay.', 'The first character the reader reads each day brings {n} readings, and achievements bring more. Unused readings stay.'))}</p><button class="chip-toggle" data-action="fortune-quick" aria-pressed="${quick}">${t('Quick reading')}</button></div>` +
     `<section class="fortune-table" aria-label="${esc(t('The table'))}"><div class="fortune-felt"><div class="fortune-pile"><span class="pile-stack" aria-hidden="true"><span class="tarot-back pile-under"></span><span class="tarot-back pile-mid"></span>${back.replace('tarot-back', 'tarot-back pile-top')}</span>${button}</div><ol class="fortune-spread">${positions.map((p, i) => slot(p, i, reading, rules, open)).join('')}</ol></div></section>` +
     `<div class="fortune-fate"><section class="fate-panel" aria-label="${esc(t('Your fate'))}"><span class="fate-title">${t('Your fate')}</span>${gauge(chance, rules, reading && open)}<span class="fate-caption">${t('Chance of any colour')}</span><table class="fate-odds"><thead><tr><th>${t('Rarity')}</th><th>${t('Share of wins')}</th><th>${t('Chance now')}</th><th>${t('Colours left')}</th></tr></thead><tbody>${odds}</tbody></table></section><section class="fate-panel" aria-label="${esc(t('Wheel of fate'))}" aria-live="polite"><span class="fate-title">${t('Wheel of fate')}</span>${wheel(reading, open)}${outcome(reading, state, open)}</section></div>` +
     `${meanings(reading, rules, open)}${statistics(shown)}${collection(shown, name)}${history(shown)}</main>`

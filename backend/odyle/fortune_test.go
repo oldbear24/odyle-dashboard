@@ -16,7 +16,7 @@ import (
 )
 
 // fortuneBody is card reading rules as a superuser's page sends them.
-func fortuneBody(perCharacter, multiplier float64, weights [5]float64, loot [5]float64) map[string]any {
+func fortuneBody(perDay, multiplier float64, weights [5]float64, loot [5]float64) map[string]any {
 	w, l := map[string]any{}, map[string]any{}
 	for i, position := range readingPositions {
 		w[position] = weights[i]
@@ -24,7 +24,7 @@ func fortuneBody(perCharacter, multiplier float64, weights [5]float64, loot [5]f
 	for i, rarity := range rarities {
 		l[rarity] = loot[i]
 	}
-	return map[string]any{"perCharacter": perCharacter, "multiplier": multiplier, "weights": w, "loot": l}
+	return map[string]any{"perCharacter": perDay, "multiplier": multiplier, "weights": w, "loot": l}
 }
 
 var defaultWeights, defaultLoot = [5]float64{0.10, 0.20, 0.15, 0.25, 0.30}, [5]float64{50, 30, 15, 4, 1}
@@ -210,8 +210,8 @@ func TestWinsNeverRepeatAColour(t *testing.T) {
 	}
 }
 
-// Readings are earned once a day for each character the reader reads and carry over; a reading
-// spends one and is kept, and none is left at 0. The record API never shows the hidden fields.
+// Readings are earned once a day by the account's first character the reader reads, not by each
+// of them, and carry over; a reading spends one and is kept, and none is left at 0. The record API never shows the hidden fields.
 func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 	app := newTestApp(t)
 	player := newUser(t, app, "Reader")
@@ -225,8 +225,8 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 		t.Fatalf("a first visit: %v", got)
 	}
 	post("fortune-read", `{}`, 400)
-	// A character read earns one a day, however many readings come; another character one more;
-	// the next day both again, on top.
+	// The first character read in a day earns the account one, however many readings and other
+	// characters come that day; the next days one again, on top. Another account earns its own.
 	at := time.Now()
 	read := func(at time.Time, names ...string) {
 		t.Helper()
@@ -238,18 +238,27 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 			} else {
 				c = viewOf[Character](found)
 			}
-			if err := grantDailyReading(app, c, at); err != nil {
+			if err := grantDailyReading(app, c.User(), at); err != nil {
 				t.Fatal(err)
 			}
 		}
 	}
 	read(at, "One", "One", "Two")
-	if n := readingsOf(t, app, player.Id); n != 2 {
+	if n := readingsOf(t, app, player.Id); n != 1 {
 		t.Fatalf("two characters read today: %d", n)
 	}
-	read(at.Add(24*time.Hour), "One", "Two", "Two")
+	other := newUser(t, app, "Other")
+	if err := grantDailyReading(app, other.Id, at); err != nil {
+		t.Fatal(err)
+	}
+	if mine, theirs := readingsOf(t, app, player.Id), readingsOf(t, app, other.Id); mine != 1 || theirs != 1 {
+		t.Fatalf("another account read today: mine %d, theirs %d", mine, theirs)
+	}
+	read(at.Add(24*time.Hour), "Two", "One", "Two")
+	read(at.Add(48*time.Hour), "Two")
+	read(at.Add(72*time.Hour), "One", "Three")
 	if n := readingsOf(t, app, player.Id); n != 4 {
-		t.Fatalf("both again the next day: %d", n)
+		t.Fatalf("one a day for four days: %d", n)
 	}
 	// Each reading spends one and lays 5 different cards; it wins when the roll is under the chance shown (2 decimals).
 	for i := 3; i >= 0; i-- {
@@ -292,15 +301,15 @@ func TestCardReadingsAreEarnedSpentAndKept(t *testing.T) {
 	if stats["wins"] != float64(wins) || prizes != float64(wins) || len(anyStrings(got["deck"].(map[string]any)["owned"])) != len(deckParts)+wins {
 		t.Fatalf("%d wins: stats %v, deck %v", wins, stats, got["deck"])
 	}
-	// No readings per character read.
+	// No readings a day.
 	if _, err := writeSettings(app, body{"fortune": fortuneBody(0, 2, defaultWeights, defaultLoot)}); err != nil {
 		t.Fatal(err)
 	}
-	read(at.Add(48*time.Hour), "One")
+	read(at.Add(96*time.Hour), "One")
 	if n := readingsOf(t, app, player.Id); n != 0 {
 		t.Fatalf("a character read earned a reading turned off: %d", n)
 	}
-	if self := ask(t, app, http.MethodGet, "/api/collections/users/records/"+player.Id, auth, "", 200); self["spins"] != nil || self["deck"] != nil {
+	if self := ask(t, app, http.MethodGet, "/api/collections/users/records/"+player.Id, auth, "", 200); self["spins"] != nil || self["deck"] != nil || self["readingDay"] != nil {
 		t.Fatalf("hidden fields answered: %v", self)
 	}
 	ask(t, app, http.MethodGet, "/api/collections/fortune_readings/records", auth, "", 403)
@@ -475,7 +484,7 @@ func TestPatternsAreWornLikeColours(t *testing.T) {
 	for _, c := range state["catalog"].([]any) {
 		kinds[c.(map[string]any)["kind"].(string)]++
 	}
-	if kinds["pattern"] != 18 {
+	if kinds["pattern"] != 24 {
 		t.Fatalf("catalogue kinds %v", kinds)
 	}
 	for _, refused := range []string{`{"kind":"pattern","id":"pattern-astrolabe"}`, `{"kind":"face","id":"pattern-wheel"}`, `{"kind":"pattern","id":"face-ivory"}`} {
@@ -515,7 +524,7 @@ func TestCardReadingRulesAreChecked(t *testing.T) {
 	if _, err := writeSettings(app, body{"fortune": fortuneBody(3, 1.5, [5]float64{0.2, 0.2, 0.2, 0.2, 0.2004}, [5]float64{10, 0, 0, 0, 1})}); err != nil {
 		t.Fatal(err)
 	}
-	if got := readSettings(app).Fortune; got.PerCharacter != 3 || got.Multiplier != 1.5 || got.Weights.Future != 0.2004 || got.Loot.Uncommon != 0 || got.Loot.Legendary != 1 {
+	if got := readSettings(app).Fortune; got.PerDay != 3 || got.Multiplier != 1.5 || got.Weights.Future != 0.2004 || got.Loot.Uncommon != 0 || got.Loot.Legendary != 1 {
 		t.Fatalf("rules %+v", got)
 	}
 }

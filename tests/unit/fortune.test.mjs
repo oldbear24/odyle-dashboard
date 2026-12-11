@@ -126,7 +126,10 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   const lost = fortuneView({ state: state(), reading: { ...reading, win: false, prize: '', roll: 80 } });
   assert.match(lost, /No fortune/);
   // Out of readings, or every colour owned: no button.
-  assert.match(fortuneView({ state: state({ readings: 0 }) }), /Another reading comes with each character/);
+  assert.match(
+    fortuneView({ state: state({ readings: 0 }) }),
+    /Another reading comes tomorrow with the first character the reader reads/,
+  );
   const all = state({ deck: { owned: catalog.map(c => c.id), worn: {} } });
   assert.match(fortuneView({ state: all }), /There is no deck colour left for you to win/);
   assert.doesNotMatch(fortuneView({ state: all }), /data-action="fortune-read"/);
