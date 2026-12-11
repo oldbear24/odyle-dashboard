@@ -16,6 +16,9 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ### Changed
 - **One card reading a day.** Each day, the first of your characters that the Windows reader reads brings your account its card reading. Your other characters that day no longer bring one each. Readings you saved stay yours, and achievements still bring more.
 
+### Fixed
+- The server is built with Go 1.27.5 and an updated golang.org/x/net, which fix ways to slow it down or crash it with crafted requests (GO-2026-7037, 7038, 7039, 7049, 7051 and 7052).
+
 ## 2.7.1 · 2026-12-06
 
 ### Fixed
