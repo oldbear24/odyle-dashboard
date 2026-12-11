@@ -34,7 +34,7 @@ var accountActions = []action{
 	{"membership", membershipAnswer}, {"no-odyle", noOdyle}, {"main-character", mainCharacter},
 	{"fortune", fortune}, {"fortune-read", fortuneRead}, {"fortune-wear", fortuneWear}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
 	{"location", location}, {"location-sharing", locationSharing}, {"card", cardChoice}, {"game-group", group},
-	{"achievements", achievementsRoute}, {"pvp-stats", pvpSetting}, {"teammates-sharing", teammatesSharing}, {"keys", gameKeys}, {"skin", skinChoice},
+	{"achievements", achievementsRoute}, {"pvp-stats", pvpSetting}, {"teammates-sharing", teammatesSharing}, {"keys", gameKeys}, {"game-membership", gameMembership}, {"skin", skinChoice},
 }
 
 // Public like pairing: a paired Windows app signs in, or forgets its pairing, with its

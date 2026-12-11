@@ -2,6 +2,13 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 2.9.0 · 2026-12-11
+
+### New
+- **See how long your game membership lasts.** Odyle for Windows 1.5.0 reads the end of your Special Quai Membership from the game each time a character logs in. Account & data → Membership shows the date and the time left, and from a week before the end a note at the top of every page counts it down.
+- **A warning before it runs out.** Three days before the end, on its last day and once it has ended, your Windows app, open dashboards and push notifications tell you, outside your quiet hours. Turn it off under Account & data → Notifications → Game membership.
+- **The membership answer follows the game.** While the game reports a membership, your account has it, and the Odyle clock counts with its cap. Once it ends, the account switches to No membership by itself. Renew it in the game and log in with Odyle running: the new end is read and the membership is back.
+
 ## 2.8.0 · 2026-12-11
 
 ### New

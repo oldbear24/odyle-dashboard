@@ -233,6 +233,7 @@ onSubmit({
         cap: Boolean(data.cap),
         tasks: Boolean(data.tasks),
         ready: Boolean(data.ready),
+        membership: Boolean(data.membership),
       },
       capTicks: Number(data.capTicks ?? 1),
       quiet: {
@@ -288,6 +289,7 @@ onSubmit({
       { membership: data.membership || '' },
       result => {
         state.account.membership = result.membership;
+        state.account.membershipUntil = result.membershipUntil || '';
       },
       result =>
         result.membership === 'yes'

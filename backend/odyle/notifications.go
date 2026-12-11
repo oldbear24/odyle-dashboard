@@ -12,7 +12,8 @@ import (
 )
 
 // An account's notification settings, kept on the dashboard (Account & data) and followed by
-// every client: which notifications (planned runs at up to three lead times, Odyle cap alerts),
+// every client: which notifications (planned runs at up to three lead times, Odyle cap alerts,
+// the game membership's end),
 // where (the Windows app's tray, browser tabs with the permission, Web Push), how many ticks
 // before the natural pool's cap a cap alert comes (0: when it is full) and quiet hours, a daily
 // span in the account's time zone in which none is shown. Accounts that never saved any get the
@@ -35,6 +36,9 @@ type notificationKinds struct {
 	// Ready: everyone going to a run is live with enough for a cube (#48, partyready.go); on until
 	// turned off, like tasks.
 	Ready *bool `json:"ready"`
+	// Membership: warnings before and when the game's membership ends (membership.go); on until
+	// turned off, like tasks.
+	Membership *bool `json:"membership"`
 }
 
 // From and To are "HH:MM" (both empty: no quiet hours); a span over midnight wraps.
@@ -56,7 +60,7 @@ type notificationSettings struct {
 func defaultNotifications() notificationSettings {
 	one := int64(1)
 	on := true
-	return notificationSettings{Channels: notificationChannels{Tray: true, Browser: true, Push: true}, LeadMinutes: []int64{15}, Kinds: notificationKinds{Runs: true, Tasks: &on, Ready: &on}, CapTicks: &one}
+	return notificationSettings{Channels: notificationChannels{Tray: true, Browser: true, Push: true}, LeadMinutes: []int64{15}, Kinds: notificationKinds{Runs: true, Tasks: &on, Ready: &on, Membership: &on}, CapTicks: &one}
 }
 
 var clockTime = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
@@ -90,6 +94,8 @@ func checkNotifications(n notificationSettings) (notificationSettings, error) {
 	n.Kinds.Tasks = &tasks
 	ready := n.Kinds.Ready == nil || *n.Kinds.Ready
 	n.Kinds.Ready = &ready
+	membership := n.Kinds.Membership == nil || *n.Kinds.Membership
+	n.Kinds.Membership = &membership
 	q := n.Quiet
 	switch {
 	case q.From == "" && q.To == "":

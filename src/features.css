@@ -476,6 +476,69 @@ select:focus-visible {
     margin-top: 10px;
   }
 }
+/* The game membership's end above every page (membership.js): a week before it in the page's
+   colours, its last day and after it in gold like a warning announcement. */
+.membership-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1474px;
+  margin: 14px auto 0;
+  width: calc(100% - 56px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.membership-note svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--accent);
+}
+.membership-note p {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.membership-note .note-action {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.membership-note .close-button {
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 8px;
+}
+.membership-note.is-today,
+.membership-note.is-ended {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold-fill) 35%, transparent);
+  color: var(--gold);
+}
+.membership-note.is-today svg,
+.membership-note.is-ended svg,
+.membership-note.is-today .note-action,
+.membership-note.is-ended .note-action {
+  color: var(--gold);
+}
+@media (max-width: 1150px) {
+  .membership-note {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 540px) {
+  .membership-note {
+    width: calc(100% - 28px);
+    margin-top: 10px;
+  }
+}
 /* Sign-in where the Discord window cannot work: the in-app browser note, the help under the button and the link to copy */
 .in-app-note {
   flex-wrap: wrap;
@@ -896,6 +959,21 @@ dialog .scope-note {
 }
 .notifications-card .account-note {
   white-space: normal;
+}
+.membership-reported {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.membership-reported svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
 }
 .membership-choices {
   border: 0;

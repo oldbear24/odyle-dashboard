@@ -32,7 +32,12 @@
       "ready": "%s: the party is ready",
       "readyBody": "All %d going can claim a cube · %s",
       "call": "%s calls the party to %s",
-      "callBody": "%s · starts in about %d min"
+      "callBody": "%s · starts in about %d min",
+      "membershipSoon": "Your membership ends in %d days",
+      "membershipToday": "Your membership ends in %d h",
+      "membershipRenew": "Renew it in the game to keep its benefits.",
+      "membershipEnded": "Your membership has ended",
+      "membershipEndedBody": "The Odyle clock now counts with the cap without the membership."
     }
   },
   "cs": {
@@ -68,7 +73,12 @@
       "ready": "%s: parta je připravená",
       "readyBody": "Všech %d jdoucích si vezme kostku · %s",
       "call": "%s svolává partu na %s",
-      "callBody": "%s · začíná zhruba za %d min"
+      "callBody": "%s · začíná zhruba za %d min",
+      "membershipSoon": "Členství ti skončí za %d dny",
+      "membershipToday": "Členství ti skončí za %d h",
+      "membershipRenew": "Prodluž si ho ve hře, ať ti zůstanou jeho výhody.",
+      "membershipEnded": "Členství ti skončilo",
+      "membershipEndedBody": "Hodiny Odyle teď počítají se stropem bez členství."
     }
   }
 }

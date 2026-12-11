@@ -4,6 +4,7 @@
 import { t, language, locale } from '../i18n.js';
 import { timestamp } from '../model.js';
 import { defaultNotifications, dueReminders, quietAt, capAlertText, deviceName } from '../notify.js';
+import { membershipAlertText } from '../membership.js';
 import { startsIn } from '../runs.js';
 import { state, storage } from './state.js';
 import { pb, send } from './server.js';
@@ -49,6 +50,15 @@ export async function showCapAlerts(alerts) {
   for (const alert of alerts) {
     const { title, body } = capAlertText(alert);
     await notice(title, { body, tag: 'cap-' + alert.characterId + '-' + alert.state, icon: 'icon-192.png' });
+  }
+}
+// Warnings of the game membership's end (backend membership.go), once per warning across open tabs.
+export async function showMembershipAlerts(alerts) {
+  const settings = settingsNow();
+  if (settings.kinds.membership === false || !settings.channels.browser || reminderState() !== 'on') return;
+  for (const alert of alerts) {
+    const { title, body } = membershipAlertText(alert, Date.now());
+    await notice(title, { body, tag: 'membership-' + alert.state + '-' + alert.until, icon: 'icon-192.png' });
   }
 }
 // A run planned from the wishlist invites those who wanted its dungeon (#45).

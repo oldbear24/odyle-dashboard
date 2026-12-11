@@ -6,6 +6,7 @@ import { defaultNotifications, leadChoices, leadLabel, browserZone, capTickChoic
 import { locationCard } from './places.js';
 import { pvpCard } from './pvp.js';
 import { skins, defaultSkin } from './skins.js';
+import { membershipReported } from './membership.js';
 // The account page (#/account): profile, language, the paired Windows PCs and the apps
 // reading for the account, and the account's data: download it, sign out everywhere or delete it.
 // The account's notifications: what, where and quiet hours, saved for every browser and
@@ -47,6 +48,7 @@ function notificationsCard(n, reminders, push, paused = false) {
   return `<form id="notifications-form" class="setup-card notifications-card"><h2>${t('Notifications')}</h2><p>${t('For this account in every browser and Windows app. Room owners can also post runs to Discord under Room settings.')}</p>
 ${paused ? `<p class="pairing-problem" role="status">${t("The server's operator has paused planned-run reminders for now.")}</p>` : ''}<fieldset><legend>${t('Planned runs')}</legend>${check('runs', n.kinds.runs, t('Remind me of runs I am going to'))}<div class="lead-choices" role="group" aria-label="${esc(t('Reminder times'))}">${leads.map(m => `<label class="chip-check"><input type="checkbox" name="lead" value="${m}" ${n.leadMinutes.includes(m) ? 'checked' : ''}><span>${esc(leadLabel(m))}</span></label>`).join('')}</div><small class="account-note">${t('Up to three times before each run.')}</small>${check('ready', n.kinds.ready !== false, t('Tell me when everyone going can claim a cube'))}<small class="account-note">${t('From an hour before a run I am going to, once everyone going plays live with enough Odyle for a cube.')}</small></fieldset>
 <fieldset><legend>${t('Odyle cap alerts')}</legend>${check('cap', n.kinds.cap, t("Tell me before a character's natural pool is full"))}<label>${t('When')}<select name="capTicks">${capTickChoices.map(([ticks, label]) => `<option value="${ticks}" ${(n.capTicks ?? 1) === ticks ? 'selected' : ''}>${esc(t(label))}</option>`).join('')}</select></label><small class="account-note">${t("Estimated by the Odyle clock from each character's last reading; a spend on a PC without the reader is not seen.")}</small></fieldset>
+<fieldset><legend>${t('Game membership')}</legend>${check('membership', n.kinds.membership !== false, t('Tell me before my membership ends'))}<small class="account-note">${t('Three days before, on its last day and when it ends, from the end Odyle for Windows reads in the game.')}</small></fieldset>
 <fieldset><legend>${t('Daily and weekly tasks')}</legend>${check('tasks', n.kinds.tasks !== false, t('Two hours before a reset, list the tasks still open'))}<small class="account-note">${t("In the Windows app's tray, once per reset, and never when everything is done.")}</small></fieldset>
 <fieldset><legend>${t('Where')}</legend>${check('tray', n.channels.tray, t('Windows app (tray)'))}${check('browser', n.channels.browser, t('Browsers with the dashboard open'))}${here ? `<small class="account-note">${here}</small>` : reminders === 'off' ? `<button class="button secondary small" type="button" data-action="reminders">${t('Allow in this browser')}</button>` : ''}${check('push', n.channels.push, t('Phones and computers with push on, even with the dashboard closed'))}${pushRow(push)}${check('discord', n.channels.discord, t('A mention in Discord when a room posts a run I am going to'))}<small class="account-note">${t('Only in rooms whose owner connected Discord, with the Discord account you sign in with. Not in your quiet hours.')}</small></fieldset>
 <fieldset><legend>${t('Quiet hours')}</legend><div class="quiet-hours"><label>${t('From')}<input type="time" name="quietFrom" value="${esc(n.quiet.from)}"></label><label>${t('To')}<input type="time" name="quietTo" value="${esc(n.quiet.to)}"></label></div><input type="hidden" name="timeZone" value="${esc(zone)}"><small class="account-note">${esc(t('No notifications in this span, in {zone}. Leave both empty for none.', { zone }))}</small></fieldset>
@@ -54,10 +56,11 @@ ${paused ? `<p class="pairing-problem" role="status">${t("The server's operator 
 }
 // The game's membership (#68): it settles the natural pool's cap the Odyle clock uses. Rooms
 // see only the cap it gives the characters shared with them.
-function membershipCard(answer = '') {
+function membershipCard(answer = '', until = '', now = Date.now()) {
   const choice = (value, label) =>
     `<label class="check-row"><input type="radio" name="membership" value="${value}" ${answer === value ? 'checked' : ''}> <span>${label}</span></label>`;
   return `<form id="membership-form" class="setup-card"><h2>${t('Membership')}</h2><p>${t("Does your game account have the membership? The Odyle clock then knows the natural pool's cap: 840 with it, 560 without. Rooms see only that cap on the characters you share, never this answer.")}</p>
+<p class="membership-reported">${icon('star')}<span>${esc(membershipReported(until, now))}</span></p>
 <fieldset class="membership-choices"><legend class="sr-only">${t('Membership')}</legend>${choice('yes', t('Yes, I have the membership'))}${choice('no', t('No membership'))}${choice('', t('Not sure · the clock goes by my readings'))}</fieldset><button class="button primary" type="submit">${t('Save membership')}</button></form>`;
 }
 // The private calendar feed of the runs you go to (#35): made here, its address shown once
@@ -91,6 +94,7 @@ export function accountView({
   notifications = defaultNotifications,
   push = { state: 'unsupported', devices: [] },
   membership = '',
+  membershipUntil = '',
   shareLocation = false,
   pvpStats = false,
   shareTeammates = true,
@@ -129,7 +133,7 @@ export function accountView({
 <div class="account-column"><form id="profile-form" class="setup-card"><h2>${t('Display name')}</h2><p>${t('Room members see this name next to your characters.')}</p><label>${t('Display name')}<input name="displayName" maxlength="40" autocomplete="nickname" required value="${esc(account.displayName)}"></label><button class="button primary" type="submit">${t('Save name')}</button></form>
 <div class="setup-card"><h2>${t('Language')}</h2><p>${t('Used for the whole dashboard in this browser.')}</p><label>${t('Language')}<select id="language-select">${languages.map(l => `<option value="${l.code}" ${l.code === language() ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label></div>
 ${skinCard(skin)}
-${membershipCard(membership)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
+${membershipCard(membership, membershipUntil, now)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
 ${notificationsCard(notifications, reminders, push, paused.reminders)}
 </div>
 <section class="party-section"><div class="section-heading"><h2>${t('Windows apps')} <span>${pcRows.length + others.length}</span></h2><button class="button secondary" data-action="desktop">${t('Pair Windows app')} ${icon('arrow')}</button></div><div class="wish-panel">${appRows ? `<div class="wish-list">${appRows}</div>` : `<p class="wish-empty">${t('No Windows app is paired with this account.')}</p>`}<p class="wish-note account-foot">${t('Lost a PC? Remove it above: it stops reading within a minute and needs a new connection link. Shared your account by mistake? Sign out everywhere: every browser and Windows app loses access and needs to sign in or pair again. This browser stays signed in.')} <button class="text-button" data-action="sign-out-everywhere">${t('Sign out everywhere')} ${icon('arrow')}</button></p></div></section>
