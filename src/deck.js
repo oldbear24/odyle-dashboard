@@ -166,7 +166,7 @@ export function deckCard(c, o) {
     : '';
   const mismatch =
     o.self && capMismatch(c)
-      ? `<span class="deck-mark cap-mismatch" title="${esc(t('Its natural pool held {max}, more than {cap}: has the membership started? Account & data → Membership.', { max: c.naturalMax.toLocaleString(locale()), cap: c.answeredCap.toLocaleString(locale()) }))}">${icon('alert')}<span class="sr-only">${esc(t('Its natural pool held {max}, more than {cap}: has the membership started? Account & data → Membership.', { max: c.naturalMax.toLocaleString(locale()), cap: c.answeredCap.toLocaleString(locale()) }))}</span></span>`
+      ? `<span class="deck-mark cap-mismatch" title="${esc(t('Its natural pool held {max}, more than {cap}: has the membership started? Odyle for Windows reads it at the next character login.', { max: c.naturalMax.toLocaleString(locale()), cap: c.answeredCap.toLocaleString(locale()) }))}">${icon('alert')}<span class="sr-only">${esc(t('Its natural pool held {max}, more than {cap}: has the membership started? Odyle for Windows reads it at the next character login.', { max: c.naturalMax.toLocaleString(locale()), cap: c.answeredCap.toLocaleString(locale()) }))}</span></span>`
       : '';
   const stamp =
     fresh && c.gameGroup && o.stamp

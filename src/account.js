@@ -54,14 +54,12 @@ ${paused ? `<p class="pairing-problem" role="status">${t("The server's operator 
 <fieldset><legend>${t('Quiet hours')}</legend><div class="quiet-hours"><label>${t('From')}<input type="time" name="quietFrom" value="${esc(n.quiet.from)}"></label><label>${t('To')}<input type="time" name="quietTo" value="${esc(n.quiet.to)}"></label></div><input type="hidden" name="timeZone" value="${esc(zone)}"><small class="account-note">${esc(t('No notifications in this span, in {zone}. Leave both empty for none.', { zone }))}</small></fieldset>
 <button class="button primary" type="submit">${t('Save notifications')}</button></form>`;
 }
-// The game's membership (#68): it settles the natural pool's cap the Odyle clock uses. Rooms
-// see only the cap it gives the characters shared with them.
-function membershipCard(answer = '', until = '', now = Date.now()) {
-  const choice = (value, label) =>
-    `<label class="check-row"><input type="radio" name="membership" value="${value}" ${answer === value ? 'checked' : ''}> <span>${label}</span></label>`;
-  return `<form id="membership-form" class="setup-card"><h2>${t('Membership')}</h2><p>${t("Does your game account have the membership? The Odyle clock then knows the natural pool's cap: 840 with it, 560 without. Rooms see only that cap on the characters you share, never this answer.")}</p>
-<p class="membership-reported">${icon('star')}<span>${esc(membershipReported(until, now))}</span></p>
-<fieldset class="membership-choices"><legend class="sr-only">${t('Membership')}</legend>${choice('yes', t('Yes, I have the membership'))}${choice('no', t('No membership'))}${choice('', t('Not sure · the clock goes by my readings'))}</fieldset><button class="button primary" type="submit">${t('Save membership')}</button></form>`;
+// The game's membership (#68): it settles the natural pool's cap the Odyle clock uses. Only the
+// game says it (Odyle for Windows reads it at each character login); rooms see only the cap it
+// gives the characters shared with them.
+function membershipCard(until = '', now = Date.now()) {
+  return `<section class="setup-card membership-card"><h2>${t('Membership')}</h2><p>${t("Odyle for Windows reads your game membership at each character login. The Odyle clock counts with the natural pool's cap it gives: 840 with it, 560 without. Rooms see only that cap on the characters you share.")}</p>
+<p class="membership-reported">${icon('star')}<span>${esc(membershipReported(until, now))}</span></p></section>`;
 }
 // The private calendar feed of the runs you go to (#35): made here, its address shown once
 // (calendarLink, just after making it), stopped here.
@@ -93,7 +91,6 @@ export function accountView({
   reminders = 'off',
   notifications = defaultNotifications,
   push = { state: 'unsupported', devices: [] },
-  membership = '',
   membershipUntil = '',
   shareLocation = false,
   pvpStats = false,
@@ -133,7 +130,7 @@ export function accountView({
 <div class="account-column"><form id="profile-form" class="setup-card"><h2>${t('Display name')}</h2><p>${t('Room members see this name next to your characters.')}</p><label>${t('Display name')}<input name="displayName" maxlength="40" autocomplete="nickname" required value="${esc(account.displayName)}"></label><button class="button primary" type="submit">${t('Save name')}</button></form>
 <div class="setup-card"><h2>${t('Language')}</h2><p>${t('Used for the whole dashboard in this browser.')}</p><label>${t('Language')}<select id="language-select">${languages.map(l => `<option value="${l.code}" ${l.code === language() ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label></div>
 ${skinCard(skin)}
-${membershipCard(membership, membershipUntil, now)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
+${membershipCard(membershipUntil, now)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
 ${notificationsCard(notifications, reminders, push, paused.reminders)}
 </div>
 <section class="party-section"><div class="section-heading"><h2>${t('Windows apps')} <span>${pcRows.length + others.length}</span></h2><button class="button secondary" data-action="desktop">${t('Pair Windows app')} ${icon('arrow')}</button></div><div class="wish-panel">${appRows ? `<div class="wish-list">${appRows}</div>` : `<p class="wish-empty">${t('No Windows app is paired with this account.')}</p>`}<p class="wish-note account-foot">${t('Lost a PC? Remove it above: it stops reading within a minute and needs a new connection link. Shared your account by mistake? Sign out everywhere: every browser and Windows app loses access and needs to sign in or pair again. This browser stays signed in.')} <button class="text-button" data-action="sign-out-everywhere">${t('Sign out everywhere')} ${icon('arrow')}</button></p></div></section>

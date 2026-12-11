@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useLanguage } from '../../src/i18n.js';
-import { membershipLeft, membershipNote, membershipReported, membershipAlertText } from '../../src/membership.js';
-// The game membership's end (src/membership.js): the note above every page, the Account & data
-// line and the warnings as notifications.
+import {
+  membershipLeft,
+  membershipShort,
+  membershipBadge,
+  membershipReported,
+  membershipAlertText,
+} from '../../src/membership.js';
+// The game membership's end (src/membership.js): the badge on every page, the Account & data line
+// and the warnings as notifications.
 const hour = 3600000,
   day = 24 * hour;
 const now = Date.parse('2026-12-27T12:00:00Z');
@@ -21,25 +27,36 @@ test('what is left reads like the game: days and hours, then hours, then minutes
   await useLanguage('en');
 });
 
-test('the note shows from a week before the end until three days after it', async () => {
+test('the badge shows the time left always, gold in the last week, and the end for three days', async () => {
   await useLanguage('en');
-  assert.equal(membershipNote('', now), null);
-  assert.equal(membershipNote(until(8 * day), now), null);
-  assert.equal(membershipNote(until(-4 * day), now), null);
-  const week = membershipNote(until(6 * day + 3 * hour), now);
-  assert.equal(week.kind, 'week');
-  assert.match(week.text, /^Your game membership ends in 6 days 3 h · /);
-  assert.equal(membershipNote(until(20 * hour), now).kind, 'today');
-  const ended = membershipNote(until(-hour), now);
-  assert.equal(ended.kind, 'ended');
-  assert.match(ended.text, /^Your game membership ended .+ without it\.$/);
+  assert.equal(membershipShort(18 * day + 20 * hour), '18 d');
+  assert.equal(membershipShort(7 * hour + 20 * 60000), '7 h');
+  assert.equal(membershipShort(10 * 1000), '1 min');
+  const none = membershipBadge('', now);
+  assert.deepEqual([none.kind, none.text, none.short], ['none', 'No membership', '']);
+  assert.match(none.title, /reads it from the game at each character login/);
+  const active = membershipBadge(until(18 * day + 20 * hour), now);
+  assert.deepEqual([active.kind, active.text, active.short], ['active', '18 days 20 h', '18 d']);
+  assert.match(active.title, /^Your game membership ends in 18 days 20 h · /);
+  assert.equal(membershipBadge(until(6 * day + 3 * hour), now).kind, 'week');
+  assert.equal(membershipBadge(until(20 * hour), now).kind, 'today');
+  const ended = membershipBadge(until(-hour), now);
+  assert.deepEqual([ended.kind, ended.text, ended.short], ['ended', 'Ended', 'Ended']);
+  assert.match(ended.title, /^Your game membership ended .+ without it\.$/);
+  assert.equal(membershipBadge(until(-4 * day), now).kind, 'none');
   // The space PocketBase stores dates with reads the same.
-  assert.equal(membershipNote(until(2 * day).replace('T', ' '), now).kind, 'week');
+  assert.equal(membershipBadge(until(2 * day).replace('T', ' '), now).kind, 'week');
+  await useLanguage('cs');
+  const cs = membershipBadge(until(18 * day + 20 * hour), now);
+  assert.deepEqual([cs.text, cs.short], ['18 dní 20 h', '18 d']);
+  assert.equal(membershipBadge('', now).text, 'Bez členství');
+  assert.equal(membershipBadge(until(-hour), now).text, 'Skončilo');
+  await useLanguage('en');
 });
 
 test('Account & data says what the game reported, or how to get it', async () => {
   await useLanguage('en');
-  assert.match(membershipReported('', now), /1\.5\.0 or later/);
+  assert.match(membershipReported('', now), /^No membership reported\. .+1\.5\.0 or later/);
   assert.match(membershipReported(until(18 * day + 22 * hour), now), / · 18 days 22 h left\. When it ends/);
   assert.match(membershipReported(until(-day), now), /: no membership since\.$/);
 });

@@ -9,16 +9,15 @@ import (
 )
 
 // The membership answer (#68), about the game's paid membership, not room memberships: whether
-// the player's game account has it, as the player says under Account & data ("yes", "no", or ""
-// while not sure). A new account starts at "no", the common case, so its clock and cap alerts
-// count with the smaller cap from the first reading. It settles the natural pool's cap the Odyle
-// clock uses: the largest of the rules' caps with it, the smallest without, and the inference
-// from the readings (capsFor) while open. Each of the account's characters carries that cap as
-// answeredCap, so rooms, realtime news and the Windows app get it with the character, never
-// the answer itself. Readings stay as read; a character
-// whose readings went above its answered cap is shown with a hint by the clients.
-
-var membershipAnswers = []string{"", "yes", "no"}
+// the player's game account has it ("yes" or "no"; "" from before 3.0.0 meant not sure). Since
+// dashboard 3.0.0 only the game says it (gameMembership below): players no longer answer it
+// themselves. A new account starts at "no", the common case, so its clock and cap alerts count
+// with the smaller cap from the first reading, until a login reads the membership. It settles
+// the natural pool's cap the Odyle clock uses: the largest of the rules' caps with it, the
+// smallest without. Each of the account's characters carries that cap as answeredCap, so rooms,
+// realtime news and the Windows app get it with the character, never the answer itself. Readings
+// stay as read; a character whose readings went above its answered cap is shown with a hint by
+// the clients.
 
 // answeredCap is the cap an answer settles under the rules' caps, or 0 while it is open.
 func answeredCap(membership string, caps []int64) int64 {
@@ -32,37 +31,6 @@ func answeredCap(membership string, caps []int64) int64 {
 		return caps[0]
 	}
 	return 0
-}
-
-// membershipAnswer saves the account's answer (POST /api/odyle/membership) and the cap it gives each
-// of its characters; their rooms hear of it like any character change. An answer other than yes,
-// or a yes once the end the game reported (membershipUntil) passed, forgets that end until the
-// next login reports it again.
-func membershipAnswer(e *core.RequestEvent) error {
-	return mutate(e, func(app core.App, user *core.Record, b body, affected *[]string) (any, error) {
-		answer, ok := b.text("membership")
-		if !ok || !slices.Contains(membershipAnswers, answer) {
-			return nil, badRequest("Answer yes, no, or leave the membership open.")
-		}
-		record, err := app.FindRecordById("users", user.Id)
-		if err != nil {
-			return nil, err
-		}
-		// A yes after the game's end passed (renewed, not logged in since) forgets it too, or the
-		// odyle-membership job would take the answer back.
-		if until := record.GetDateTime("membershipUntil").Time(); answer != "yes" || !until.After(time.Now()) {
-			record.Set("membershipUntil", "")
-			record.Set("membershipTold", "")
-		}
-		roomIds, err := settleMembership(app, record, answer)
-		if err != nil {
-			return nil, err
-		}
-		*affected = append(*affected, roomIds...)
-		until := membershipEnd(record)
-		changes(app).user(app, user.Id, func(n *userNews) { n.membership = &membershipNews{Membership: answer, Until: until} })
-		return map[string]any{"membership": answer, "membershipUntil": until}, nil
-	})
 }
 
 // settleMembership saves the account's answer and gives each of its characters the cap it settles;
@@ -91,7 +59,7 @@ func settleMembership(app core.App, record *core.Record, answer string) ([]strin
 // The membership's end as the game reports it. The Windows app reads it from the game at each
 // character login (the game sends the account's membership with its start and end) and sends it
 // (POST /api/odyle/game-membership): the account then has the membership until that end, and its
-// answer follows the game instead of the player. The odyle-membership job warns the owner three
+// answer follows the game alone. The odyle-membership job warns the owner three
 // days before the end ("soon"), once less than a day is left ("today"), and once it passed
 // ("ended"), when it switches the account to no membership, so the Odyle clock counts with the
 // smaller cap. A renewal shows as a later end at the next login and starts the warnings over.

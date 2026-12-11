@@ -476,61 +476,81 @@ select:focus-visible {
     margin-top: 10px;
   }
 }
-/* The game membership's end above every page (membership.js): a week before it in the page's
-   colours, its last day and after it in gold like a warning announcement. */
-.membership-note {
+/* The game membership at the bottom left of every page (notes.js membershipChip), in the top bar
+   on phones: gold from a week before its end, filled on its last day and for three days after it. */
+.membership-chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: 1474px;
-  margin: 14px auto 0;
-  width: calc(100% - 56px);
-  padding: 8px 8px 8px 14px;
-  border: 1px solid var(--line);
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--edge) 30%, transparent);
   border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--ink);
+  color: var(--muted);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.3;
+  text-decoration: none;
 }
-.membership-note svg {
-  width: 17px;
-  height: 17px;
+.membership-chip:hover {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  color: var(--ink);
+}
+.membership-chip svg {
+  width: 15px;
+  height: 15px;
   flex: none;
-  color: var(--accent);
+  color: var(--gold);
 }
-.membership-note p {
+.membership-chip-label {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
-.membership-note .note-action {
-  color: var(--accent);
-  font-weight: 600;
+.membership-chip strong {
+  font-weight: 700;
+  color: var(--ink);
   white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
-.membership-note .close-button {
-  font-size: 20px;
-  line-height: 1;
-  padding: 2px 8px;
+.membership-chip-short {
+  display: none;
 }
-.membership-note.is-today,
-.membership-note.is-ended {
+.membership-chip.is-none .membership-chip-label {
+  display: none;
+}
+.membership-chip.is-none svg,
+.membership-chip.is-none strong {
+  font-weight: 600;
+  color: var(--muted);
+}
+.membership-chip.is-week strong {
+  color: var(--gold);
+}
+.membership-chip.is-today,
+.membership-chip.is-ended {
   border-color: color-mix(in srgb, var(--gold) 60%, transparent);
   background: color-mix(in srgb, var(--gold-fill) 35%, transparent);
   color: var(--gold);
 }
-.membership-note.is-today svg,
-.membership-note.is-ended svg,
-.membership-note.is-today .note-action,
-.membership-note.is-ended .note-action {
+.membership-chip.is-today strong,
+.membership-chip.is-ended strong {
   color: var(--gold);
 }
-@media (max-width: 1150px) {
-  .membership-note {
-    width: calc(100% - 40px);
+@media (max-width: 900px) {
+  .topbar .membership-chip {
+    flex: none;
+    gap: 5px;
+    min-height: 32px;
+    padding: 4px 11px 4px 9px;
+    border-radius: 999px;
+  }
+  .topbar .membership-chip-label,
+  .topbar .membership-chip-long {
+    display: none;
+  }
+  .topbar .membership-chip-short {
+    display: inline;
+  }
+  .topbar .membership-chip.is-none {
+    display: none;
   }
 }
 @media (max-width: 540px) {

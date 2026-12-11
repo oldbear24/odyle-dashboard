@@ -83,12 +83,6 @@ func TestTheGamesMembershipEndSettlesTheAnswer(t *testing.T) {
 		send(auth, session.Id, bad, 400)
 	}
 	ask(t, app, http.MethodPost, "/api/odyle/game-membership", auth, `{"sessionId":"`+session.Id+`","adapter":"global-reference-v0","until":"`+iso(end)+`"}`, 400)
-	// The player's own no forgets the game's end.
-	send(auth, session.Id, iso(end), 200)
-	ask(t, app, http.MethodPost, "/api/odyle/membership", tokenOf(t, player), `{"membership":"no"}`, 200)
-	if membership, until, _, _ := account(); membership != "no" || until != "" {
-		t.Fatalf("own answer: %q %q", membership, until)
-	}
 }
 
 // The odyle-membership job warns three days ahead, on the last day and at the end, once each and

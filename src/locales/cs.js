@@ -984,25 +984,20 @@ export default {
   'This image is not kept.': 'Tento obrázek se neuchovává.',
   "The armory's images are being listed.": 'Seznam obrázků zbrojnice se právě načítá.',
   Membership: 'Členství',
-  "Does your game account have the membership? The Odyle clock then knows the natural pool's cap: 840 with it, 560 without. Rooms see only that cap on the characters you share, never this answer.":
-    'Má tvůj herní účet členství? Hodiny Odyle pak znají strop přirozené zásoby: 840 s ním, 560 bez něj. Místnosti vidí jen tento strop u postav, které sdílíš, nikdy tuto odpověď.',
-  'Yes, I have the membership': 'Ano, mám členství',
   'No membership': 'Bez členství',
-  'Not sure · the clock goes by my readings': 'Nevím · hodiny se řídí mými hodnotami',
-  'Save membership': 'Uložit členství',
-  'Saved: the Odyle clock counts with the membership cap.': 'Uloženo: hodiny Odyle počítají se stropem s členstvím.',
-  'Saved: the Odyle clock counts with the cap without the membership.':
-    'Uloženo: hodiny Odyle počítají se stropem bez členství.',
-  'Saved: the Odyle clock goes by your readings again.': 'Uloženo: hodiny Odyle se zase řídí tvými hodnotami.',
-  'Its natural pool held {max}, more than {cap}: has the membership started? Account & data → Membership.':
-    'Přirozená zásoba měla {max}, víc než {cap}: začalo členství? Účet a data → Členství.',
-  'Answer yes, no, or leave the membership open.': 'Odpověz ano, ne, nebo nech členství otevřené.',
+  'Its natural pool held {max}, more than {cap}: has the membership started? Odyle for Windows reads it at the next character login.':
+    'Přirozená zásoba měla {max}, víc než {cap}: začalo členství? Odyle pro Windows ho přečte při dalším přihlášení postavy.',
+  "Odyle for Windows reads your game membership at each character login. The Odyle clock counts with the natural pool's cap it gives: 840 with it, 560 without. Rooms see only that cap on the characters you share.":
+    'Odyle pro Windows čte členství ze hry při každém přihlášení postavy. Hodiny Odyle podle něj počítají se stropem přirozené zásoby: 840 s ním, 560 bez něj. Místnosti vidí jen ten strop u postav, které sdílíš.',
+  'No membership. Odyle for Windows reads it from the game at each character login.':
+    'Bez členství. Odyle pro Windows ho čte ze hry při každém přihlášení postavy.',
+  'No membership reported. Odyle for Windows 1.5.0 or later reads it from the game at each character login.':
+    'Hra zatím členství nehlásila. Odyle pro Windows 1.5.0 nebo novější ho čte při každém přihlášení postavy.',
+  Ended: 'Skončilo',
   "Send the membership's end as the game showed it.": 'Pošli konec členství tak, jak ho ukázala hra.',
   'Your game membership ended {when}. The Odyle clock now counts with the cap without it.':
     'Členství ve hře ti skončilo {when}. Hodiny Odyle teď počítají se stropem bez něj.',
   'Your game membership ends in {left} · {when}': 'Členství ve hře ti končí za {left} · {when}',
-  'Odyle for Windows 1.5.0 or later reads the end from the game at each character login.':
-    'Odyle pro Windows 1.5.0 a novější čte jeho konec ze hry při každém přihlášení postavy.',
   'The game reported its end on {when}: no membership since.': 'Hra hlásila konec {when}: od té doby bez členství.',
   'The game reports it until {when} · {left} left. When it ends, this switches to No membership.':
     'Podle hry trvá do {when} · zbývá {left}. Až skončí, přepne se samo na Bez členství.',
