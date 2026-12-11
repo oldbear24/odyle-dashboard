@@ -3,10 +3,10 @@ module github.com/oldbear24/odyle-dashboard/backend
 go 1.27.5
 
 require (
-	ganigeorgiev.com/pocketbase/dbx v1.13.0
-	ganigeorgiev.com/pocketbase/pocketbase v0.42.3
-	github.com/anthropics/anthropic-sdk-go/v2 v2.14.0
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	ganigeorgiev.com/pocketbase/dbx v1.14.0
+	ganigeorgiev.com/pocketbase/pocketbase v0.43.1
+	github.com/anthropics/anthropic-sdk-go/v2 v2.19.0
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/image v0.48.0
 )
@@ -54,5 +54,5 @@ require (
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
-	modernc.org/sqlite v1.62.0 // indirect
+	modernc.org/sqlite v1.64.0 // indirect
 )
