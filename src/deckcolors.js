@@ -2330,7 +2330,8 @@ export function deckTheme(deck) {
     frame = pick('frame', deck?.frame);
   const line = colourOf('line', deck?.line, side),
     accent = colourOf('accent', deck?.accent, side);
-  const drawFrame = (ink, strip) => frame.draw({ c: rgb(ink), a: rgb(accent), strip });
+  // Every card of the deck in its line, the main character's too: its band changes the edge only.
+  const drawFrame = strip => frame.draw({ c: rgb(line), a: rgb(accent), strip });
   const vars = {
     '--deck-face': face.v[0],
     '--deck-face-stale': face.v[1],
@@ -2342,10 +2343,8 @@ export function deckTheme(deck) {
     '--deck-track': c.track,
     '--deck-texture': pick('texture', deck?.texture).draw({ c: rgb(line), a: rgb(accent), dark, s: 1 }),
     '--deck-pattern': pick('pattern', deck?.pattern).draw(rgb(line), rgb(accent), dark ? 0.9 : 1, cardHub),
-    '--deck-frame': drawFrame(line, false),
-    '--deck-frame-strip': drawFrame(line, true),
-    '--deck-frame-main': drawFrame(main.line, false),
-    '--deck-frame-main-strip': drawFrame(main.line, true),
+    '--deck-frame': drawFrame(false),
+    '--deck-frame-strip': drawFrame(true),
     '--deck-frame-hair': frame.hair === false ? 'transparent' : c.hair,
     '--deck-line': line,
     '--deck-accent': accent,

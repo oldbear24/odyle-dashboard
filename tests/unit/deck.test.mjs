@@ -84,8 +84,7 @@ test('deck colours map ids to CSS properties, fall back to the defaults and take
 
 test('frames are drawn in the line and accent, the strips take their top, and textures lie under them', () => {
   const plain = deckTheme(undefined);
-  for (const key of ['--deck-frame', '--deck-frame-strip', '--deck-frame-main', '--deck-texture'])
-    assert.equal(plain[key], 'none', key);
+  for (const key of ['--deck-frame', '--deck-frame-strip', '--deck-texture']) assert.equal(plain[key], 'none', key);
   assert.equal(plain['--deck-frame-hair'], 'rgba(35, 32, 26, 0.45)');
   // A frame with lines of its own hides the inner hair line; one of corners keeps it.
   const double = deckTheme({ frame: 'frame-double', line: 'line-teal' });
@@ -103,10 +102,12 @@ test('frames are drawn in the line and accent, the strips take their top, and te
   }
   assert.match(deckTheme({ frame: 'frame-brackets' })['--deck-frame'], /left 3\.5px top 3\.5px \/ 20px 2px/);
   assert.match(deckTheme({ frame: 'frame-brackets' })['--deck-frame-strip'], /left 1\.93px top 1\.93px \/ 11px 1\.1px/);
-  // The main character's card draws it in its band's line, its accent in the deck's.
+  // The main character's card draws it in the deck's line and accent as the others do: its band
+  // changes the edge only (2026-12-12, a band's dark line was lost on a dark face).
   const copper = deckTheme({ frame: 'frame-royal', main: 'main-copper', accent: 'accent-ember' });
-  assert.match(copper['--deck-frame-main'], /rgba\(74, 36, 16, 1\)/);
-  assert.match(copper['--deck-frame-main'], /rgba\(163, 53, 11, 1\)/);
+  assert.equal(copper['--deck-frame-main'], undefined);
+  assert.equal(copper['--deck-frame'], deckTheme({ frame: 'frame-royal', accent: 'accent-ember' })['--deck-frame']);
+  assert.match(copper['--deck-frame'], /rgba\(163, 53, 11, 1\)/);
   assert.doesNotMatch(copper['--deck-frame'], /rgba\(74, 36, 16/);
   // Textures: the dashboard's own noise tiles, light or dark for the face, or gradients.
   assert.equal(
@@ -315,6 +316,13 @@ test('the front card and its strips carry the row classes, actions and escaped t
     mains: true,
   });
   assert.match(alt, /state-offline is-offline"/);
+  // Four digits and more take a smaller size beside the ring (deck.css).
+  assert.match(html, /<div class="deck-hero"><span class="deck-ring/);
+  const sized = value =>
+    deckCard(character({ value }), { position: 1, now, cost: 40, rules: defaultClock }).match(
+      /class="deck-hero([^"]*)"/,
+    )[1];
+  assert.deepEqual([999, 1000, 2165, 9999, 12345].map(sized), ['', ' is-wide', ' is-wide', ' is-wide', ' is-wider']);
   assert.match(alt, /deck-pips is-empty">no cube</);
   assert.match(alt, />Templar · Lv 45 · alt</);
   const strip = deckStrip(character({ id: 'c2' }), { position: 2, now, cost: 40, user: 'u1' });

@@ -134,6 +134,9 @@ export function deckCard(c, o) {
   const cap = clock?.cap || capsOf(c, rules || defaultClock)[0] || 1,
     filled = known ? Math.min(1, Math.max(0, c.value) / cap) * ringLength : 0,
     ring = !known ? 'off' : state === 'live' ? (ready ? 'ok' : 'warn') : state === 'stale' ? 'old' : 'off';
+  // Four digits and more take a smaller size, to fit beside the ring (deck.css).
+  const digits = known ? String(Math.trunc(Math.abs(c.value))).length : 0,
+    wide = digits >= 5 ? ' is-wider' : digits === 4 ? ' is-wide' : '';
   const pips = known
     ? cubes
       ? `<span class="deck-pips" role="img" aria-label="${esc(tn(cubes, '{n} cube', '{n} cubes'))}">${'<i></i>'.repeat(Math.min(cubes, 8))}${cubes > 8 ? `<b>+${cubes - 8}</b>` : ''}</span>`
@@ -179,7 +182,7 @@ export function deckCard(c, o) {
   return (
     `<article class="member-card deck-card state-${state}${ready ? ' is-ready' : ''}${state === 'offline' ? ' is-offline' : ''}${c.main ? ' is-main' : ''}${level ? ` cap-${level}` : ''}" aria-label="${esc(label)}" tabindex="-1" data-deck-card="${esc(c.id)}"><div class="deck-face"><div class="deck-inner">` +
     `<div class="deck-top"><span class="deck-roman">${roman(o.position)}</span>${stamp}<span class="deck-gap"></span>${counts}${mismatch}${actions}</div>` +
-    `<div class="deck-hero"><span class="deck-ring ring-${ring}"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="deck-track" cx="38" cy="38" r="34"/><circle class="deck-arc" cx="38" cy="38" r="34" stroke-dasharray="${filled.toFixed(1)} ${ringLength.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><span class="deck-photo${classKey(c)}" aria-hidden="true">${initials(c)}${photo(o.photo)}</span></span>` +
+    `<div class="deck-hero${wide}"><span class="deck-ring ring-${ring}"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="deck-track" cx="38" cy="38" r="34"/><circle class="deck-arc" cx="38" cy="38" r="34" stroke-dasharray="${filled.toFixed(1)} ${ringLength.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><span class="deck-photo${classKey(c)}" aria-hidden="true">${initials(c)}${photo(o.photo)}</span></span>` +
     `<span class="deck-figures"><strong class="deck-value"${split ? ` title="${esc(split)}"` : ''}>${known ? c.value.toLocaleString(locale()) : '—'}${split ? `<span class="sr-only"> (${esc(split)})</span>` : ''}</strong><span class="deck-word">${t('Odyle')}</span>${pips}</span></div>` +
     `<p class="deck-status tone-${status.tone}"${status.title ? ` title="${esc(status.title)}"` : ''}><span class="deck-says">${status.html}</span>${under}</p>` +
     `<div class="deck-lines">${lines}</div>` +

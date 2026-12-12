@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.3.1 · 2026-12-12
+
+### Fixed
+- **Your main character's card wears the same colours as your other cards.** Its frame used to be drawn in the colour of its band, so on a dark face it stood out from the rest of the deck, or nearly disappeared. Now the band changes only the edge of the card.
+- **Odyle values of four digits and more fit the card.** A value like 2 165 no longer runs past the card's edge: it is a little smaller, next to the ring.
+
 ## 3.3.0 · 2026-12-11
 
 ### New
