@@ -201,7 +201,9 @@
   padding: 5px 10px 0 6px;
   border: 1px solid var(--deck-line);
   border-bottom: 0;
-  border-radius: 11px 11px 0 0;
+  /* The radius of the front card's line (.deck-face), not of its edge: the frame's ornaments are
+     drawn for that corner and ran into a rounder one. */
+  border-radius: 7px 7px 0 0;
   background: var(--deck-frame-strip, none), var(--deck-pattern, none), var(--deck-texture, none), var(--card-face);
   color: var(--deck-ink);
   box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.35);
