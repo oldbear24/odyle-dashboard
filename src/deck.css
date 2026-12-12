@@ -168,9 +168,10 @@
 
 /* Which face a card wears: the deck's face for its state, the main character's band around it.
    Over the face, inside the line, lie the deck's texture (--deck-texture), its pattern
-   (--deck-pattern) and the ornaments of its frame (--deck-frame; the main character's in its band's
-   line, --deck-frame-main), each none by default: on the front card's face and on the strips, which
-   take the frame's top only (--deck-frame-strip). */
+   (--deck-pattern) and the ornaments of its frame (--deck-frame), each none by default: on the
+   front card's face and on the strips, which take the frame's top only (--deck-frame-strip). The
+   main character's card draws them in the deck's line as the others do: its band changes the edge
+   only, so every card of a deck wears the same face. */
 .deck-card,
 .deck-strip {
   --card-face: var(--deck-face);
@@ -215,7 +216,7 @@
   border-bottom: 0;
   background: var(
     --deck-main-outer,
-    var(--deck-frame-main-strip, none),
+    var(--deck-frame-strip, none),
     var(--deck-pattern, none),
     var(--deck-texture, none),
     var(--card-face)
@@ -339,7 +340,6 @@
 }
 .deck-card.is-main .deck-face {
   border: var(--deck-main-edge) solid var(--deck-main-line);
-  background: var(--deck-frame-main, none), var(--deck-pattern, none), var(--deck-texture, none), var(--card-face);
 }
 .deck-inner {
   position: relative;
@@ -556,6 +556,18 @@
   font-weight: 700;
   font-variant-numeric: lining-nums;
   color: var(--deck-ink);
+}
+/* Four digits and more (2 165, 12 345) in a smaller size, a little closer to the ring, so they fit
+   the card; the line keeps its height, so the word and the cubes under it stay in place. */
+.deck-hero.is-wide,
+.deck-hero.is-wider {
+  gap: 6px;
+}
+.deck-hero.is-wide .deck-value {
+  font-size: 21px;
+}
+.deck-hero.is-wider .deck-value {
+  font-size: 17px;
 }
 .deck-card.is-offline .deck-value,
 .deck-card.state-unknown .deck-value {
