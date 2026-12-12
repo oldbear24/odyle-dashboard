@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.3.2 · 2026-12-12
+
+### Fixed
+- **The corners of the card tops above a deck look right with every frame.** Their corners were rounder than the card's own frame, so beads, double lines, chains and other ornaments ran into the curve. Now they are rounded like the frame on the card in front.
+
 ## 3.3.1 · 2026-12-12
 
 ### Fixed
