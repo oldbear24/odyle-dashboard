@@ -33,15 +33,29 @@ type adapterLists struct {
 
 // A dungeon of the catalog: what opening one of its cubes costs (0: the server-wide Odyle
 // per cube), how many players its party has (4, 5, 10 or 20; 0 when not set), a category
-// to group it by and whether its cost is still unconfirmed for Global. Superusers keep
-// these game rules; they are never character data.
+// to group it by, whether its cost is still unconfirmed for Global and its modes with the
+// combat power the game asks for to enter each (from Season 2 on; none listed when the game
+// asks for none). Superusers keep these game rules; they are never character data.
 type dungeonEntry struct {
-	Name        string `json:"name"`
-	Cost        int64  `json:"cost"`
-	PartySize   int64  `json:"partySize"`
-	Category    string `json:"category"`
-	Unconfirmed bool   `json:"unconfirmed"`
+	Name        string        `json:"name"`
+	Cost        int64         `json:"cost"`
+	PartySize   int64         `json:"partySize"`
+	Category    string        `json:"category"`
+	Unconfirmed bool          `json:"unconfirmed"`
+	Modes       []dungeonMode `json:"modes,omitempty"`
 }
+
+// A mode of a dungeon (Normal, Hard, Stage 1; empty when it has only one) and the combat power
+// a character needs to enter it.
+type dungeonMode struct {
+	Name        string `json:"name"`
+	CombatPower int64  `json:"combatPower"`
+}
+
+const (
+	dungeonModes   = 6          // modes a dungeon lists, at most
+	maxCombatPower = 10_000_000 // the most a mode asks for
+)
 
 var partySizes = []int64{0, 4, 5, 10, 20}
 
@@ -59,7 +73,7 @@ var partyRoles = []string{"tank", "healer", "support", "damage"}
 // superuser saves another.
 func defaultClassRoles() []classRole {
 	return []classRole{{"Templar", "tank"}, {"Gladiator", "damage"}, {"Assassin", "damage"}, {"Ranger", "damage"},
-		{"Sorcerer", "damage"}, {"Spiritmaster", "damage"}, {"Cleric", "healer"}, {"Chanter", "support"}}
+		{"Sorcerer", "damage"}, {"Spiritmaster", "damage"}, {"Brawler", "damage"}, {"Cleric", "healer"}, {"Chanter", "support"}}
 }
 
 // checkClassRoles reads the class roles: up to 40 classes, each named once in 1 to 40
@@ -540,7 +554,7 @@ func windowsVersions(value any) ([]string, error) {
 
 // catalogEntry reads one dungeon of the catalog: a name alone, as the catalog was saved
 // before it had entries (it costs Odyle per cube), or { name, cost?, partySize?,
-// category?, unconfirmed? }.
+// category?, unconfirmed?, modes? }.
 func catalogEntry(item any) (dungeonEntry, error) {
 	if name, ok := item.(string); ok {
 		d, err := dungeon(name)
@@ -579,7 +593,37 @@ func catalogEntry(item any) (dungeonEntry, error) {
 			return dungeonEntry{}, badRequest("Unconfirmed must be true or false.")
 		}
 	}
+	if v["modes"] != nil {
+		if entry.Modes, err = catalogModes(v["modes"]); err != nil {
+			return dungeonEntry{}, err
+		}
+	}
 	return entry, nil
+}
+
+// catalogModes checks a dungeon's modes: { name, combatPower } each, the name empty or used once,
+// in the order given.
+func catalogModes(value any) ([]dungeonMode, error) {
+	items, ok := value.([]any)
+	if !ok || len(items) > dungeonModes {
+		return nil, badRequest("A dungeon lists up to 6 modes.")
+	}
+	seen, out := map[string]bool{}, []dungeonMode{}
+	for _, item := range items {
+		v, _ := item.(map[string]any)
+		name, ok := v["name"].(string)
+		name = collapse(trim(name))
+		if !ok || length(name) > 20 || seen[strings.ToLower(name)] {
+			return nil, badRequest("Each mode of a dungeon needs a name of its own of up to 20 characters.")
+		}
+		power, err := integer(v["combatPower"], "Required combat power", 1, maxCombatPower)
+		if err != nil {
+			return nil, err
+		}
+		seen[strings.ToLower(name)] = true
+		out = append(out, dungeonMode{Name: name, CombatPower: power})
+	}
+	return out, nil
 }
 
 // catalog checks a dungeon catalog to save, up to 200 dungeons. A dungeon listed twice,

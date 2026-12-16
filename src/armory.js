@@ -156,12 +156,14 @@ export function slotLabel(slot) {
 const grades = ['common', 'rare', 'legend', 'unique', 'epic', 'mythic', 'special'];
 export const gradeClass = grade =>
   grades.includes(String(grade).toLowerCase()) ? 'grade-' + String(grade).toLowerCase() : 'grade-common';
+// The grades by PLAYNC's keys, named as the Global game shows them (an item page's gradeName): the
+// key Legend is the game's Epic, and the key Epic its Heroic, which Season 2 added above Unique.
 const gradeNames = () => ({
   Common: t('Common'),
   Rare: t('Rare'),
-  Legend: t('Legend'),
+  Legend: t('Epic'),
   Unique: t('Unique'),
-  Epic: t('Epic'),
+  Epic: t('Heroic'),
   Mythic: t('Mythic'),
   Special: t('Special'),
 });
@@ -329,7 +331,8 @@ const accessorySlots = [
   'Rune1',
   'Rune2',
 ];
-const arcanaSlots = ['Arcana1', 'Arcana2', 'Arcana3', 'Arcana4', 'Arcana5'];
+// Arcana6 holds the Scales, which Season 2 added (16 December 2026).
+const arcanaSlots = ['Arcana1', 'Arcana2', 'Arcana3', 'Arcana4', 'Arcana5', 'Arcana6'];
 const companionSlots = ['Wings', 'Pet'];
 export { armourSlots, accessorySlots, arcanaSlots, companionSlots };
 const skillGroups = () => [

@@ -959,6 +959,85 @@ dialog .scope-note {
 .run-claim.all {
   color: var(--accent);
 }
+/* The combat power a dungeon asks for (power.js): the badge beside a character, a run's line of
+   modes and the characters that meet each, under the run form */
+.power-badge {
+  flex-shrink: 0;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.power-badge.is-short {
+  border-style: dashed;
+  border-color: currentColor;
+  color: var(--gold);
+}
+.run-power {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.run-gate {
+  display: inline-block;
+  max-width: 100%;
+}
+.run-gate b {
+  font-weight: 650;
+  color: var(--gold);
+}
+.run-gate.is-met b {
+  color: var(--accent);
+}
+.power-plan:empty {
+  display: none;
+}
+.power-plan {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.power-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+.power-rows {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.power-row {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  gap: 12px;
+}
+.power-row dt {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.power-row dt b {
+  margin-left: 4px;
+  font-weight: 650;
+  color: var(--gold);
+}
+.power-row.is-met dt b {
+  color: var(--accent);
+}
+.power-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .power-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+}
 .wish-person.short {
   opacity: 0.75;
 }

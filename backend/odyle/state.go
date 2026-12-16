@@ -48,6 +48,7 @@ type state struct {
 
 	armory       *armoryWork        // has its own lock
 	armorySearch *armorySearches    // has its own lock
+	lost         atomic.Int32       // characters PLAYNC stopped listing in a row (ranks.go, loseRank)
 	upgrades     *upgradeCache      // has its own lock (upgrades.go)
 	catalogs     *buildCatalogCache // has its own lock (buildcatalog.go)
 	ai           *aiWork            // has its own lock (armoryai.go)

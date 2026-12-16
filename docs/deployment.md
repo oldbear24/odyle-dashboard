@@ -145,7 +145,11 @@ The server needs to reach `api.anthropic.com` over HTTPS (with a proxy that limi
 
 ## Dungeon catalog
 
-A deploy leaves the catalog as it is, and a new server starts with none, so wishlists and runs take any name until a superuser fills it under **Game settings → Dungeon catalog**. Each dungeon has its own Odyle per cube (empty uses the server-wide Odyle per cube), party size, category and an **Unconfirmed** mark that rooms show next to the cost. A catalog of names from before these entries keeps its names, each at Odyle per cube with nothing else set.
+A deploy leaves the catalog as it is (3.4.0 is the exception below), and a new server starts with none, so wishlists and runs take any name until a superuser fills it under **Game settings → Dungeon catalog**. Each dungeon has its own Odyle per cube (empty uses the server-wide Odyle per cube), party size, category and an **Unconfirmed** mark that rooms show next to the cost. A catalog of names from before these entries keeps its names, each at Odyle per cube with nothing else set.
+
+**Combat power** (dashboard 3.4.0) is what each mode of the dungeon asks for since Season 2, typed as `Normal 180000, Hard 220000` (`180k`, `180,000` and `180 000` work too; a lone number for a dungeon with one mode). Rooms show which characters meet it, and the timers page lists it.
+
+The update to 3.4.0 (migration 1791763302) changes a catalog that is not empty once, from the Season 2 patch notes of 16 December 2026: it fills in the combat power of the dungeons the notes name (Krao Cave, Draupnir, Urugugu Canyon, Vakron Sky Island, Fire Temple, Ferocious Horn Den, Deus Research Base and Shattered Arkanis) and adds the season's two new dungeons, Cradle of Nihility and Submerged Life Temple, at Odyle per cube and marked unconfirmed. Names, costs, party sizes and categories of the dungeons already there stay. It also adds the Brawler as a damage class to saved class roles.
 
 Odyle ships no costs: NCSOFT publishes no table of cube costs for Global and the guides disagree. The list below is a starting point taken from public guides (MetaBot's Global dungeon list and daily and weekly checklist, and the 1 July 2026 patch notes on aion2hub, which may describe the Korean service), so every line is marked unconfirmed. Check the costs in game, paste the lines into **Add several from a list**, adjust the table and untick **Unconfirmed** for each cost you checked:
 
@@ -159,7 +163,7 @@ Corroded Decontamination Facility | 80 | 10 | Sanctuary | unconfirmed
 Chalice of Muspel | 80 | 10 | Sanctuary | unconfirmed
 ```
 
-Each line is name | Odyle per cube | party size | category | unconfirmed; only the name is needed, and a dungeon already in the table takes the values of its line. A mode that costs more (the Korean notes give 60 for Hard) is a dungeon of its own, for example `Draupnir (Hard)`. The membership double-open (twice the cost for twice the loot) is not counted anywhere. Rename dungeons with care: wishlist entries and runs keep the old name and lose its cost.
+Each line is name | Odyle per cube | party size | category | unconfirmed | combat power by mode; only the name is needed, and a dungeon already in the table takes the values of its line (its combat power only from a line that names one). Each mode is its name and a number of at least 1,000 (`180000`, `180,000`, `180 000` or `180k`), the modes split by commas; anything else is marked and not saved. A mode that costs more (the Korean notes give 60 for Hard) is a dungeon of its own, for example `Draupnir (Hard)`. The membership double-open (twice the cost for twice the loot) is not counted anywhere. Rename dungeons with care: wishlist entries and runs keep the old name and lose its cost.
 
 ## Files in S3 storage
 

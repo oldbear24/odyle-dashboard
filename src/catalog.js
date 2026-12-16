@@ -1,9 +1,10 @@
 import { t, tn } from './i18n.js';
 import { escape as esc } from './model.js';
+import { modesText } from './power.js';
 // The dungeon catalog superusers keep (the snapshot's `catalog`): entries { name, cost,
-// partySize, category, unconfirmed }, where cost 0 means the server-wide Odyle per cube
-// and partySize 0 that it is not set. While the catalog is empty, wishlists and runs take
-// any name.
+// partySize, category, unconfirmed, modes? }, where cost 0 means the server-wide Odyle per cube,
+// partySize 0 that it is not set and modes the combat power the game asks for (power.js). While
+// the catalog is empty, wishlists and runs take any name.
 
 // Dungeon names match as the server matches them: trimmed, inner spaces collapsed, any case.
 export const dungeonKey = name =>
@@ -18,8 +19,9 @@ export const cubeCost = (entry, perCube) => (entry?.cost > 0 ? entry.cost : perC
 // The line under a listed dungeon on the wishlist and planned runs: its cost, party size
 // and the cubes of it the room's party can open now. `party(cost)` is the room's party at
 // that cost (readiness.js); the cubes show only while somebody is live. With more live
-// players than the dungeon takes, the best of them go, so their lowest decides.
-export function dungeonFacts(entry, { perCube, party }) {
+// players than the dungeon takes, the best of them go, so their lowest decides. `power` adds the
+// combat power its modes ask for (a run says it in a line of its own).
+export function dungeonFacts(entry, { perCube, party, power = true }) {
   if (!entry) return '';
   const cost = cubeCost(entry, perCube),
     { players = [] } = party(cost),
@@ -29,6 +31,7 @@ export function dungeonFacts(entry, { perCube, party }) {
   const parts = [
     entry.unconfirmed ? t('{cost} Odyle per cube (unconfirmed)', { cost }) : t('{cost} Odyle per cube', { cost }),
     entry.partySize ? tn(entry.partySize, '{n} player', '{n} players') : '',
+    power ? modesText(entry) : '',
   ]
     .filter(Boolean)
     .map(esc);

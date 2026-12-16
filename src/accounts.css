@@ -98,6 +98,7 @@
   margin: 0 6px;
 }
 .add-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -400,6 +401,7 @@
   min-width: 0;
 }
 .wish-person {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -413,6 +415,11 @@
   border-radius: 999px;
   padding: 2px 9px 2px 7px;
   font-size: 10px;
+}
+.wish-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .wish-person i {
   width: 5px;

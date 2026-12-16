@@ -248,6 +248,7 @@ async function cardShow(path, target, ticket) {
   } catch (error) {
     if (ticket !== state.navigation) return;
     if (error?.status !== 404) throw error;
+    dropFromTop(target);
     armoryAnswer = armoryResults = null;
     armoryRender();
     return toast(t(error.message));
@@ -264,6 +265,17 @@ async function cardShow(path, target, ticket) {
   armoryTab = 'card';
   if (!unchanged) cardRender();
   armoryPoll(path, ticket);
+}
+// A character PLAYNC lists no more (deleted, or moved to another server) leaves the top players on
+// screen at once; the backend hides it from everybody's (ranks.go loseRank).
+function dropFromTop({ region, serverId, characterId }) {
+  if (!armoryTopAnswer?.players) return;
+  armoryTopAnswer = {
+    ...armoryTopAnswer,
+    players: armoryTopAnswer.players.filter(
+      p => !(p.region === region && String(p.serverId) === String(serverId) && p.characterId === characterId),
+    ),
+  };
 }
 // The top players of a class: what was fetched for it shows at once, the backend's answer then.
 async function topShow(className, ticket) {
@@ -311,6 +323,7 @@ async function profileShow(path, target, ticket, refresh, armory) {
   } catch (error) {
     if (ticket !== state.navigation) return;
     if (error?.status !== 404) throw error;
+    dropFromTop(target);
     armoryAnswer = armoryResults = null;
     armoryRender();
     return toast(t(error.message));

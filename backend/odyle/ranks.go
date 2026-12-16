@@ -21,6 +21,10 @@ import (
 const (
 	rankLimit = 500                 // the top players listed of each class, and what the Upgrade tab compares with
 	rankKeep  = 30 * 24 * time.Hour // a character below its class's top, checked this long ago, is forgotten
+	goneFor   = 24 * time.Hour      // a character PLAYNC has not listed for this long is deleted
+	goneSoon  = 15 * time.Minute    // it is asked for again this soon after the first time
+	goneAgain = 6 * time.Hour       // and then this often
+	goneDoubt = 10                  // this many gone in a row, none listed between: an outage, not deletions
 )
 
 // slimmed is a copy of the profile with only what the Upgrade tab compares (its build): each
@@ -91,7 +95,8 @@ func (p *armoryProfile) slim() {
 
 // keepRank keeps a character's row as PLAYNC's pages list it now: its name, class, level, combat
 // power and item level, and with built (its gear was read too) its build and portrait, and today's
-// point of its history. A hidden row keeps its switch and gets no history.
+// point of its history. A hidden row keeps its switch and gets no history; one PLAYNC did not list
+// for a while (loseRank) is shown again.
 func keepRank(app core.App, region string, serverId int, characterId string, p armoryProfile, built bool) error {
 	record, err := app.FindFirstRecordByFilter("armory_ranks", "serverId = {:server} && characterId = {:id}", dbx.Params{"server": serverId, "id": characterId})
 	if isNoRows(err) {
@@ -109,6 +114,11 @@ func keepRank(app core.App, region string, serverId int, characterId string, p a
 	}
 	if err != nil {
 		return err
+	}
+	stateOf(app).lost.Store(0)
+	if !record.GetDateTime("goneAt").IsZero() {
+		record.Set("goneAt", "")
+		record.Set("hidden", false)
 	}
 	// A character above the level cap the armory knew starts a refresh (rankrefresh.go).
 	if p.Level > 0 {
@@ -154,9 +164,37 @@ func keepRank(app core.App, region string, serverId int, characterId string, p a
 	return keepHistory(app, serverId, characterId, p)
 }
 
-// forgetRank deletes a character's row (PLAYNC no longer lists it), unless it is hidden.
-func forgetRank(app core.App, serverId int, characterId string) error {
-	_, err := app.DB().NewQuery("DELETE FROM armory_ranks WHERE serverId = {:server} AND characterId = {:id} AND hidden = FALSE").Bind(dbx.Params{"server": serverId, "id": characterId}).Execute()
+// loseRank notes that PLAYNC does not list a character: it was deleted, or moved to another server.
+// Its row leaves the top players and every list at once (hidden, with goneAt saying since when), the
+// scout asks for it goneSoon later and then every goneAgain (nextGone), and once PLAYNC has not
+// listed it for goneFor the row is deleted with its history. A character PLAYNC lists again
+// meanwhile comes back as it was (keepRank). Once goneDoubt characters in a row went, with none
+// listed between, PLAYNC is taken to be failing: no row is hidden or deleted until it lists a
+// character again. A row a superuser hid stays as it is.
+func loseRank(app core.App, serverId int, characterId string) error {
+	lost := &stateOf(app).lost
+	if lost.Load() >= goneDoubt {
+		return nil
+	}
+	at := dbx.Params{"server": serverId, "id": characterId, "before": ago(goneFor), "now": stamp(time.Now())}
+	res, err := app.DB().NewQuery("DELETE FROM armory_ranks WHERE serverId = {:server} AND characterId = {:id} AND goneAt != '' AND goneAt <= {:before}").Bind(at).Execute()
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		return forgetHistory(app, serverId, characterId)
+	}
+	res, err = app.DB().NewQuery("UPDATE armory_ranks SET hidden = TRUE, goneAt = {:now}, checkedAt = {:now} WHERE serverId = {:server} AND characterId = {:id} AND hidden = FALSE").Bind(at).Execute()
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		if lost.Add(1) == goneDoubt {
+			app.Logger().Warn("PLAYNC lists none of the last characters asked for: none is hidden or deleted until it lists one again", "characters", goneDoubt)
+		}
+		return nil
+	}
+	_, err = app.DB().NewQuery("UPDATE armory_ranks SET checkedAt = {:now} WHERE serverId = {:server} AND characterId = {:id} AND goneAt != ''").Bind(at).Execute()
 	return err
 }
 
@@ -166,7 +204,7 @@ func watchArmoryProfiles(app core.App) {
 	hide := func(e *core.RecordEvent) error {
 		if e.Record.GetBool("hidden") {
 			serverId, characterId := e.Record.GetInt("serverId"), e.Record.GetString("characterId")
-			if _, err := e.App.DB().NewQuery("UPDATE armory_ranks SET hidden = TRUE WHERE serverId = {:server} AND characterId = {:id}").
+			if _, err := e.App.DB().NewQuery("UPDATE armory_ranks SET hidden = TRUE, goneAt = '' WHERE serverId = {:server} AND characterId = {:id}").
 				Bind(dbx.Params{"server": serverId, "id": characterId}).Execute(); err != nil {
 				return err
 			}
@@ -182,6 +220,40 @@ func watchArmoryProfiles(app core.App) {
 
 // inTop is the SQL of the ids of the rows within their class's top rankLimit.
 const inTop = "SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY class ORDER BY combatPower DESC, id) AS place FROM armory_ranks WHERE hidden = FALSE AND class != '') WHERE place <= {:limit}"
+
+// rankPower is a character's combat power as the armory last read it from PLAYNC, and when.
+type rankPower struct {
+	Id          string `db:"id" json:"-"`
+	CombatPower int64  `db:"combatPower" json:"combatPower"`
+	ItemLevel   int64  `db:"itemLevel" json:"itemLevel"`
+	CheckedAt   string `db:"checkedAt" json:"checkedAt"`
+}
+
+// powersOf are the combat powers the armory knows of the given saved characters, by their record
+// id: rooms compare them with what a dungeon's modes ask for. A character PLAYNC's pages do not
+// list, one not read yet and a hidden one have none.
+func powersOf(app core.App, ids []string) (map[string]rankPower, error) {
+	out := map[string]rankPower{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	list := make([]any, len(ids))
+	for i, id := range ids {
+		list[i] = id
+	}
+	rows, params := []rankPower{}, dbx.Params{}
+	if err := app.DB().NewQuery("SELECT c.id, r.combatPower, r.itemLevel, r.checkedAt FROM characters c JOIN armory_ranks r ON r.serverId = c.officialServerId AND r.characterId = c.officialId " +
+		"WHERE r.hidden = FALSE AND r.combatPower > 0 AND " + inList("c.id", "id", list, params)).Bind(params).All(&rows); err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if at, err := time.Parse(stampLayout, r.CheckedAt); err == nil {
+			r.CheckedAt = isoTime(at)
+		}
+		out[r.Id] = r
+	}
+	return out, nil
+}
 
 // topRow is a row within its class's top: its id, combat power, when its gear and its combat power
 // were read, and its place in its class (topRows numbers it).

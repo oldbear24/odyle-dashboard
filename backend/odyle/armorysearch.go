@@ -85,11 +85,11 @@ func lookUpArmory(app core.App, j armoryJob, track *armoryTrack) (err error) {
 	}); txErr != nil {
 		return txErr
 	}
-	// The character's row among the top players, with its gear (ranks.go); a character PLAYNC no
-	// longer lists leaves them.
+	// The character's row among the top players, with its gear (ranks.go); a character PLAYNC does
+	// not list leaves them.
 	if errors.Is(err, errArmoryMissing) {
-		if rankErr := forgetRank(app, j.serverId, j.characterId); rankErr != nil {
-			warn(app, "Odyle could not forget a character's rank", "error", message(rankErr))
+		if rankErr := loseRank(app, j.serverId, j.characterId); rankErr != nil {
+			warn(app, "Odyle could not take a character off the top players", "error", message(rankErr))
 		}
 	} else if err == nil {
 		if rankErr := keepRank(app, j.region, j.serverId, j.characterId, profile, true); rankErr != nil {
@@ -184,7 +184,7 @@ func armoryRoute(e *core.RequestEvent) error {
 		state = pending
 	}
 	if state.State == "missing" {
-		return notFound("PLAYNC does not list this character.")
+		return notFound("PLAYNC does not list this character: it was deleted in the game or moved to another server.")
 	}
 	// Without a kept profile in today's shape, the reader sees the one being read meanwhile.
 	if state.Partial != "" && (record == nil || outdated) {

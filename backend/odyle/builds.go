@@ -37,7 +37,7 @@ const (
 var buildSlots = map[string]bool{
 	"MainHand": true, "SubHand": true, "Helmet": true, "Shoulder": true, "Torso": true, "Pants": true, "Gloves": true, "Boots": true, "Cape": true, "Belt": true,
 	"Necklace": true, "Amulet": true, "Earring1": true, "Earring2": true, "Ring1": true, "Ring2": true, "Bracelet1": true, "Bracelet2": true, "Rune1": true, "Rune2": true,
-	"Arcana1": true, "Arcana2": true, "Arcana3": true, "Arcana4": true, "Arcana5": true, "Wings": true, "Pet": true,
+	"Arcana1": true, "Arcana2": true, "Arcana3": true, "Arcana4": true, "Arcana5": true, "Arcana6": true, "Wings": true, "Pet": true,
 }
 
 var (

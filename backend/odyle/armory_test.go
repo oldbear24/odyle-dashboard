@@ -224,7 +224,7 @@ type armoryStand struct {
 	lookups, details, images, searches  atomic.Int32
 	downloading, together               atomic.Int32
 	classLists, classIcons, serverLists atomic.Int32
-	broken                              atomic.Bool
+	broken, outage                      atomic.Bool
 	gate, held                          chan struct{}
 	url                                 string
 }
@@ -327,7 +327,7 @@ func (s *armoryStand) serve(t *testing.T) {
 		switch {
 		case q.Get("region") == "" || q.Get("serverId") == "" || q.Get("lang") != "en-US":
 			w.WriteHeader(400)
-		case strings.HasPrefix(id, "missing"):
+		case strings.HasPrefix(id, "missing") || s.outage.Load():
 			w.WriteHeader(404)
 			w.Write([]byte(`{"status":404,"code":"resource.not_found"}`))
 		case strings.HasPrefix(id, "refused"):

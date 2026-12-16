@@ -282,8 +282,8 @@ test("Daevanion nodes cost their grade's points and open as the game lets them",
   );
   assert.equal(nodeCost({ g: 'None', t: 'Start' }), 0);
   assert.deepEqual(
-    ['Nezekan', 'Triniel', 'Ariel', 'Azphel', ''].map(name => boardPool({ name })),
-    ['daevanion', 'daevanion', 'ariel', 'azphel', 'daevanion'],
+    ['Nezekan', 'Triniel', 'Ariel', 'Azphel', 'Marchutan', ''].map(name => boardPool({ name })),
+    ['daevanion', 'daevanion', 'ariel', 'azphel', 'marchutan', 'daevanion'],
   );
   // The start reaches the open nodes it touches and those they touch: not the boss node alone.
   assert.deepEqual([...reachedNodes(board, new Set(['2,3', '4,4']))].sort(), ['3,4', '4,4']);
@@ -292,9 +292,11 @@ test("Daevanion nodes cost their grade's points and open as the game lets them",
   const loose = { id: 5, nodes: [{ r: 1, c: 1, g: 'Common', t: 'Stat' }] };
   assert.deepEqual([...reachedNodes(loose, new Set(['1,1', '9,9']))], ['1,1']);
   assert.deepEqual(toggleNode({}, loose, '1,1').boards, [{ id: 5, nodes: ['1,1'] }]);
-  // The pools: the Daevanion points the first boards share, then Ariel's and Azphel's own.
+  // The pools: the Daevanion points the first boards share, then Ariel's, Azphel's and Marchutan's
+  // own (Season 2).
   assert.deepEqual(
     poolPoints([
+      { pool: 'marchutan', points: 3, cost: 240 },
       { pool: 'azphel', points: 4, cost: 232 },
       { pool: 'daevanion', points: 8, cost: 134 },
       { pool: 'daevanion', points: 2, cost: 168 },
@@ -302,6 +304,7 @@ test("Daevanion nodes cost their grade's points and open as the game lets them",
     [
       { pool: 'daevanion', points: 10, cost: 302 },
       { pool: 'azphel', points: 4, cost: 232 },
+      { pool: 'marchutan', points: 3, cost: 240 },
     ],
   );
 });

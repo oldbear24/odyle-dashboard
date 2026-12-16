@@ -102,7 +102,7 @@ func aiInstructions(app core.App, s settings, rules, guides []aiEntry) string {
 		classNames = append(classNames, c.Name)
 	}
 	if len(classNames) == 0 {
-		classNames = []string{"Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter"}
+		classNames = []string{"Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter", "Brawler"}
 	}
 	web := "You cannot search the web on this server: say so when a question needs it."
 	if s.AiWeb {
@@ -361,7 +361,7 @@ func (q *aiQuestion) lookUp(ctx context.Context, code string, serverId int, id s
 	for {
 		switch state.State {
 		case "missing":
-			return "", fmt.Errorf("PLAYNC does not list this character any more (deleted or renamed)")
+			return "", fmt.Errorf("PLAYNC does not list this character any more (deleted, or moved to another server)")
 		case "failed":
 			return "PLAYNC did not answer (" + state.Error + "); this is the copy Odyle kept.", nil
 		case "busy":

@@ -626,9 +626,9 @@ export default {
   Pet: 'Mazlíček',
   Common: 'Běžný',
   Rare: 'Vzácný',
-  Legend: 'Legendární',
   Unique: 'Unikátní',
   Epic: 'Epický',
+  Heroic: 'Hrdinský',
   Mythic: 'Mýtický',
   Special: 'Speciální',
   'Level {level}': 'Úroveň {level}',
@@ -686,6 +686,8 @@ export default {
   'Gear and stats of {name} on PLAYNC': 'Výbava a statistiky postavy {name} na PLAYNC',
   'This character is not in the armory.': 'Tato postava ve zbrojnici není.',
   'PLAYNC does not list this character.': 'PLAYNC tuto postavu neuvádí.',
+  'PLAYNC does not list this character: it was deleted in the game or moved to another server.':
+    'PLAYNC tuto postavu neuvádí: ve hře ji někdo smazal, nebo přešla na jiný server.',
   'PLAYNC answered something else than a character profile.': 'PLAYNC neodpověděl profilem postavy.',
   'PLAYNC listed no classes.': 'PLAYNC neuvedl žádné třídy.',
   'PLAYNC refused the lookup for now.': 'PLAYNC dotaz zatím odmítl.',
@@ -1296,6 +1298,23 @@ export default {
     'Velikost party musí být 4, 5, 10 nebo 20, případně 0, když není zadaná.',
   'A dungeon category is text of up to 30 characters.': 'Kategorie dungeonu je text o nejvýš 30 znacích.',
   'Unconfirmed must be true or false.': 'Hodnota „unconfirmed“ musí být true nebo false.',
+  'A dungeon lists up to 6 modes.': 'Dungeon může mít nejvýš 6 režimů.',
+  'Each mode of a dungeon needs a name of its own of up to 20 characters.':
+    'Každý režim dungeonu potřebuje vlastní název o nejvýš 20 znacích.',
+  // The combat power a dungeon asks for (power.js)
+  'combat power {modes}': 'bojová síla {modes}',
+  'Combat power {n}': 'Bojová síla {n}',
+  'enough for {mode}': 'stačí na {mode}',
+  'enough for this dungeon': 'stačí na tento dungeon',
+  '{n} short of {mode}': 'chybí {n} do {mode}',
+  'Below it: {names}': 'Nedosahují: {names}',
+  '{n} not known|{n} not known': ['{n} neznámá', '{n} neznámé', '{n} neznámých'],
+  'nobody in this room yet': 'v této místnosti zatím nikdo',
+  'Not known': 'Neznámá',
+  'Too low': 'Nestačí',
+  'read {age}': 'načteno {age}',
+  'Combat power the game asks for, and the characters here that have it':
+    'Bojová síla, kterou hra vyžaduje, a zdejší postavy, které ji mají',
   // Invite links: made one by one, listed for the owner, revoked one by one, and the card they open on
   'Send a friend an invite link, or its code to enter under Join your friends. Members stay until they leave or you remove them.':
     'Pošli kamarádovi odkaz s pozvánkou, nebo jeho kód, který zadá v části Přidej se ke kamarádům. Členové zůstanou, dokud neodejdou nebo je neodebereš.',
@@ -2689,6 +2708,7 @@ export default {
   'Daevanion points': 'Body Daevanionu',
   'Ariel points': 'Body Ariel',
   'Azphel points': 'Body Azphel',
+  'Marchutan points': 'Body Marchutan',
   'As in the game, a node opens next to the start or an open node, and closing one closes the nodes that hang on it. Each costs its points: gray 1, green 2, blue 3, orange 4.':
     'Jako ve hře: uzel se otevře jen vedle startu nebo otevřeného uzlu a zavřením uzlu se zavřou i ty, které na něm visí. Každý stojí své body: šedý 1, zelený 2, modrý 3, oranžový 4.',
   'of {total} points': 'z {total} bodů',

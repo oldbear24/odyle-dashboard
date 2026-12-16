@@ -32,6 +32,9 @@ export const state = {
   demo: false,
   // Each class's role in a party from the snapshot (#45), for the make-up of planned runs.
   classRoles: [],
+  // The combat power the armory knows of the characters shown, by character id (power.js):
+  // { combatPower, itemLevel, checkedAt }.
+  powers: {},
   // The room's information board (board.js): its text, who wrote it last and when, or null.
   board: null,
   // The party's week (#42): what the characters shared in the room spent since the weekly reset.
@@ -92,6 +95,7 @@ export function clearRoom() {
     dungeons: [],
     catalog: [],
     classRoles: [],
+    powers: {},
     demo: false,
   });
 }

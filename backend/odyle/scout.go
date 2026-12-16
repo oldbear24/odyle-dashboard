@@ -33,11 +33,14 @@ import (
 //     (ranks.go), with the icons but no portrait and no profile;
 //   - a character the last search page listed (by id and name): its info page, for its combat
 //     power;
+//   - else a character PLAYNC did not list when it was last asked for (ranks.go, loseRank): its
+//     info page again, until PLAYNC lists it or a day has passed;
+//   - else a character an Odyle account plays, whose PLAYNC id the portrait lookup learned
+//     (portraits.go): its info page, without a search. They are few and each is due once a day at
+//     most, so they come before a refresh, which can take hours;
 //   - else a top player (or one just below the top) whose combat power is old, and while a
 //     refresh runs any character read before it, the strongest first (rankrefresh.go): its info
 //     page again;
-//   - else a character an Odyle account plays, whose PLAYNC id the portrait lookup learned
-//     (portraits.go): its info page, without a search;
 //   - else a player Odyle met by name: a party or force member a Windows app sent
 //     (teammates.go), else one of the players of the PvP events kept (pvp.go); a search for the
 //     name on their server, as the portrait lookup searches, and the character it lists is
@@ -60,7 +63,9 @@ const (
 	scoutNamesBy  = 100   // of them sent by one account, at most
 	scoutTried    = 50000 // names and characters remembered as tried, at most
 	scoutPicks    = 50    // Odyle's characters, PvP players or top players a step picks from
+	scoutGone     = 500   // characters PLAYNC does not list a step picks from
 	scoutOwnRetry = 24 * time.Hour
+	ownPlayed     = 7 * 24 * time.Hour // a character read this lately is played: its combat power is kept a day old at most
 )
 
 // scoutStep is the time between two of the scout's pages, and scoutPick how it picks a server,
@@ -268,6 +273,19 @@ func (s *armoryScout) step(app core.App) (bool, error) {
 		_, err := checkRank(app, hit)
 		return true, err
 	}
+	// The characters PLAYNC did not list lately (ranks.go, loseRank).
+	if hit, ok, err := s.nextGone(app); err != nil {
+		return false, err
+	} else if ok {
+		_, err := checkRank(app, hit)
+		return true, err
+	}
+	if hit, ok, err := s.nextOwn(app); err != nil {
+		return false, err
+	} else if ok {
+		_, err := checkRank(app, hit)
+		return true, err
+	}
 	// The top players whose combat power is old, and while a refresh runs every character read
 	// before it (rankrefresh.go).
 	if due, ok, err := s.nextRecheck(app); err != nil {
@@ -277,12 +295,6 @@ func (s *armoryScout) step(app core.App) (bool, error) {
 		if err == nil && due.drift {
 			s.drifted(app, due.power, p.CombatPower)
 		}
-		return true, err
-	}
-	if hit, ok, err := s.nextOwn(app); err != nil {
-		return false, err
-	} else if ok {
-		_, err := checkRank(app, hit)
 		return true, err
 	}
 	// Readers' searches first: the scout searches only in a slot of their spacing.
@@ -320,8 +332,47 @@ func (s *armoryScout) build(app core.App) error {
 	return nil
 }
 
-// nextOwn is a character an Odyle account plays, of the highest level the searches met, whose
-// combat power the armory has not checked for rankKeep: the portrait lookup learned its PLAYNC id
+// goneDue is the SQL of the characters nextGone picks from.
+const goneDue = "SELECT region, serverId, characterId FROM armory_ranks WHERE goneAt != '' AND hidden = TRUE AND checkedAt < {:soon} AND (checkedAt < {:before} OR checkedAt = goneAt) ORDER BY checkedAt LIMIT {:picks}"
+
+// nextGone is a character PLAYNC did not list when it was last asked for, goneAgain ago or more, or
+// goneSoon ago when that was the first time (a single 404 may be a stray one): asked for again until
+// PLAYNC lists it or goneFor has passed (loseRank).
+func (s *armoryScout) nextGone(app core.App) (scoutHit, bool, error) {
+	rows := []struct {
+		Region   string `db:"region"`
+		ServerId int    `db:"serverId"`
+		Id       string `db:"characterId"`
+	}{}
+	if err := app.DB().NewQuery(goneDue).
+		Bind(dbx.Params{"soon": ago(goneSoon), "before": ago(goneAgain), "picks": scoutGone}).All(&rows); err != nil {
+		return scoutHit{}, false, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, r := range rows {
+		// One whose lookup failed otherwise waits as long.
+		if armoryIds.MatchString(r.Id) && s.try("gone|"+strconv.Itoa(r.ServerId)+"|"+r.Id, goneAgain) {
+			return scoutHit{region: r.Region, serverId: r.ServerId, characterId: r.Id}, true, nil
+		}
+	}
+	return scoutHit{}, false, nil
+}
+
+// ownDue is the SQL of the characters Odyle's accounts play, of the highest level the searches met,
+// whose combat power is due to be read: not checked for scoutOwnRetry while its Windows app reads
+// the character (rooms compare it with what dungeons ask for, powersOf), else for rankKeep; hidden
+// ones left out.
+const ownDue = " FROM characters c WHERE officialId != '' AND officialId != '-' AND officialRegion != '' AND level >= {:level}" +
+	" AND NOT EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = c.officialServerId AND r.characterId = c.officialId" +
+	" AND (r.checkedAt >= CASE WHEN c.lastSeenAt >= {:played} THEN {:day} ELSE {:recent} END OR r.hidden = TRUE))" +
+	" AND NOT EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = c.officialServerId AND p.characterId = c.officialId AND p.hidden = TRUE)"
+
+func ownParams(level int64) dbx.Params {
+	return dbx.Params{"level": level, "played": ago(ownPlayed), "day": ago(scoutOwnRetry), "recent": ago(rankKeep)}
+}
+
+// nextOwn is one of those characters (ownDue): the portrait lookup learned its PLAYNC id
 // (portraits.go), so its info page is read without a search. One the scout checked is passed over
 // for scoutOwnRetry, so one PLAYNC no longer lists, or that failed, waits a day.
 func (s *armoryScout) nextOwn(app core.App) (scoutHit, bool, error) {
@@ -336,10 +387,10 @@ func (s *armoryScout) nextOwn(app core.App) (scoutHit, bool, error) {
 		ServerId int    `db:"officialServerId"`
 		Id       string `db:"officialId"`
 	}{}
-	if err := app.DB().NewQuery("SELECT officialRegion, officialServerId, officialId FROM characters c WHERE officialId != '' AND officialId != '-' AND officialRegion != '' AND level >= {:level}" +
-		" AND NOT EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = c.officialServerId AND r.characterId = c.officialId AND (r.checkedAt >= {:recent} OR r.hidden = TRUE))" +
-		" AND NOT EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = c.officialServerId AND p.characterId = c.officialId AND p.hidden = TRUE) ORDER BY RANDOM() LIMIT {:picks}").
-		Bind(dbx.Params{"level": level, "recent": ago(rankKeep), "picks": scoutPicks}).All(&rows); err != nil {
+	params := ownParams(level)
+	params["picks"] = scoutPicks
+	if err := app.DB().NewQuery("SELECT officialRegion, officialServerId, officialId" + ownDue + " ORDER BY RANDOM() LIMIT {:picks}").
+		Bind(params).All(&rows); err != nil {
 		return scoutHit{}, false, err
 	}
 	s.mu.Lock()
@@ -358,10 +409,7 @@ func pendingOwn(app core.App, level int64) int {
 		return 0
 	}
 	var n int
-	_ = app.DB().NewQuery("SELECT COUNT(*) FROM characters c WHERE officialId != '' AND officialId != '-' AND officialRegion != '' AND level >= {:level}" +
-		" AND NOT EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = c.officialServerId AND r.characterId = c.officialId AND (r.checkedAt >= {:recent} OR r.hidden = TRUE))" +
-		" AND NOT EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = c.officialServerId AND p.characterId = c.officialId AND p.hidden = TRUE)").
-		Bind(dbx.Params{"level": level, "recent": ago(rankKeep)}).Row(&n)
+	_ = app.DB().NewQuery("SELECT COUNT(*)" + ownDue).Bind(ownParams(level)).Row(&n)
 	return n
 }
 
@@ -691,7 +739,7 @@ func (h scoutHit) job() armoryJob {
 func checkRank(app core.App, hit scoutHit) (armoryProfile, error) {
 	info, err := askPLAYNC("info", hit.job())
 	if errors.Is(err, errArmoryMissing) {
-		return armoryProfile{}, forgetRank(app, hit.serverId, hit.characterId)
+		return armoryProfile{}, loseRank(app, hit.serverId, hit.characterId)
 	}
 	if err != nil {
 		return armoryProfile{}, err
@@ -718,7 +766,7 @@ func buildRank(app core.App, hit scoutHit, track *armoryTrack) (err error) {
 	track.begin("profile", 2, 1)
 	info, err := askPLAYNC("info", j)
 	if errors.Is(err, errArmoryMissing) {
-		return forgetRank(app, hit.serverId, hit.characterId)
+		return loseRank(app, hit.serverId, hit.characterId)
 	}
 	if err != nil {
 		return err
