@@ -82,7 +82,7 @@ func TestArmoryLookupsKeepTheTopPlayers(t *testing.T) {
 	rankOf(t, app, 1, "Chanter", 1000, false, map[string]any{"characterId": "missingAAAAAAAAAAAAAAAA"})
 	ask(t, app, "GET", armoryPath("missingAAAAAAAAAAAAAAAA"), nil, "", 200)
 	stateOf(app).armory.wait()
-	if _, ok := rankAt(t, app, "missingAAAAAAAAAAAAAAAA"); ok {
+	if row, ok := rankAt(t, app, "missingAAAAAAAAAAAAAAAA"); !ok || !row.Hidden {
 		t.Fatal("a character PLAYNC does not list stays ranked")
 	}
 }
@@ -138,5 +138,146 @@ func TestTopPlayersBelowTheTopAreForgotten(t *testing.T) {
 	}
 	if countOf(t, app, "armory_ranks") != int64(rankLimit+2) {
 		t.Fatalf("%d left", countOf(t, app, "armory_ranks"))
+	}
+}
+
+// A character PLAYNC no longer lists (deleted in the game) leaves the top players at once; the
+// scout asks for it again every goneAgain and, a day after the first time, deletes it with its
+// history. One PLAYNC lists again meanwhile (an outage) comes back with its gear, its history kept.
+func TestDeletedCharactersLeaveTheTopPlayers(t *testing.T) {
+	fastArmory(t)
+	fastScout(t)
+	stand := &armoryStand{}
+	stand.serve(t)
+	app := newTestApp(t)
+	if _, err := writeSettings(app, body{"scoutLanes": 0.0}); err != nil {
+		t.Fatal(err)
+	}
+	const id = "AAAAAAAAAAAAAAAAAAAAA001"
+	listed := func() int {
+		t.Helper()
+		return len(ask(t, app, "GET", "/api/odyle/armory/top?class=Chanter", nil, "", 200)["players"].([]any))
+	}
+	points := func() int {
+		t.Helper()
+		n, err := app.CountRecords("armory_history", dbx.HashExp{"characterId": id})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return int(n)
+	}
+	set := func(values string) {
+		t.Helper()
+		if _, err := app.DB().NewQuery("UPDATE armory_ranks SET " + values + " WHERE characterId = {:id}").Bind(dbx.Params{"id": id}).Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	step := func(lookups int32) {
+		t.Helper()
+		// What an earlier step tried or its search listed does not count.
+		clear(stateOf(app).scout.tried)
+		stateOf(app).scout.hits = nil
+		before := stand.lookups.Load()
+		if _, err := stateOf(app).scout.step(app); err != nil {
+			t.Fatal(err)
+		}
+		if got := stand.lookups.Load() - before; got != lookups {
+			t.Fatalf("%d info pages read, not %d", got, lookups)
+		}
+	}
+	rankOf(t, app, 1, "Chanter", 900000, true, map[string]any{"checkedAt": ago(topRecheck + time.Hour)})
+	if err := keepHistory(app, 2304, id, armoryProfile{CombatPower: 900000, ItemLevel: 3000, Level: 45}); err != nil {
+		t.Fatal(err)
+	}
+
+	// PLAYNC answers 404: off the list at once, and not asked for again right away.
+	stand.outage.Store(true)
+	step(1)
+	if n := listed(); n != 0 {
+		t.Fatalf("%d players listed", n)
+	}
+	step(0)
+	// The nightly clean-up keeps its history meanwhile.
+	if _, err := cleanHistory(app); err != nil || points() != 1 {
+		t.Fatalf("history %d: %v", points(), err)
+	}
+	// PLAYNC lists it again: back in its place, with its gear.
+	stand.outage.Store(false)
+	set("checkedAt = '" + ago(goneAgain+time.Minute) + "'")
+	step(1)
+	if row, _ := rankAt(t, app, id); row.Hidden || row.Build == "" || listed() != 1 {
+		t.Fatalf("not back: %+v", row)
+	}
+	// Gone for a day: deleted with its history.
+	stand.outage.Store(true)
+	set("checkedAt = '" + ago(topRecheck+time.Hour) + "'")
+	step(1)
+	set("goneAt = '" + ago(goneFor+time.Minute) + "', checkedAt = '" + ago(goneAgain+time.Minute) + "'")
+	step(1)
+	if _, ok := rankAt(t, app, id); ok || points() != 0 {
+		t.Fatalf("kept: row %v, %d points", ok, points())
+	}
+	// A row a superuser hid is neither asked for nor deleted.
+	rankOf(t, app, 1, "Chanter", 900000, true, map[string]any{"hidden": true, "checkedAt": ago(rankKeep)})
+	step(0)
+	if err := loseRank(app, 2304, id); err != nil {
+		t.Fatal(err)
+	}
+	if row, ok := rankAt(t, app, id); !ok || !row.Hidden {
+		t.Fatal("a hidden row went")
+	}
+}
+
+// Room snapshots carry the combat power the armory knows of the characters shown, more than 26 of
+// them too, and none of a hidden one or one the armory does not know.
+func TestSnapshotsCarryTheCombatPowerOfTheirCharacters(t *testing.T) {
+	app := newTestApp(t)
+	user := newUser(t, app, "Lead")
+	room := saved(t, app, "party_rooms", map[string]any{"name": "Room", "owner": user.Id})
+	ids := []string{}
+	for n := range 30 {
+		c := saved(t, app, "characters", map[string]any{"user": user.Id, "characterName": fmt.Sprintf("Hero%d", n), "server": "Lumiel", "region": "GLOBAL_EU",
+			"officialId": fmt.Sprintf("AAAAAAAAAAAAAAAAAAAAA%03d", n), "officialRegion": "eu", "officialServerId": 2304})
+		ids = append(ids, c.Id)
+		if n < 29 {
+			rankOf(t, app, n, "Chanter", int64(100000+n), false, map[string]any{"hidden": n == 28})
+		}
+	}
+	sharingMember(t, app, map[string]any{"room": room.Id, "user": user.Id, "role": "owner"}, ids...)
+	powers := ask(t, app, "GET", "/api/odyle/snapshot/"+room.Id, tokenOf(t, user), "", 200)["powers"].(map[string]any)
+	first, _ := powers[ids[0]].(map[string]any)
+	if len(powers) != 28 || first["combatPower"].(float64) != 100000 || first["itemLevel"].(float64) != 1000 || !strings.HasSuffix(first["checkedAt"].(string), "Z") {
+		t.Fatalf("powers %v", powers)
+	}
+}
+
+// The combat power of a character its player's Windows app read in the last days is read again
+// once it is a day old, others only once the armory would forget them.
+func TestPlayedCharactersAreReadDaily(t *testing.T) {
+	app := newTestApp(t)
+	user := newUser(t, app, "Lead")
+	for n, seen := range []time.Duration{time.Hour, time.Hour, ownPlayed + time.Hour, ownPlayed + time.Hour} {
+		saved(t, app, "characters", map[string]any{"user": user.Id, "characterName": fmt.Sprintf("Hero%d", n), "server": "Lumiel", "region": "GLOBAL_EU", "level": 45, "lastSeenAt": ago(seen),
+			"officialId": fmt.Sprintf("AAAAAAAAAAAAAAAAAAAAA%03d", n), "officialRegion": "eu", "officialServerId": 2304})
+		// Read yesterday, an hour ago, yesterday and before the armory forgets.
+		rankOf(t, app, n, "Chanter", 100000, false, map[string]any{"checkedAt": ago([]time.Duration{25 * time.Hour, time.Hour, 25 * time.Hour, rankKeep + time.Hour}[n])})
+	}
+	if n := pendingOwn(app, 45); n != 2 {
+		t.Fatalf("%d characters due", n)
+	}
+	scout := stateOf(app).scout
+	scout.level = 45
+	due := map[string]bool{}
+	for range 3 {
+		hit, ok, err := scout.nextOwn(app)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok {
+			due[hit.characterId] = true
+		}
+	}
+	if len(due) != 2 || !due["AAAAAAAAAAAAAAAAAAAAA000"] || !due["AAAAAAAAAAAAAAAAAAAAA003"] {
+		t.Fatalf("due %v", due)
 	}
 }

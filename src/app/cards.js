@@ -41,6 +41,7 @@ export function flattened() {
     return added.length
       ? added.map(c => ({
           ...c,
+          combatPower: state.powers[c.id]?.combatPower || 0,
           sharing: true,
           user: m.user,
           membershipId: m.id,

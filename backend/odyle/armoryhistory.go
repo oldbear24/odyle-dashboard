@@ -44,12 +44,12 @@ func forgetHistory(app core.App, serverId int, characterId string) error {
 
 // cleanHistory deletes the points older than historyKeep days, and those of the characters the
 // armory no longer keeps shown: in neither the top players (armory_ranks) nor the profiles, or
-// hidden in either.
+// hidden in either. One PLAYNC does not list for now (loseRank) keeps them until its row goes.
 func cleanHistory(app core.App) (int, error) {
 	res, err := app.DB().NewQuery("DELETE FROM armory_history WHERE day < {:before} " +
 		"OR NOT EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = armory_history.serverId AND r.characterId = armory_history.characterId) " +
 		"AND NOT EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = armory_history.serverId AND p.characterId = armory_history.characterId) " +
-		"OR EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = armory_history.serverId AND r.characterId = armory_history.characterId AND r.hidden = TRUE) " +
+		"OR EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = armory_history.serverId AND r.characterId = armory_history.characterId AND r.hidden = TRUE AND r.goneAt = '') " +
 		"OR EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = armory_history.serverId AND p.characterId = armory_history.characterId AND p.hidden = TRUE)").
 		Bind(dbx.Params{"before": historyDay(time.Now().AddDate(0, 0, -historyKeep))}).Execute()
 	if err != nil {

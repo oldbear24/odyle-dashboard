@@ -47,6 +47,7 @@ export const dollSlots = [
   'Arcana3',
   'Arcana4',
   'Arcana5',
+  'Arcana6',
 ];
 const companions = new Set(['Wings', 'Pet']);
 

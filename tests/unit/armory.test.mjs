@@ -304,7 +304,7 @@ test('a profile shows its gear, power and stats, escaped, with where its lookup 
     html,
     /<small>Main hand · Mace<\/small><strong>Enraged Kromede Rod<\/strong><span>item level 102<\/span><span class="gear-meters"/,
   );
-  assert.match(html, /<small>Helmet<\/small><strong>Vakron Helm<\/strong><span>Legend<\/span>/);
+  assert.match(html, /<small>Helmet<\/small><strong>Vakron Helm<\/strong><span>Epic<\/span>/);
   assert.match(html, /<small>Shoulders<\/small><strong>Empty<\/strong>/);
   assert.match(html, /<b class="armory-enchant">\+15<\/b><i class="armory-exceed">✦3<\/i>/);
   assert.match(html, /Arcana 3/);

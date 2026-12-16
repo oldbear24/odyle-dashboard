@@ -2,6 +2,7 @@ import { t, tn, locale } from './i18n.js';
 import { escape as esc, timestamp, age, classOf } from './model.js';
 import { icon } from './icons.js';
 import { dungeonField, entryOf } from './catalog.js';
+import { powerBadge, powerLine } from './power.js';
 const two = n => String(n).padStart(2, '0');
 // The value of a datetime-local input for a moment, in local time.
 export function localInput(at) {
@@ -272,7 +273,7 @@ export function runsSection({
     goingCount = r => goingCountOf(r, catalog);
   const form = viewer
     ? `<p class="wish-note">${t('Viewers can see planned runs but cannot plan or join them.')}</p>`
-    : `<form id="run-form" class="wish-form run-form">${dungeonField({ catalog, suggestions, list: 'run-dungeons', placeholder: catalog.length ? t('Choose a dungeon') : t('Dungeon'), perCube })}<input name="startsAt" type="datetime-local" required aria-label="${esc(t('Start'))}" value="${nextHour(now)}" ${bounds(now)}><input name="note" maxlength="120" autocomplete="off" placeholder="${esc(t('Note (optional)'))}" aria-label="${esc(t('Note'))}"><button class="button primary" type="submit">${icon('calendar')} ${t('Plan run')}</button><button class="button secondary" type="button" data-call-run${called ? ` disabled title="${esc(t('The party was called less than 30 minutes ago. Answer that run instead.'))}"` : ` title="${esc(t('Starts in about 10 minutes and tells the players who can come now.'))}"`}>${icon('bolt')} ${t('Run now')}</button></form>${viewer || start === null ? '' : start <= now ? `<p class="wish-note run-hint">${t('Everyone can claim a cube now.')}</p>` : `<p class="wish-note run-hint">${esc(t('Everyone can claim a cube from {when} (an estimate of the Odyle clock).', { when: new Date(start).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }))} <button class="text-button" type="button" data-use-start="${esc(localInput(start))}">${t('Use this time')}</button></p>`}`;
+    : `<form id="run-form" class="wish-form run-form">${dungeonField({ catalog, suggestions, list: 'run-dungeons', placeholder: catalog.length ? t('Choose a dungeon') : t('Dungeon'), perCube })}<input name="startsAt" type="datetime-local" required aria-label="${esc(t('Start'))}" value="${nextHour(now)}" ${bounds(now)}><input name="note" maxlength="120" autocomplete="off" placeholder="${esc(t('Note (optional)'))}" aria-label="${esc(t('Note'))}"><button class="button primary" type="submit">${icon('calendar')} ${t('Plan run')}</button><button class="button secondary" type="button" data-call-run${called ? ` disabled title="${esc(t('The party was called less than 30 minutes ago. Answer that run instead.'))}"` : ` title="${esc(t('Starts in about 10 minutes and tells the players who can come now.'))}"`}>${icon('bolt')} ${t('Run now')}</button></form><div id="run-power" class="power-plan" aria-live="polite"></div>${viewer || start === null ? '' : start <= now ? `<p class="wish-note run-hint">${t('Everyone can claim a cube now.')}</p>` : `<p class="wish-note run-hint">${esc(t('Everyone can claim a cube from {when} (an estimate of the Odyle clock).', { when: new Date(start).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }))} <button class="text-button" type="button" data-use-start="${esc(localInput(start))}">${t('Use this time')}</button></p>`}`;
   const rows = runs
     .map(r => {
       const at = timestamp(r.startsAt),
@@ -282,7 +283,8 @@ export function runsSection({
       // The party (those waiting for a place aside), each with the character they bring and its
       // cubes at this run's cost, at the start.
       const { party, waiting, size } = runParty(r, catalog),
-        full = size > 0 && party.length >= size;
+        full = size > 0 && party.length >= size,
+        listed = entryOf(catalog, r.dungeon);
       const ready = readiness?.({ ...r, attendees: party }),
         cost = costOf(r),
         upcoming = at > now,
@@ -304,7 +306,7 @@ export function runsSection({
             (upcoming && row.cubesAtStart !== row.cubes
               ? ' · ' + t('{n} at the start, with the Odyle clock', { n: row.cubesAtStart })
               : '');
-        return `<span class="wish-person ${fresh ? 'live' : ''} ${row.claims ? '' : 'short'}" title="${esc(hint)}"><i></i>${esc(label)}${word}${fresh && !call ? `<span class="sr-only"> (${t('live')})</span>` : ''}</span>`;
+        return `<span class="wish-person ${fresh ? 'live' : ''} ${row.claims ? '' : 'short'}" title="${esc(hint)}"><i></i>${esc(label)}${powerBadge(listed, c.combatPower)}${word}${fresh && !call ? `<span class="sr-only"> (${t('live')})</span>` : ''}</span>`;
       };
       const people =
         (ready
@@ -347,6 +349,12 @@ export function runsSection({
           ? makeUpLine(
               ready.rows.map(row => row.character),
               roles,
+            )
+          : '') +
+        (ready
+          ? powerLine(
+              listed,
+              ready.rows.map(row => row.character),
             )
           : '') +
         answers +

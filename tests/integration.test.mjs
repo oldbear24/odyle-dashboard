@@ -50,7 +50,8 @@ let portraitVersion = 1;
 // The first start leaves these migrations out, so the legacy data the upgrade tests
 // check is written to an older database; every later start applies them, in order. A later
 // migration that builds on one of them is left out with it, as a real upgrade runs it after:
-// the owners' indexes need the invite links' maker, and room_shares the sharing lists.
+// the owners' indexes need the invite links' maker, room_shares the sharing lists and Season 2's
+// dungeons the catalog's entries.
 const upgrades = [
   '1791763203_packet_only.js',
   '1791763204_character_sharing.js',
@@ -58,6 +59,7 @@ const upgrades = [
   '1791763231_invite_links.go',
   '1791763273_lookup_indexes.go',
   '1791763277_room_shares.go',
+  '1791763302_season_2_rules.go',
 ];
 let upgraded = false;
 async function request(path, body, auth, method = 'POST') {
@@ -452,16 +454,28 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
     service.close();
   }
 });
-test('catalog upgrade turns saved dungeon names into entries that cost Odyle per cube', async () => {
+test('catalog upgrade turns saved dungeon names into entries that cost Odyle per cube, with Season 2 in them', async () => {
   const operator = (await request('/__test__/superuser', {})).data,
     settings = body => request('/api/odyle/admin/settings', body, operator, body === undefined ? 'GET' : 'POST');
-  const entries = ['Fire Temple', 'Udas Temple'].map(name => ({
-    name,
-    cost: 0,
-    partySize: 0,
-    category: '',
-    unconfirmed: false,
-  }));
+  const entry = (name, more = {}) => ({ name, cost: 0, partySize: 0, category: '', unconfirmed: false, ...more }),
+    modes = of => Object.entries(of).map(([name, combatPower]) => ({ name, combatPower }));
+  // Season 2 adds its two dungeons and the combat power the game asks for where it is known.
+  const entries = [
+    entry('Fire Temple', { modes: modes({ Normal: 80000, Hard: 120000 }) }),
+    entry('Udas Temple'),
+    entry('Cradle of Nihility', {
+      partySize: 5,
+      category: 'Expedition',
+      unconfirmed: true,
+      modes: modes({ Normal: 180000, Hard: 220000 }),
+    }),
+    entry('Submerged Life Temple', {
+      partySize: 5,
+      category: 'Transcendence',
+      unconfirmed: true,
+      modes: modes({ 'Stage 1': 180000, 'Stage 2': 210000, 'Stage 3': 240000 }),
+    }),
+  ];
   try {
     const saved = (await settings()).data.settings;
     assert.deepEqual([saved.dungeons, saved.catalog], [undefined, entries]);
@@ -1052,6 +1066,7 @@ test('superusers watch connected apps and their packets live and edit the server
       ['Ranger', 'damage'],
       ['Sorcerer', 'damage'],
       ['Spiritmaster', 'damage'],
+      ['Brawler', 'damage'],
       ['Cleric', 'healer'],
       ['Chanter', 'support'],
     ].map(([name, role]) => ({ class: name, role })),
@@ -1102,6 +1117,8 @@ test('superusers watch connected apps and their packets live and edit the server
     { catalog: [{ name: 'Krao Cave', partySize: 6 }] },
     { catalog: [{ name: 'Krao Cave', category: 'c'.repeat(31) }] },
     { catalog: [{ name: 'Krao Cave', unconfirmed: 'yes' }] },
+    { catalog: [{ name: 'Krao Cave', modes: [{ name: 'Normal', combatPower: 'much' }] }] },
+    { catalog: [{ name: 'Krao Cave', modes: [{ combatPower: 1 }, { combatPower: 2 }] }] },
     // The names alone, as admin pages from before catalog entries sent them, are refused (1.0.0).
     { dungeons: ['Fire Temple'] },
     { classRoles: 'Templar' },

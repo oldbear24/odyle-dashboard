@@ -2848,6 +2848,17 @@ export function settingsPage() {
   const sizes = [0, 4, 5, 10, 20],
     key = name => String(name).trim().replace(/\s+/g, ' ').toLowerCase();
   const dungeons = () => state.form.catalog;
+  // The combat power a dungeon's modes ask for, typed as "Normal 180000, Hard 220000" (a lone
+  // number for a dungeon with one mode): the number ends each part, and 180,000, 180 000 and 180k
+  // count as 180000.
+  const modesText = modes => (modes || []).map(m => (m.name + ' ' + m.combatPower).trim()).join(', ');
+  const modesOf = text =>
+    String(text)
+      .replace(/(\d)(?:,(?=\d{3}(?!\d))|\s(?=000(?!\d)))/g, '$1')
+      .split(/[,;]+/)
+      .map(part => part.trim().match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(k?)$/i))
+      .filter(Boolean)
+      .map(([, name, power, k]) => ({ name: name.trim(), combatPower: Math.round(power * (k ? 1000 : 1)) }));
   // The Odyle clock: lists of whole numbers typed as "1, 4, 7".
   const clock = () => state.form.clock || {};
   const numbers = value =>
@@ -2886,28 +2897,37 @@ export function settingsPage() {
     return total > 0 && weight > 0 ? Math.round((weight / total) * 1000) / 10 + ' % of the wins' : 'Off';
   };
   function addDungeon() {
-    dungeons().push({ name: '', cost: 0, partySize: 0, category: '', unconfirmed: false });
+    dungeons().push({ name: '', cost: 0, partySize: 0, category: '', unconfirmed: false, modes: [] });
     const at = dungeons().length - 1;
     setTimeout(() => document.getElementById('odyle-dungeon-' + at + '-name')?.focus());
   }
-  // A line of a list: name | Odyle per cube | party size | category | unconfirmed, split at
-  // | or tabs (columns copied from a spreadsheet); only the name is needed.
+  // A line of a list: name | Odyle per cube | party size | category | unconfirmed | combat power,
+  // split at | or tabs (columns copied from a spreadsheet); only the name is needed.
   function fromLine(line) {
-    const [name = '', cost = '', size = '', category = '', mark = ''] = line.split(/\t|\|/).map(part => part.trim());
+    const [name = '', cost = '', size = '', category = '', mark = '', power = ''] = line
+      .split(/\t|\|/)
+      .map(part => part.trim());
     return {
       name,
       cost: integer(cost) ?? 0,
       partySize: sizes.includes(integer(size)) ? integer(size) : 0,
       category,
       unconfirmed: /^(unconfirmed|yes|true|x|\?)$/i.test(mark),
+      modes: modesOf(power),
     };
   }
-  // A dungeon the table already lists takes the values of its line and keeps its spelling.
+  // A dungeon the table already lists takes the values of its line and keeps its spelling, and its
+  // combat power when the line names none.
   function addLines() {
     for (const entry of lines(paste.text).map(fromLine)) {
       const at = dungeons().findIndex(d => key(d.name) === key(entry.name));
       if (at < 0) dungeons().push(entry);
-      else dungeons()[at] = { ...entry, name: dungeons()[at].name };
+      else
+        dungeons()[at] = {
+          ...entry,
+          name: dungeons()[at].name,
+          modes: entry.modes.length ? entry.modes : dungeons()[at].modes || [],
+        };
     }
     Object.assign(paste, { open: false, text: '' });
   }
@@ -3164,6 +3184,21 @@ export function settingsPage() {
         }),
       ),
       cell(
+        'odyle-col-power',
+        t.input({
+          id: 'odyle-dungeon-' + i + '-power',
+          type: 'text',
+          placeholder: 'None',
+          title: 'The combat power each mode asks for, as "Normal 180000, Hard 220000"',
+          ariaLabel: 'Combat power by mode',
+          value: () => modesText(d.modes),
+          onchange: e => {
+            d.modes = modesOf(e.target.value);
+            e.target.value = modesText(d.modes);
+          },
+        }),
+      ),
+      cell(
         'odyle-col-mark',
         t.input({
           id: 'odyle-dungeon-' + i + '-unconfirmed',
@@ -3410,6 +3445,7 @@ export function settingsPage() {
                     t.th(null, 'Odyle per cube'),
                     t.th(null, 'Party'),
                     t.th(null, 'Category'),
+                    t.th(null, 'Combat power'),
                     t.th(null),
                     t.th({ className: 'col-action' }),
                   ),
@@ -3449,7 +3485,7 @@ export function settingsPage() {
               dungeons().length
                 ? number(dungeons().length) +
                   (dungeons().length === 1 ? ' dungeon' : ' dungeons') +
-                  '. New wishlist entries and planned runs must be one of them and take this spelling; existing entries stay. An empty cost uses Odyle per cube; mark a cost you have not checked in game as unconfirmed, and rooms say so.'
+                  '. New wishlist entries and planned runs must be one of them and take this spelling; existing entries stay. An empty cost uses Odyle per cube; mark a cost you have not checked in game as unconfirmed, and rooms say so. Combat power is what each mode asks for to enter it, as “Normal 180000, Hard 220000”: rooms show which characters meet it.'
                 : 'Empty: wishlists and planned runs take any dungeon name. Up to 200 dungeons.',
             ),
             t.button(
@@ -3471,14 +3507,14 @@ export function settingsPage() {
                       t.textarea({
                         id: 'odyle-dungeons',
                         rows: 6,
-                        placeholder: 'Krao Cave | 20 | 5 | Exploration | unconfirmed',
+                        placeholder: 'Krao Cave | 20 | 5 | Exploration | unconfirmed | Normal 40000, Hard 120000',
                         value: () => paste.text,
                         oninput: e => (paste.text = e.target.value),
                       }),
                     ),
                     t.div(
                       { className: 'field-help' },
-                      'Name | Odyle per cube | party size | category | unconfirmed; only the name is needed, and columns copied from a spreadsheet work too. A dungeon already in the table takes the values of its line. docs/deployment.md suggests a list for Global.',
+                      'Name | Odyle per cube | party size | category | unconfirmed | combat power by mode; only the name is needed, and columns copied from a spreadsheet work too. A dungeon already in the table takes the values of its line. docs/deployment.md suggests a list for Global.',
                     ),
                     t.button(
                       {

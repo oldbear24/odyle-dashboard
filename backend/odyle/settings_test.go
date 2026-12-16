@@ -2,7 +2,6 @@ package odyle
 
 import (
 	"errors"
-	"slices"
 	"strings"
 	"testing"
 
@@ -79,23 +78,29 @@ func TestTheDungeonCatalogKeepsCostsPartySizesAndCategories(t *testing.T) {
 		entry{"name": "Abyssal Forge: Ludra", "cost": float64(80), "partySize": float64(10), "category": "  Sanctuary ", "unconfirmed": true},
 		entry{"name": "krao cave", "cost": float64(20)},
 		entry{"name": "Draupnir", "cost": float64(0), "partySize": float64(0), "category": "", "unconfirmed": false, "mapIds": []any{1}},
+		entry{"name": "Cradle of Nihility", "modes": []any{entry{"name": " Normal ", "combatPower": float64(180000)}, entry{"name": "Hard", "combatPower": float64(220000)}}},
+		entry{"name": "Fire Temple", "modes": []any{}},
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	// Names alone cost Odyle per cube; a dungeon listed twice keeps its first entry.
-	want := []dungeonEntry{{Name: "Krao Cave"}, {Name: "Abyssal Forge: Ludra", Cost: 80, PartySize: 10, Category: "Sanctuary", Unconfirmed: true}, {Name: "Draupnir"}}
-	if !slices.Equal(saved.Dungeons, want) || !slices.Equal(readSettings(app).Dungeons, want) {
+	want := []dungeonEntry{{Name: "Krao Cave"}, {Name: "Abyssal Forge: Ludra", Cost: 80, PartySize: 10, Category: "Sanctuary", Unconfirmed: true}, {Name: "Draupnir"},
+		{Name: "Cradle of Nihility", Modes: []dungeonMode{{"Normal", 180000}, {"Hard", 220000}}}, {Name: "Fire Temple", Modes: []dungeonMode{}}}
+	if !sameJSON(saved.Dungeons, want) || !sameJSON(readSettings(app).Dungeons, want) {
 		t.Fatalf("saved %+v", saved.Dungeons)
 	}
 	for _, bad := range []any{"Krao Cave", []any{float64(42)}, []any{entry{"cost": float64(20)}}, []any{entry{"name": "X", "cost": float64(1001)}}, []any{entry{"name": "X", "cost": float64(-1)}},
 		[]any{entry{"name": "X", "cost": 2.5}}, []any{entry{"name": "X", "partySize": float64(6)}}, []any{entry{"name": "X", "partySize": "5"}},
-		[]any{entry{"name": "X", "category": strings.Repeat("c", 31)}}, []any{entry{"name": "X", "category": float64(5)}}, []any{entry{"name": "X", "unconfirmed": "yes"}}} {
+		[]any{entry{"name": "X", "category": strings.Repeat("c", 31)}}, []any{entry{"name": "X", "category": float64(5)}}, []any{entry{"name": "X", "unconfirmed": "yes"}},
+		[]any{entry{"name": "X", "modes": "Hard"}}, []any{entry{"name": "X", "modes": []any{entry{"name": "Hard"}}}}, []any{entry{"name": "X", "modes": []any{entry{"combatPower": float64(1)}}}},
+		[]any{entry{"name": "X", "modes": []any{entry{"name": "Hard", "combatPower": float64(1)}, entry{"name": "hard", "combatPower": float64(2)}}}},
+		[]any{entry{"name": "X", "modes": []any{entry{"name": strings.Repeat("m", 21), "combatPower": float64(1)}}}}} {
 		if _, err := writeSettings(app, body{"catalog": bad}); err == nil {
 			t.Errorf("accepted %v", bad)
 		}
 	}
-	if got := readSettings(app).Dungeons; !slices.Equal(got, want) {
+	if got := readSettings(app).Dungeons; !sameJSON(got, want) {
 		t.Fatalf("a refused catalog changed the saved one: %+v", got)
 	}
 	// New wishlist entries and runs take the catalog's spelling.
@@ -112,7 +117,7 @@ func TestTheDungeonCatalogKeepsCostsPartySizesAndCategories(t *testing.T) {
 	if err := app.Save(record); err != nil {
 		t.Fatal(err)
 	}
-	if got := readSettings(app).Dungeons; !slices.Equal(got, []dungeonEntry{{Name: "Fire Temple"}, {Name: "Udas Temple", Cost: 60}}) {
+	if got := readSettings(app).Dungeons; !sameJSON(got, []dungeonEntry{{Name: "Fire Temple"}, {Name: "Udas Temple", Cost: 60}}) {
 		t.Fatalf("stored names read as %+v", got)
 	}
 }

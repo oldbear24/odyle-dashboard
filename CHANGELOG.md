@@ -2,6 +2,18 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.4.0 · 2026-12-16
+
+### New
+- **Odyle knows Season 2.** Gear has a place for the sixth arcana, the Scales, in profiles, builds, comparisons and the Upgrade tab. The new Daevanion board Marchutan counts with points of its own. The Brawler is a class everywhere: in rooms, in the top players, in builds and in a party's make-up.
+- **See who is strong enough for a dungeon.** Dungeons now list the combat power the game asks for in each mode. A planned run counts how many of its characters meet each mode and shows everyone's combat power next to their name. Pick a dungeon in the form and Odyle lists who in the room can enter before you choose a time. The numbers come from PLAYNC's pages and are read daily for characters you play, so they can be a day behind the game, and they stop nobody from going.
+- The **Timers** page lists each dungeon's combat power too, and the new dungeons Cradle of Nihility and Submerged Life Temple are in the lists.
+- **The armory's AI knows the season**: the new dungeons and their combat power, Heroic gear, the new arcana sets, Marchutan, and the changes to Odyle, Shugo keys and the Sanctuaries.
+
+### Changed
+- **Grades are named as in the game.** What PLAYNC's pages call Legend is now Epic, and their Epic, the gear the season brought, is Heroic.
+- **Deleted characters leave the top players.** When PLAYNC no longer lists a character, because it was deleted or moved to another server, it disappears from the top players, the search suggestions and comparisons as soon as anybody finds out, and its profile says why it cannot be opened. If PLAYNC lists it again within a day, it returns to its place with its history.
+
 ## 3.3.2 · 2026-12-12
 
 ### Fixed

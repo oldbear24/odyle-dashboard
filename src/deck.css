@@ -545,6 +545,9 @@
 .cls-chanter {
   background: radial-gradient(circle at 50% 30%, #d69c78, #6a3e26);
 }
+.cls-brawler {
+  background: radial-gradient(circle at 50% 30%, #c9787a, #5f2a30);
+}
 .deck-figures {
   display: flex;
   flex-direction: column;

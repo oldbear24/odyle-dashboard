@@ -1023,10 +1023,43 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
     )
   ).data.character;
   await request('/api/odyle/sharing', { roomId, characterId: c.id, enabled: true }, lead);
+  // The armory knows its combat power (power.js): Krao Cave asks for more than it has in Hard.
+  const records = (path, body, method) => request('/api/collections/' + path, body, operator, method),
+    official = 'PricedAAAAAAAAAAAAAAAAAAAA';
+  assert.equal(
+    (await records('characters/records/' + c.id, { officialServerId: 2304, officialId: official }, 'PATCH')).status,
+    200,
+  );
+  const rank = await records(
+    'armory_ranks/records',
+    {
+      region: 'eu',
+      serverId: 2304,
+      characterId: official,
+      name: 'Priced',
+      class: 'Templar',
+      level: 50,
+      combatPower: 190500,
+      itemLevel: 2400,
+      checkedAt: new Date().toISOString(),
+    },
+    'POST',
+  );
+  assert.equal(rank.status, 200);
   // A wish from before the catalog stays on the list.
   await request('/api/odyle/wishlist', { roomId, dungeon: 'Old Cave', wanted: true }, lead);
   const catalog = [
-    { name: 'Krao Cave', cost: 20, partySize: 5, category: 'Exploration', unconfirmed: true },
+    {
+      name: 'Krao Cave',
+      cost: 20,
+      partySize: 5,
+      category: 'Exploration',
+      unconfirmed: true,
+      modes: [
+        { name: 'Normal', combatPower: 180000 },
+        { name: 'Hard', combatPower: 220000 },
+      ],
+    },
     'Fire Temple',
     { name: 'Abyssal Forge: Ludra', cost: 80, partySize: 10, category: 'Sanctuary' },
   ];
@@ -1058,9 +1091,16 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
       [await old.locator('.dungeon-facts').count(), await old.locator('[data-plan-wish]').count()],
       [0, 0],
     );
+    // The run form says who meets the combat power of the dungeon picked, where it asks for one.
+    const who = page.locator('#run-power');
+    assert.equal(await who.isVisible(), false);
+    await page.locator('#run-form select[name=dungeon]').selectOption('Krao Cave');
+    assert.deepEqual(await who.locator('dt').allInnerTexts(), ['Normal 180,000 1/1', 'Hard 220,000 0/1']);
+    assert.deepEqual(await who.locator('dd').allInnerTexts(), ['Priced 190,500', 'nobody in this room yet']);
     // Plan picks the dungeon in the run form's list.
     await row.locator('[data-plan-wish]').click();
     assert.equal(await page.locator('#run-form select[name=dungeon]').inputValue(), 'Abyssal Forge: Ludra');
+    assert.equal(await who.isVisible(), false);
     await page.locator('#run-form [type=submit]').click();
     const run = page.locator('.runs .wish-row', { hasText: 'Abyssal Forge: Ludra' });
     await run.waitFor();
@@ -1077,6 +1117,12 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
       await moved.locator('.dungeon-facts').innerText(),
       '20 Odyle per cube (unconfirmed) · 5 players · party can open 8 cubes',
     );
+    // The planned run counts its party's characters in each mode, and each one wears its own.
+    assert.equal(await moved.locator('.run-power').innerText(), 'Combat power: Normal 180,000 1/1 · Hard 220,000 0/1');
+    assert.match(
+      await moved.locator('.power-badge.is-met').getAttribute('title'),
+      /^Combat power 190,500 · enough for Normal · 29,500 short of Hard 220,000$/,
+    );
     await shot(page, 'room-catalog');
     // Without a catalog the forms take any name again.
     assert.equal((await request('/api/odyle/admin/settings', { catalog: [] }, operator)).status, 200);
@@ -1087,6 +1133,11 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
   } finally {
     await close();
     await request('/api/odyle/admin/settings', { catalog: [] }, operator);
+    // The top players and the scout's list are as the tests after this one expect them.
+    await fetch(url + '/api/collections/armory_ranks/records/' + rank.data.id, {
+      method: 'DELETE',
+      headers: { Authorization: operator.token },
+    });
   }
 });
 
@@ -4310,6 +4361,10 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     await page.locator('#odyle-dungeon-0-party').selectOption('5');
     assert.equal(await page.locator('#odyle-dungeon-1-category').inputValue(), 'Sanctuary');
     assert.equal(await page.locator('#odyle-dungeon-1-unconfirmed').isChecked(), true);
+    // The combat power of each mode, as a superuser types it: 180k and 220,000 both count.
+    await page.locator('#odyle-dungeon-0-power').fill('Normal 180k, Hard 220,000');
+    await page.locator('#odyle-dungeon-0-power').blur();
+    assert.equal(await page.locator('#odyle-dungeon-0-power').inputValue(), 'Normal 180000, Hard 220000');
     await page.getByRole('button', { name: 'Add dungeon' }).click();
     await page.locator('#odyle-dungeon-2-name').fill('Krao Cave');
     await page.getByRole('button', { name: 'Remove Krao Cave' }).click();
@@ -4340,9 +4395,9 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     // Class roles (#45): the default table of AION 2's classes, each role changed in its row.
     assert.deepEqual(
       await page.locator('.odyle-roles [id$="-class"]').evaluateAll(inputs => inputs.map(i => i.value)),
-      ['Templar', 'Gladiator', 'Assassin', 'Ranger', 'Sorcerer', 'Spiritmaster', 'Cleric', 'Chanter'],
+      ['Templar', 'Gladiator', 'Assassin', 'Ranger', 'Sorcerer', 'Spiritmaster', 'Brawler', 'Cleric', 'Chanter'],
     );
-    await page.locator('#odyle-role-7-role').selectOption('healer');
+    await page.locator('#odyle-role-8-role').selectOption('healer');
     // Maps: a name TH.GL lists links its TH.GL map, and a TH.GL map of one place names the row.
     // Rows keep their elements while others are added or removed: the field typed in keeps its focus.
     const map = (row, field) => page.locator('.odyle-maps tbody tr').nth(row).getByLabel(field, { exact: true }),
@@ -4383,7 +4438,17 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
       [saved.catalog, saved.inactiveAccountDays],
       [
         [
-          { name: 'Fire Temple', cost: 60, partySize: 5, category: '', unconfirmed: false },
+          {
+            name: 'Fire Temple',
+            cost: 60,
+            partySize: 5,
+            category: '',
+            unconfirmed: false,
+            modes: [
+              { name: 'Normal', combatPower: 180000 },
+              { name: 'Hard', combatPower: 220000 },
+            ],
+          },
           { name: 'Udas Temple', cost: 80, partySize: 10, category: 'Sanctuary', unconfirmed: true },
         ],
         365,

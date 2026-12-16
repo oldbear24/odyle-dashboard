@@ -118,6 +118,9 @@
 .odyle-catalog .odyle-col-category {
   width: 22%;
 }
+.odyle-catalog .odyle-col-power {
+  width: 250px;
+}
 .odyle-catalog .odyle-col-mark {
   width: 1px;
   white-space: nowrap;

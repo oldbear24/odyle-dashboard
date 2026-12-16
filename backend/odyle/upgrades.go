@@ -59,7 +59,7 @@ const (
 // character's two earrings, rings, bracelets and runes count as one slot each; the arcana keep
 // their places, which hold arcana of their own kinds.
 var upgradeSlots = []string{"MainHand", "SubHand", "Helmet", "Shoulder", "Torso", "Pants", "Gloves", "Boots", "Cape", "Belt",
-	"Necklace", "Amulet", "Earring", "Ring", "Bracelet", "Rune", "Arcana1", "Arcana2", "Arcana3", "Arcana4", "Arcana5", "Wings"}
+	"Necklace", "Amulet", "Earring", "Ring", "Bracelet", "Rune", "Arcana1", "Arcana2", "Arcana3", "Arcana4", "Arcana5", "Arcana6", "Wings"}
 
 var pairedSlot = regexp.MustCompile(`^(Earring|Ring|Bracelet|Rune)\d+$`)
 

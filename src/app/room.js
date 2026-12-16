@@ -7,6 +7,7 @@ import { address } from '../routes.js';
 import { clockOf } from '../clock.js';
 import { runReadiness, broughtBy, earliestClaim, callable } from '../runready.js';
 import { weekLine, runsSection, discordText, runParty } from '../runs.js';
+import { powerBadge, powerPlan } from '../power.js';
 import { wishProblem, runProblem, moved } from '../forms.js';
 import { applyRoomCharacters, applySeen, applyShared, applyMembership } from '../live.js';
 import { party as partyOf, explain, character as readinessOf } from '../readiness.js';
@@ -78,6 +79,7 @@ function signature() {
     state.runs,
     state.dungeons,
     state.catalog,
+    state.powers,
     party.map(c => status(c, now)),
     party.map(c => clockState(c, now)),
     state.clockRules,
@@ -106,7 +108,7 @@ function dungeonInfo(now) {
     if (!parties.has(at)) parties.set(at, partyOf(entries, now, at));
     return parties.get(at);
   };
-  return name => dungeonFacts(entryOf(state.catalog, name), { perCube: cost, party });
+  return (name, power = true) => dungeonFacts(entryOf(state.catalog, name), { perCube: cost, party, power });
 }
 // How long a dungeon has been on the wishlist, from its first entry.
 const wanted = (since, now) => {
@@ -161,6 +163,20 @@ function wishlistSection(now) {
     .join('');
   return `<section class="party-section wishlist"><div class="section-heading"><h2>${t('Dungeon wishlist')} <span>${wishlist.length}</span></h2><span class="refresh-label">${t('Most wanted first')}</span></div><div class="wish-panel">${form}${rows ? `<div class="wish-list">${rows}</div>` : `<p class="wish-empty">${t('Nothing on the wishlist yet. Add the dungeons you still need so the party can plan its next run.')}</p>`}</div></section>`;
 }
+// The characters of the room that have the combat power the dungeon picked in the run form asks
+// for, drawn under the form without drawing the page again.
+function showPowerPlan() {
+  const box = document.querySelector('#run-power');
+  if (!box) return;
+  const picked = entryOf(state.catalog, document.querySelector('#run-form')?.elements.dungeon?.value || '');
+  box.innerHTML = powerPlan(
+    picked,
+    flattened().filter(c => c.characterName && c.role !== 'viewer'),
+  );
+}
+document.addEventListener('change', e => {
+  if (e.target.closest?.('#run-form') && e.target.name === 'dungeon') showPowerPlan();
+});
 // Run now: a call starts its run in about ten minutes, and the server takes one call per room
 // every half hour (backend runs.go callLead, callGap); the form waits as long.
 const callLead = 10 * 60000,
@@ -191,6 +207,7 @@ function plannedRuns(now) {
   const { runs, catalog, clockRules } = state,
     suggestions = [...new Set(state.wishlist.map(w => w.dungeon))],
     entries = flattened(),
+    facts = dungeonInfo(now),
     cost = state.room?.cost || state.perCube;
   // A run counts at its dungeon's own cost when the catalog has one.
   const costOf = r => entryOf(catalog, r.dungeon)?.cost || cost;
@@ -208,7 +225,7 @@ function plannedRuns(now) {
     suggestions,
     catalog,
     perCube: cost,
-    facts: dungeonInfo(now),
+    facts: name => facts(name, false),
     demo: state.demo,
     discord: state.room?.discordReminders,
     readiness: r => runReadiness(r, entries, now, costOf(r), clockRules),
@@ -252,6 +269,7 @@ export function dashboard() {
       `<main class="dashboard room-page"><section class="heading"><div><h1>${esc(room.name)}</h1><p>${esc(tn(members.length, '{n} member', '{n} members'))} · ${esc(tn(actual.length, '{n} character in this room', '{n} characters in this room'))} · ${esc(t('{cost} Odyle per cube', { cost: room.cost }))}${focus && focus.cost !== room.cost ? ' · ' + esc(t('next run {dungeon}: {cost} Odyle per cube', focus)) : ''}</p>${demo || !on('week') ? '' : weekLine(state.roomWeek)}</div><div class="heading-actions">${actions}</div></section>${on('board') ? boardSection(state.board, { canEdit: manager(), name: id => (id === pb.authStore.record?.id ? t('You') : members.find(m => m.user === id)?.displayName || ''), now }) : ''}${partySummary(explained, now, { estimated, focus })}<section class="party-section"><div class="section-heading"><h2>${t('Party characters')} <span>${actual.length}</span></h2><span class="section-tools"><button class="chip-toggle" data-action="live-only" aria-pressed="${liveOnly()}">${t('Live only')}</button></span></div>${demo ? '' : addBar()}<div class="deck-table">${playerGroups(listedNow, now, counted, cost)}</div>${liveOnly() && hidden ? `<p class="deck-note">${esc(tn(hidden, '{n} character not live is hidden', '{n} characters not live are hidden'))}</p>` : ''}</section>${columns ? `<div class="room-columns">${columns}</div>` : ''}</main>`,
     ),
   );
+  showPowerPlan();
 }
 // The party's characters as decks of cards (deck.js), one per player whose account owns them,
 // under that player's name, leader crown and character count; the owner removes a player from
@@ -364,6 +382,7 @@ async function loadRoom() {
     remindersPaused: Boolean(snapshot.remindersPaused),
     maintenance: snapshot.maintenance || null,
     classRoles: snapshot.classRoles || [],
+    powers: snapshot.powers || {},
     gameMaps: snapshot.maps || state.gameMaps,
     classIcons: snapshot.classIcons || state.classIcons,
     roomWeek: snapshot.week || null,
@@ -583,14 +602,15 @@ async function planned(el, body) {
 }
 // Going with one of several characters shared here asks which one first.
 function goingWith(el) {
-  const run = state.runs.find(r => r.id === el.dataset.run);
+  const run = state.runs.find(r => r.id === el.dataset.run),
+    listed = entryOf(state.catalog, run?.dungeon);
   return modal(
     esc(t('Going to {dungeon} with', { dungeon: run?.dungeon || '' })),
     `<p>${t('Pick the character you bring. The run counts its cubes.')}</p><div class="add-chips pick-chips">${mine()
       .filter(c => c.shared)
       .map(
         c =>
-          `<button class="add-chip" data-run="${esc(el.dataset.run)}" data-going="true" data-character="${esc(c.id)}">${esc(c.characterName)} · ${esc(c.value.toLocaleString(locale()))}</button>`,
+          `<button class="add-chip" data-run="${esc(el.dataset.run)}" data-going="true" data-character="${esc(c.id)}">${esc(c.characterName)} · ${esc(c.value.toLocaleString(locale()))}${powerBadge(listed, state.powers[c.id]?.combatPower)}</button>`,
       )
       .join(
         '',
@@ -634,6 +654,7 @@ onData({
     const form = document.querySelector('#run-form');
     if (!form) return;
     form.elements.dungeon.value = el.dataset.planWish;
+    showPowerPlan();
     form.dataset.fromWish = el.dataset.planWish;
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return form.elements.startsAt.focus();

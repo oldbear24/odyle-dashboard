@@ -2,6 +2,7 @@ package odyle
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -186,7 +187,7 @@ func likeText(s string) string {
 func inList(column, name string, values []any, params dbx.Params) string {
 	marks := make([]string, len(values))
 	for i, v := range values {
-		key := name + string(rune('a'+i))
+		key := name + strconv.Itoa(i)
 		params[key], marks[i] = v, "{:"+key+"}"
 	}
 	return column + " IN (" + strings.Join(marks, ", ") + ")"

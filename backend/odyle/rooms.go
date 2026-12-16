@@ -197,7 +197,8 @@ func rooms(e *core.RequestEvent) error {
 // their own, each flagged with whether it is shared here. The announcement rides along, so
 // an open dashboard room needs no separate request for it, and so do the viewer's own
 // readers (readersOf). The dungeon catalog (`catalog`) gives each dungeon's cost, party size
-// and category.
+// and category, and the combat power its modes ask for; `powers` the combat power of the
+// characters shown, as the armory last read it.
 func snapshot(e *core.RequestEvent) error {
 	return run(e, func() error {
 		id := e.Request.PathValue("id")
@@ -230,11 +231,12 @@ func snapshot(e *core.RequestEvent) error {
 		for _, list := range owned {
 			sort.SliceStable(list, func(a, b int) bool { return list[a].Created() < list[b].Created() })
 		}
-		out := make([]any, len(members))
+		out, shown := make([]any, len(members)), []string{}
 		for i, m := range members {
 			mine, visible := m.User() == e.Auth.Id, []any{}
 			for _, c := range owned[m.User()] {
 				if mine || m.Shares(e.App, c.Id) {
+					shown = append(shown, c.Id)
 					present(e.App, c)
 					j := c.PublicExport()
 					j["shared"] = m.Shares(e.App, c.Id)
@@ -247,6 +249,10 @@ func snapshot(e *core.RequestEvent) error {
 				j["deck"] = look
 			}
 			out[i] = j
+		}
+		powers, err := powersOf(e.App, shown)
+		if err != nil {
+			return err
 		}
 		// A room feature its owner turned off comes empty: no wishlist, no runs, no week.
 		wishes, runs := []*wish{}, []plannedRun{}
@@ -271,7 +277,7 @@ func snapshot(e *core.RequestEvent) error {
 				return err
 			}
 		}
-		return e.JSON(200, map[string]any{"room": roomJSON(room, rules.OdylePerCube), "serverNow": now(), "members": out, "board": boardOf(room), "wishlist": wishes, "runs": runs, "week": week, "catalog": rules.Dungeons, "announcement": announcement(rules), "readers": readers, "clock": rules.Clock, "remindersPaused": rules.RemindersPaused, "maintenance": maintenanceOf(rules), "classRoles": rules.ClassRoles, "maps": rules.Maps, "classIcons": classIcons(e.App)})
+		return e.JSON(200, map[string]any{"room": roomJSON(room, rules.OdylePerCube), "serverNow": now(), "members": out, "board": boardOf(room), "wishlist": wishes, "runs": runs, "week": week, "catalog": rules.Dungeons, "powers": powers, "announcement": announcement(rules), "readers": readers, "clock": rules.Clock, "remindersPaused": rules.RemindersPaused, "maintenance": maintenanceOf(rules), "classRoles": rules.ClassRoles, "maps": rules.Maps, "classIcons": classIcons(e.App)})
 	})
 }
 

@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { ticksAfter, defaultClock } from './clock.js';
 import { nextReset, dayName, resetHour, remaining, defaults as resetDefaults } from './tasks.js';
 import { cubeCost } from './catalog.js';
+import { modesOf } from './power.js';
 import { link } from './routes.js';
 
 // The timers page (/timers): when the game's daily and weekly resets come, when the natural
@@ -191,25 +192,30 @@ function regeneration(rules, now, perCube = 40) {
 <p class="wish-note">${esc(t('A natural pool at its cap loses every tick, so spend it before it is full. Odyle from items never regenerates and holds at most {cap}.', { cap: rules.bonusCap.toLocaleString(locale()) }))}</p></div></section>`;
 }
 
-// The dungeon catalog the server keeps: what a cube of each dungeon costs, its party and how
-// many cubes of it a day of regeneration and a full natural pool are worth.
+// The dungeon catalog the server keeps: what a cube of each dungeon costs, its party, the combat
+// power its modes ask for and how many cubes of it a day of regeneration and a full natural pool
+// are worth.
 function dungeonTable(game, rules) {
   const catalog = Array.isArray(game.catalog) ? game.catalog : [];
   if (!catalog.length) return '';
   const perCube = game.odylePerCube > 0 ? game.odylePerCube : 40,
-    cap = rules ? Math.max(...rules.caps) : 0;
+    cap = rules ? Math.max(...rules.caps) : 0,
+    power = catalog.some(d => modesOf(d).length);
   const rows = catalog
     .map(d => {
       const cost = cubeCost(d, perCube);
-      return `<tr><th scope="row">${esc(d.name)}${d.category ? `<small>${esc(d.category)}</small>` : ''}</th><td>${esc(cost.toLocaleString(locale()))}${d.unconfirmed ? ` <small>${t('unconfirmed')}</small>` : ''}</td><td>${d.partySize ? esc(tn(d.partySize, '{n} player', '{n} players')) : '—'}</td>${rules ? `<td>${esc(cubes(perDay(rules) / cost))}</td><td>${esc(cubes(Math.floor(cap / cost)))}</td>` : ''}</tr>`;
+      return `<tr><th scope="row">${esc(d.name)}${d.category ? `<small>${esc(d.category)}</small>` : ''}</th><td>${esc(cost.toLocaleString(locale()))}${d.unconfirmed ? ` <small>${t('unconfirmed')}</small>` : ''}</td><td>${d.partySize ? esc(tn(d.partySize, '{n} player', '{n} players')) : '—'}</td>${power ? `<td class="timers-power">${modesOf(d).map(modeCell).join('') || '—'}</td>` : ''}${rules ? `<td>${esc(cubes(perDay(rules) / cost))}</td><td>${esc(cubes(Math.floor(cap / cost)))}</td>` : ''}</tr>`;
     })
     .join('');
-  const head = `<tr><th scope="col">${t('Dungeon')}</th><th scope="col">${t('Odyle per cube')}</th><th scope="col">${t('Party')}</th>${rules ? `<th scope="col">${t('Cubes a day')}</th><th scope="col">${t('Cubes in a full pool')}</th>` : ''}</tr>`;
+  const head = `<tr><th scope="col">${t('Dungeon')}</th><th scope="col">${t('Odyle per cube')}</th><th scope="col">${t('Party')}</th>${power ? `<th scope="col">${t('Combat power')}</th>` : ''}${rules ? `<th scope="col">${t('Cubes a day')}</th><th scope="col">${t('Cubes in a full pool')}</th>` : ''}</tr>`;
   const note = rules
     ? `<p class="table-note">${esc(t('Cubes a day: what a day of regeneration (+{daily}) pays for. Cubes in a full pool: a full natural pool of {cap}.', { daily: perDay(rules).toLocaleString(locale()), cap: cap.toLocaleString(locale()) }))}</p>`
     : '';
   return `<section class="party-section"><div class="section-heading"><h2>${t('Dungeon cubes')} <span>${catalog.length}</span></h2></div><div class="wish-panel"><div class="table-scroll"><table class="timers-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${note}</div></section>`;
 }
+
+const modeCell = m =>
+  `<span>${m.name ? `${esc(m.name)} ` : ''}<b>${esc(m.combatPower.toLocaleString(locale()))}</b></span>`;
 
 // What Odyle does beyond the timers: signed out, the way in; signed in, the account's own pages.
 function callToAction(signedIn) {

@@ -8,7 +8,7 @@
 // A build keeps to the game's rules as a build planner does: a Daevanion node opens only next to
 // the board's start or an open node, and closing one closes those it held on; each node costs its
 // points (gray 1, green 2, blue 3, orange 4), counted per board and per pool (the Daevanion points
-// the first four boards share, Ariel's and Azphel's own). A skill's level is what skill points take
+// the first four boards share, Ariel's, Azphel's and Marchutan's own). A skill's level is what skill points take
 // it to (up to 10; a stigma with its shards up to 20), and what the gear and the open nodes add
 // comes on top. How many points a character has and the skill bar's slots are not limited.
 //
@@ -72,10 +72,11 @@ export function skillCap(skill) {
 const nodeCosts = { common: 1, rare: 2, legend: 3, epic: 3, unique: 4 };
 export const nodeCost = n => (n?.t === 'Start' ? 0 : nodeCosts[String(n?.g || '').toLowerCase()] || 1);
 
-// The points a board spends: Ariel's and Azphel's crystals of their own, the other boards the
-// Daevanion points they share.
+// The points a board spends: Ariel's, Azphel's and Marchutan's crystals of their own, the other
+// boards the Daevanion points they share.
+const ownPools = ['ariel', 'azphel', 'marchutan'];
 export const boardPool = board =>
-  /ariel/i.test(board?.name || '') ? 'ariel' : /azphel/i.test(board?.name || '') ? 'azphel' : 'daevanion';
+  ownPools.find(pool => (board?.name || '').toLowerCase().includes(pool)) || 'daevanion';
 
 const cellOf = n => `${n.r},${n.c}`;
 const besides = cell => {
@@ -258,7 +259,7 @@ export function boardOf(board, open) {
 // The points a build's boards spend, per pool in the game's order (the Daevanion points first),
 // each of what its boards' nodes cost together.
 export function poolPoints(boards) {
-  const pools = new Map(['daevanion', 'ariel', 'azphel'].map(pool => [pool, { pool, points: 0, cost: 0 }]));
+  const pools = new Map(['daevanion', ...ownPools].map(pool => [pool, { pool, points: 0, cost: 0 }]));
   for (const b of boards || []) {
     const row = pools.get(b.pool || 'daevanion');
     row.points += b.points || 0;
@@ -723,8 +724,14 @@ function daevanionTab(p, images, chosen, editable) {
   const tools = editable
     ? `<div class="build-board-tools"><button type="button" class="button secondary" data-build-fill="${esc(board.id)}">${t('Open every node')}</button><button type="button" class="button secondary" data-build-clear="${esc(board.id)}" ${board.open ? '' : 'disabled'}>${t('Close every node')}</button></div>`
     : '';
-  // The points spent of each pool: the Daevanion points the first boards share, Ariel's, Azphel's.
-  const poolNames = { daevanion: t('Daevanion points'), ariel: t('Ariel points'), azphel: t('Azphel points') };
+  // The points spent of each pool: the Daevanion points the first boards share, then the boards'
+  // with crystals of their own.
+  const poolNames = {
+    daevanion: t('Daevanion points'),
+    ariel: t('Ariel points'),
+    azphel: t('Azphel points'),
+    marchutan: t('Marchutan points'),
+  };
   const pools = poolPoints(p.boards)
     .map(
       r =>
