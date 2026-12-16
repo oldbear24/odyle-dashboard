@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.7.1 · 2026-12-17
+
+### Changed
+- The server and the dashboard run on the current versions of everything they are built with, among them PocketBase 0.43.1 and Go 1.27.5.
+
+### Fixed
+- Signing in with Discord while your internet address changes, for example between Wi-Fi and mobile data, asks you to confirm it instead of failing.
+
 ## 3.7.0 · 2026-12-17
 
 ### Changed

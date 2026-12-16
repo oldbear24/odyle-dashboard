@@ -122,7 +122,7 @@ Only superusers can open the pages; their data routes and live feed refuse every
 
 ## Run locally
 
-Node.js 22, Go 1.27 and Git:
+Node.js 26, Go 1.27 and Git:
 
 ```powershell
 npm ci

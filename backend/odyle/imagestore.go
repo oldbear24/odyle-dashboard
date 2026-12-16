@@ -71,7 +71,7 @@ func saveImage(app core.App, name string, image []byte) error {
 	record.Set("size", len(image))
 	ctx, cancel := context.WithTimeout(context.Background(), bucketTimeouts.write)
 	defer cancel()
-	if err := app.SaveWithContext(ctx, record); err != nil {
+	if err := app.WithContext(ctx).Save(record); err != nil {
 		if imageKept(app, name) {
 			return nil
 		}
