@@ -5,11 +5,12 @@ import { ticksAfter, defaultClock } from './clock.js';
 import { nextReset, dayName, resetHour, remaining, defaults as resetDefaults } from './tasks.js';
 import { cubeCost } from './catalog.js';
 import { modesOf } from './power.js';
+import { seasonSection } from './season.js';
 import { link } from './routes.js';
 
 // The timers page (/timers): when the game's daily and weekly resets come, when the natural
 // Odyle pool gains its next tick and how long an empty one takes to fill, the weekly
-// maintenance and what a cube of each dungeon costs. Open to anyone, signed in or not, and
+// maintenance, the season's calendar (season.js) and what a cube of each dungeon costs. Open to anyone, signed in or not, and
 // listed for search engines (backend/odyle/timers.go): it shows only the game rules the server
 // keeps (GET /api/odyle/game), in the reader's own time, and counts down every second while
 // it is open. Nothing about a player is typed in or kept.
@@ -161,7 +162,7 @@ export function timersView({ game, now, signedIn = false, failed = false }) {
         })
       : '',
   ].join('');
-  return `<main class="dashboard timers-page">${heading}<div class="timer-grid">${cards}</div>${rules ? regeneration(rules, now, game.odylePerCube) : `<section class="party-section"><p class="wish-note">${t("The Odyle clock is paused by the server's operators, most likely after a game patch, so the regeneration times are hidden until it is checked again.")}</p></section>`}${dungeonTable(game, rules)}${callToAction(signedIn)}</main>`;
+  return `<main class="dashboard timers-page">${heading}<div class="timer-grid">${cards}</div>${seasonSection(now)}${rules ? regeneration(rules, now, game.odylePerCube) : `<section class="party-section"><p class="wish-note">${t("The Odyle clock is paused by the server's operators, most likely after a game patch, so the regeneration times are hidden until it is checked again.")}</p></section>`}${dungeonTable(game, rules)}${callToAction(signedIn)}</main>`;
 }
 const capitalize = text => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
