@@ -9,8 +9,12 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 - **PvE and PvP damage apart.** The patch raised many skills in PvE only. The calculator counts such a skill with its smaller share in PvP, and you can change that share on the Damage tab.
 
 ### Changed
-- Bosses say the combat power their dungeon asks for instead of the item level, where the patch notes name it.
+- Bosses say the combat power their dungeon asks for instead of the item level: from the patch notes for the dungeons that are open, and from NC's season preview for those still to come.
+- Cooldown Reduction no longer shortens the Assault stigmas, and Ludra on Easy has no timer.
 - The numbers come from the official patch notes and from the game's tooltips as public databases list them. The Brawler's are new and nobody has checked them in the game yet, so treat them as a first estimate. The new arcana sets are not counted.
+
+### Fixed
+- **A skill's values can be changed.** What you typed over a skill on the Damage or Rotation tab (its coefficient, flat damage, hits, times and checks) jumped back to the database's value and never counted. Now it counts and stays.
 
 ## 3.5.0 · 2026-12-16
 

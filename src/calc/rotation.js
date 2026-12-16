@@ -21,10 +21,13 @@ export function skillTimes(skill, stats, config) {
   return {
     cast: scaled(Number(skill.castSeconds) || 0, skill.speedCast !== false),
     animation: scaled(Number(skill.animationSeconds) || 0, skill.speedAnimation !== false),
-    cooldown: cd.variant.fn(
-      { base: Number(skill.cooldownSeconds) || 0, reduction: val(stats, 'cooldownReduction') },
-      cd.params,
-    ),
+    // Some skills (the Assault stigmas since Season 2) keep their cooldown whatever the reduction.
+    cooldown: skill.cooldownFixed
+      ? Number(skill.cooldownSeconds) || 0
+      : cd.variant.fn(
+          { base: Number(skill.cooldownSeconds) || 0, reduction: val(stats, 'cooldownReduction') },
+          cd.params,
+        ),
   };
 }
 

@@ -367,6 +367,8 @@ function setField(el) {
   const value = readValue(el);
   const loadout = calc.loadoutOf(sheet);
   const [head, a, b, c] = path;
+  // Ids of skills hold dots (gladiator.keen-strike), and any may: the id is all between its path's ends.
+  const idFrom = (from, to) => path.slice(from, to).join('.');
   switch (head) {
     case 'sit':
       sheet.situation[a] = value;
@@ -397,9 +399,7 @@ function setField(el) {
       else sheet.boss.overrides[a] = value;
       break;
     case 'skill': {
-      const edits = (sheet.skillEdits[a] ||= {});
-      if (value === '' || value === null) delete edits[b];
-      else edits[b] = value;
+      setSkill(sheet, idFrom(1, -1), path.at(-1), value);
       break;
     }
     case 'member': {
@@ -412,7 +412,8 @@ function setField(el) {
     }
     case 'buff': {
       const m = sheet.party.members.find(x => x.id === a);
-      if (m) m.buffs = value ? [...new Set([...m.buffs, b])] : m.buffs.filter(x => x !== b);
+      const id = idFrom(2);
+      if (m) m.buffs = value ? [...new Set([...m.buffs, id])] : m.buffs.filter(x => x !== id);
       break;
     }
     case 'party':
@@ -420,11 +421,12 @@ function setField(el) {
       else if (a === 'uptimeMode') sheet.party.uptimeMode = value;
       break;
     case 'own':
-      sheet.own = value ? [...new Set([...sheet.own, a])] : sheet.own.filter(x => x !== a);
+    case 'cons': {
+      const list = head === 'own' ? 'own' : 'consumables',
+        id = idFrom(1);
+      sheet[list] = value ? [...new Set([...sheet[list], id])] : sheet[list].filter(x => x !== id);
       break;
-    case 'cons':
-      sheet.consumables = value ? [...new Set([...sheet.consumables, a])] : sheet.consumables.filter(x => x !== a);
-      break;
+    }
     case 'rot':
       setRotation(sheet, a, b, c, value);
       break;
@@ -517,8 +519,15 @@ function setRotation(sheet, a, b, c, value) {
     if (b === 'enabled') s.enabled = value;
     else if (b === 'buff') s.buff = value;
     else if (s.source === 'own') s[b] = value;
-    else (sheet.skillEdits[s.id] ||= {})[b] = value;
+    else setSkill(sheet, s.id, b, value);
   }
+}
+// The reader's own value of a skill, kept within what the store reads back; emptied, the database's.
+function setSkill(sheet, id, field, value) {
+  const edits = (sheet.skillEdits[id] ||= {});
+  if (value === '' || value === null) delete edits[field];
+  else edits[field] = calcPart.loaded().cleanSkill({ id, [field]: value })?.[field];
+  if (!Object.keys(edits).length) delete sheet.skillEdits[id];
 }
 function setSwap(loadout, slot, b, c, value) {
   const swap = loadout.items.find(x => x.slot === slot);

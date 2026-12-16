@@ -212,12 +212,6 @@ export const bosses = [
             note: 'KR Season 1 claim: all bosses from Dying Dramata onward have 30% Double Chance Resistance. Not confirmed for Ludra or for Global specifically.',
             sources: [4],
           },
-          enrageSeconds: {
-            value: 600,
-            confidence: 'VERIFIED',
-            note: 'Read from the global client data (build 0.0.4387.0, 2026-11-04) by MetaBot: "goes berserk after 10:00 of combat". Applies to the monster record; not stated per difficulty. Separately the dungeon has a run time limit (1 h at launch; Easy 2 h from 2026-11-18). …',
-            sources: [0, 1],
-          },
         },
         mechanics: [
           {
@@ -256,10 +250,10 @@ export const bosses = [
             sources: [6],
           },
           {
-            name: 'Enrage',
-            effect: 'Berserk after 10:00 of combat (client data).',
-            affectsDamage: true,
-            sources: [0],
+            name: 'No Frenzy',
+            effect: 'Frenzy was removed from Ludra on Easy on 16 Dec 2026: the fight has no timer.',
+            affectsDamage: false,
+            sources: [25],
           },
           {
             name: 'Red orb interception / marble',

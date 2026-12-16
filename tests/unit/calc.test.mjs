@@ -395,6 +395,12 @@ test('H: a 180-second fight with cooldowns, combat speed and buff uptime', () =>
   );
   assert.equal(times.animation, 0.5);
   assert.equal(times.cooldown, 8);
+  // The Assault stigmas keep their cooldown whatever the reduction, one of each class.
+  const fixed = skillData.filter(s => s.cooldownFixed);
+  assert.equal(fixed.length, 9);
+  assert.equal(new Set(fixed.map(s => s.class)).size, 9);
+  for (const s of fixed)
+    assert.equal(skillTimes(s, { cooldownReduction: 0.2 }, plainConfig()).cooldown, s.cooldownSeconds, s.id);
   // A self buff from a skill is up from its cast.
   const shout = { id: 'shout', target: 'self', effects: [{ stat: 'damageBoost', value: 0.2 }], durationSeconds: 5 };
   const own = runRotation({
