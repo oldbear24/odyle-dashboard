@@ -2,6 +2,16 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.6.0 · 2026-12-16
+
+### New
+- **The damage calculator follows Season 2.** The Brawler is in it, with its skills and buffs, and every other class's skills, buffs and cooldowns are as the patch of 16 December 2026 left them. New buffs such as Frenzy, Power of Judgment and Tempest's Call can be ticked, and Afflicted Bakarma and Submerged Emon are among the bosses with their enrage timers.
+- **PvE and PvP damage apart.** The patch raised many skills in PvE only. The calculator counts such a skill with its smaller share in PvP, and you can change that share on the Damage tab.
+
+### Changed
+- Bosses say the combat power their dungeon asks for instead of the item level, where the patch notes name it.
+- The numbers come from the official patch notes and from the game's tooltips as public databases list them. The Brawler's are new and nobody has checked them in the game yet, so treat them as a first estimate. The new arcana sets are not counted.
+
 ## 3.5.0 · 2026-12-16
 
 ### New

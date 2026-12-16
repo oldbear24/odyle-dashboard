@@ -177,6 +177,12 @@ export const bossSources = [
     region: 'Global',
     date: '2026-12-09',
   },
+  {
+    url: 'https://aion2hub.com/news/aion-2-season-2-preview-outland-housing-gift-code',
+    title: 'NC’s Season 2 Preview of December 11, 2026 (planned dates and gates), as AION2 Hub lists it',
+    region: 'Global',
+    date: '2026-12-12',
+  },
 ];
 
 export const bosses = [
@@ -530,12 +536,13 @@ export const bosses = [
     type: 'raid',
     partySize: 10,
     onGlobal: true,
-    note: 'Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. Whether Muspel was live on Global by 2026-12-05 is likely yes (global client build 0.0.4387.0 contains it) but release/open date not verified. The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found.',
-    sources: [15, 16, 11, 25],
+    note: 'Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. It opens on 27 Jan 2027 with these gates, as NC’s season preview plans them (they may change); Easy asks for 280,000.',
+    sources: [15, 16, 11, 25, 28],
     difficulties: [
       {
         id: 'normal',
         name: 'Normal (Conquest)',
+        combatPower: 320000,
         stats: {
           enrageSeconds: {
             value: 480,
@@ -549,6 +556,7 @@ export const bosses = [
       {
         id: 'hard',
         name: 'Hard (Conquest [Hard])',
+        combatPower: 360000,
         stats: {
           accuracyTarget: {
             value: 2800,
@@ -668,12 +676,20 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
-    sources: [18, 19, 24],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opens on 20 Jan 2027 with these gates, as NC’s season preview plans them (they may change).',
+    sources: [18, 19, 24, 28],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
+        id: 'normal',
+        name: 'Normal',
+        combatPower: 200000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'hard',
+        name: 'Hard',
+        combatPower: 220000,
         stats: {},
         mechanics: [],
       },
@@ -686,12 +702,20 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
-    sources: [18, 19, 24],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opens on 13 Jan 2027 with these gates, as NC’s season preview plans them (they may change).',
+    sources: [18, 19, 24, 28],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
+        id: 'normal',
+        name: 'Normal',
+        combatPower: 200000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'hard',
+        name: 'Hard',
+        combatPower: 220000,
         stats: {},
         mechanics: [],
       },
@@ -704,12 +728,20 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
-    sources: [18, 19, 24],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opens on 23 Dec 2026 with these gates, as NC’s season preview plans them (they may change). gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
+    sources: [18, 19, 24, 28],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
+        id: 'normal',
+        name: 'Normal',
+        combatPower: 180000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'hard',
+        name: 'Hard',
+        combatPower: 220000,
         stats: {},
         mechanics: [],
       },
@@ -837,16 +869,24 @@ export const bosses = [
   {
     id: 'kromedes-desolation',
     name: "Kromede's Desolation",
-    location: 'Mirror of Scarlet Desire (Expedition, 5-player)',
+    location: 'Mirror of Scarlet Desire (Transcendence)',
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
-    sources: [18, 19, 24],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opens on 3 Feb 2027 with these gates, as NC’s season preview plans them (they may change); a third stage at 300,000 follows later.',
+    sources: [18, 19, 24, 28],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
+        id: 'stage-1',
+        name: 'Stage 1',
+        combatPower: 240000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'stage-2',
+        name: 'Stage 2',
+        combatPower: 270000,
         stats: {},
         mechanics: [],
       },
