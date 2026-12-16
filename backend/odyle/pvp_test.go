@@ -132,7 +132,7 @@ func TestPvpStatsAreOptInAndForgottenWhenTurnedOff(t *testing.T) {
 		tests.ApiScenario{Name: "the last 30 days", Method: http.MethodGet, URL: "/api/odyle/pvp/" + c.Id + "?days=30", Headers: auth, ExpectedStatus: 200, ExpectedContent: []string{`"days":30`, `"totals":{"kills":1,"assists":1,"deaths":1}`, `{"name":"Vexa","server":"","region":"","kills":1,"assists":0,"deaths":0,`, `"total":3`}},
 		tests.ApiScenario{Name: "a period longer than events are kept", Method: http.MethodGet, URL: "/api/odyle/pvp/" + c.Id + "?days=400", Headers: auth, ExpectedStatus: 200, ExpectedContent: []string{`"days":90`, `"totals":{"kills":1,"assists":1,"deaths":2}`}},
 	)
-	// Server controls switch the adapter off like a reading adapter.
+	// Apps & adapters switches the adapter off like a reading adapter.
 	if _, err := writeSettings(app, body{"adapters": map[string]any{"extra": []any{}, "disabled": []any{"global-pvp-v1"}}}); err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestPvpStatsAreOptInAndForgottenWhenTurnedOff(t *testing.T) {
 	}
 }
 
-// The expiry job deletes PvP events older than Game settings keep them, and a deleted
+// The expiry job deletes PvP events older than Data retention keeps them, and a deleted
 // character takes its events with it.
 func TestOldPvpEventsExpire(t *testing.T) {
 	app := newTestApp(t)

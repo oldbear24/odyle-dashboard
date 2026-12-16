@@ -2,8 +2,8 @@
 // concatenates it into /_/extensions.js. Routes must be registered right away, before
 // the dashboard's router starts. The backend (odyle/register.go) has browsers fetch
 // this entry on every load; the other extension files are kept for 14 days, so the page
-// code (odyle.js) is imported on the first visit under the content hash the backend
-// reports, and a deploy reaches dashboards on reload.
+// code (odyle.js, which loads the pages' files the same way) is imported on the first visit
+// under the content hash the backend reports, and a deploy reaches dashboards on reload.
 let page = null;
 function load() {
   page ||= app.pb
@@ -26,10 +26,26 @@ header.textContent =
   '@media (max-width:520px){.app-main-nav .header-link:not(.active) .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}';
 document.head.append(header);
 app.store.headerLinks.push({ href: '#/odyle', icon: 'ri-pulse-line', label: 'Odyle' });
-app.routes.superuserOnly('#/odyle', async route => (await load()).monitorPage(route));
-app.routes.superuserOnly('#/odyle/status', async route => (await load()).statusPage(route));
-app.routes.superuserOnly('#/odyle/jobs', async route => (await load()).jobsPage(route));
-app.routes.superuserOnly('#/odyle/settings', async route => (await load()).settingsPage(route));
-app.routes.superuserOnly('#/odyle/controls', async route => (await load()).controlsPage(route));
-app.routes.superuserOnly('#/odyle/knowledge', async route => (await load()).knowledgePage(route));
-app.routes.superuserOnly('#/odyle/audit', async route => (await load()).auditPage(route));
+// The sidebar's pages (groups in odyle.js), each under the name odyle.js exports it by. Server
+// status, Game rules and Announcement & switches keep the addresses of the longer pages they were
+// split from, which are bookmarked and linked.
+for (const [path, name] of [
+  ['#/odyle', 'monitorPage'],
+  ['#/odyle/status', 'statusPage'],
+  ['#/odyle/usage', 'usagePage'],
+  ['#/odyle/storage', 'storagePage'],
+  ['#/odyle/jobs', 'jobsPage'],
+  ['#/odyle/audit', 'auditPage'],
+  ['#/odyle/settings', 'rulesPage'],
+  ['#/odyle/dungeons', 'dungeonsPage'],
+  ['#/odyle/classes', 'classesPage'],
+  ['#/odyle/tasks', 'tasksPage'],
+  ['#/odyle/fortune', 'fortunePage'],
+  ['#/odyle/armory', 'armoryPage'],
+  ['#/odyle/ai', 'aiPage'],
+  ['#/odyle/knowledge', 'knowledgePage'],
+  ['#/odyle/controls', 'controlsPage'],
+  ['#/odyle/adapters', 'adaptersPage'],
+  ['#/odyle/retention', 'retentionPage'],
+])
+  app.routes.superuserOnly(path, async route => (await load())[name](route));

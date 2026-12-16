@@ -9,7 +9,7 @@ import (
 
 // cleanup is the expiry job: invite links three days after they expired (inviteGrace),
 // expired pairing codes and reader sessions, pairings unused for half a year (deviceKeep), Odyle history, places and PvP events older than
-// Game settings keep them (30 days by default, PvP events 90) and planned runs a day after
+// Data retention keeps them (30 days by default, PvP events 90) and planned runs a day after
 // they started.
 func cleanup(app core.App) (result, error) {
 	at := time.Now()
@@ -34,7 +34,7 @@ func cleanup(app core.App) (result, error) {
 		return result{}, err
 	}
 	done += devices
-	// The Odyle history and the places of location sharing are kept as long as Game settings
+	// The Odyle history and the places of location sharing are kept as long as Data retention
 	// say; planned runs go a day after they started.
 	rules := readSettings(app)
 	history, err := purge(app, "character_readings", "created < {:cutoff}", stamp(at.Add(-daysOf(rules.HistoryDays))))

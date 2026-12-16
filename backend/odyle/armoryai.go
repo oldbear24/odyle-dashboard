@@ -27,7 +27,7 @@ import (
 // the stronger characters of its class as the Upgrade tab does (upgrades.go), and, when Server
 // controls allow it, searches the web (armoryaitools.go). It follows the best practices of the
 // server's knowledge base of AION 2's gear and reads its guides (aiknowledge.go). A superuser saves the Anthropic API key, the model and how many
-// questions an account may ask in 24 hours under Server controls (settings.go), and lets accounts
+// questions an account may ask in 24 hours under Armory AI (settings.go), and lets accounts
 // use it (users.armoryAi, aiaccess.go).
 //
 // The browser keeps the conversation (as text) and sends it with each question; the backend keeps
@@ -35,7 +35,7 @@ import (
 // (armory_ai_questions), never its text or the answer. What is sent to Anthropic is the
 // conversation and what the tools read, which is public (PLAYNC's pages, the armory's lists).
 
-// aiModelInfo is a Claude model the AI may ask, as Server controls offer it. fallback: Anthropic
+// aiModelInfo is a Claude model the AI may ask, as Armory AI offers it. fallback: Anthropic
 // answers a request it declines on that model with another one (server-side fallbacks).
 type aiModelInfo struct {
 	Id       string `json:"id"`
@@ -78,7 +78,7 @@ const (
 // aiKeyPattern is what an Anthropic API key looks like.
 var aiKeyPattern = regexp.MustCompile(`^sk-ant-[A-Za-z0-9_-]{20,250}$`)
 
-// aiKeyHint is the end of a key, as Server controls and the audit log show it, or "" for none.
+// aiKeyHint is the end of a key, as Armory AI and the audit log show it, or "" for none.
 func aiKeyHint(key string) string {
 	if key == "" {
 		return ""
@@ -412,7 +412,7 @@ func (q *aiQuestion) keep(failure error) error {
 	return q.app.Save(record)
 }
 
-// client is the Anthropic client of the key saved under Server controls, and nothing from the
+// client is the Anthropic client of the key saved under Armory AI, and nothing from the
 // server's environment.
 func (q *aiQuestion) client() anthropic.Client {
 	opts := []option.RequestOption{option.WithoutEnvironmentDefaults(), option.WithAPIKey(q.settings.aiKey), option.WithMaxRetries(2)}

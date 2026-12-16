@@ -7,7 +7,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Database vacuum, started by hand from Server status: SQLite keeps the pages that deleted
+// Database vacuum, started by hand from Storage & backups: SQLite keeps the pages that deleted
 // rows freed (expired sessions, old history, deleted accounts) inside its file, and VACUUM
 // rewrites the file without them. A write-ahead log checkpoint afterwards hands the space
 // back to the disk. While it runs every write to that database waits, so it only runs by
@@ -40,7 +40,7 @@ func freeBytes(app core.App, name string) int64 {
 	return pages * size
 }
 
-// databaseStatus is the database part of Server status: each file's size with its log, its
+// databaseStatus is the database part of Storage & backups: each file's size with its log, its
 // free space, its last vacuum and whether one runs now.
 func databaseStatus(app core.App) *object {
 	s := stateOf(app)

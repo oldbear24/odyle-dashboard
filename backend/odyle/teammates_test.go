@@ -9,7 +9,7 @@ import (
 
 // The names of party and force members the app sends are checked and go to the scout's queue in
 // server memory, without the own character's name; nothing is stored, the packet list shows no
-// name, and the switch under Server controls refuses them.
+// name, and the switch under Apps & adapters refuses them.
 func TestTeammatesGoToTheScoutOnly(t *testing.T) {
 	app := newTestApp(t)
 	if _, err := writeSettings(app, body{"portraitsPaused": true}); err != nil {

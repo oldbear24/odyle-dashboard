@@ -26,7 +26,7 @@ import (
 //   - while no reader's lookup waits, it queues the scout's lookups of the strongest characters of
 //     a class's top rankLimit whose gear is unknown or scoutRebuild old (once none is, of characters
 //     below the top, a few of each band of combat power: pendingPeers), as many as its lanes
-//     (scoutLanes under Server controls) have free, each lane one every scoutBuildGap at most,
+//     (scoutLanes under Armory) have free, each lane one every scoutBuildGap at most,
 //     passing over the characters whose gear is read already or whose lookup failed lately: the
 //     armory's queue runs them beside the readers' (armoryqueue.go), reading the info and equipment
 //     pages and each item's page as a lookup does, and keeps each as its build in armory_ranks
@@ -77,7 +77,7 @@ var scoutStep, scoutPick = 10 * time.Second, rand.IntN
 var scoutLetters = []string{"a", "e", "i", "o", "u", "y", "n", "r", "l", "s", "t", "k", "m", "d"}
 
 // scoutHit is a character a search page listed, with its name and class when the page named
-// them (Server status shows them before its info page is read).
+// them (the Armory page shows them before its info page is read).
 type scoutHit struct {
 	region, characterId string
 	serverId            int
@@ -108,7 +108,7 @@ type armoryScout struct {
 	pages map[string]int
 	level int64
 	built []time.Time
-	// How many characters below the top pendingPeers lists, as Server status last counted them
+	// How many characters below the top pendingPeers lists, as the Armory page last counted them
 	// (counted again after a minute: it reads every row of each class).
 	peers   int
 	peersAt time.Time
@@ -246,7 +246,7 @@ func (w *armoryWork) refusedUntil() time.Time {
 	return w.blocked
 }
 
-// unblock lets the armory's queue and the scout ask PLAYNC again at once (Server controls:
+// unblock lets the armory's queue and the scout ask PLAYNC again at once (Armory:
 // the armory resumed after a pause).
 func (w *armoryWork) unblock() {
 	w.mu.Lock()
@@ -310,7 +310,7 @@ func (s *armoryScout) step(app core.App) (bool, error) {
 }
 
 // build queues the gear of the strongest top characters whose gear is unknown or old, as many as
-// the scout's lanes (Server controls) may read now: each lane one every scoutBuildGap at most, so
+// the scout's lanes (Armory) may read now: each lane one every scoutBuildGap at most, so
 // they run at once; none while it has none.
 func (s *armoryScout) build(app core.App) error {
 	lanes := int(readSettings(app).ScoutLanes)
@@ -638,10 +638,10 @@ func nextBuilds(app core.App) ([]scoutHit, error) {
 	return hits, nil
 }
 
-// scoutShown is how many characters of each of the scout's lists the Server status page names.
+// scoutShown is how many characters of each of the scout's lists the Armory page names.
 const scoutShown = 20
 
-// scoutPending is a character the scout still reads, on the Server status page.
+// scoutPending is a character the scout still reads, on the Armory page.
 type scoutPending struct {
 	Region      string `db:"region" json:"region"`
 	ServerId    int    `db:"serverId" json:"serverId"`
@@ -654,7 +654,7 @@ type scoutPending struct {
 	Id          string `db:"id" json:"-"`
 }
 
-// scoutStatus is the scout's part of the Server status page: what it still reads of PLAYNC.
+// scoutStatus is the scout's part of the Armory page: what it still reads of PLAYNC.
 // builds counts the top players whose gear it reads (neverBuilt of them never read, the others
 // scoutRebuild old) and buildQueue names the first scoutShown in the order it reads them; peers
 // counts the characters below the top whose gear it reads next (pendingPeers); checks

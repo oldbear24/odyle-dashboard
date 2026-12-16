@@ -173,7 +173,7 @@ func removeEmptyDirs(root string) {
 	}
 }
 
-// storageStatus is the Server status page's view of the files: whether they are kept in the S3
+// storageStatus is the Storage & backups page's view of the files: whether they are kept in the S3
 // storage (offHost) and which bucket, what kept ODYLE_STORAGE_S3_* from applying, and the last
 // move of the files on disk into the bucket (moved; moving while one runs).
 func storageStatus(app core.App) *object {

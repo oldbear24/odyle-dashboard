@@ -118,7 +118,7 @@ func Register(app core.App) {
 		return configureDiscord(e.App)
 	})
 
-	// A new backup, scheduled or made by hand, shows on the Server status page at once. The
+	// A new backup, scheduled or made by hand, shows on the Storage & backups page at once. The
 	// armory's images are a copy of PLAYNC's (armoryimages.go): backups leave their files out. A
 	// restored database can name an image whose file the server lacks: the image route forgets
 	// it, and the profile that names it fetches it again when opened.
@@ -234,7 +234,7 @@ func routes(se *core.ServeEvent) {
 	// Public: what crawlers may read and the pages they may list (pages.go).
 	se.Router.GET("/robots.txt", robotsRoute)
 	se.Router.GET("/sitemap.xml", sitemapRoute)
-	// Public: the message superusers set under Server controls, for the dashboard (signed in or not).
+	// Public: the message superusers set under Announcement & switches, for the dashboard (signed in or not).
 	// Open dashboards ask every minute, so the answer also names the release this backend was
 	// built as ("dashboard", left out by a build without one): a tab of an older release offers
 	// to load the new one, or loads it while hidden (#197).

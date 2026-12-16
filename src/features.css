@@ -426,7 +426,7 @@ select:focus-visible {
 .refresh-label {
   font-size: 10px;
 }
-/* Server announcement at the top of every page (Server controls in the superuser dashboard) */
+/* Server announcement at the top of every page (Announcement & switches in the superuser dashboard) */
 .announcement {
   display: flex;
   align-items: center;

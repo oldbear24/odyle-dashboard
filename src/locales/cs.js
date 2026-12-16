@@ -1810,8 +1810,8 @@ export default {
   'skill or effect': 'dovednost nebo efekt',
   'Map {id}': 'Mapa {id}',
   'Where {name} was last seen': 'Kde byla postava {name} naposledy',
-  '{map} has no map linked yet. A superuser links it under Game settings.':
-    'K oblasti {map} zatím není připojená mapa. Správce ji připojí v nastavení hry.',
+  '{map} has no map linked yet. A superuser links it under Classes & maps.':
+    'K oblasti {map} zatím není připojená mapa. Správce ji připojí na stránce Classes & maps.',
   'Map of {map} by TH.GL': 'Mapa {map} od TH.GL',
   'Back to {name}': 'Zpět na {name}',
   'Map: TH.GL’s AION 2 map, centred on the place. Moving the map hides the pin.':

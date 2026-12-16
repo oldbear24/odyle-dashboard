@@ -17,7 +17,7 @@ import (
 
 // The armory AI's tools (armoryai.go): what Claude may do with the armory's data. Each answers
 // JSON, or an error Claude reads; none changes anything but the armory's queue (a profile read from
-// PLAYNC, as a reader opening it would). Web search and fetch run at Anthropic, when Server controls
+// PLAYNC, as a reader opening it would). Web search and fetch run at Anthropic, when Armory AI
 // allow them.
 
 // aiLookupWait is how long a tool waits for a profile the armory reads from PLAYNC.

@@ -172,7 +172,7 @@ func (q *aiQuestion) readGuides(names []string) (map[string]any, error) {
 	return out, nil
 }
 
-// aiKnowledgeCounts is what Server controls show of the knowledge base: its rules and guides in
+// aiKnowledgeCounts is what Armory AI shows of the knowledge base: its rules and guides in
 // use, the entries switched off and when it last changed.
 func aiKnowledgeCounts(app core.App) (map[string]any, error) {
 	counts := struct {

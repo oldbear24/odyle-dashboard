@@ -229,7 +229,7 @@ func jobProblems(app core.App, at time.Time) map[string]string {
 	return out
 }
 
-// jobPaused: the job is paused under Server controls, or its last run was skipped as paused.
+// jobPaused: the job is paused on the Odyle pages, or its last run was skipped as paused.
 func jobPaused(name string, record *jobRecord, current settings) bool {
 	pause := jobPauses[name]
 	return (pause != nil && pause(current)) || (record != nil && record.Skipped == "paused")
@@ -273,11 +273,11 @@ func armoryProblem(app core.App, at time.Time) string {
 	}
 	switch {
 	case blocked.After(at):
-		return "Odyle alert: PLAYNC refused the armory's lookups; the queue waits until " + blocked.UTC().Format("15:04") + " UTC. If it keeps happening, pause the armory under Server controls for a while."
+		return "Odyle alert: PLAYNC refused the armory's lookups; the queue waits until " + blocked.UTC().Format("15:04") + " UTC. If it keeps happening, pause it for a while under Odyle → Armory."
 	case refused:
-		return "Odyle alert: PLAYNC refused the armory's lookups, and none has worked since. If it keeps happening, pause the armory under Server controls for a while."
+		return "Odyle alert: PLAYNC refused the armory's lookups, and none has worked since. If it keeps happening, pause it for a while under Odyle → Armory."
 	case failures >= armoryFailing:
-		return fmt.Sprintf("Odyle alert: the last %d armory lookups failed (%s). PLAYNC may be down or have changed its pages; see Server status → Armory.", failures, plain(last))
+		return fmt.Sprintf("Odyle alert: the last %d armory lookups failed (%s). PLAYNC may be down or have changed its pages; see Odyle → Armory.", failures, plain(last))
 	}
 	return ""
 }

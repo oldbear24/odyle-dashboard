@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Held-back Windows versions (odyle-windows#19): superusers keep the list under Server controls;
+// Held-back Windows versions (odyle-windows#19): superusers keep the list under Apps & adapters;
 // GET /api/odyle/windows-release answers it to every app.
 func TestHeldBackWindowsVersionsReachTheApps(t *testing.T) {
 	app := newTestApp(t)

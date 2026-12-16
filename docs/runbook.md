@@ -1,6 +1,6 @@
 # Runbook
 
-What an operator of an Odyle server does in the common situations, step by step. Background and every setting are in [Deployment](deployment.md); the server's own pages are the PocketBase dashboard's **Odyle** pages (`/_/#/odyle`): **Apps & packets**, **Server status**, **Background jobs**, **Game settings**, **Server controls** and the **Audit log** of what superusers changed there.
+What an operator of an Odyle server does in the common situations, step by step. Background and every setting are in [Deployment](deployment.md); the server's own pages are the PocketBase dashboard's **Odyle** pages (`/_/#/odyle`), in four groups: **Overview** (Apps & packets, Server status, Usage, Storage & backups, Background jobs and the Audit log of what superusers changed), **Game** (Game rules, Dungeons, Classes & maps, Task list, Card reading), **Armory** (Armory, Armory AI, AI knowledge) and **Server** (Announcement & switches, Apps & adapters, Data retention).
 
 Self-hosting works with these documents, but it is not supported: the project runs one server, and questions go to the [issues](https://github.com/oldbear24/odyle-dashboard/issues).
 
@@ -25,7 +25,7 @@ Dashboard 1.0.0 removed what earlier releases kept for old Windows apps and old 
   failed to apply migration 1791763286_upgrade_floor.go: Odyle 1.0.0 cannot start on this data yet: 120 armory profiles were kept before 0.62.0 and have not joined the top players. Run Odyle 0.67.1 first and let it finish (it adds 200 a minute; the armory's Top players page lists them once it is done), then update to 1.0.0. Nothing was changed.
   ```
 
-  Nothing was migrated: pin `ghcr.io/oldbear24/odyle-dashboard:0.67.1`, `docker compose up -d`, wait until it is done (the folder `pb_data/armory_images` is gone, and **Server status → Armory scout** and the armory's **Top players** list the kept profiles), then pin 1.0.0 or `latest` again. If `pb_data/armory_images` still holds files after 0.67.1 has run for a few minutes, those are images it cannot keep (not PNG, JPEG or WebP, or over 2 MB) and would try again at every start: they are only copies of PLAYNC's pictures, so delete the folder and start 1.0.0. Images that 0.61.0 or later left under `armory_images/` in an S3 storage are no longer read either; they are copies of PLAYNC's, fetched again when their profile is opened, so the prefix can be deleted from the bucket.
+  Nothing was migrated: pin `ghcr.io/oldbear24/odyle-dashboard:0.67.1`, `docker compose up -d`, wait until it is done (the folder `pb_data/armory_images` is gone, and **Armory → Armory scout** and the armory's **Top players** list the kept profiles), then pin 1.0.0 or `latest` again. If `pb_data/armory_images` still holds files after 0.67.1 has run for a few minutes, those are images it cannot keep (not PNG, JPEG or WebP, or over 2 MB) and would try again at every start: they are only copies of PLAYNC's pictures, so delete the folder and start 1.0.0. Images that 0.61.0 or later left under `armory_images/` in an S3 storage are no longer read either; they are copies of PLAYNC's, fetched again when their profile is opened, so the prefix can be deleted from the bucket.
 - **Windows apps 0.37.0 and newer.** Apps update by themselves, so every installed app should already be on 0.37.0 (**Server status** lists the apps in contact by version). An app paired before device keys (October 2026) can no longer connect: its reader sessions ended with the update, and it tells its player to pair again with a new connection link from the dashboard. **Apps & packets** shows its `session` requests refused with 401.
 
 Rolling back from 1.0.0 to 0.67.1 needs its two migrations undone first (`migrate down 2`, see [Roll back](#roll-back)): rooms get their own `cost` back at the server's Odyle per cube, and the ended sessions stay ended.
@@ -60,7 +60,7 @@ Prefer rolling forward: a fixed version is usually a push away. When the running
 
 Every push to main of odyle-windows publishes a release that installed apps update to within a day (at their next start, or at once when the backend hears of it).
 
-1. **Hold a bad release back**: **Server controls → Windows app updates → Hold back versions**, add its version (for example `0.18.0`) and save. Apps from 0.18.0 that have not installed it yet never will, and drop a copy they downloaded already.
+1. **Hold a bad release back**: **Apps & adapters → Windows app updates → Hold back versions**, add its version (for example `0.18.0`) and save. Apps from 0.18.0 that have not installed it yet never will, and drop a copy they downloaded already.
 2. **Roll back** the apps that installed it: also mark its GitHub release as a **pre-release** (Releases → the version → Edit → *Set as a pre-release*), so the previous release is `latest` again. Apps running the held-back version then install the latest one within a minute, although it is older; the dashboard's download card offers it too.
 3. Fix forward with a new version; once it is out, the held-back version can stay on the list (it never comes back) or be removed.
 
@@ -71,17 +71,17 @@ Apps from before 0.18.0, and apps that are not paired, only follow GitHub: marki
 After the game's Wednesday maintenance the decoder may stop matching the game's packets.
 
 1. **Server status → Readers** warns when apps connected to the game read no Odyle for 10 minutes; **Apps & packets** shows what the apps send.
-2. If wrong values are being saved, switch the adapter off: **Server controls → Packet adapters → Built-in adapters** (its readings are refused from then on), or turn on **Pause packet readers** under **Switches**: the apps stop reading and say so, and resume by themselves when you switch it off.
-3. Tell players: **Server controls → Announcement** (one line, *info* or *warning*): dashboards show it at once and the Windows app on its next contact.
+2. If wrong values are being saved, switch the adapter off: **Apps & adapters → Packet adapters → Built-in adapters** (its readings are refused from then on), or turn on **Pause packet readers** under **Announcement & switches**: the apps stop reading and say so, and resume by themselves when you switch it off.
+3. Tell players: **Announcement & switches → Announcement** (one line, *info* or *warning*): dashboards show it at once and the Windows app on its next contact.
 4. Once a fixed Windows release is out, players' apps update themselves; switch readers back on and clear the announcement.
 
 ## Pause a feature
 
-**Server controls → Switches** pauses each outbound feature without a deploy: **Pause portrait refresh** (PLAYNC portrait, class and level lookups), **Pause the armory** (new PLAYNC profile reads and the armory scout; kept profiles still show), **Pause Discord reminders**, **Pause new pairings** (paired apps keep working) and **Pause packet readers**. Each job's last result is on **Background jobs**. **Server controls → Armory queue** sets how many armory lookups run at once: readers' (3 by default) and the scout's (1); fewer ask PLAYNC less at once, and **Server status** lists the queue.
+**Announcement & switches → Switches** pauses each outbound feature without a deploy: **Pause portrait refresh** (PLAYNC portrait, class and level lookups), **Pause Discord reminders**, **Pause new pairings** (paired apps keep working) and **Pause packet readers**. **Pause the armory** (new PLAYNC profile reads and the armory scout; kept profiles still show) is on the **Armory** page and **Pause the armory AI** on **Armory AI**. Each job's last result is on **Background jobs**. The **Armory** page also sets how many armory lookups run at once: readers' (3 by default) and the scout's (1); fewer ask PLAYNC less at once, and the page lists the queue.
 
 ## Post an announcement
 
-**Server controls → Announcement**: up to 300 characters of plain text, *info* or *warning*. Players can hide it until a new one is posted. Empty text removes it. For planned maintenance, set **Show from** and **Show until** (your local time) when you post it: it appears and goes by itself within a minute of those times, and the page says whether it shows now, is scheduled or has ended.
+**Announcement & switches → Announcement**: up to 300 characters of plain text, *info* or *warning*. Players can hide it until a new one is posted. Empty text removes it. For planned maintenance, set **Show from** and **Show until** (your local time) when you post it: it appears and goes by itself within a minute of those times, and the page says whether it shows now, is scheduled or has ended.
 
 ## Restore a backup
 

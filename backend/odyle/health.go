@@ -120,7 +120,7 @@ func readerHealth(app core.App, at time.Time) (*object, map[string]string) {
 	h.mu.Unlock()
 	problems := map[string]string{}
 	if stuck >= 2 && stuck*2 >= connected {
-		problems["stuck"] = fmt.Sprintf("Odyle alert: %d of %d apps connected to the game have read no Odyle for %d minutes%s. A game patch may have changed the packets: pause the readers or switch the adapter off under Server controls, then follow \"When a game patch breaks reading\" in the Windows app's docs/packet-reader.md.", stuck, connected, int(silentFor.Minutes()), buildsNote(games))
+		problems["stuck"] = fmt.Sprintf("Odyle alert: %d of %d apps connected to the game have read no Odyle for %d minutes%s. A game patch may have changed the packets: pause the readers (Odyle → Announcement & switches) or switch the adapter off (Odyle → Apps & adapters), then follow \"When a game patch breaks reading\" in the Windows app's docs/packet-reader.md.", stuck, connected, int(silentFor.Minutes()), buildsNote(games))
 	}
 	accepted := map[string]bool{}
 	for _, name := range acceptedAdapters(app) {
@@ -137,7 +137,7 @@ func readerHealth(app core.App, at time.Time) (*object, map[string]string) {
 			if len(refused) > adapterAlerts {
 				continue
 			}
-			problems["adapter:"+name] = "Odyle alert: readings arrive under the packet adapter " + plain(name) + ", which this backend refuses, so they are not saved. Accept it under Server controls, or deploy the backend that lists it."
+			problems["adapter:"+name] = "Odyle alert: readings arrive under the packet adapter " + plain(name) + ", which this backend refuses, so they are not saved. Accept it under Odyle → Apps & adapters, or deploy the backend that lists it."
 		}
 	}
 	statuses := newObject()

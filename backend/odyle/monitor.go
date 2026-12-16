@@ -292,9 +292,10 @@ func monitor(e *core.RequestEvent) error {
 	return e.JSON(200, map[string]any{"serverNow": now(), "latestVersion": latestVersion(e.App), "apps": rows, "packets": packets(e.App)})
 }
 
-// Server status: the database's size, what it holds, the Windows apps connected by
-// version, the release lookup, the last hour's traffic (traffic.go), activation and
-// feature use (stats.go), the backups (backups.go) and the trusted proxy (proxy.go).
+// The status answer, for the pages Server status, Usage, Storage & backups and Armory:
+// the database's size, what it holds, the Windows apps connected by version, the release lookup,
+// the last hour's traffic (traffic.go), activation and feature use (stats.go), the backups
+// (backups.go) and the trusted proxy (proxy.go).
 func counts(app core.App) (*object, error) {
 	at, failed := time.Now(), error(nil)
 	since := func(d time.Duration) string { return stamp(at.Add(-d)) }
@@ -430,7 +431,7 @@ func runJobRoute(e *core.RequestEvent) error {
 }
 
 // seenAdapters are the adapter names the latest readings carried, so a new decoder
-// shows up here before it can be accepted under Server controls.
+// shows up here before it can be accepted under Apps & adapters.
 func seenAdapters(app core.App) []any {
 	seen, order := map[string]*object{}, []any{}
 	for _, p := range packets(app) {
@@ -461,7 +462,7 @@ func settingsJSON(app core.App, current settings) map[string]any {
 }
 
 // learnedClasses are the class names the armory learned from PLAYNC (classes.go), for the class
-// roles under Game settings.
+// roles under Classes & maps.
 func learnedClasses(app core.App) []string {
 	names := []string{}
 	if err := app.DB().NewQuery("SELECT DISTINCT name FROM game_classes WHERE name != '' ORDER BY name").Column(&names); err != nil {

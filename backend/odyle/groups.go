@@ -18,7 +18,7 @@ import (
 // The game's ids, as the app sends them: eight bytes as 16 lowercase hexadecimal digits.
 var groupId = regexp.MustCompile(`^[0-9a-f]{16}$`)
 
-// acceptedGroupAdapters are the group adapters stored now: Server controls switch them off like
+// acceptedGroupAdapters are the group adapters stored now: Apps & adapters switches them off like
 // reading adapters.
 func acceptedGroupAdapters(app core.App) []string {
 	return enabledAdapters(verifiedGroupAdapters, readSettings(app).Adapters.Disabled)

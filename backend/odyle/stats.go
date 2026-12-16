@@ -7,7 +7,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Activation and feature use for the Server status page: how many accounts reached each
+// Activation and feature use for the Usage page: how many accounts reached each
 // step from signing in to reading together in a room, and how many rooms and accounts
 // use each feature. Only totals are computed, from the stored data: nothing follows a
 // single account, and only superusers see them. The odyle-stats job keeps one row of
@@ -108,7 +108,7 @@ func statDays(app core.App, limit int) ([]*object, error) {
 	return out, nil
 }
 
-// activation is the Server status page's view: the totals now and the last 30 days.
+// activation is the Usage page's view: the totals now and the last 30 days.
 func activation(app core.App) (*object, error) {
 	current, err := currentStats(app, time.Now())
 	if err != nil {

@@ -11,7 +11,7 @@ import (
 )
 
 // Class roles (#45): rooms get the default table until a superuser saves another; a table that
-// does not check out is refused, a saved empty one is none, and Game settings lists the classes
+// does not check out is refused, a saved empty one is none, and Classes & maps lists the classes
 // the armory learned.
 func TestClassRolesFollowTheGameSettings(t *testing.T) {
 	app := newTestApp(t)

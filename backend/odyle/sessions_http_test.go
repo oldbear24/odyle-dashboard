@@ -75,7 +75,7 @@ func TestAPairingCodeWorksOnceAndOnlyWhileItLasts(t *testing.T) {
 	for _, body := range []string{`{}`, `{"code":"` + strings.Repeat("A", 25) + `"}`} {
 		ask(t, app, "POST", "/api/odyle/pair", nil, body, 400)
 	}
-	// Paused under Server controls: codes are not made and one made before is not taken.
+	// Paused under Announcement & switches: codes are not made and one made before is not taken.
 	paused := code()
 	if _, err := writeSettings(app, body{"pairingPaused": true}); err != nil {
 		t.Fatal(err)

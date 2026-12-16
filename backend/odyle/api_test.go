@@ -57,7 +57,7 @@ func TestRoutesOverHTTP(t *testing.T) {
 	}
 }
 
-// Packet readers paused under Server controls: apps hear of it from rooms, sessions and
+// Packet readers paused under Announcement & switches: apps hear of it from rooms, sessions and
 // heartbeats, readings are refused with 503, heartbeats no longer keep a
 // reading live and the rest keeps working.
 func TestPausedReadersAreToldAndTheirReadingsRefused(t *testing.T) {

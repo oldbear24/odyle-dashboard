@@ -68,7 +68,7 @@ export const state = {
   gameMaps: [],
   // The classes' emblems by class name (backend/odyle/classes.go), with the room list and rooms.
   classIcons: {},
-  // How long the server keeps the Odyle history and the places (Game settings), for the help.
+  // How long the server keeps the Odyle history and the places (Data retention), for the help.
   keptDays: { historyDays: 30, locationDays: 30, pvpDays: 90 },
   // The newest Windows app release as the backend last reported it; refreshed every ten minutes at most.
   windowsRelease: null,

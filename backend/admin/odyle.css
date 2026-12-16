@@ -6,6 +6,25 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
+/* The sidebar: lower items than PocketBase's, so all seventeen pages fit a usual window. */
+.odyle-sidebar .nav-group {
+  .nav-item {
+    min-height: 34px;
+    gap: 8px;
+    padding: 3px 4px 3px 8px;
+    font-size: inherit;
+  }
+  &::details-content {
+    gap: 2px;
+  }
+}
+/* A section's title with what it shows beside it, below it on a phone. */
+@media (max-width: 700px) {
+  .odyle-page .flex.m-b-sm:has(> .txt-lg) {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
 .odyle-profiles {
   flex-wrap: wrap;
   gap: 8px;
@@ -104,22 +123,32 @@
 .field .odyle-toggle {
   margin: 4px 0;
 }
-/* Game settings: the dungeon catalog, a table like PocketBase's rate limit rules */
+/* Dungeons: the dungeon catalog, a table like PocketBase's rate limit rules */
+/* Where it does not fit, the table scrolls sideways rather than squeezing its fields shut;
+   the buttons that add a row start where a phone shows them. */
+.rate-limit-table-wrapper .odyle-catalog {
+  min-width: 1060px;
+}
+@media (max-width: 700px) {
+  .rate-limit-table .col-new-btn .btn {
+    justify-content: flex-start;
+  }
+}
 .odyle-catalog .col-label {
   width: auto;
   min-width: 180px;
 }
 .odyle-catalog .odyle-col-cost {
-  width: 130px;
+  width: 115px;
 }
 .odyle-catalog .odyle-col-party {
   width: 80px;
 }
 .odyle-catalog .odyle-col-category {
-  width: 15%;
+  width: 13%;
 }
 .odyle-catalog .odyle-col-power {
-  width: 30%;
+  width: 35%;
 }
 .odyle-catalog .odyle-col-mark {
   width: 1px;
@@ -519,6 +548,18 @@
 .odyle-roles .odyle-col-role {
   width: 150px;
 }
+/* Two columns fit a phone: each role stays in sight beside its class. */
+@media (max-width: 700px) {
+  .rate-limit-table-wrapper .odyle-roles {
+    min-width: 0;
+  }
+  .odyle-roles .col-label {
+    min-width: 110px;
+  }
+  .odyle-roles .odyle-col-role {
+    width: 130px;
+  }
+}
 .odyle-maps .col-label {
   width: auto;
   min-width: 200px;
@@ -548,7 +589,7 @@
     grid-template-columns: auto auto 1fr auto;
   }
 }
-/* Server controls: where the announcement's schedule stands, under its preview. */
+/* Announcement & switches: where the announcement's schedule stands, under its preview. */
 .odyle-timing {
   margin-top: 6px;
 }

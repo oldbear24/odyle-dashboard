@@ -101,7 +101,7 @@ func TestTheStatsJobKeepsOneRowADay(t *testing.T) {
 	}
 }
 
-// Before a period is saved, the Game settings page shows how many accounts the next
+// Before a period is saved, the Data retention page shows how many accounts the next
 // clean-up would delete with it.
 func TestTheRetentionPreviewCountsTonightsDeletions(t *testing.T) {
 	app := newTestApp(t)

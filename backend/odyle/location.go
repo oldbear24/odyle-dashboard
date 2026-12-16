@@ -17,7 +17,7 @@ import (
 // says it: on each map load and arrival, about once a second while gliding or flying, and with
 // some skills (the game sends nothing while a character simply walks). The latest place is characters.location, which
 // rooms see with the shared character, shown with its age; every place is kept in
-// character_locations as long as Game settings say (locationDays, 30 by default). Turning
+// character_locations as long as Data retention says (locationDays, 30 by default). Turning
 // sharing off clears both. The game names maps by id only:
 // superusers name them and link each to a TH.GL map (settings.Maps); the dashboard shows a
 // place through TH.GL's embedded map, never with map art of its own.
@@ -30,13 +30,13 @@ var locationSources = []string{"load", "arrival", "flight", "effect"}
 // last one kept, or a load or arrival 100 units (a metre) or more away from it.
 const locationKeepEvery, locationKeepDistance = time.Minute, 100
 
-// acceptedLocationAdapters are the location adapters stored now: Server controls switch them
+// acceptedLocationAdapters are the location adapters stored now: Apps & adapters switches them
 // off like reading adapters.
 func acceptedLocationAdapters(app core.App) []string {
 	return enabledAdapters(verifiedLocationAdapters, readSettings(app).Adapters.Disabled)
 }
 
-// A game map as superusers name it (Game settings): its id from the game, a name, and the map
+// A game map as superusers name it (Classes & maps): its id from the game, a name, and the map
 // of TH.GL's AION 2 site that shows it ("" for none), by its name in TH.GL's addresses (thgl.go).
 type gameMap struct {
 	ID   int64  `json:"id"`
@@ -408,7 +408,7 @@ func locations(e *core.RequestEvent) error {
 	})
 }
 
-// unnamedMaps are the map ids of the last 30 days' places that Game settings do not name yet,
+// unnamedMaps are the map ids of the last 30 days' places that Classes & maps does not name yet,
 // with how many characters were there and when last, for superusers to name.
 func unnamedMaps(app core.App, named []gameMap) []any {
 	var rows []struct {

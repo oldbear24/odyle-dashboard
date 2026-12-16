@@ -148,7 +148,7 @@ func dueLead(room *Room, r *Run, posts []*core.Record, at time.Time) (int64, boo
 // room's lead times (at once when it was planned later than the first) and, when the room
 // asks for it, as it starts; it edits posts whose run changed and marks those whose run was
 // cancelled or done. A webhook Discord no longer knows is dropped. Paused by superusers
-// (Server controls), runs starting meanwhile are not announced afterwards. Discord limits
+// (Announcement & switches), runs starting meanwhile are not announced afterwards. Discord limits
 // each webhook, so the posts of one webhook go one after another; up to four webhooks post
 // at the same time, so one slow channel does not hold up the others. Posts are forgotten two
 // days after they were made.

@@ -72,7 +72,7 @@ func TestTheGamesMembershipSettlesEachCharactersCap(t *testing.T) {
 	if capOf(main) != 840 || capOf(later) != 840 {
 		t.Fatalf("caps %d %d", capOf(main), capOf(later))
 	}
-	// New caps under Game settings move the answered ones with them.
+	// New caps under Game rules move the answered ones with them.
 	if _, err := writeSettings(app, body{"clock": map[string]any{"tickHours": []any{1.0, 4.0}, "tick": 15.0, "caps": []any{500.0, 900.0}, "paused": false}}); err != nil {
 		t.Fatal(err)
 	}

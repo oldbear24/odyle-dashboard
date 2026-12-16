@@ -2,6 +2,18 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.7.0 · 2026-12-17
+
+### Changed
+- **For the server's operators: the administration is split by subject.** Instead of seven long pages there are seventeen short ones in four groups: Overview, Game, Armory and Server. Dungeons, classes and maps, the task list, the card reading, usage, storage and backups, the armory, its AI, packet adapters and data retention each have a page of their own. Old bookmarks still work.
+- Each settings page saves only what it shows, and the armory's pause and lookup limits are on the same page as its queue.
+- Operator alerts name the page where the problem can be fixed.
+- The dungeon table has room for the combat power of every mode, and the administration is easier to use on a phone.
+
+### Fixed
+- The armory AI's list of accounts shows correctly who may use it.
+- Choosing a maintenance day on a new server fills in a start time and a length.
+
 ## 3.6.0 · 2026-12-16
 
 ### New
