@@ -398,7 +398,7 @@ export function armoryPage() {
           'Odyle characters to check',
           () => number(scout().own ?? 0),
           () =>
-            "played by Odyle's accounts, of the highest level, not checked for 30 days; read before names and searches",
+            "of Odyle's accounts and the highest level, not checked for 30 days, or for a day while played; read before the top players",
         ),
         stat(
           'Names to find',
