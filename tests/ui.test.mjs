@@ -753,7 +753,7 @@ test('rooms plan, change and export runs, and members see each character history
     // From 15 minutes before the start (here: from :45) the roll call adds each attendee's word.
     assert.match(
       await page.locator('.runs .wish-people .wish-person').innerText(),
-      /^You · Second · 3 cubes(\n\(live\)| ·\s*(ready|short|not in game))?$/,
+      /^You · Second · 3 cubes(\n\(live\)|\s*· (ready|short|not in game))?$/,
     );
     await page.locator('.runs [data-run][data-going="false"]').click();
     await page.locator('.runs .run-nobody').waitFor();
@@ -767,7 +767,7 @@ test('rooms plan, change and export runs, and members see each character history
     await page.locator('.runs .wish-people .wish-person', { hasText: 'Charted' }).waitFor();
     assert.match(
       await page.locator('.runs .wish-people .wish-person').innerText(),
-      /^You · Charted · 2 cubes(\n\(live\)| ·\s*(ready|short|not in game))?$/,
+      /^You · Charted · 2 cubes(\n\(live\)|\s*· (ready|short|not in game))?$/,
     );
     assert.match(
       await page.locator('.runs .wish-people .wish-person').getAttribute('title'),
@@ -1550,12 +1550,13 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
     await page.mouse.move(1, 1);
     await tip.waitFor({ state: 'hidden' });
     // The other tabs show what was fetched, each at its own address.
+    // The scout may have read another Chanter by now, so the comparison lists up to two.
     for (const [tab, ready, text] of [
       ['Skills', '.armory-skill', /Bolt/],
       ['Daevanion', '.armory-node.is-open', /Combat Speed \+1.5%/],
       ['Titles', '.armory-title-card', /Guardian of Altgard/],
       ['Appearance', '.armory-gear-slot', /Howling Dragon/],
-      ['Upgrade', '.armory-tab .armory-note', /too few Chanter characters to compare with yet \(0 of 3\)/],
+      ['Upgrade', '.armory-tab .armory-note', /too few Chanter characters to compare with yet \([0-2] of 3\)/],
     ]) {
       await page.locator('.armory-tabs a', { hasText: tab }).click();
       await page.waitForURL(new RegExp(`/${tab.toLowerCase()}$`));
