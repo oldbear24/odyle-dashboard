@@ -2,7 +2,6 @@ package odyle
 
 import (
 	"archive/zip"
-	"context"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -81,7 +80,7 @@ func TestABackupRestoresOnACopy(t *testing.T) {
 	owner := newUser(t, app, "BackedUp")
 	room := saved(t, app, "party_rooms", map[string]any{"owner": owner.Id, "name": "Backed up room", "cost": 40})
 	saved(t, app, "room_members", map[string]any{"room": room.Id, "user": owner.Id, "role": "owner"})
-	if err := app.CreateBackup(context.Background(), "drill.zip"); err != nil {
+	if err := app.CreateBackup("drill.zip"); err != nil {
 		t.Fatal(err)
 	}
 	count, latest, failure := stateOf(app).backups.read(app)
@@ -136,7 +135,7 @@ func TestBackupsLeaveTheArmoryImagesOut(t *testing.T) {
 	if err := app.Save(c); err != nil {
 		t.Fatal(err)
 	}
-	if err := app.CreateBackup(context.Background(), "no-images.zip"); err != nil {
+	if err := app.CreateBackup("no-images.zip"); err != nil {
 		t.Fatal(err)
 	}
 	r, err := zip.OpenReader(filepath.Join(app.DataDir(), core.LocalBackupsDirName, "no-images.zip"))

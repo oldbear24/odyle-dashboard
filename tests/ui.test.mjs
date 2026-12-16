@@ -1024,12 +1024,10 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
   ).data.character;
   await request('/api/odyle/sharing', { roomId, characterId: c.id, enabled: true }, lead);
   // The armory knows its combat power (power.js): Krao Cave asks for more than it has in Hard.
+  // Its row comes first and with its gear read, or the scout would read the character from the
+  // PLAYNC stand-in, which answers with the Armorer's combat power.
   const records = (path, body, method) => request('/api/collections/' + path, body, operator, method),
     official = 'PricedAAAAAAAAAAAAAAAAAAAA';
-  assert.equal(
-    (await records('characters/records/' + c.id, { officialServerId: 2304, officialId: official }, 'PATCH')).status,
-    200,
-  );
   const rank = await records(
     'armory_ranks/records',
     {
@@ -1042,10 +1040,15 @@ test('with a dungeon catalog rooms pick dungeons from it and show what a cube co
       combatPower: 190500,
       itemLevel: 2400,
       checkedAt: new Date().toISOString(),
+      builtAt: new Date().toISOString(),
     },
     'POST',
   );
   assert.equal(rank.status, 200);
+  assert.equal(
+    (await records('characters/records/' + c.id, { officialServerId: 2304, officialId: official }, 'PATCH')).status,
+    200,
+  );
   // A wish from before the catalog stays on the list.
   await request('/api/odyle/wishlist', { roomId, dungeon: 'Old Cave', wanted: true }, lead);
   const catalog = [
