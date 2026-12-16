@@ -2849,16 +2849,24 @@ export function settingsPage() {
     key = name => String(name).trim().replace(/\s+/g, ' ').toLowerCase();
   const dungeons = () => state.form.catalog;
   // The combat power a dungeon's modes ask for, typed as "Normal 180000, Hard 220000" (a lone
-  // number for a dungeon with one mode): the number ends each part, and 180,000, 180 000 and 180k
-  // count as 180000.
+  // number for a dungeon with one mode): the number ends each part, and 180,000, 180.000, 180 000
+  // and 180k count as 180000. null when a part does not read that way: no number, one too small to
+  // be a combat power ("Stage 1"), or two in one part.
   const modesText = modes => (modes || []).map(m => (m.name + ' ' + m.combatPower).trim()).join(', ');
-  const modesOf = text =>
-    String(text)
-      .replace(/(\d)(?:,(?=\d{3}(?!\d))|\s(?=000(?!\d)))/g, '$1')
-      .split(/[,;]+/)
-      .map(part => part.trim().match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(k?)$/i))
+  const modesOf = text => {
+    const modes = String(text)
+      .replace(/\s/g, ' ')
+      .replace(/(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?!\d| ?k)/gi, n => n.replace(/[.,]/g, ''))
+      .replace(/(?<![\d.,])(\d{1,3}) (\d{3})(?!\d| \d{3}(?!\d)| ?k)/gi, '$1$2')
+      .split(/[,;]/)
+      .map(part => part.trim())
       .filter(Boolean)
-      .map(([, name, power, k]) => ({ name: name.trim(), combatPower: Math.round(power * (k ? 1000 : 1)) }));
+      .map(part => {
+        const [, name, power, k] = part.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(k?)$/i) || [];
+        return { name: (name || '').trim(), combatPower: Math.round((power || 0) * (k ? 1000 : 1)) };
+      });
+    return modes.some(m => m.combatPower < 1000 || /\d{4}/.test(m.name)) ? null : modes;
+  };
   // The Odyle clock: lists of whole numbers typed as "1, 4, 7".
   const clock = () => state.form.clock || {};
   const numbers = value =>
@@ -2919,7 +2927,13 @@ export function settingsPage() {
   // A dungeon the table already lists takes the values of its line and keeps its spelling, and its
   // combat power when the line names none.
   function addLines() {
-    for (const entry of lines(paste.text).map(fromLine)) {
+    const entries = lines(paste.text).map(fromLine),
+      odd = entries.find(entry => !entry.modes);
+    if (odd) {
+      app.toasts.error('The combat power of ' + odd.name + ' is not written as “Normal 180000, Hard 220000”.');
+      return;
+    }
+    for (const entry of entries) {
       const at = dungeons().findIndex(d => key(d.name) === key(entry.name));
       if (at < 0) dungeons().push(entry);
       else
@@ -3193,8 +3207,15 @@ export function settingsPage() {
           ariaLabel: 'Combat power by mode',
           value: () => modesText(d.modes),
           onchange: e => {
-            d.modes = modesOf(e.target.value);
-            e.target.value = modesText(d.modes);
+            // What does not read as modes stays typed, marked, and the form is not saved with it.
+            const modes = modesOf(e.target.value);
+            e.target.setCustomValidity(
+              modes ? '' : 'Write each mode with its combat power, as Normal 180000, Hard 220000.',
+            );
+            e.target.reportValidity();
+            if (!modes) return;
+            d.modes = modes;
+            e.target.value = modesText(modes);
           },
         }),
       ),

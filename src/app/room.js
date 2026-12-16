@@ -610,7 +610,7 @@ function goingWith(el) {
       .filter(c => c.shared)
       .map(
         c =>
-          `<button class="add-chip" data-run="${esc(el.dataset.run)}" data-going="true" data-character="${esc(c.id)}">${esc(c.characterName)} · ${esc(c.value.toLocaleString(locale()))}${powerBadge(listed, state.powers[c.id]?.combatPower)}</button>`,
+          `<button class="add-chip" data-run="${esc(el.dataset.run)}" data-going="true" data-character="${esc(c.id)}"><span class="wish-label">${esc(c.characterName)} · ${esc(c.value.toLocaleString(locale()))}</span>${powerBadge(listed, state.powers[c.id]?.combatPower, state.powers[c.id]?.checkedAt)}</button>`,
       )
       .join(
         '',

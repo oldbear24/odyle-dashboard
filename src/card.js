@@ -14,7 +14,7 @@ import { escape as esc } from './model.js';
 import { icon } from './icons.js';
 import { link, address } from './routes.js';
 import { profilePath, imageUrl, classBadge } from './armorylinks.js';
-import { gradeClass } from './armory.js';
+import { gradeClass, gradeName as gradeWord } from './armory.js';
 import cardOffer from '../backend/odyle/data/cards.json' with { type: 'json' };
 
 // The designs, finishes and options a card offers, in their order, come from the file the backend
@@ -201,7 +201,7 @@ ${line ? `<p class="tcg-line is-${line.kind}${line.grade ? ' ' + gradeClass(line
 ${moves ? `<ul class="tcg-moves">${moves}</ul>` : ''}
 ${stats.length ? `<dl class="tcg-stats">${stats.map(s => `<div><dt>${esc(s.name)}</dt><dd>${esc(number(s.value))}</dd></div>`).join('')}</dl>` : ''}
 </div>
-<footer class="tcg-foot"><span>${boards.total ? esc(t('Daevanion {open}/{total}', { open: boards.open, total: boards.total })) : ''}${p.titles?.total ? `<br>${esc(t('Titles {owned}/{total}', { owned: p.titles.owned, total: p.titles.total }))}` : ''}</span><span class="tcg-mark"><i class="tcg-gem grade-${grade}" title="${esc(t('Best gear grade: {grade}', { grade: t(grade[0].toUpperCase() + grade.slice(1)) }))}"></i><span>odyle<em>.</em></span> ${esc(String(answer.region).toUpperCase())} ${esc(answer.serverId)}</span></footer>
+<footer class="tcg-foot"><span>${boards.total ? esc(t('Daevanion {open}/{total}', { open: boards.open, total: boards.total })) : ''}${p.titles?.total ? `<br>${esc(t('Titles {owned}/{total}', { owned: p.titles.owned, total: p.titles.total }))}` : ''}</span><span class="tcg-mark"><i class="tcg-gem grade-${grade}" title="${esc(t('Best gear grade: {grade}', { grade: gradeWord(grade[0].toUpperCase() + grade.slice(1)) }))}"></i><span>odyle<em>.</em></span> ${esc(String(answer.region).toUpperCase())} ${esc(answer.serverId)}</span></footer>
 <div class="tcg-shine"></div><div class="tcg-glare"></div>
 </div>`;
 }

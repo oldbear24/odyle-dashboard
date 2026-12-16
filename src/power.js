@@ -1,5 +1,5 @@
 import { t, tn, locale } from './i18n.js';
-import { escape as esc } from './model.js';
+import { age, escape as esc, timestamp } from './model.js';
 // The combat power the game asks for to enter a dungeon (Season 2, from 16 December 2026): the
 // modes of a catalog entry, { name, combatPower } each, kept by superusers, and the characters'
 // combat power as the armory last read it from PLAYNC (the snapshot's `powers`; 0 or none: not
@@ -9,6 +9,8 @@ const number = n => n.toLocaleString(locale());
 // 171,200 as "171k", rounded down so nobody looks stronger than a mode asks for.
 export const shortPower = n => (n >= 1000 ? `${Math.floor(n / 1000)}k` : String(n));
 export const modesOf = entry => (Array.isArray(entry?.modes) ? entry.modes.filter(m => m.combatPower > 0) : []);
+// The armory reads a played character daily; a combat power older than two days says when it was read.
+const old = at => Boolean(at) && Date.now() - timestamp(at) > 2 * 86400000;
 const modeName = m => (m.name ? `${m.name} ${number(m.combatPower)}` : number(m.combatPower));
 
 // "combat power Normal 180,000, Hard 220,000", or '' for a dungeon that asks for none.
@@ -28,17 +30,19 @@ export function reach(entry, power) {
 }
 
 // A character's combat power beside its name in a run: "171k", with an arrow down when it is too
-// low for every mode, with the number and what it opens on hover and for screen readers. '' where the dungeon
-// asks for none or the armory does not know the character.
-export function powerBadge(entry, power) {
+// low for every mode and "~171k" when it was read days ago (at), with the number and what it opens
+// on hover and for screen readers. '' where the dungeon asks for none or the armory does not know
+// the character.
+export function powerBadge(entry, power, at = '') {
   if (!modesOf(entry).length || !power) return '';
   const { enters, next } = reach(entry, power),
     words = [
       t('Combat power {n}', { n: number(power) }),
       enters?.name ? t('enough for {mode}', { mode: enters.name }) : enters ? t('enough for this dungeon') : '',
       next ? t('{n} short of {mode}', { n: number(next.combatPower - power), mode: modeName(next) }) : '',
+      old(at) ? t('read {age}', { age: age(at) }) : '',
     ].filter(Boolean);
-  return ` <b class="power-badge ${enters ? 'is-met' : 'is-short'}" title="${esc(words.join(' · '))}"><span aria-hidden="true">${esc(shortPower(power))}${enters ? '' : ' ↓'}</span><span class="sr-only">${esc(words.join(', '))}</span></b>`;
+  return ` <b class="power-badge ${enters ? 'is-met' : 'is-short'}" title="${esc(words.join(' · '))}"><span aria-hidden="true">${old(at) ? '~' : ''}${esc(shortPower(power))}${enters ? '' : ' ↓'}</span><span class="sr-only">${esc(words.join(', '))}</span></b>`;
 }
 
 // A run's line: each mode with how many of the party's characters meet it, "Combat power: Normal
@@ -58,7 +62,8 @@ export function powerLine(entry, characters) {
   if (known.length && unknown) parts.push(esc(tn(unknown, '{n} not known', '{n} not known')));
   return `<small class="run-power">${esc(t('Combat power'))}: ${parts.join(' · ')}</small>`;
 }
-const withPower = c => `${c.characterName} ${number(c.combatPower)}`;
+const withPower = c =>
+  `${c.characterName} ${number(c.combatPower)}${old(c.combatPowerAt) ? ` (${age(c.combatPowerAt)})` : ''}`;
 
 // Under the run form, for the dungeon picked: which of the room's characters meet each mode, the
 // strongest first, so the planner sees whom it can take before it picks a time.
@@ -78,6 +83,8 @@ export function powerPlan(entry, characters) {
       met.length ? 'is-met' : '',
     );
   });
+  const below = known.filter(c => modes.every(m => c.combatPower < m.combatPower));
+  if (below.length) rows.push(row(t('Too low'), '', esc(below.map(withPower).join(', '))));
   if (unknown.length) rows.push(row(t('Not known'), '', esc(unknown.map(c => c.characterName).join(', '))));
   return `<p class="power-title">${esc(t('Combat power the game asks for, and the characters here that have it'))}</p><dl class="power-rows">${rows.join('')}</dl>`;
 }

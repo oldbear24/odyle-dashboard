@@ -49,6 +49,14 @@ test('a character meets the modes its combat power reaches', async () => {
     powerBadge(nest, 190000),
     /is-met" title="Combat power 190,000 · enough for Normal · 30,000 short of Hard 220,000"/,
   );
+  // A combat power read days ago says so; one of yesterday does not.
+  const ago = days => new Date(Date.now() - days * 86400000).toISOString().replace('T', ' ');
+  assert.match(powerBadge(nest, 171200, ago(5)), /read 5d ago"><span aria-hidden="true">~171k ↓</);
+  assert.doesNotMatch(powerBadge(nest, 171200, ago(1)), /~|read/);
+  assert.match(
+    text(powerPlan(nest, [{ ...who('Lumina', 230000), combatPowerAt: ago(5) }, who('Sora', 100000)])),
+    /Lumina 230,000 \(5d ago\).*Too lowSora 100,000$/,
+  );
   // One mode without a name of its own.
   assert.match(powerBadge({ modes: [{ name: '', combatPower: 50000 }] }, 60000), /enough for this dungeon/);
 });

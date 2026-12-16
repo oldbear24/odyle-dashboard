@@ -163,7 +163,7 @@ Corroded Decontamination Facility | 80 | 10 | Sanctuary | unconfirmed
 Chalice of Muspel | 80 | 10 | Sanctuary | unconfirmed
 ```
 
-Each line is name | Odyle per cube | party size | category | unconfirmed | combat power by mode; only the name is needed, and a dungeon already in the table takes the values of its line (its combat power only from a line that names one). A mode that costs more (the Korean notes give 60 for Hard) is a dungeon of its own, for example `Draupnir (Hard)`. The membership double-open (twice the cost for twice the loot) is not counted anywhere. Rename dungeons with care: wishlist entries and runs keep the old name and lose its cost.
+Each line is name | Odyle per cube | party size | category | unconfirmed | combat power by mode; only the name is needed, and a dungeon already in the table takes the values of its line (its combat power only from a line that names one). Each mode is its name and a number of at least 1,000 (`180000`, `180,000`, `180 000` or `180k`), the modes split by commas; anything else is marked and not saved. A mode that costs more (the Korean notes give 60 for Hard) is a dungeon of its own, for example `Draupnir (Hard)`. The membership double-open (twice the cost for twice the loot) is not counted anywhere. Rename dungeons with care: wishlist entries and runs keep the old name and lose its cost.
 
 ## Files in S3 storage
 

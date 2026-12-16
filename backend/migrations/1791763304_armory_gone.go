@@ -16,6 +16,8 @@ func armoryGoneUp(app core.App) error {
 		return err
 	}
 	ranks.Fields.Add(field(&core.DateField{}, m{"name": "goneAt"}))
+	// The scout looks for such rows before each page it asks for, and nearly always there is none.
+	ranks.AddIndex("idx_armory_ranks_gone", false, "`checkedAt`", "`goneAt` != ''")
 	return app.Save(ranks)
 }
 
@@ -23,6 +25,14 @@ func armoryGoneUp(app core.App) error {
 // hidden by a superuser.
 func armoryGoneDown(app core.App) error {
 	if _, err := app.DB().NewQuery("DELETE FROM armory_ranks WHERE goneAt != ''").Execute(); err != nil {
+		return err
+	}
+	ranks, err := app.FindCollectionByNameOrId("armory_ranks")
+	if err != nil {
+		return err
+	}
+	ranks.RemoveIndex("idx_armory_ranks_gone")
+	if err := app.Save(ranks); err != nil {
 		return err
 	}
 	return removeFields(app, "armory_ranks", "goneAt")

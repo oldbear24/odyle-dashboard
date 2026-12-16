@@ -22,7 +22,9 @@ const (
 	rankLimit = 500                 // the top players listed of each class, and what the Upgrade tab compares with
 	rankKeep  = 30 * 24 * time.Hour // a character below its class's top, checked this long ago, is forgotten
 	goneFor   = 24 * time.Hour      // a character PLAYNC has not listed for this long is deleted
-	goneAgain = 6 * time.Hour       // until then it is asked for this often
+	goneSoon  = 15 * time.Minute    // it is asked for again this soon after the first time
+	goneAgain = 6 * time.Hour       // and then this often
+	goneDoubt = 10                  // this many gone in a row, none listed between: an outage, not deletions
 )
 
 // slimmed is a copy of the profile with only what the Upgrade tab compares (its build): each
@@ -113,6 +115,7 @@ func keepRank(app core.App, region string, serverId int, characterId string, p a
 	if err != nil {
 		return err
 	}
+	stateOf(app).lost.Store(0)
 	if !record.GetDateTime("goneAt").IsZero() {
 		record.Set("goneAt", "")
 		record.Set("hidden", false)
@@ -163,12 +166,17 @@ func keepRank(app core.App, region string, serverId int, characterId string, p a
 
 // loseRank notes that PLAYNC does not list a character: it was deleted, or moved to another server.
 // Its row leaves the top players and every list at once (hidden, with goneAt saying since when), the
-// scout asks for it every goneAgain (nextGone), and once PLAYNC has not listed it for goneFor the row
-// is deleted with its history. A character PLAYNC lists again meanwhile comes back as it was
-// (keepRank): an outage that answers 404 for characters that are still there costs nobody their
-// place for good. A row a superuser hid stays as it is.
+// scout asks for it goneSoon later and then every goneAgain (nextGone), and once PLAYNC has not
+// listed it for goneFor the row is deleted with its history. A character PLAYNC lists again
+// meanwhile comes back as it was (keepRank). Once goneDoubt characters in a row went, with none
+// listed between, PLAYNC is taken to be failing: no row is hidden or deleted until it lists a
+// character again. A row a superuser hid stays as it is.
 func loseRank(app core.App, serverId int, characterId string) error {
-	at := dbx.Params{"server": serverId, "id": characterId, "before": ago(goneFor)}
+	lost := &stateOf(app).lost
+	if lost.Load() >= goneDoubt {
+		return nil
+	}
+	at := dbx.Params{"server": serverId, "id": characterId, "before": ago(goneFor), "now": stamp(time.Now())}
 	res, err := app.DB().NewQuery("DELETE FROM armory_ranks WHERE serverId = {:server} AND characterId = {:id} AND goneAt != '' AND goneAt <= {:before}").Bind(at).Execute()
 	if err != nil {
 		return err
@@ -176,9 +184,17 @@ func loseRank(app core.App, serverId int, characterId string) error {
 	if n, _ := res.RowsAffected(); n > 0 {
 		return forgetHistory(app, serverId, characterId)
 	}
-	_, err = app.DB().NewQuery("UPDATE armory_ranks SET hidden = TRUE, goneAt = CASE WHEN goneAt = '' THEN {:now} ELSE goneAt END, checkedAt = {:now} " +
-		"WHERE serverId = {:server} AND characterId = {:id} AND (hidden = FALSE OR goneAt != '')").
-		Bind(dbx.Params{"server": serverId, "id": characterId, "now": stamp(time.Now())}).Execute()
+	res, err = app.DB().NewQuery("UPDATE armory_ranks SET hidden = TRUE, goneAt = {:now}, checkedAt = {:now} WHERE serverId = {:server} AND characterId = {:id} AND hidden = FALSE").Bind(at).Execute()
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		if lost.Add(1) == goneDoubt {
+			app.Logger().Warn("PLAYNC lists none of the last characters asked for: none is hidden or deleted until it lists one again", "characters", goneDoubt)
+		}
+		return nil
+	}
+	_, err = app.DB().NewQuery("UPDATE armory_ranks SET checkedAt = {:now} WHERE serverId = {:server} AND characterId = {:id} AND goneAt != ''").Bind(at).Execute()
 	return err
 }
 

@@ -962,7 +962,7 @@ dialog .scope-note {
 /* The combat power a dungeon asks for (power.js): the badge beside a character, a run's line of
    modes and the characters that meet each, under the run form */
 .power-badge {
-  margin-left: 4px;
+  flex-shrink: 0;
   padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -983,7 +983,8 @@ dialog .scope-note {
   color: var(--muted);
 }
 .run-gate {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 .run-gate b {
   font-weight: 650;

@@ -4365,6 +4365,20 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     await page.locator('#odyle-dungeon-0-power').fill('Normal 180k, Hard 220,000');
     await page.locator('#odyle-dungeon-0-power').blur();
     assert.equal(await page.locator('#odyle-dungeon-0-power').inputValue(), 'Normal 180000, Hard 220000');
+    // Thousands with a space or a point read as one number, and what is no combat power is marked.
+    for (const [typed, kept, valid] of [
+      ['Stage 1 180 500, Stage 2 220.500', 'Stage 1 180500, Stage 2 220500', true],
+      ['Normal 180000 Hard 220000', 'Normal 180000 Hard 220000', false],
+      ['Stage 1', 'Stage 1', false],
+      ['Normal 180k, Hard', 'Normal 180k, Hard', false],
+      ['Normal 180 000, Hard 220 000', 'Normal 180000, Hard 220000', true],
+    ]) {
+      const power = page.locator('#odyle-dungeon-0-power');
+      await power.fill(typed);
+      await power.blur();
+      assert.equal(await power.inputValue(), kept);
+      assert.equal(await power.evaluate(el => el.validity.valid), valid, typed);
+    }
     await page.getByRole('button', { name: 'Add dungeon' }).click();
     await page.locator('#odyle-dungeon-2-name').fill('Krao Cave');
     await page.getByRole('button', { name: 'Remove Krao Cave' }).click();

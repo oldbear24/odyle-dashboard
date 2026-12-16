@@ -1311,6 +1311,8 @@ export default {
   '{n} not known|{n} not known': ['{n} neznámá', '{n} neznámé', '{n} neznámých'],
   'nobody in this room yet': 'v této místnosti zatím nikdo',
   'Not known': 'Neznámá',
+  'Too low': 'Nestačí',
+  'read {age}': 'načteno {age}',
   'Combat power the game asks for, and the characters here that have it':
     'Bojová síla, kterou hra vyžaduje, a zdejší postavy, které ji mají',
   // Invite links: made one by one, listed for the owner, revoked one by one, and the card they open on

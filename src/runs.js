@@ -306,7 +306,7 @@ export function runsSection({
             (upcoming && row.cubesAtStart !== row.cubes
               ? ' · ' + t('{n} at the start, with the Odyle clock', { n: row.cubesAtStart })
               : '');
-        return `<span class="wish-person ${fresh ? 'live' : ''} ${row.claims ? '' : 'short'}" title="${esc(hint)}"><i></i>${esc(label)}${powerBadge(listed, c.combatPower)}${word}${fresh && !call ? `<span class="sr-only"> (${t('live')})</span>` : ''}</span>`;
+        return `<span class="wish-person ${fresh ? 'live' : ''} ${row.claims ? '' : 'short'}" title="${esc(hint)}"><i></i><span class="wish-label">${esc(label)}</span>${powerBadge(listed, c.combatPower, c.combatPowerAt)}${word}${fresh && !call ? `<span class="sr-only"> (${t('live')})</span>` : ''}</span>`;
       };
       const people =
         (ready

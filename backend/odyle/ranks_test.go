@@ -197,6 +197,11 @@ func TestDeletedCharactersLeaveTheTopPlayers(t *testing.T) {
 		t.Fatalf("%d players listed", n)
 	}
 	step(0)
+	// A quarter of an hour later once more, since one 404 may be a stray one, then every goneAgain.
+	set("goneAt = '" + ago(goneSoon+time.Minute) + "', checkedAt = '" + ago(goneSoon+time.Minute) + "'")
+	step(1)
+	set("checkedAt = '" + ago(goneSoon+time.Minute) + "'")
+	step(0)
 	// The nightly clean-up keeps its history meanwhile.
 	if _, err := cleanHistory(app); err != nil || points() != 1 {
 		t.Fatalf("history %d: %v", points(), err)
@@ -225,6 +230,64 @@ func TestDeletedCharactersLeaveTheTopPlayers(t *testing.T) {
 	}
 	if row, ok := rankAt(t, app, id); !ok || !row.Hidden {
 		t.Fatal("a hidden row went")
+	}
+}
+
+// Once PLAYNC lists none of goneDoubt characters in a row it is failing: the rest stay in their place
+// and none is deleted until it lists one again.
+func TestAnOutageTakesFewFromTheTopPlayers(t *testing.T) {
+	app := newTestApp(t)
+	id := func(n int) string { return fmt.Sprintf("AAAAAAAAAAAAAAAAAAAAA%03d", n) }
+	hidden := func() int {
+		t.Helper()
+		n, err := app.CountRecords("armory_ranks", dbx.HashExp{"hidden": true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return int(n)
+	}
+	for n := range goneDoubt + 5 {
+		rankOf(t, app, n, "Chanter", int64(100000+n), false, nil)
+	}
+	for n := range goneDoubt + 5 {
+		if err := loseRank(app, 2304, id(n)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := hidden(); n != goneDoubt {
+		t.Fatalf("%d characters hidden", n)
+	}
+	if _, err := app.DB().NewQuery("UPDATE armory_ranks SET goneAt = {:at} WHERE characterId = {:id}").Bind(dbx.Params{"at": ago(goneFor + time.Minute), "id": id(0)}).Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if err := loseRank(app, 2304, id(0)); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := rankAt(t, app, id(0)); !ok {
+		t.Fatal("deleted while PLAYNC lists nobody")
+	}
+	if err := keepRank(app, "eu", 2304, id(1), armoryProfile{Name: "Back", Class: "Chanter", Level: 45, CombatPower: 100001}, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := loseRank(app, 2304, id(0)); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := rankAt(t, app, id(0)); ok || hidden() != goneDoubt-2 {
+		t.Fatalf("still there: %v, %d hidden", ok, hidden())
+	}
+}
+
+// Looking for characters PLAYNC does not list reads only those, whatever the ranking holds.
+func TestGoneCharactersAreFoundByTheirIndex(t *testing.T) {
+	app := newTestApp(t)
+	plan := []struct {
+		Detail string `db:"detail"`
+	}{}
+	if err := app.DB().NewQuery("EXPLAIN QUERY PLAN " + goneDue).Bind(dbx.Params{"soon": ago(goneSoon), "before": ago(goneAgain), "picks": scoutGone}).All(&plan); err != nil {
+		t.Fatal(err)
+	}
+	if len(plan) == 0 || !strings.Contains(plan[0].Detail, "idx_armory_ranks_gone") {
+		t.Fatalf("plan %+v", plan)
 	}
 }
 
