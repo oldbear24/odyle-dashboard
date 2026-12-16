@@ -368,7 +368,7 @@ func duePortraits(app core.App, limit int) ([]string, error) {
 
 // refreshPortraits is a job: the characters due (portraitsDue) get their portrait, five
 // per run, two at a time, so traffic to PLAYNC stays low; a character whose lookup runs
-// already is left to it. Superusers can pause it (Server controls).
+// already is left to it. Superusers can pause it (Announcement & switches).
 func refreshPortraits(app core.App) (result, error) {
 	if readSettings(app).PortraitsPaused {
 		return result{Skipped: "paused"}, nil

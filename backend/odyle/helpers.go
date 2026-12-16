@@ -44,7 +44,7 @@ func forbidden(message string) error    { return apis.NewForbiddenError(message,
 func notFound(message string) error     { return apis.NewNotFoundError(message, nil) }
 func unauthorized(message string) error { return apis.NewUnauthorizedError(message, nil) }
 
-// unavailable answers 503: superusers switched the part off for now (Server controls).
+// unavailable answers 503: superusers switched the part off for now (the switches on the Odyle pages).
 func unavailable(message string) error { return apis.NewApiError(503, message, nil) }
 
 // serverError answers 500 for a failure of the server's own (run), in PocketBase's words, which

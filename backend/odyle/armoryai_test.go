@@ -137,7 +137,7 @@ func allowAi(t *testing.T, app core.App, user *core.Record) {
 	}
 }
 
-// The API key saved under Server controls is never sent back: only its end, which the audit log
+// The API key saved under Armory AI is never sent back: only its end, which the audit log
 // keeps too. A key that is no key is refused, "" removes it, and the model must be one offered.
 func TestTheAiKeyIsKeptOutOfEveryAnswer(t *testing.T) {
 	app := newTestApp(t)

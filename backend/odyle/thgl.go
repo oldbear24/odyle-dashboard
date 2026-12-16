@@ -9,7 +9,7 @@ import (
 // TH.GL's AION 2 maps as its map list (aion2.th.gl/maps) names them on 2026-10-27, in its order
 // (data/thgl-maps.json): the names its map pages and embeds take (aion2.th.gl/embed/maps/<name>,
 // www.th.gl/developers). A name that lists several places is one map they share: "Herb Cave /
-// Valka's Nest (+3)" shows Herb Cave, Valka's Nest and three more. Game settings offer these maps
+// Valka's Nest (+3)" shows Herb Cave, Valka's Nest and three more. Classes & maps offers these maps
 // and link them by the places they show (linkMap); a superuser still gives any other TH.GL map by
 // its name, so a map TH.GL adds later works before this list has it.
 var thglMaps = embeddedJSON[[]string]("data/thgl-maps.json")
@@ -80,7 +80,7 @@ func linkMap(m gameMap) gameMap {
 	return m
 }
 
-// thglCatalog is the list for Game settings: each TH.GL map with the places it lists.
+// thglCatalog is the list for Classes & maps: each TH.GL map with the places it lists.
 func thglCatalog() []any {
 	out := make([]any, len(thglMaps))
 	for i, name := range thglMaps {

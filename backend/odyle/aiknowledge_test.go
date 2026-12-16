@@ -108,7 +108,7 @@ func TestReadGuidesReadsAFewAtOnce(t *testing.T) {
 	}
 }
 
-// Server controls show what the knowledge base holds, and what superusers change in it under
+// Armory AI shows what the knowledge base holds, and what superusers change in it under
 // Collections is written to the audit log.
 func TestKnowledgeBaseChangesAreAudited(t *testing.T) {
 	app := newTestApp(t)

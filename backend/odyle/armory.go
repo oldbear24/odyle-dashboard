@@ -26,7 +26,7 @@ import (
 // server-wide queue that asks PLAYNC for one profile at a time (its pages armoryStep apart),
 // armoryPace apart, so a reader may wait and the page says for how long. The queue takes armoryQueueSize profiles, at most
 // armoryPerAddress from one address; PLAYNC refusing the server (403, 429) stops it for a
-// while. Superusers pause it under Server controls and keep a profile out for good with
+// while. Superusers pause it under Armory and keep a profile out for good with
 // its hidden switch (Collections → armory_profiles); profiles nobody opened for 30 days
 // are deleted.
 
@@ -349,7 +349,8 @@ func armoryNight(app core.App) (result, error) {
 	return out, errors.Join(learnClasses(app), learnServers(app))
 }
 
-// armoryStatus is the armory's part of the Server status page, with its queue: the lookups
+// armoryStatus is the armory's part of the server status, shown on the Armory page, with its
+// queue: the lookups
 // running and waiting, readers' and the scout's, by character (named as the armory knows it),
 // without the addresses that asked.
 func armoryStatus(app core.App) map[string]any {

@@ -160,7 +160,7 @@ func checklistTask(e *core.RequestEvent) error {
 // Checklists per character and Global task templates (#38). A task belongs to the account or
 // to one of its own characters, so alts keep their own dailies and weeklies; each of those
 // lists keeps up to taskLimit tasks. Superusers keep the Global list of daily and weekly tasks
-// (Game settings), and players add several of them to one list at once. Rows stay ticks:
+// (Task list), and players add several of them to one list at once. Rows stay ticks:
 // nothing is counted or typed in about a character (R1).
 
 const taskLimit, templateLimit = 40, 100

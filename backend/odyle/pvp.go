@@ -16,7 +16,7 @@ import (
 // the name of the other player as the game says it (POST /api/odyle/pvp): who was killed, who
 // made the kill the character assisted, who killed the character. Without the opt-in the app
 // reads none of it and the server keeps none of it. Each event is a row of character_pvp, kept
-// as long as Game settings say (pvpDays, 90 by default); characters.pvp counts them since PvP
+// as long as Data retention says (pvpDays, 90 by default); characters.pvp counts them since PvP
 // stats were turned on, which rooms see with the shared character. The character's owner and
 // the members of the rooms it is shared in read its stats (GET /api/odyle/pvp/{id}): the
 // counts of a period, the players it met and the latest events. Turning PvP stats off clears
@@ -40,7 +40,7 @@ const pvpBatch, pvpLate = 20, 24 * time.Hour
 // pvpOpponents bounds the players an answer lists.
 const pvpOpponents = 500
 
-// acceptedPvpAdapters are the PvP adapters stored now: Server controls switch them off like
+// acceptedPvpAdapters are the PvP adapters stored now: Apps & adapters switches them off like
 // reading adapters.
 func acceptedPvpAdapters(app core.App) []string {
 	return enabledAdapters(verifiedPvpAdapters, readSettings(app).Adapters.Disabled)

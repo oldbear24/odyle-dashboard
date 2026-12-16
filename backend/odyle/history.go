@@ -32,7 +32,7 @@ func readableCharacter(e *core.RequestEvent) (*Character, error) {
 }
 
 // history is a character's Odyle over the asked period (30 days unless ?days= asks for
-// another, up to keepDays, how long Game settings keep it), oldest first. hourlyBefore is
+// another, up to keepDays, how long Data retention keeps it), oldest first. hourlyBefore is
 // when changes start being listed one by one, thinnedTo what is kept of those before it.
 func history(e *core.RequestEvent) error {
 	return run(e, func() error {

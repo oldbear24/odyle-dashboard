@@ -10,7 +10,7 @@ import (
 // The timers page (/timers, src/timers.js): when the game's daily and weekly resets come, when
 // the natural Odyle pool gains its next tick and how long one takes to fill, the weekly
 // maintenance and what a cube of each dungeon costs. Open to anyone, signed in or not, and
-// listed for search engines: it shows only the game rules superusers keep under Game settings,
+// listed for search engines: it shows only the game rules superusers keep under Game rules,
 // nothing of any account or character.
 
 // gameRules is the public answer of GET /api/odyle/game.

@@ -56,7 +56,7 @@ type job struct {
 
 var jobNames = []string{"odyle-expiry", "odyle-portraits", "odyle-reminders", "odyle-retention", "odyle-old-characters", "odyle-stats", "odyle-health", "odyle-release", "odyle-cap-alerts", "odyle-membership", "odyle-push", "odyle-party-ready", "odyle-armory", "odyle-armory-scout", "odyle-announcement"}
 
-// jobPauses are the jobs Server controls can pause, with the setting that pauses each. They sit
+// jobPauses are the jobs the Odyle pages can pause, with the setting that pauses each. They sit
 // apart from jobs because the odyle-health job's alerts read them (jobPaused), and jobs names that
 // job: one map would refer to itself.
 var jobPauses = map[string]func(settings) bool{

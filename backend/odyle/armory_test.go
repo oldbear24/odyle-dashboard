@@ -521,7 +521,7 @@ func TestArmoryLookupsThatFail(t *testing.T) {
 	if next["state"] != "queued" || next["wait"].(float64) < 500 {
 		t.Fatalf("after a refusal the queue waits: %v", next)
 	}
-	// Pausing the armory under Server controls and resuming it ends the wait: the queue goes on.
+	// Pausing the armory and resuming it ends the wait: the queue goes on.
 	for _, paused := range []bool{true, false} {
 		if _, err := writeSettings(app, body{"armoryPaused": paused}); err != nil {
 			t.Fatal(err)
@@ -539,7 +539,7 @@ func TestArmoryLookupsThatFail(t *testing.T) {
 	}
 }
 
-// Readers' lookups run side by side, as many as Server controls say (3 until set), and the
+// Readers' lookups run side by side, as many as the Armory page says (3 until set), and the
 // scout's one at a time beside them, only while no reader's waits; superusers see the queue.
 func TestArmoryRunsLookupsSideBySide(t *testing.T) {
 	fastArmory(t)
@@ -616,7 +616,7 @@ func TestArmoryQueueLimitsEachAddressAndPauses(t *testing.T) {
 	release := sync.OnceFunc(func() { close(stand.gate) })
 	t.Cleanup(release)
 	app := newTestApp(t)
-	// One lookup at a time (Server controls).
+	// One lookup at a time (Armory).
 	if _, err := writeSettings(app, body{"armoryLanes": 1.0}); err != nil {
 		t.Fatal(err)
 	}

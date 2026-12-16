@@ -43,7 +43,7 @@ const samePlace = (a, b) => Boolean(a && b) && a.at === b.at && a.map === b.map 
 export function placeMap(place, maps, name) {
   const linked = mapOf(place.map, maps)?.thgl;
   if (!linked)
-    return `<p class="place-nomap">${esc(t('{map} has no map linked yet. A superuser links it under Game settings.', { map: mapName(place.map, maps) }))}</p>`;
+    return `<p class="place-nomap">${esc(t('{map} has no map linked yet. A superuser links it under Classes & maps.', { map: mapName(place.map, maps) }))}</p>`;
   return `<div class="place-frame"><iframe src="${esc(embedUrl(linked, place))}" title="${esc(t('Map of {map} by TH.GL', { map: mapName(place.map, maps) }))}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><span class="place-pin" aria-hidden="true"></span><button class="button secondary small place-back" type="button" data-place-back hidden>${icon('pin')} ${esc(t('Back to {name}', { name }))}</button></div><p class="place-credit">${t('Map: TH.GL’s AION 2 map, centred on the place. Moving the map hides the pin.')} <a href="${esc(mapPage(linked))}" target="_blank" rel="noopener noreferrer">${t('Open on TH.GL')} ↗</a></p>`;
 }
 

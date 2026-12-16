@@ -21,7 +21,7 @@ import (
 // teammatesLimit is how many names one request carries at most: a force's other members.
 const teammatesLimit = 48
 
-// acceptedTeammateAdapters are the teammate adapters accepted now: Server controls switch them off
+// acceptedTeammateAdapters are the teammate adapters accepted now: Apps & adapters switches them off
 // like reading adapters.
 func acceptedTeammateAdapters(app core.App) []string {
 	return enabledAdapters(verifiedTeammateAdapters, readSettings(app).Adapters.Disabled)

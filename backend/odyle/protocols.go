@@ -5,10 +5,10 @@ package odyle
 // Packet adapters whose readings the backend stores. The Windows companion sends
 // its adapter name as parserVersion with every report; names not listed here are
 // rejected so an outdated or unknown client cannot write totals. Superusers can
-// accept more names, or stop one of these, under Server controls (settings.go).
+// accept more names, or stop one of these, under Apps & adapters (settings.go).
 //
 // A Windows release ships to every installed app at once, so a new adapter is listed
-// here (or accepted under Server controls) and deployed before the release that sends
+// here (or accepted under Apps & adapters) and deployed before the release that sends
 // it. Once apps have moved on, superusers switch the older one off under Server
 // controls, and a later backend release drops it from this list.
 //

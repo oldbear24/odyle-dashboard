@@ -1,4 +1,4 @@
-// The notes above every page: the message superusers set under Server controls, and what
+// The notes above every page: the message superusers set under Announcement & switches, and what
 // changed since this browser's last visit or a newer release on the server.
 import { t } from '../i18n.js';
 import { escape as esc } from '../model.js';
@@ -89,7 +89,7 @@ export async function checkRelease() {
   if (ownDashboard && Date.now() - releaseAt >= 60000) await loadAnnouncement(true);
 }
 
-// The message superusers set under Server controls, refreshed every minute at most: from
+// The message superusers set under Announcement & switches, refreshed every minute at most: from
 // the rooms list or a room snapshot, which carry it, or on its own when neither came in
 // that minute. Hiding it lasts until the text changes.
 let announcement = null,

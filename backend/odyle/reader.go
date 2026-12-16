@@ -237,7 +237,7 @@ func sameCharacter(app core.App, userId string, data identity) ([]*Character, er
 }
 
 // report saves a reading of the Windows app. While superusers pause packet readers
-// (Server controls) every reading is refused with 503, and apps stop capturing until it
+// (Announcement & switches) every reading is refused with 503, and apps stop capturing until it
 // is off.
 func report(e *core.RequestEvent) error {
 	if ok, wait := allowReading(e.App, e.Auth.Id, time.Now()); !ok {

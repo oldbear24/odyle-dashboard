@@ -26,7 +26,7 @@ import (
 //     top players first, then of every other character, the strongest first, and nothing else
 //     until none is left (some 7,000 a day: the top of every class within the first day); the gear
 //     of the top players and of the characters below the top read before it is read again too, as
-//     old gear is (pendingBuilds, pendingPeers). A superuser starts one under Server status (after
+//     old gear is (pendingBuilds, pendingPeers). A superuser starts one on the Armory page (after
 //     a game patch) and may stop it; the server starts one by itself on a big change, at most once
 //     in refreshQuiet: a character above the highest level the armory knew (the level cap rose,
 //     noticeLevel), or at least driftShare of the last driftWindow top players re-read for their
@@ -64,7 +64,7 @@ func staleBefore(app core.App, d time.Duration) string {
 }
 
 // startRefresh starts a refresh of every character the armory knows now, for why. It writes
-// the two fields alone, so a superuser saving Server controls meanwhile keeps theirs.
+// the two fields alone, so a superuser saving the Armory page meanwhile keeps theirs.
 func startRefresh(app core.App, why string) error {
 	if err := markRefresh(app, stamp(time.Now()), why); err != nil {
 		return err
@@ -231,7 +231,7 @@ func (s *armoryScout) nextRecheck(app core.App) (recheck, bool, error) {
 	return next, true, nil
 }
 
-// refreshStatus is the re-reading's part of Server status: how many characters within their
+// refreshStatus is the re-reading's part of the Armory page: how many characters within their
 // class's top rankLimit+rankMargin are due to be re-read (rechecks) and how often each is
 // (recheckDays), and the refresh, nil before the first: when it started, by whom (by: hand,
 // level or power, with the level or the percent of the top players that changed), what it still
@@ -280,7 +280,7 @@ func refreshStatus(app core.App) map[string]any {
 	return out
 }
 
-// refreshRoute answers POST /api/odyle/admin/armory-refresh (Server status → Refresh every
+// refreshRoute answers POST /api/odyle/admin/armory-refresh (Armory → Refresh every
 // character): a refresh of every character the armory knows starts now. DELETE stops the one
 // running. Both go to the audit log and answer the re-reading's status.
 func refreshRoute(e *core.RequestEvent) error {

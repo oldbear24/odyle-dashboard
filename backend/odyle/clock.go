@@ -156,7 +156,7 @@ func clockHealth(app core.App, at time.Time) (*object, map[string]string) {
 	h.mu.Unlock()
 	problems := map[string]string{}
 	if day >= 5 && missed*2 > day {
-		problems["clock"] = fmt.Sprintf("Odyle alert: %d of %d login readings in the last 24 hours did not match the Odyle clock. A game patch may have changed the regeneration: check its rules under Game settings, or hide the Odyle clock there until they are right.", missed, day)
+		problems["clock"] = fmt.Sprintf("Odyle alert: %d of %d login readings in the last 24 hours did not match the Odyle clock. A game patch may have changed the regeneration: check its rules under Odyle → Game rules, or hide the Odyle clock there until they are right.", missed, day)
 	}
 	return newObject().set("checked", week).set("matched", matched).set("checkedToday", day).set("missedToday", missed), problems
 }

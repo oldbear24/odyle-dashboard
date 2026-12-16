@@ -87,7 +87,7 @@ func TestGameGroupsReachTheRoomAndEndWithTheReading(t *testing.T) {
 	if g := stored(); g.Party != "" || g.Force != "" {
 		t.Fatalf("after the reading ended: %+v, want none", g)
 	}
-	// Server controls switch the adapter off like a reading adapter; paused readers send nothing.
+	// Apps & adapters switches the adapter off like a reading adapter; paused readers send nothing.
 	if _, err := writeSettings(app, body{"adapters": map[string]any{"extra": []any{}, "disabled": []any{"global-group-v1"}}}); err != nil {
 		t.Fatal(err)
 	}

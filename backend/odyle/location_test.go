@@ -88,7 +88,7 @@ func TestLocationSharingIsOptInAndForgottenWhenTurnedOff(t *testing.T) {
 	if n := countOf(t, app, "character_locations"); n != 2 {
 		t.Fatalf("kept %d places, want 2", n)
 	}
-	// Server controls switch the adapter off like a reading adapter.
+	// Apps & adapters switches the adapter off like a reading adapter.
 	if _, err := writeSettings(app, body{"adapters": map[string]any{"extra": []any{}, "disabled": []any{"global-location-v1"}}}); err != nil {
 		t.Fatal(err)
 	}

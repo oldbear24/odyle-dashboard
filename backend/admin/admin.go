@@ -10,15 +10,23 @@ import (
 	"sync"
 )
 
-//go:embed main.js odyle.js odyle.css
+//go:embed *.js *.css
 var Files embed.FS
 
-// Version is the content hash of the page (odyle.js and odyle.css). PocketBase serves
-// extension files with a 14-day browser cache, so main.js (fetched on every load)
-// imports the page under this hash and a deploy reaches open dashboards at once.
+// Version is the content hash of the pages (every file but main.js). PocketBase serves
+// extension files with a 14-day browser cache, so main.js (fetched on every load) imports
+// odyle.js under this hash, odyle.js loads the other files under the same one, and a
+// deploy reaches open dashboards at once.
 var Version = sync.OnceValue(func() string {
-	page, _ := Files.ReadFile("odyle.js")
-	style, _ := Files.ReadFile("odyle.css")
-	sum := sha256.Sum256([]byte(string(page) + "\n" + string(style)))
-	return hex.EncodeToString(sum[:])[:16]
+	entries, _ := Files.ReadDir(".")
+	sum := sha256.New()
+	for _, entry := range entries {
+		if entry.Name() == "main.js" {
+			continue
+		}
+		file, _ := Files.ReadFile(entry.Name())
+		sum.Write([]byte(entry.Name() + "\n"))
+		sum.Write(file)
+	}
+	return hex.EncodeToString(sum.Sum(nil))[:16]
 })

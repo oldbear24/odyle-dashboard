@@ -17,7 +17,7 @@ import (
 // unless S3-compatible storage holds them: ODYLE_BACKUP_S3_BUCKET, _REGION, _ENDPOINT,
 // _ACCESS_KEY and _SECRET (with _FORCE_PATH_STYLE=true for hosts that need it) set that
 // storage at every start, so its secret stays out of the repository and the image. The
-// Server status page shows the newest backup, the schedule and where backups are kept.
+// Storage & backups page shows the newest backup, the schedule and where backups are kept.
 
 // s3Variables are the S3 storage settings a prefix of variables sets (ODYLE_BACKUP_S3_BUCKET, …).
 var s3Variables = []string{"BUCKET", "REGION", "ENDPOINT", "ACCESS_KEY", "SECRET"}
@@ -75,7 +75,7 @@ func configureBackups(app core.App) string {
 	return ""
 }
 
-// backupFile is a backup as the Server status page shows it.
+// backupFile is a backup as the Storage & backups page shows it.
 type backupFile struct {
 	Name string `json:"name"`
 	At   string `json:"at"`
@@ -141,7 +141,7 @@ func listBackups(app core.App) (int, *backupFile, string) {
 	return len(files), latest, ""
 }
 
-// backupStatus is the Server status page's view of the backups: the schedule and how
+// backupStatus is the Storage & backups page's view of the backups: the schedule and how
 // many it keeps, whether they are kept off the host, how many are stored and the newest.
 func backupStatus(app core.App) *object {
 	s := stateOf(app)

@@ -14,7 +14,7 @@ func TestCachedSettingsFollowEveryChange(t *testing.T) {
 	if got := perCube(); got != 40 {
 		t.Fatalf("default Odyle per cube is %d", got)
 	}
-	// The Game settings page.
+	// The Game rules page.
 	if _, err := writeSettings(app, body{"odylePerCube": float64(55)}); err != nil {
 		t.Fatal(err)
 	}

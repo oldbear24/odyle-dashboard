@@ -8,7 +8,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// Superusers can pause new pairings (Server controls); paired PCs keep signing in.
+// Superusers can pause new pairings (Announcement & switches); paired PCs keep signing in.
 func pairingOpen(app core.App) error {
 	if readSettings(app).PairingPaused {
 		return badRequest("Pairing new PCs is paused for now. Try again later.")

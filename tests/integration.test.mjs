@@ -1201,9 +1201,12 @@ test('superusers watch connected apps and their packets live and edit the server
   assert.match(version, /^[0-9a-f]{16}$/);
   const page = await fetch(url + '/_/extensions/odyle/odyle.js?v=' + version);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /export function monitorPage/);
+  assert.match(await page.text(), /export const monitorPage = /);
+  // The pages' own files come under the same version.
+  for (const name of ['packets', 'status', 'jobs', 'game', 'armory', 'knowledge', 'server'])
+    assert.equal((await fetch(url + '/_/extensions/odyle/' + name + '.js?v=' + version)).status, 200, name);
 });
-test('superusers follow background jobs, run them by hand and pause parts of Odyle under server controls', async () => {
+test('superusers follow background jobs, run them by hand and pause parts of Odyle on the Odyle pages', async () => {
   const operator = (await request('/__test__/superuser', {})).data,
     member = await pairedApp((await request('/__test__/account', { name: 'Controlled member' })).data);
   const jobs = auth => request('/api/odyle/admin/jobs', undefined, auth, 'GET'),
@@ -1468,7 +1471,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
   const { version } = (await request('/api/odyle/admin/ui', undefined, null, 'GET')).data;
   assert.match(
     await (await fetch(url + '/_/extensions/odyle/odyle.js?v=' + version)).text(),
-    /export function jobsPage[\s\S]*export function controlsPage/,
+    /export const jobsPage = [\s\S]*export const controlsPage = /,
   );
   assert.match(await (await fetch(url + '/_/extensions.js')).text(), /#\/odyle\/jobs[\s\S]*#\/odyle\/controls/);
 });
@@ -2043,7 +2046,7 @@ test('a dungeon catalog guides wishlists and runs, accounts have caps and inacti
   assert.equal((await request('/__test__/retention', {})).status, 200);
   assert.equal((await request('/api/odyle/tasks', undefined, idle, 'GET')).status, 200);
   assert.equal((await request('/__test__/inactive', { user: idle.record.id, days: 40 })).status, 200);
-  // Before a period is saved, the Game settings page shows how many accounts the next run would delete.
+  // Before a period is saved, the Data retention page shows how many accounts the next run would delete.
   const preview = (days, auth = operator) => request('/api/odyle/admin/retention?days=' + days, undefined, auth, 'GET');
   const counted = await preview(30);
   assert.equal(counted.status, 200, JSON.stringify(counted.data));

@@ -34,7 +34,7 @@ func TestScoutFindsTheStrongestOfEachClass(t *testing.T) {
 	if asked, err := scout.step(app); err != nil || !asked || stand.searches.Load() != 1 || len(scout.hits) != 1 || scout.hits[0].characterId != id || scout.level != 45 {
 		t.Fatalf("search: %v %v, %d searches, hits %+v, level %d", asked, err, stand.searches.Load(), scout.hits, scout.level)
 	}
-	// Server status names it among the characters whose combat power the scout reads next, by the
+	// The Armory page names it among the characters whose combat power the scout reads next, by the
 	// name and class the search page listed it with.
 	if st := scoutStatus(app); st["checks"] != 1 || st["checkQueue"].([]scoutPending)[0].CharacterId != id || st["checkQueue"].([]scoutPending)[0].Server == "" ||
 		st["checkQueue"].([]scoutPending)[0].Name != "a" || st["checkQueue"].([]scoutPending)[0].Class == "" ||
@@ -100,7 +100,7 @@ func TestScoutFindsTheStrongestOfEachClass(t *testing.T) {
 	if out, err := scoutArmory(app); err != nil || out.Skipped != "paused" || stand.searches.Load() != 2+scoutSteps {
 		t.Fatalf("paused %+v (%v)", out, err)
 	}
-	// No lanes for the scout (Server controls): it reads no gear.
+	// No lanes for the scout (Armory): it reads no gear.
 	if _, err := writeSettings(app, body{"armoryPaused": false, "scoutLanes": 0.0}); err != nil {
 		t.Fatal(err)
 	}

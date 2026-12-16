@@ -4359,10 +4359,16 @@ async function superuser() {
   await tab.page.locator('.page-header').first().waitFor();
   return { operator, ...tab };
 }
-test('superusers keep the dungeon catalog, the inactive account period and how long history is kept on the Odyle settings page', async () => {
+test('superusers keep the data retention, the dungeon catalog, the game rules and the classes and maps, each on its own page', async () => {
   const { operator, page, errors, close } = await superuser();
+  const settings = async () => (await request('/api/odyle/admin/settings', undefined, operator, 'GET')).data.settings;
+  // Every page saves what it shows and says so.
+  const save = async said => {
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.getByText(said).waitFor();
+  };
   try {
-    await page.goto(url + '/_/#/odyle/settings');
+    await page.goto(url + '/_/#/odyle/retention');
     await page.locator('#odyle-inactive').fill('365');
     // The Odyle history for a year, the places for 90 days, PvP events for 180.
     await page.locator('#odyle-history-days').fill('365');
@@ -4371,6 +4377,21 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     await page.locator('#odyle-pvp-days').fill('180');
     await page.getByText('Each kill, assist and death of a player with PvP stats on is kept for 180 days').waitFor();
     await page.getByText("Each change of a character's Odyle is kept for 365 days (1 year)").waitFor();
+    assert.match(await page.locator('#odyle-inactive').locator('xpath=../..').innerText(), /365 days/);
+    // Before saving, the page counts the accounts the next clean-up would delete with that period.
+    await page
+      .locator('#odyle-inactive')
+      .locator('xpath=../..')
+      .getByText(/With this period the next run at 03:17 UTC \(.+ here\) would delete/)
+      .waitFor();
+    await save('Saved how long data is kept.');
+    const kept = await settings();
+    assert.deepEqual(
+      [kept.inactiveAccountDays, kept.historyDays, kept.locationDays, kept.pvpDays],
+      [365, 365, 90, 180],
+    );
+    await shot(page, 'admin-retention');
+    await page.goto(url + '/_/#/odyle/dungeons');
     // Dungeons come in from a list typed line by line, as a superuser would, or pasted.
     await page.getByRole('button', { name: 'Add several from a list' }).click();
     await page.locator('#odyle-dungeons').click();
@@ -4410,13 +4431,9 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
       await page.locator('.odyle-catalog').locator('xpath=../..').innerText(),
       /2 dungeons\. New wishlist entries/,
     );
-    assert.match(await page.locator('#odyle-inactive').locator('xpath=../..').innerText(), /365 days/);
-    // Before saving, the page counts the accounts the next clean-up would delete with that period.
-    await page
-      .locator('#odyle-inactive')
-      .locator('xpath=../..')
-      .getByText(/With this period the next run at 03:17 UTC \(.+ here\) would delete/)
-      .waitFor();
+    await save('Saved the dungeon catalog.');
+    await shot(page, 'admin-dungeons');
+    await page.goto(url + '/_/#/odyle/settings');
     // The Odyle clock's rules: hours typed in any order, a tick size and the caps.
     assert.equal(await page.locator('#odyle-clock-hours').inputValue(), '1, 4, 7, 10, 13, 16, 19, 22');
     await page.locator('#odyle-clock-hours').fill('22, 2, 5');
@@ -4430,6 +4447,11 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     await page.locator('#odyle-clock-caps').blur();
     assert.equal(await page.locator('#odyle-clock-bonus-cap').inputValue(), '2000');
     await page.locator('#odyle-clock-bonus-cap').fill('2500');
+    await save('Saved the game rules.');
+    assert.equal(await page.locator('#odyle-clock-hours').inputValue(), '2, 5, 22');
+    await shot(page, 'admin-settings');
+    await page.goto(url + '/_/#/odyle/classes');
+    await page.locator('#odyle-role-8-role').waitFor();
     // Class roles (#45): the default table of AION 2's classes, each role changed in its row.
     assert.deepEqual(
       await page.locator('.odyle-roles [id$="-class"]').evaluateAll(inputs => inputs.map(i => i.value)),
@@ -4456,22 +4478,21 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     );
     await page.getByRole('button', { name: 'Add a map' }).click();
     await map(rows + 2, 'Map id').fill('600103');
-    const kept = await map(rows, 'Name').elementHandle();
+    const first = await map(rows, 'Name').elementHandle();
     await map(rows + 2, 'Name').focus();
     await page.getByRole('button', { name: 'Remove map 600103' }).click();
-    assert.equal(await kept.evaluate(input => input.isConnected), true, 'the other rows were not drawn again');
+    assert.equal(await first.evaluate(input => input.isConnected), true, 'the other rows were not drawn again');
     assert.equal(await page.locator('#odyle-thgl-maps option').count(), 151);
-    await page.getByRole('button', { name: 'Save changes' }).click();
-    await page.getByText('Saved the Odyle game settings.').waitFor();
-    await shot(page, 'admin-settings');
-    const saved = (await request('/api/odyle/admin/settings', undefined, operator, 'GET')).data.settings;
+    await save('Saved the class roles and maps.');
+    await shot(page, 'admin-classes');
+    // Saved one page after the other, each kept what the others had saved.
+    const saved = await settings();
     assert.deepEqual(saved.clock, { tickHours: [2, 5, 22], tick: 20, caps: [600, 900], bonusCap: 2500, paused: false });
     assert.deepEqual(saved.classRoles.at(-1), { class: 'Chanter', role: 'healer' });
     assert.deepEqual(saved.maps.slice(-2), [
       { id: 600101, name: 'Valka’s Nest', thgl: "Herb Cave / Valka's Nest (+3)" },
       { id: 600102, name: 'Fire Temple Arena', thgl: 'Fire Temple Arena' },
     ]);
-    assert.equal(await page.locator('#odyle-clock-hours').inputValue(), '2, 5, 22');
     assert.deepEqual(
       [saved.catalog, saved.inactiveAccountDays],
       [
@@ -4536,7 +4557,7 @@ test('superusers keep the dungeon catalog, the inactive account period and how l
     );
   }
 });
-test('superusers set the announcement with its schedule, the switches and the adapters on the Server controls page', async () => {
+test('superusers set the announcement with its schedule, the switches, the armory controls and the adapters', async () => {
   const { operator, page, errors, close } = await superuser();
   // Tomorrow at 10:00 in this time zone, as a datetime-local input holds it.
   const start = new Date(Date.now() + 86400000);
@@ -4553,6 +4574,20 @@ test('superusers set the announcement with its schedule, the switches and the ad
     await page.locator('#odyle-announcement-until').fill(local(new Date(start - 3600000)));
     await page.locator('.odyle-timing', { hasText: 'The end must come after the start.' }).waitFor();
     await page.locator('#odyle-announcement-until').fill('');
+    await page.locator('label[for="odyle-remindersPaused"]').click();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.getByText('Saved the announcement and switches.').waitFor();
+    await shot(page, 'admin-controls');
+    // The page names the last change and links the audit log.
+    assert.match(
+      await page.locator('.odyle-last-change').innerText(),
+      /^Last change \d+s ago by operator@test\.invalid: Announcement none → “Maintenance on Thursday” · Announcement shown from none → .+ · Pause Discord reminders: on · Audit log$/,
+    );
+    // Reloaded, the page shows what was saved.
+    await page.reload();
+    assert.equal(await page.locator('#odyle-announcement').inputValue(), 'Maintenance on Thursday');
+    assert.equal(await page.locator('#odyle-announcement-from').inputValue(), local(start));
+    await page.goto(url + '/_/#/odyle/armory');
     await page.locator('label[for="odyle-armoryPaused"]').click();
     // How many armory lookups run at once: readers' and the scout's.
     assert.deepEqual(
@@ -4561,6 +4596,16 @@ test('superusers set the announcement with its schedule, the switches and the ad
     );
     await page.locator('#odyle-armory-lanes').fill('5');
     await page.locator('#odyle-scout-lanes').fill('0');
+    // The page asks for the status every 10 seconds; what is typed stays until it is saved.
+    await page.waitForResponse(r => r.url().endsWith('/api/odyle/admin/status'), { timeout: 15000 });
+    assert.deepEqual(
+      [await page.locator('#odyle-armory-lanes').inputValue(), await page.locator('#odyle-scout-lanes').inputValue()],
+      ['5', '0'],
+    );
+    assert.equal(await page.locator('#odyle-armoryPaused').isChecked(), true);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.getByText('Saved the armory controls.').waitFor();
+    await page.goto(url + '/_/#/odyle/adapters');
     // Location adapters are listed beside the built-in ones and switch off the same way.
     await page.locator('label[for="odyle-adapter-test-location-v1"]').click();
     assert.equal(
@@ -4572,12 +4617,13 @@ test('superusers set the announcement with its schedule, the switches and the ad
     assert.match(await page.getByText('Readings are stored from:').innerText(), /test-fixture-v1, next-decoder-v3/);
     await page.locator('#odyle-windows-blocked').fill('0.18.0');
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await page.getByText('Saved the Odyle server controls.').waitFor();
-    await shot(page, 'admin-controls');
+    await page.getByText('Saved the adapters and held-back versions.').waitFor();
+    await shot(page, 'admin-adapters');
     const saved = (await request('/api/odyle/admin/settings', undefined, operator, 'GET')).data.settings;
     assert.deepEqual(
       [
         saved.announcement,
+        saved.remindersPaused,
         saved.armoryPaused,
         saved.armoryLanes,
         saved.scoutLanes,
@@ -4586,6 +4632,7 @@ test('superusers set the announcement with its schedule, the switches and the ad
       ],
       [
         'Maintenance on Thursday',
+        true,
         true,
         5,
         0,
@@ -4596,15 +4643,10 @@ test('superusers set the announcement with its schedule, the switches and the ad
     assert.deepEqual([saved.announcementFrom, saved.announcementUntil], [start.toISOString(), '']);
     // Nobody sees it before its start.
     assert.equal((await request('/api/odyle/announcement', undefined, null, 'GET')).data.announcement, null);
-    // The page names the last change and links the audit log.
-    assert.match(
-      await page.locator('.odyle-last-change').innerText(),
-      /^Last change \d+s ago by operator@test\.invalid: Announcement none → “Maintenance on Thursday” · Announcement shown from none → .+ · Pause the armory: on · .* · Audit log$/,
-    );
     // Reloaded, the page shows what was saved.
     await page.reload();
-    assert.equal(await page.locator('#odyle-announcement').inputValue(), 'Maintenance on Thursday');
-    assert.equal(await page.locator('#odyle-announcement-from').inputValue(), local(start));
+    await page.locator('#odyle-windows-blocked').waitFor();
+    assert.equal(await page.locator('#odyle-windows-blocked').inputValue(), '0.18.0');
     assert.equal(await page.locator('#odyle-adapter-test-location-v1').isChecked(), false);
     assert.deepEqual(
       errors.filter(e => !/extensions|favicon/.test(e)),
@@ -4618,6 +4660,7 @@ test('superusers set the announcement with its schedule, the switches and the ad
         announcement: '',
         announcementFrom: '',
         announcementUntil: '',
+        remindersPaused: false,
         armoryPaused: false,
         adapters: { extra: [], disabled: [] },
         windowsBlocked: [],
@@ -4626,17 +4669,17 @@ test('superusers set the announcement with its schedule, the switches and the ad
     );
   }
 });
-test('superusers set up the armory AI and let accounts use it on the Server controls page', async () => {
+test('superusers set up the armory AI and let accounts use it on the Armory AI page', async () => {
   const { operator, page, errors, close } = await superuser();
   const aiko = await account('Aiko Asks');
   try {
-    await page.goto(url + '/_/#/odyle/controls');
+    await page.goto(url + '/_/#/odyle/ai');
     await page.locator('#odyle-ai-key').waitFor();
     assert.equal(await page.locator('#odyle-ai-key').getAttribute('placeholder'), 'sk-ant-…');
     await page.locator('#odyle-ai-key').fill('sk-ant-api03-ui-test-0123456789abcdefWXYZ');
     await page.locator('#odyle-ai-questions').fill('5');
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await page.getByText('Saved the Odyle server controls.').waitFor();
+    await page.getByText('Saved the armory AI settings.').waitFor();
     // The key is never shown again, only its end.
     assert.equal(await page.locator('#odyle-ai-key').inputValue(), '');
     assert.match(await page.locator('#odyle-ai-key').getAttribute('placeholder'), /^Saved: sk-ant-…WXYZ/);
@@ -4886,7 +4929,7 @@ test('superusers ask every connected Windows app to update now, after confirming
     await close();
   }
 });
-test('superusers search, open and export packets and read the server status', async () => {
+test('superusers search, open and export packets and read the server status, usage, storage and armory', async () => {
   const reader = await account('Status reader');
   const session = (await request('/api/odyle/session', { appVersion: '0.6.0.12' }, reader)).data;
   const reading = {
@@ -4934,21 +4977,6 @@ test('superusers search, open and export packets and read the server status', as
     // Server status: the last hour per minute, routes and rejection reasons.
     await page.goto(url + '/_/#/odyle/status');
     await page.locator('.odyle-minute .odyle-bar').first().waitFor();
-    // The armory's lanes as Server controls set them, and its queue, empty now.
-    await page.getByText("up to 5 readers' lookups and 0 of the scout's at once").waitFor();
-    await page.locator('td', { hasText: 'Nothing waits for PLAYNC.' }).waitFor();
-    // What the scout still reads: nothing yet, and no lanes to read gear with.
-    assert.match(
-      await page.locator('.odyle-stat', { hasText: 'Gear to read' }).innerText(),
-      /Gear to read\s+0\s+no scout lanes under Server controls/,
-    );
-    await page.locator('td', { hasText: 'The gear of every top player is read.' }).waitFor();
-    await page.locator('td', { hasText: 'Nothing waits; the next step searches.' }).waitFor();
-    await page.locator('td', { hasText: 'No party or force member waits.' }).waitFor();
-    assert.match(
-      await page.locator('.odyle-stat', { hasText: 'Names to find' }).innerText(),
-      /Names to find\s+0\s+party and force members/,
-    );
     assert.equal(await page.locator('.odyle-minute').count(), 60);
     await page.locator('.odyle-minute').last().hover();
     assert.match(
@@ -4984,13 +5012,37 @@ test('superusers search, open and export packets and read the server status', as
       [...(await (await import('node:fs/promises')).readFile(await heap.path())).subarray(0, 2)],
       [0x1f, 0x8b],
     );
-    // Activation totals and the backups.
+    await shot(page, 'admin-status');
+    // Activation totals, the backups and the armory have pages of their own.
+    await page.goto(url + '/_/#/odyle/usage');
+    await page.locator('.odyle-stat', { hasText: /First reading\s*[1-9]/ }).waitFor();
     assert.match(await page.locator('.odyle-stat', { hasText: 'First reading' }).innerText(), /First reading\s+[1-9]/);
+    await shot(page, 'admin-usage');
+    await page.goto(url + '/_/#/odyle/storage');
+    await page.locator('.odyle-stat', { hasText: 'Daily 03:00 UTC' }).waitFor();
     assert.match(
       await page.locator('.odyle-stat', { hasText: 'Schedule' }).innerText(),
       /Daily 03:00 UTC\s+keeps the newest 7/,
     );
-    await shot(page, 'admin-status');
+    await shot(page, 'admin-storage');
+    await page.goto(url + '/_/#/odyle/armory');
+    // The armory's lanes as superusers set them, and its queue, empty now.
+    await page.getByText("up to 5 readers' lookups and 0 of the scout's at once").waitFor();
+    await page.locator('td', { hasText: 'Nothing waits for PLAYNC.' }).waitFor();
+    // What the scout still reads: nothing yet, and no lanes to read gear with.
+    assert.match(
+      await page.locator('.odyle-stat', { hasText: 'Gear to read' }).innerText(),
+      /Gear to read\s+0\s+no scout lanes set above/,
+    );
+    await page.locator('td', { hasText: 'The gear of every top player is read.' }).waitFor();
+    await page.locator('td', { hasText: 'Nothing waits; the next step searches.' }).waitFor();
+    await page.locator('td', { hasText: 'No party or force member waits.' }).waitFor();
+    assert.match(
+      await page.locator('.odyle-stat', { hasText: 'Names to find' }).innerText(),
+      /Names to find\s+0\s+party and force members/,
+    );
+    await shot(page, 'admin-armory');
+    await page.goto(url + '/_/#/odyle/status');
     // A route links to its packets, the rejected ones from a reason.
     await reasons.getByRole('link', { name: 'Show packets' }).click();
     await page.locator('.odyle-chip', { hasText: 'report' }).waitFor();
@@ -5000,6 +5052,80 @@ test('superusers search, open and export packets and read the server status', as
     assert.ok((await rows.allInnerTexts()).every(text => /report rejected/.test(text)));
     assert.deepEqual(
       errors.filter(e => !/extensions|favicon/.test(e)),
+      [],
+    );
+  } finally {
+    await close();
+  }
+});
+// The Odyle pages of the PocketBase dashboard, as the sidebar lists them. #/odyle/settings,
+// /controls and /status are from before the pages were split up, and may be bookmarked.
+const adminPages = [
+  ['#/odyle', 'Apps & packets', 'Connected apps'],
+  ['#/odyle/status', 'Server status', 'Requests per minute'],
+  ['#/odyle/usage', 'Usage', 'Activation'],
+  ['#/odyle/storage', 'Storage & backups', 'Backups'],
+  ['#/odyle/jobs', 'Background jobs', 'Scheduled jobs'],
+  ['#/odyle/audit', 'Audit log', 'What superusers did'],
+  ['#/odyle/settings', 'Game rules', 'Odyle and resets'],
+  ['#/odyle/dungeons', 'Dungeons', 'Dungeon catalog'],
+  ['#/odyle/classes', 'Classes & maps', 'Class roles'],
+  ['#/odyle/tasks', 'Task list', 'Global task list'],
+  ['#/odyle/fortune', 'Card reading', 'Position weights'],
+  ['#/odyle/armory', 'Armory', 'Armory scout'],
+  ['#/odyle/ai', 'Armory AI', 'Knowledge base'],
+  ['#/odyle/knowledge', 'AI knowledge', 'New best practice'],
+  ['#/odyle/controls', 'Announcement & switches', 'Switches'],
+  ['#/odyle/adapters', 'Apps & adapters', 'Packet adapters'],
+  ['#/odyle/retention', 'Data retention', 'Delete inactive accounts after'],
+];
+test('every Odyle page of the superuser dashboard opens from the sidebar, on a desktop and on a phone', async () => {
+  const { page, errors, close } = await superuser();
+  page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+  const nav = page.locator('.odyle-sidebar'),
+    menu = page.locator('.responsive-sidebar-btn');
+  try {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(url + '/_/#/odyle/retention');
+      await page.locator('#odyle-inactive').waitFor();
+      assert.deepEqual(
+        await nav.locator('a.nav-item').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+        adminPages.map(([href]) => href),
+      );
+      assert.deepEqual(await nav.locator('details[open] > summary').allTextContents(), [
+        'Overview',
+        'Game',
+        'Armory',
+        'Server',
+      ]);
+      for (const [href, label, text] of adminPages) {
+        if (width < 1000) await menu.click();
+        await nav.locator(`a.nav-item[href="${href}"]`).click();
+        await page.locator('.breadcrumbs', { hasText: label }).waitFor();
+        await page.locator('.page-content').getByText(text).first().waitFor();
+        assert.match(await page.title(), new RegExp('^' + label + '\\b'), href);
+        const active = nav.locator('a.nav-item[aria-current="page"]');
+        assert.equal(await active.count(), 1, href + ' marks one page');
+        assert.equal(await active.getAttribute('href'), href);
+        assert.match(await active.getAttribute('class'), /\bactive\b/);
+        // Nothing on the page is wider than the page: tables scroll in themselves.
+        assert.ok(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          href + ' fits ' + width + ' px',
+        );
+      }
+      // The last page of the sidebar is in sight when it is opened by its address.
+      await page.reload();
+      if (width < 1000) await menu.click();
+      await page.waitForFunction(() => {
+        const at = document.querySelector('.odyle-sidebar a[aria-current="page"]')?.getBoundingClientRect();
+        return at && at.top >= 0 && at.bottom <= innerHeight && at.left >= 0;
+      });
+      await shot(page, 'admin-sidebar-' + width);
+    }
+    assert.deepEqual(
+      errors.filter(e => !/favicon/.test(e)),
       [],
     );
   } finally {

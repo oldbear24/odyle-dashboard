@@ -14,7 +14,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
-// Server-wide game rules and server controls, kept in the single odyle_settings record.
+// Server-wide game rules and controls, kept in the single odyle_settings record.
 // Superusers edit them on the dashboard's Odyle pages (backend/admin) or under
 // Collections → odyle_settings. Launch defaults: 40 Odyle per cube, resets at 07:00 UTC
 // and weekly on Wednesday (the Global service), inactive accounts are kept for good, the
@@ -60,7 +60,7 @@ const (
 var partySizes = []int64{0, 4, 5, 10, 20}
 
 // A class's role in a party (#45): planned runs show the make-up of their party by class and
-// the roles it misses (a tank, a healer). Superusers keep the table under Game settings, naming
+// the roles it misses (a tank, a healer). Superusers keep the table under Classes & maps, naming
 // classes as PLAYNC does (game_classes); it is a game rule, never character data.
 type classRole struct {
 	Class string `json:"class"`
@@ -673,7 +673,7 @@ func accepted(lists adapterLists) []string {
 	return append(enabledAdapters(verifiedAdapters, lists.Disabled), lists.Extra...)
 }
 
-// enabledAdapters are the built-in adapters of one kind (protocols.go) that Server controls did
+// enabledAdapters are the built-in adapters of one kind (protocols.go) that Apps & adapters did
 // not switch off.
 func enabledAdapters(builtIn, disabled []string) []string {
 	out := []string{}
@@ -750,7 +750,7 @@ func inactiveDays(value any) (int64, error) {
 }
 
 // How long the Odyle history and the places are kept: 30 days until a superuser sets 1 day to
-// ten years under Game settings.
+// ten years under Data retention.
 const defaultKeptDays, maxKeptDays = 30, 3650
 
 // PvP events are kept longer unless a superuser says otherwise: their counts are of a period.

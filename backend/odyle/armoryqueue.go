@@ -242,7 +242,7 @@ func (w *armoryWork) limit(s settings) {
 	w.readerLanes, w.scoutLanes = int(s.ArmoryLanes), int(s.ScoutLanes)
 }
 
-// resize takes the lanes the settings now set (Server controls); the next reader's request or
+// resize takes the lanes the settings now set (Armory); the next reader's request or
 // lookup's end starts lanes for what may start then. It starts none itself: settings are saved
 // inside a transaction, which a lane must not outlive.
 func (w *armoryWork) resize(s settings) {

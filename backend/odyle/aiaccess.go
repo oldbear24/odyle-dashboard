@@ -8,12 +8,12 @@ import (
 )
 
 // Who may use the armory's AI (armoryai.go), and what it took: superusers let accounts use it under
-// Server controls (backend/admin), or with the armoryAi switch of an account under Collections →
-// users. A change made under Server controls is written to the audit log.
+// Armory AI (backend/admin), or with the armoryAi switch of an account under Collections →
+// users. A change made under Armory AI is written to the audit log.
 
 const auditAiAccess = "ai-access"
 
-// aiAccount is an account under Server controls' Armory AI: whether it may use the AI, and what it
+// aiAccount is an account under Armory AI: whether it may use the AI, and what it
 // asked in the last 24 hours and 30 days.
 type aiAccount struct {
 	Id          string `db:"id" json:"id"`
@@ -49,7 +49,7 @@ func listAiAccounts(app core.App, where string, params dbx.Params) ([]aiAccount,
 }
 
 // aiAdminRoute answers GET /api/odyle/admin/ai: the accounts that may use the AI or asked it
-// something in the last 30 days, what the AI took in that time, the models Server controls offer
+// something in the last 30 days, what the AI took in that time, the models Armory AI offers
 // and what the knowledge base holds (aiknowledge.go). Superusers.
 func aiAdminRoute(e *core.RequestEvent) error {
 	accounts, err := listAiAccounts(e.App, "WHERE u.armoryAi = TRUE OR EXISTS (SELECT 1 FROM armory_ai_questions q WHERE q.user = u.id) ORDER BY u.armoryAi DESC, lower(u.displayName) LIMIT 500", dbx.Params{})
