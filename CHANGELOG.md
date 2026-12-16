@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.5.0 · 2026-12-16
+
+### New
+- **The season's calendar on the Timers page.** See how far Season 2 is, when its Abyss ranking halves turn and what comes on which day: the next dungeons with the combat power they ask for, the Middle Abyss, Outland, the Brooch slot and Housing. It also says what runs out and when, such as the Odyle Energy from the Wind Breeze Merchants on 13 January and the season's Oath Coins on 10 March. Dates NC only announced are marked as planned, because they may still change.
+
 ## 3.4.0 · 2026-12-16
 
 ### New
