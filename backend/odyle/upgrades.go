@@ -855,7 +855,7 @@ func buildUpgrades(app core.App, ask upgradeAsk) (upgradeReference, map[string]b
 			continue
 		}
 		var p armoryProfile
-		if json.Unmarshal([]byte(build), &p) != nil || len(p.Gear) == 0 {
+		if json.Unmarshal([]byte(build), &p) != nil || !p.dressed() {
 			continue
 		}
 		player.Server = book.name(player.ServerId)

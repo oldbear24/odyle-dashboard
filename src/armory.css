@@ -126,8 +126,9 @@
 .armory-progress i {
   transition: width 0.6s ease;
 }
+/* Common is the text's own colour, light on the felt and dark on the ivory panels. */
 .grade-common {
-  --grade: #e6e9e7;
+  --grade: var(--ink-2);
 }
 .grade-rare {
   --grade: #52b35c;
@@ -974,6 +975,9 @@ i.armory-stone-art {
   background: color-mix(in srgb, var(--grade) 80%, #fff);
   box-shadow: 0 0 8px color-mix(in srgb, var(--grade) 55%, transparent);
   color: #23201a;
+}
+.armory-node.grade-common {
+  --grade: #e6e9e7;
 }
 .armory-node.grade-common.is-open .armory-node-face {
   background: #cfc6b0;

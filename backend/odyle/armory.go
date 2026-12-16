@@ -38,6 +38,7 @@ const (
 	armoryPerAddress    = 3
 	armoryMissing       = time.Hour        // a character PLAYNC does not list is not asked for again before
 	armoryRetry         = 10 * time.Minute // a failed lookup is not tried again before
+	scoutGiveUp         = 24 * time.Hour   // the scout waits twice as long after each failure of the same character, up to this
 	armoryBlocked       = 10 * time.Minute // PLAYNC refused the server without saying how long
 	armorySearchKeep    = 10 * time.Minute // a search's results are kept this long
 	armoryIncomplete    = time.Hour        // a kept profile missing some details is fetched again when opened after this

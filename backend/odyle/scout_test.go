@@ -330,3 +330,51 @@ func TestScoutQueueSharesBetweenAccounts(t *testing.T) {
 		t.Fatalf("full queue: %d, first %q, last %q", len(scout.names), scout.names[0].name, scout.names[len(scout.names)-1].name)
 	}
 }
+
+// A character PLAYNC answers oddly for is asked for ever more seldom, not every ten minutes for
+// good; PLAYNC refusing the server does not count against it.
+func TestScoutGivesUpOnWhatKeepsFailing(t *testing.T) {
+	for fails, want := range map[int]time.Duration{0: armoryRetry, 1: armoryRetry, 2: 2 * armoryRetry, 4: 8 * armoryRetry, 9: scoutGiveUp, 1000: scoutGiveUp} {
+		if got := scoutWait(fails); got != want {
+			t.Errorf("after %d failures: %s, want %s", fails, got, want)
+		}
+	}
+	fastArmory(t)
+	fastScout(t)
+	stand := &armoryStand{}
+	stand.serve(t)
+	stand.broken.Store(true) // every page of details fails
+	app := newTestApp(t)
+	rankOf(t, app, 1, "Chanter", 900000, false, nil)
+	work, key := stateOf(app).armory, scoutKey(2304, "AAAAAAAAAAAAAAAAAAAAA001")
+	read := func() armoryMiss {
+		t.Helper()
+		work.mu.Lock()
+		if miss, ok := work.misses[key]; ok {
+			miss.until = time.Now().Add(-time.Second)
+			work.misses[key] = miss
+		}
+		work.mu.Unlock()
+		stateOf(app).scout.built = nil
+		if err := stateOf(app).scout.build(app); err != nil {
+			t.Fatal(err)
+		}
+		work.wait()
+		work.mu.Lock()
+		defer work.mu.Unlock()
+		return work.misses[key]
+	}
+	for n := 1; n <= 3; n++ {
+		miss := read()
+		if wait := time.Until(miss.until); miss.fails != n || wait > scoutWait(n) || wait < scoutWait(n)-time.Minute {
+			t.Fatalf("failure %d: %+v, in %s", n, miss, wait)
+		}
+	}
+	stand.broken.Store(false)
+	if miss := read(); miss.fails != 0 {
+		t.Fatalf("read at last: %+v", miss)
+	}
+	if row, _ := rankAt(t, app, "AAAAAAAAAAAAAAAAAAAAA001"); row.BuiltAt == "" {
+		t.Fatalf("its gear: %+v", row)
+	}
+}

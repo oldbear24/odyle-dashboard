@@ -194,6 +194,7 @@ func FuzzReadArmory(f *testing.F) {
 	f.Add(info, []byte(`{"equipment":{"equipments":[]}}`))
 	f.Add(info, []byte("null"))
 	f.Add([]byte(`{"profile":{"characterName":"Ka","combatPower":0}}`), []byte(`{}`))
+	f.Add(info, []byte(`{"equipment":{"equipmentList":[]},"skill":{"skillList":[{"name":"Bolt"}]}}`))
 	f.Add([]byte(`{"profile":{"characterName":"<b></b>","combatPower":1e300,"characterLevel":-4}}`), []byte(`{"equipment":{"equipmentList":[{"name":"x","slotPos":1e19}]}}`))
 	f.Add([]byte(`{"profile":{"characterName":"Ka","combatPower":1e300,"characterLevel":"NaN","pcId":"-1e400"}}`), []byte(`{"equipment":{"equipmentList":[{"name":"x","id":1e300}]}}`))
 	f.Fuzz(func(t *testing.T, infoRaw, equipmentRaw []byte) {
@@ -219,7 +220,7 @@ func FuzzReadArmory(f *testing.F) {
 			len(p.Stats) > 40 || len(p.Gear) > 42 || len(p.Skins) > 21 || len(p.Skills) > 80 || len(p.Boards) > 10 || len(p.Titles.Equipped) > 6 {
 			t.Fatalf("lists of %+v", p)
 		}
-		if equipment != nil && p.CombatPower > 0 && len(p.Gear) == 0 {
+		if equipment != nil && p.CombatPower > 0 && len(p.Gear) == 0 && !undressed(equipment) {
 			t.Fatalf("combat power %d without gear", p.CombatPower)
 		}
 		if _, err := json.Marshal(p); err != nil {

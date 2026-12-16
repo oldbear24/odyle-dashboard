@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/plugins/migratecmd"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
@@ -59,7 +60,7 @@ func main() {
 				if err != nil {
 					return err
 				}
-				e.Router.GET("/{path...}", serve)
+				e.Router.GET("/{path...}", serve).Unbind(apis.DefaultActivityLoggerMiddlewareId).BindFunc(odyle.LogPages)
 			}
 			return e.Next()
 		},

@@ -102,7 +102,8 @@ var errArmoryAnswer = errors.New("PLAYNC answered something else than a characte
 // items' and boards' details (readItem, readBoard); equipment nil reads the info page alone
 // (the scout's check of a character's combat power). An answer without the character's name,
 // or with combat power but no equipped item, is not a profile as PLAYNC lists them (its
-// format changed, or the page failed): errArmoryAnswer, so the kept one stays.
+// format changed, or the page failed): errArmoryAnswer, so the kept one stays. A character that
+// took everything off is one: PLAYNC lists its skills, and its equipment as an empty list.
 func readArmory(info, equipment map[string]any) (armoryProfile, error) {
 	profile := jsonObject(info["profile"])
 	p := armoryProfile{Version: armoryVersion, Name: jsonText(profile, "characterName", 40), Level: whole(profile["characterLevel"]), Class: jsonText(profile, "className", 40), Race: jsonText(profile, "raceName", 40),
@@ -133,7 +134,7 @@ func readArmory(info, equipment map[string]any) (armoryProfile, error) {
 			p.Gear = append(p.Gear, armoryGear{Slot: jsonText(g, "slotPosName", 20), Name: jsonText(g, "name", 80), Grade: jsonText(g, "grade", 20), Enchant: whole(g["enchantLevel"]), Exceed: whole(g["exceedLevel"]), Icon: iconOf(g, "icon"), id: whole(g["id"]), order: whole(g["slotPos"])})
 		}
 	}
-	if equipment != nil && p.CombatPower > 0 && len(p.Gear) == 0 {
+	if equipment != nil && p.CombatPower > 0 && len(p.Gear) == 0 && !undressed(equipment) {
 		return armoryProfile{}, errArmoryAnswer
 	}
 	slices.SortStableFunc(p.Gear, func(a, b armoryGear) int { return int(a.order - b.order) })
@@ -175,6 +176,19 @@ func readArmory(info, equipment map[string]any) (armoryProfile, error) {
 		}
 	}
 	return p, nil
+}
+
+// undressed says that an equipment answer is that of a character wearing nothing: an empty list
+// of equipment (not a missing one) next to the character's skills.
+func undressed(equipment map[string]any) bool {
+	worn, listed := jsonObject(equipment["equipment"])["equipmentList"].([]any)
+	return listed && len(worn) == 0 && len(jsonList(jsonObject(equipment["skill"])["skillList"])) > 0
+}
+
+// dressed says whether the character wears any item: its wings and pet, which the gear lists too,
+// are no items to compare.
+func (p *armoryProfile) dressed() bool {
+	return slices.ContainsFunc(p.Gear, func(g armoryGear) bool { return g.Slot != "Wings" && g.Slot != "Pet" })
 }
 
 // readItem turns the official item page of an equipped item into its details.
