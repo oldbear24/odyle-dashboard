@@ -704,8 +704,8 @@ test('around its start a run calls the roll: each attendee in words and a count'
     });
   const calling = section(now + 10 * 60000);
   assert.match(calling, /Roll call: 1 ready · 1 short · 1 not in game · 1 without a character/);
-  assert.match(calling, /class="roll-call ready">ready</);
-  assert.match(calling, /D · <b class="roll-call none">no character</);
+  assert.match(calling, /class="roll-word"> · <b class="roll-call ready">ready</);
+  assert.match(calling, /D<span class="roll-word"> · <b class="roll-call none">no character</);
   assert.doesNotMatch(section(now + 60 * 60000), /roll-call/, 'an hour ahead: no roll call yet');
 });
 test('runs take Can’t answers, say who has not answered and count Going against the party size', async () => {

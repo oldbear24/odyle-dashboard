@@ -293,7 +293,10 @@ export function runsSection({
         const c = row?.character,
           fresh = row?.state === 'live',
           call = calling ? rollCallOf(row) : '';
-        const word = call ? ` · <b class="roll-call ${call}">${esc(rollCallWords[call]())}</b>` : '';
+        // Its separator goes with the word: the chip lays its parts out side by side.
+        const word = call
+          ? `<span class="roll-word"> · <b class="roll-call ${call}">${esc(rollCallWords[call]())}</b></span>`
+          : '';
         if (!c) return `<span class="wish-person"><i></i>${esc(name(row.user))}${word}</span>`;
         const cubes = upcoming ? row.cubesAtStart : row.cubes,
           label = `${name(row.user)}${c.characterName !== c.displayName ? ' · ' + c.characterName : ''}${c.className ? ' · ' + c.className : ''} · ${tn(cubes, '{n} cube', '{n} cubes')}`;
