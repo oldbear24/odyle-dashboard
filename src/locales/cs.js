@@ -3269,7 +3269,6 @@ export default {
   'Your value of {stat}': 'Vaše hodnota: {stat}',
   'Use the database value': 'Použít hodnotu z databáze',
   'affects damage': 'ovlivňuje poškození',
-  'entry item level {n}': 'vstupní úroveň předmětů {n}',
   Database: 'Databáze',
   'How sure': 'Jistota',
   'Your value': 'Vaše hodnota',
@@ -3689,4 +3688,10 @@ export default {
     'Co o buffech, které se nesčítají, říkají popisky dovedností a poznámky k patchům. Uplatňují je pravidla výše; pravidlo, které hra neuvádí, je předpoklad kalkulačky.',
   'Hits from behind are never parried, so Accuracy adds nothing there. Set the position to the front to see what it is worth.':
     'Zásahy zezadu se nikdy nevykrývají, takže tam Accuracy nic nepřidá. Pro její hodnotu nastavte pozici zepředu.',
+  // Damage calculator: Season 2 (2026-12-16)
+  'Share dealt in PvP': 'Podíl v PvP',
+  '% of both values above': '% obou hodnot výše',
+  'entry Combat Power {n}': 'vstupní Combat Power {n}',
+  'Class skills, buffs and entry gates follow Season {n} (patch of {date}).':
+    'Dovednosti povolání, buffy a vstupní požadavky odpovídají sezóně {n} (patch z {date}).',
 };

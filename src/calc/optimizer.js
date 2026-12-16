@@ -222,7 +222,8 @@ export function rankParties(sheet, catalog, { classes, size = 5, fixed = [], max
       list.push(c);
       pick(i, list);
       list.pop();
-      if (combos.length > 3000) return;
+      // Ten players of nine classes, two of one at most, are 3139 compositions.
+      if (combos.length > 4000) return;
     }
   };
   pick(0, []);

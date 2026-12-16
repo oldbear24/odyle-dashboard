@@ -120,6 +120,7 @@ export const unknownSkill = () => ({
   canPerfect: true,
   canDouble: true,
   canMultiHit: true,
+  pvpScale: 1,
   confidence: 'UNKNOWN',
 });
 

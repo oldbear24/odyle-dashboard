@@ -1,7 +1,7 @@
 // The class buffs and enemy debuffs of the calculator's Party tab, with the game's stacking rules.
 // An effect's only: 'self' reaches the caster alone, 'party' everyone but the caster. levels: the
 // effects at each published skill level (effects are the highest level's).
-// Generated from the research of 2026-12-05 (scratchpad research/buffs.json, buffs.md):
+// Generated from the research of 2026-12-05, brought to Season 2 (patch of 2026-12-16) on that day:
 // AION 2 Global has no official skill data, so most values come from a datamine of the Global
 // client's tooltips (metabot.gg), cross-checked with patch notes where they exist. confidence:
 // VERIFIED (matches official numbers), OBSERVED (one community source), UNKNOWN. sources: indexes
@@ -37,9 +37,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/ruinous-blow',
     title:
-      'Ruinous Blow – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Ruinous Blow – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/zikels-blessing',
@@ -51,9 +51,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/gladiator',
     title:
-      'Gladiator skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Gladiator skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/rage-burst',
@@ -100,9 +100,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/impact-hit',
     title:
-      'Impact Hit – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Impact Hit – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/fury',
@@ -127,9 +127,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/punishment',
     title:
-      'Punishment – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Punishment – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/insulting-roar',
@@ -148,9 +148,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/templar',
     title:
-      'Templar skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Templar skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/battlefield-banner',
@@ -258,9 +258,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/chanter',
     title:
-      'Chanter skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Chanter skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/winds-promise',
@@ -341,9 +341,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/earths-grace',
     title:
-      "Earth's Grace – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch",
+      "Earth's Grace – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch",
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/empyrean-lords-grace',
@@ -355,9 +355,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/cleric',
     title:
-      'Cleric skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Cleric skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/defense-break',
@@ -390,9 +390,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/assassin',
     title:
-      'Assassin skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Assassin skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/illusive-clone',
@@ -424,9 +424,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/focused-eye',
     title:
-      'Focused Eye – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Focused Eye – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/hunters-resolve',
@@ -473,9 +473,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/robe-of-flame',
     title:
-      'Robe of Flame – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Robe of Flame – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/robe-of-earth',
@@ -557,9 +557,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/drill-dart',
     title:
-      'Drill Dart – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Drill Dart – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6acf20d007b77e214688a7ac',
@@ -576,16 +576,16 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/skills/insignia-explosion',
     title:
-      'Insignia Explosion – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Insignia Explosion – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/classes/ranger',
     title:
-      'Ranger skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Ranger skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/griffon-arrow',
@@ -597,9 +597,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/sorcerer',
     title:
-      'Sorcerer skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Sorcerer skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/fire-wall',
@@ -618,9 +618,9 @@ export const skillSources = [
   {
     url: 'https://metabot.gg/en/aion-2/classes/spiritmaster',
     title:
-      'Spiritmaster skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
+      'Spiritmaster skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
     region: 'Global',
-    date: '2026-11-04 data, read 2026-12-05',
+    date: '2026-12-16 data, read 2026-12-16',
   },
   {
     url: 'https://metabot.gg/en/aion-2/skills/summon-water-spirit',
@@ -649,6 +649,130 @@ export const skillSources = [
       'Cursed Cloud – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Nov 4 2026 patch',
     region: 'Global',
     date: '2026-11-04 data, read 2026-12-05',
+  },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2',
+    title: 'AION 2 Global update notes, December 16, 2026 (Season 2) – official, read through the copy at aion2.fyi',
+    region: 'Global',
+    date: '2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/classes/brawler',
+    title:
+      'Brawler skills (level 1 tooltips) – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/deadshot',
+    title:
+      'Deadshot – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/burst-arrow',
+    title:
+      'Burst Arrow – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/hellfire',
+    title:
+      'Hellfire – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/bittercold-wind',
+    title:
+      'Bittercold Wind – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/winters-shackles',
+    title:
+      "Winter's Shackles – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch",
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/elemental-fusion',
+    title:
+      'Elemental Fusion – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/heart-gore',
+    title:
+      'Heart Gore – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/rampage',
+    title:
+      'Rampage – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/full-force',
+    title:
+      'Full Force – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/exploding-fist',
+    title:
+      'Exploding Fist – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/ascending-blow',
+    title:
+      'Ascending Blow – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/shatter-frontline',
+    title:
+      'Shatter Frontline – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/rampage-boost',
+    title:
+      'Rampage Boost – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/dominance',
+    title:
+      'Dominance – MetaBot.gg AION 2 database, read from the Global client build 0.0.4387.0, updated for the Dec 16 2026 patch',
+    region: 'Global',
+    date: '2026-12-16 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/condemnation',
+    title:
+      'Condemnation – MetaBot.gg AION 2 database, the page as it stood before the Dec 16 2026 patch (Dec 9 2026 data)',
+    region: 'Global',
+    date: '2026-12-09 data, read 2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/skills/bolt',
+    title: 'Bolt – MetaBot.gg AION 2 database, the page as it stood before the Dec 16 2026 patch (Dec 9 2026 data)',
+    region: 'Global',
+    date: '2026-12-09 data, read 2026-12-16',
   },
 ];
 
@@ -679,9 +803,9 @@ export const stackingRules = [
   },
   {
     rule: 'Wounded (Gladiator Rage Burst, enemy Attack -10%) does not stack with Shrink (Templar Taunt, enemy Attack -10% and Accuracy -200).',
-    appliesTo: ['gladiator-rage-burst-wounded', 'templar-taunt-shrink'],
-    confidence: 'OBSERVED',
-    sources: [7],
+    appliesTo: ['gladiator-rage-burst-wounded', 'templar-taunt-shrink', 'gladiator-rage-burst-wounded-tolerance'],
+    confidence: 'VERIFIED',
+    sources: [7, 93],
   },
   {
     rule: 'Incoming Heal reductions from Drill Dart (Ranger), Debilitating Smash (Templar) and Firestorm (Sorcerer) do not stack with each other.',
@@ -702,16 +826,22 @@ export const stackingRules = [
     sources: [],
   },
   {
-    rule: "Several specializations multiply another skill's passive effect by 1.5 for their duration: Noble Armor spec 3 (Fury), Noble Armor spec 2 (Insulting Roar), Wave Armor spec 2 (Experienced Counterstrike), Wave Armor spec 3 (Murderous Burst), Prayer of Amplification spec 2/3 (Empyrean Lord's Grace / Earth's Grace), Element Enhancement spec 2/3 (Robe of Flame / Grace of Enhancement), Vaizel's Authority spec 2/3 (Focused Eye / Hunter's Soul), Illusive Clone spec 3 (Exploit Weakness), Enhance: Spirit's Benediction spec 2/3 (Spirit Strike / Spirit Communion). Wikily applies the x1.5 to the party part of Fury and Experienced Counterstrike too.",
-    appliesTo: ['templar-fury', 'gladiator-experienced-counterstrike'],
+    rule: "Several specializations multiply another skill's passive effect by 1.5 for their duration: Noble Armor spec 3 (Fury), Noble Armor spec 2 (Insulting Roar), Wave Armor spec 2 (Experienced Counterstrike), Wave Armor spec 3 (Murderous Burst), Prayer of Amplification spec 2/3 (Empyrean Lord's Grace / Earth's Grace), Element Enhancement spec 2/3 (Robe of Flame / Grace of Enhancement), Vaizel's Authority spec 2/3 (Focused Eye / Hunter's Resolve since 16 Dec 2026), Illusive Clone spec 3 (Exploit Weakness), Enhance: Spirit's Benediction spec 2/3 (Spirit Strike / Spirit Communion). Element Unification counts 1.5 times while Spirit's Descent is active. Wikily applies the x1.5 to the party part of Fury and Experienced Counterstrike too.",
+    appliesTo: ['templar-fury', 'gladiator-experienced-counterstrike', 'spiritmaster-element-unification-descent'],
     confidence: 'OBSERVED',
-    sources: [16, 3, 1],
+    sources: [16, 3, 1, 93],
   },
   {
-    rule: 'Self-stacking limits stated in tooltips: Spinning Strike Critical Damage Boost +15% per hit, up to 2 stacks; Insignia up to 5 stacks; Element Unification no longer stacks (Global 2026-11-25; it had 5 stacks of 1.1%).',
-    appliesTo: ['chanter-spinning-strike-crit', 'spiritmaster-element-unification'],
+    rule: 'Self-stacking limits stated in tooltips: Spinning Strike Critical Damage Boost +15% per hit, up to 2 stacks; Insignia up to 5 stacks; Frenzy up to 2 and Killing Intent up to 3 (Global 2026-12-16); Element Unification no longer stacks (Global 2026-11-25; it had 5 stacks of 1.1%).',
+    appliesTo: [
+      'chanter-spinning-strike-crit',
+      'spiritmaster-element-unification',
+      'gladiator-frenzy',
+      'gladiator-frenzy-second',
+      'assassin-killing-intent',
+    ],
     confidence: 'VERIFIED',
-    sources: [33, 34],
+    sources: [33, 34, 93],
   },
   {
     rule: 'PvE and PvP versions: since KR 2026-04-22, Damage Boost (damage amplification) and Damage Tolerance (damage resistance) are split into PvE and PvP stats, the PvP value set to 50% of the PvE one. Every Global tooltip found follows that (PvP = half of PvE). A boss calculator uses the PvE values only.',
@@ -756,12 +886,12 @@ export const buffs = [
     effects: [
       {
         stat: 'pveDamageBoost',
-        value: 0.21,
+        value: 0.16,
         appliesTo: 'player',
       },
       {
         stat: 'pvpDamageBoost',
-        value: 0.105,
+        value: 0.08,
         appliesTo: 'player',
       },
       {
@@ -781,19 +911,19 @@ export const buffs = [
       "Front Attack Damage Boost is the caster's own permanent bonus",
     ],
     confidence: 'VERIFIED',
-    sources: [0, 1, 2, 3],
+    sources: [93, 0, 1, 2, 3],
     levels: [
       {
         level: 1,
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.054,
+            value: 0.004,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.027,
+            value: 0.002,
             appliesTo: 'player',
           },
           {
@@ -805,61 +935,16 @@ export const buffs = [
         ],
       },
       {
-        level: 10,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.09,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.045,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
-        level: 20,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.13,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.065,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
-        level: 30,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.17,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.085,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
         level: 40,
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.21,
+            value: 0.16,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.105,
+            value: 0.08,
             appliesTo: 'player',
           },
           {
@@ -873,9 +958,9 @@ export const buffs = [
     ],
   },
   {
-    id: 'gladiator-ruinous-blow-prepare-for-battle',
+    id: 'gladiator-frenzy',
     class: 'Gladiator',
-    skill: 'Ruinous Blow (Prepare for Battle)',
+    skill: 'Ruinous Blow (Frenzy)',
     skillName: 'Ruinous Blow',
     target: 'self',
     effects: [
@@ -885,51 +970,60 @@ export const buffs = [
         appliesTo: 'player',
       },
       {
-        stat: 'critical',
-        value: 100,
+        stat: 'pvpDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'frontDamageBoost',
+        value: 0.03,
         appliesTo: 'player',
       },
     ],
-    level: 40,
-    durationSeconds: 20,
-    cooldownSeconds: 45,
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 40,
     stackCategory: null,
     replaces: [],
-    conditions: ['Granted to the caster when Ruinous Blow is used'],
-    confidence: 'OBSERVED',
-    sources: [4],
-    levels: [
+    conditions: [
+      'Ruinous Blow grants it for 10 s, the time counted here',
+      'Mocking Blade, Rush Strike and Rage Burst grant it for 5 s, Focused Block (specialization 3) for 10 s: with them it is up longer than the realistic uptime says',
+      'Stacks up to 2 times: this is the first stack',
+    ],
+    confidence: 'VERIFIED',
+    sources: [93],
+  },
+  {
+    id: 'gladiator-frenzy-second',
+    class: 'Gladiator',
+    skill: 'Frenzy (second stack)',
+    skillName: 'Ruinous Blow',
+    target: 'self',
+    effects: [
       {
-        level: 1,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.2,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'critical',
-            value: 100,
-            appliesTo: 'player',
-          },
-        ],
+        stat: 'pveDamageBoost',
+        value: 0.2,
+        appliesTo: 'player',
       },
       {
-        level: 40,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.2,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'critical',
-            value: 100,
-            appliesTo: 'player',
-          },
-        ],
+        stat: 'pvpDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'frontDamageBoost',
+        value: 0.03,
+        appliesTo: 'player',
       },
     ],
+    level: 1,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['How long two stacks overlap is not known: it counts all the time while it is on'],
+    confidence: 'VERIFIED',
+    sources: [93],
   },
   {
     id: 'gladiator-zikels-blessing',
@@ -951,12 +1045,12 @@ export const buffs = [
     ],
     level: 25,
     durationSeconds: 10,
-    cooldownSeconds: 120,
+    cooldownSeconds: 60,
     stackCategory: null,
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [5],
+    sources: [93, 5],
     levels: [
       {
         level: 1,
@@ -1047,13 +1141,39 @@ export const buffs = [
     target: 'enemy',
     effects: [],
     level: 1,
-    durationSeconds: 10,
+    durationSeconds: 20,
     cooldownSeconds: 45,
     stackCategory: 'enemy-attack-reduction',
     replaces: ['templar-taunt-shrink'],
     conditions: ['On hit with Rage Burst', 'Not counted: enemy Attack Increase -10%'],
     confidence: 'OBSERVED',
-    sources: [7],
+    sources: [93, 7],
+  },
+  {
+    id: 'gladiator-rage-burst-wounded-tolerance',
+    class: 'Gladiator',
+    skill: 'Rage Burst (Wounded, specialization 4)',
+    skillName: 'Rage Burst',
+    target: 'enemy',
+    effects: [
+      {
+        stat: 'pveDamageTolerance',
+        value: -0.1,
+        appliesTo: 'enemy',
+      },
+    ],
+    level: 1,
+    durationSeconds: 20,
+    cooldownSeconds: 45,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Requires Rage Burst specialization 4',
+      "Wounded does not stack with the Templar's Shrink (Taunt)",
+      'Not counted: enemy PvP Damage Tolerance -5%',
+    ],
+    confidence: 'VERIFIED',
+    sources: [93],
   },
   {
     id: 'gladiator-blade-toss',
@@ -1107,7 +1227,7 @@ export const buffs = [
     target: 'party',
     effects: [],
     level: 1,
-    durationSeconds: 20,
+    durationSeconds: 30,
     cooldownSeconds: 90,
     stackCategory: null,
     replaces: [],
@@ -1116,7 +1236,7 @@ export const buffs = [
       'Not counted: extra damage on attack null, HP absorb on attack +1.5%',
     ],
     confidence: 'OBSERVED',
-    sources: [9, 1, 10],
+    sources: [93, 9, 1, 10],
   },
   {
     id: 'gladiator-identify-weakness',
@@ -1212,7 +1332,7 @@ export const buffs = [
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [12],
+    sources: [12, 6],
     levels: [
       {
         level: 1,
@@ -1220,6 +1340,11 @@ export const buffs = [
           {
             stat: 'pveDamageBoost',
             value: 0.055,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.0275,
             appliesTo: 'player',
           },
           {
@@ -1314,12 +1439,12 @@ export const buffs = [
     effects: [
       {
         stat: 'pveDamageBoost',
-        value: 0.25,
+        value: 0.2,
         appliesTo: 'player',
       },
       {
         stat: 'pvpDamageBoost',
-        value: 0.125,
+        value: 0.1,
         appliesTo: 'player',
       },
       {
@@ -1339,19 +1464,19 @@ export const buffs = [
       "Front Attack Damage Boost is the caster's own permanent bonus",
     ],
     confidence: 'VERIFIED',
-    sources: [14, 15, 2, 16],
+    sources: [93, 14, 15, 2, 16],
     levels: [
       {
         level: 1,
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.055,
+            value: 0.005,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.0275,
+            value: 0.0025,
             appliesTo: 'player',
           },
           {
@@ -1363,37 +1488,7 @@ export const buffs = [
         ],
       },
       {
-        level: 10,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.1,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.05,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
-        level: 20,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.15,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.075,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
-        level: 30,
+        level: 40,
         effects: [
           {
             stat: 'pveDamageBoost',
@@ -1403,21 +1498,6 @@ export const buffs = [
           {
             stat: 'pvpDamageBoost',
             value: 0.1,
-            appliesTo: 'player',
-          },
-        ],
-      },
-      {
-        level: 40,
-        effects: [
-          {
-            stat: 'pveDamageBoost',
-            value: 0.25,
-            appliesTo: 'player',
-          },
-          {
-            stat: 'pvpDamageBoost',
-            value: 0.125,
             appliesTo: 'player',
           },
           {
@@ -1461,6 +1541,36 @@ export const buffs = [
     conditions: ['Granted to the caster when Punishment is used'],
     confidence: 'OBSERVED',
     sources: [17],
+  },
+  {
+    id: 'templar-judgment-power',
+    class: 'Templar',
+    skill: 'Judgment (Power of Judgment)',
+    skillName: 'Judgment',
+    target: 'self',
+    effects: [
+      {
+        stat: 'attackIncrease',
+        value: 0.2,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'frontDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Requires Judgment specialization 5; after 3 casts in a row (3 s between them)',
+      'How often it comes up is not known: it counts all the time while it is on',
+    ],
+    confidence: 'VERIFIED',
+    sources: [93],
   },
   {
     id: 'templar-insulting-roar',
@@ -1666,12 +1776,12 @@ export const buffs = [
     ],
     level: 1,
     durationSeconds: 10,
-    cooldownSeconds: 30,
+    cooldownSeconds: 45,
     stackCategory: null,
     replaces: [],
     conditions: ['Not counted: PvP Damage Tolerance +10%'],
     confidence: 'OBSERVED',
-    sources: [25, 15, 10],
+    sources: [93, 25, 15, 10],
   },
   {
     id: 'templar-nezekans-shield',
@@ -1708,17 +1818,17 @@ export const buffs = [
     effects: [
       {
         stat: 'pveDamageBoost',
-        value: 0.225,
+        value: 0.175,
         appliesTo: 'player',
       },
       {
         stat: 'pveDamageTolerance',
-        value: 0.225,
+        value: 0.175,
         appliesTo: 'player',
       },
       {
         stat: 'pvpDamageBoost',
-        value: 0.1125,
+        value: 0.0875,
         appliesTo: 'player',
       },
     ],
@@ -1729,27 +1839,28 @@ export const buffs = [
     replaces: ['cleric-light-of-protection'],
     conditions: [
       'Toggle (aura) while on; reaches the caster and party members nearby (40 m per Wikily, aura pulse 2.4 s)',
-      'Not counted: PvP Damage Tolerance +11.25%',
+      'Not counted: PvP Damage Tolerance +8.75%',
+      'Not counted: specialization 2 (Critical Damage Boost +5%)',
     ],
     confidence: 'VERIFIED',
-    sources: [26, 27, 28, 10, 29],
+    sources: [93, 26, 27, 28, 10, 29],
     levels: [
       {
         level: 1,
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.105,
+            value: 0.055,
             appliesTo: 'player',
           },
           {
             stat: 'pveDamageTolerance',
-            value: 0.105,
+            value: 0.055,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.0525,
+            value: 0.0275,
             appliesTo: 'player',
           },
         ],
@@ -1759,17 +1870,17 @@ export const buffs = [
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.225,
+            value: 0.175,
             appliesTo: 'player',
           },
           {
             stat: 'pveDamageTolerance',
-            value: 0.225,
+            value: 0.175,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.1125,
+            value: 0.0875,
             appliesTo: 'player',
           },
         ],
@@ -1787,6 +1898,7 @@ export const buffs = [
         stat: 'combatSpeed',
         value: 0.2,
         appliesTo: 'player',
+        only: 'self',
       },
       {
         stat: 'cooldownReduction',
@@ -1795,9 +1907,16 @@ export const buffs = [
         only: 'self',
       },
       {
+        stat: 'combatSpeed',
+        value: 0.1,
+        appliesTo: 'player',
+        only: 'party',
+      },
+      {
         stat: 'cooldownReduction',
         value: 0.1,
         appliesTo: 'player',
+        only: 'party',
       },
     ],
     level: 1,
@@ -1807,7 +1926,7 @@ export const buffs = [
     replaces: ['cleric-earths-blessing'],
     conditions: ["Party members cannot receive it while the Cleric's Earth's Blessing is on them"],
     confidence: 'VERIFIED',
-    sources: [30, 28],
+    sources: [93, 36, 30, 28],
   },
   {
     id: 'chanter-earths-promise',
@@ -2120,33 +2239,73 @@ export const buffs = [
     ],
   },
   {
-    id: 'chanter-sprint-mantra',
+    id: 'chanter-tempests-call',
     class: 'Chanter',
-    skill: 'Sprint Mantra',
-    skillName: 'Sprint Mantra',
-    target: 'party',
-    effects: [],
-    level: 25,
-    durationSeconds: null,
-    cooldownSeconds: 5,
+    skill: "Tempest's Call",
+    skillName: "Tempest's Call",
+    target: 'self',
+    effects: [
+      {
+        stat: 'attackIncrease',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 45,
     stackCategory: null,
     replaces: [],
     conditions: [
-      'Toggle (aura); 15% chance on attack to heal the caster and nearby party',
-      'Not counted: Move Speed +22.5%',
+      'The duration grows by 0.5 s a skill level; counted as the 10 s of level 1',
+      "The caster's Heal Boost becomes 0% meanwhile",
     ],
-    confidence: 'OBSERVED',
-    sources: [39, 28],
-    levels: [
+    confidence: 'VERIFIED',
+    sources: [93, 36],
+  },
+  {
+    id: 'chanter-tempests-call-attack',
+    class: 'Chanter',
+    skill: "Tempest's Call (specialization 4)",
+    skillName: "Tempest's Call",
+    target: 'self',
+    effects: [
       {
-        level: 1,
-        effects: [],
-      },
-      {
-        level: 25,
-        effects: [],
+        stat: 'attackIncrease',
+        value: 0.1,
+        appliesTo: 'player',
       },
     ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 45,
+    stackCategory: null,
+    replaces: [],
+    conditions: ["Requires Tempest's Call specialization 4; on top of the 10%"],
+    confidence: 'VERIFIED',
+    sources: [93, 36],
+  },
+  {
+    id: 'chanter-tempests-call-weapon',
+    class: 'Chanter',
+    skill: "Tempest's Call (specialization 3)",
+    skillName: "Tempest's Call",
+    target: 'self',
+    effects: [
+      {
+        stat: 'weaponDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 45,
+    stackCategory: null,
+    replaces: [],
+    conditions: ["Requires Tempest's Call specialization 3"],
+    confidence: 'VERIFIED',
+    sources: [93, 36],
   },
   {
     id: 'cleric-light-of-protection',
@@ -2157,17 +2316,17 @@ export const buffs = [
     effects: [
       {
         stat: 'pveDamageBoost',
-        value: 0.225,
+        value: 0.175,
         appliesTo: 'player',
       },
       {
         stat: 'pveDamageTolerance',
-        value: 0.225,
+        value: 0.175,
         appliesTo: 'player',
       },
       {
         stat: 'pvpDamageBoost',
-        value: 0.1125,
+        value: 0.0875,
         appliesTo: 'player',
       },
     ],
@@ -2178,27 +2337,27 @@ export const buffs = [
     replaces: ['chanter-undefeated-mantra'],
     conditions: [
       'Toggle (aura); reaches the caster and nearby party members (40 m per Wikily, aura pulse 1.25 s)',
-      'Not counted: PvP Damage Tolerance +11.25%',
+      'Not counted: PvP Damage Tolerance +8.75%',
     ],
     confidence: 'VERIFIED',
-    sources: [40, 41, 10],
+    sources: [93, 40, 41, 10],
     levels: [
       {
         level: 1,
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.105,
+            value: 0.055,
             appliesTo: 'player',
           },
           {
             stat: 'pveDamageTolerance',
-            value: 0.105,
+            value: 0.055,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.0525,
+            value: 0.0275,
             appliesTo: 'player',
           },
         ],
@@ -2208,17 +2367,17 @@ export const buffs = [
         effects: [
           {
             stat: 'pveDamageBoost',
-            value: 0.225,
+            value: 0.175,
             appliesTo: 'player',
           },
           {
             stat: 'pveDamageTolerance',
-            value: 0.225,
+            value: 0.175,
             appliesTo: 'player',
           },
           {
             stat: 'pvpDamageBoost',
-            value: 0.1125,
+            value: 0.0875,
             appliesTo: 'player',
           },
         ],
@@ -2374,6 +2533,11 @@ export const buffs = [
         value: 0.3,
         appliesTo: 'player',
       },
+      {
+        stat: 'accuracy',
+        value: 100,
+        appliesTo: 'player',
+      },
     ],
     level: 40,
     durationSeconds: null,
@@ -2392,6 +2556,11 @@ export const buffs = [
             value: 0.105,
             appliesTo: 'player',
           },
+          {
+            stat: 'accuracy',
+            value: 100,
+            appliesTo: 'player',
+          },
         ],
       },
       {
@@ -2400,6 +2569,11 @@ export const buffs = [
           {
             stat: 'criticalDamageBoost',
             value: 0.3,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'accuracy',
+            value: 100,
             appliesTo: 'player',
           },
         ],
@@ -2623,7 +2797,7 @@ export const buffs = [
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [53],
+    sources: [53, 55],
     levels: [
       {
         level: 1,
@@ -2636,6 +2810,11 @@ export const buffs = [
           {
             stat: 'pveDamageBoost',
             value: 0.03,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.015,
             appliesTo: 'player',
           },
         ],
@@ -2751,6 +2930,72 @@ export const buffs = [
     sources: [55],
   },
   {
+    id: 'assassin-swift-contract-weapon',
+    class: 'Assassin',
+    skill: 'Swift Contract (specialization 1)',
+    skillName: 'Swift Contract',
+    target: 'self',
+    effects: [
+      {
+        stat: 'weaponDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 60,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['Requires Swift Contract specialization 1'],
+    confidence: 'VERIFIED',
+    sources: [93, 55],
+  },
+  {
+    id: 'assassin-killing-intent',
+    class: 'Assassin',
+    skill: 'Ambush (Killing Intent)',
+    skillName: 'Ambush',
+    target: 'self',
+    effects: [
+      {
+        stat: 'doubleChance',
+        value: 0.02,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 7,
+    cooldownSeconds: 15,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['On use of Ambush; stacks up to 3 times, one stack is counted'],
+    confidence: 'VERIFIED',
+    sources: [93, 55],
+  },
+  {
+    id: 'assassin-evasion-stance-back',
+    class: 'Assassin',
+    skill: 'Evasion Stance (specialization 3)',
+    skillName: 'Evasion Stance',
+    target: 'self',
+    effects: [
+      {
+        stat: 'backDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 5,
+    cooldownSeconds: 10,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['Requires Evasion Stance specialization 3; on a successful evasion'],
+    confidence: 'VERIFIED',
+    sources: [93, 55],
+  },
+  {
     id: 'assassin-illusive-clone',
     class: 'Assassin',
     skill: 'Illusive Clone',
@@ -2762,9 +3007,9 @@ export const buffs = [
     cooldownSeconds: 60,
     stackCategory: null,
     replaces: [],
-    conditions: ['Also resets the Heart Gore cooldown', 'Not counted: extra damage (% of damage dealt) +20%'],
+    conditions: ['Not counted: extra damage (% of damage dealt) +20%'],
     confidence: 'OBSERVED',
-    sources: [56, 57],
+    sources: [93, 56, 57],
   },
   {
     id: 'assassin-shadowstrike-crit',
@@ -2837,6 +3082,11 @@ export const buffs = [
         value: 0.08,
         appliesTo: 'player',
       },
+      {
+        stat: 'accuracy',
+        value: 100,
+        appliesTo: 'player',
+      },
     ],
     level: 40,
     durationSeconds: null,
@@ -2845,7 +3095,7 @@ export const buffs = [
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [60],
+    sources: [60, 83],
     levels: [
       {
         level: 1,
@@ -2856,8 +3106,18 @@ export const buffs = [
             appliesTo: 'player',
           },
           {
+            stat: 'pvpDamageBoost',
+            value: 0.005,
+            appliesTo: 'player',
+          },
+          {
             stat: 'doubleChance',
             value: 0.002,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'accuracy',
+            value: 100,
             appliesTo: 'player',
           },
         ],
@@ -2878,6 +3138,11 @@ export const buffs = [
           {
             stat: 'doubleChance',
             value: 0.08,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'accuracy',
+            value: 100,
             appliesTo: 'player',
           },
         ],
@@ -2946,9 +3211,9 @@ export const buffs = [
     cooldownSeconds: 10,
     stackCategory: null,
     replaces: [],
-    conditions: [],
+    conditions: ['On use of Marking Shot', 'Not counted: All Element Damage Boost +5%'],
     confidence: 'OBSERVED',
-    sources: [62, 34, 10],
+    sources: [93, 62, 34, 10],
   },
   {
     id: 'ranger-gale-arrow-gale',
@@ -3024,12 +3289,12 @@ export const buffs = [
     ],
     level: 1,
     durationSeconds: 10,
-    cooldownSeconds: 90,
+    cooldownSeconds: 60,
     stackCategory: null,
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [65, 34, 10],
+    sources: [93, 83, 65, 34, 10],
   },
   {
     id: 'sorcerer-grace-of-enhancement',
@@ -3043,6 +3308,11 @@ export const buffs = [
         value: 0.2,
         appliesTo: 'player',
       },
+      {
+        stat: 'pvpDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
     ],
     level: 40,
     durationSeconds: null,
@@ -3051,7 +3321,7 @@ export const buffs = [
     replaces: [],
     conditions: ["While the caster's MP is 25% or more"],
     confidence: 'OBSERVED',
-    sources: [66],
+    sources: [85, 66],
     levels: [
       {
         level: 1,
@@ -3059,6 +3329,11 @@ export const buffs = [
           {
             stat: 'pveDamageBoost',
             value: 0.2,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.1,
             appliesTo: 'player',
           },
         ],
@@ -3069,6 +3344,11 @@ export const buffs = [
           {
             stat: 'pveDamageBoost',
             value: 0.2,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.1,
             appliesTo: 'player',
           },
         ],
@@ -3097,6 +3377,11 @@ export const buffs = [
         value: 0.08,
         appliesTo: 'player',
       },
+      {
+        stat: 'accuracy',
+        value: 100,
+        appliesTo: 'player',
+      },
     ],
     level: 40,
     durationSeconds: null,
@@ -3105,7 +3390,7 @@ export const buffs = [
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [67],
+    sources: [67, 85],
     levels: [
       {
         level: 1,
@@ -3116,8 +3401,18 @@ export const buffs = [
             appliesTo: 'player',
           },
           {
+            stat: 'pvpDamageBoost',
+            value: 0.005,
+            appliesTo: 'player',
+          },
+          {
             stat: 'doubleChance',
             value: 0.002,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'accuracy',
+            value: 100,
             appliesTo: 'player',
           },
         ],
@@ -3138,6 +3433,11 @@ export const buffs = [
           {
             stat: 'doubleChance',
             value: 0.08,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'accuracy',
+            value: 100,
             appliesTo: 'player',
           },
         ],
@@ -3232,6 +3532,33 @@ export const buffs = [
     sources: [70],
   },
   {
+    id: 'sorcerer-winters-fragment',
+    class: 'Sorcerer',
+    skill: "Winter's Shackles (Winter's Fragment)",
+    skillName: "Winter's Shackles",
+    target: 'self',
+    effects: [
+      {
+        stat: 'pveDamageBoost',
+        value: 0.07,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pvpDamageBoost',
+        value: 0.035,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 45,
+    stackCategory: null,
+    replaces: [],
+    conditions: ["Requires Winter's Shackles specialization 3; on hit", 'Not counted: Water Damage Boost +7%'],
+    confidence: 'VERIFIED',
+    sources: [93, 99],
+  },
+  {
     id: 'sorcerer-delayed-explosion',
     class: 'Sorcerer',
     skill: 'Delayed Explosion',
@@ -3307,7 +3634,7 @@ export const buffs = [
     replaces: [],
     conditions: [],
     confidence: 'OBSERVED',
-    sources: [73],
+    sources: [73, 88],
     levels: [
       {
         level: 1,
@@ -3315,6 +3642,12 @@ export const buffs = [
           {
             stat: 'pveDamageBoost',
             value: 0.06,
+            appliesTo: 'player',
+            only: 'self',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.03,
             appliesTo: 'player',
             only: 'self',
           },
@@ -3406,6 +3739,31 @@ export const buffs = [
     conditions: ['On landing a Spirit skill attack'],
     confidence: 'VERIFIED',
     sources: [34, 75],
+  },
+  {
+    id: 'spiritmaster-element-unification-descent',
+    class: 'Spiritmaster',
+    skill: "Element Unification during Spirit's Descent",
+    skillName: 'Element Unification',
+    target: 'self',
+    effects: [
+      {
+        stat: 'criticalDamageBoost',
+        value: 0.0275,
+        appliesTo: 'player',
+        only: 'self',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      "On top of Element Unification, which counts 1.5 times while Spirit's Descent is active (10 s from each summon of a Spirit)",
+    ],
+    confidence: 'VERIFIED',
+    sources: [93],
   },
   {
     id: 'spiritmaster-corrode-crit',
@@ -3517,5 +3875,439 @@ export const buffs = [
     conditions: [],
     confidence: 'OBSERVED',
     sources: [78, 2],
+  },
+  {
+    id: 'brawler-rampage',
+    class: 'Brawler',
+    skill: 'Rampage',
+    skillName: 'Rampage',
+    target: 'self',
+    effects: [
+      {
+        stat: 'combatSpeed',
+        value: 0.228,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'frontDamageBoost',
+        value: 0.228,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pveDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pvpDamageBoost',
+        value: 0.05,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pveDamageTolerance',
+        value: 0.2,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Lasts until the Rage is spent, so its uptime is not known: it counts all the time while it is on',
+      'The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.',
+    ],
+    confidence: 'OBSERVED',
+    sources: [94, 102],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'combatSpeed',
+            value: 0.15,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'frontDamageBoost',
+            value: 0.15,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageBoost',
+            value: 0.1,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.05,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageTolerance',
+            value: 0.2,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'combatSpeed',
+            value: 0.228,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'frontDamageBoost',
+            value: 0.228,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageBoost',
+            value: 0.1,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.05,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageTolerance',
+            value: 0.2,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-rampage-boost',
+    class: 'Brawler',
+    skill: 'Rampage Boost',
+    skillName: 'Rampage Boost',
+    target: 'self',
+    effects: [
+      {
+        stat: 'attackIncrease',
+        value: 0.132,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Outside Rampage, all the time',
+      'Not counted: Defense +22%',
+      'The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.',
+    ],
+    confidence: 'OBSERVED',
+    sources: [94, 107],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'attackIncrease',
+            value: 0.015,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'attackIncrease',
+            value: 0.132,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-rampage-boost-rampage',
+    class: 'Brawler',
+    skill: 'Rampage Boost (in Rampage)',
+    skillName: 'Rampage Boost',
+    target: 'self',
+    effects: [
+      {
+        stat: 'attackIncrease',
+        value: 0.088,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'What Rampage adds to Rampage Boost: 2.5% instead of 1.5% at level 1, 22% instead of 13.2% at level 40',
+      'The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.',
+    ],
+    confidence: 'OBSERVED',
+    sources: [94, 107],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'attackIncrease',
+            value: 0.01,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'attackIncrease',
+            value: 0.088,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-ferocity',
+    class: 'Brawler',
+    skill: 'Ferocity',
+    skillName: 'Ferocity',
+    target: 'self',
+    effects: [
+      {
+        stat: 'pveDamageBoost',
+        value: 0.2,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pvpDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 20,
+    cooldownSeconds: 90,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.'],
+    confidence: 'OBSERVED',
+    sources: [94],
+  },
+  {
+    id: 'brawler-shatter-frontline',
+    class: 'Brawler',
+    skill: 'Shatter Frontline',
+    skillName: 'Shatter Frontline',
+    target: 'self',
+    effects: [
+      {
+        stat: 'accuracy',
+        value: 100,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'critical',
+        value: 490,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.'],
+    confidence: 'OBSERVED',
+    sources: [94, 106],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'accuracy',
+            value: 100,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'critical',
+            value: 100,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'accuracy',
+            value: 100,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'critical',
+            value: 490,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-dominance',
+    class: 'Brawler',
+    skill: 'Dominance',
+    skillName: 'Dominance',
+    target: 'self',
+    effects: [
+      {
+        stat: 'frontDamageBoost',
+        value: 0.225,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pveDamageBoost',
+        value: 0.225,
+        appliesTo: 'player',
+      },
+      {
+        stat: 'pvpDamageBoost',
+        value: 0.1125,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: ['The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.'],
+    confidence: 'OBSERVED',
+    sources: [94, 108],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'frontDamageBoost',
+            value: 0.03,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageBoost',
+            value: 0.03,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.015,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'frontDamageBoost',
+            value: 0.225,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pveDamageBoost',
+            value: 0.225,
+            appliesTo: 'player',
+          },
+          {
+            stat: 'pvpDamageBoost',
+            value: 0.1125,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-impact-hit',
+    class: 'Brawler',
+    skill: 'Impact Hit',
+    skillName: 'Impact Hit',
+    target: 'self',
+    effects: [
+      {
+        stat: 'doubleChance',
+        value: 0.12,
+        appliesTo: 'player',
+      },
+    ],
+    level: 40,
+    durationSeconds: null,
+    cooldownSeconds: null,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Not counted: Impact-type Chance +58%',
+      'The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.',
+    ],
+    confidence: 'OBSERVED',
+    sources: [94, 13],
+    levels: [
+      {
+        level: 1,
+        effects: [
+          {
+            stat: 'doubleChance',
+            value: 0.003,
+            appliesTo: 'player',
+          },
+        ],
+      },
+      {
+        level: 40,
+        effects: [
+          {
+            stat: 'doubleChance',
+            value: 0.12,
+            appliesTo: 'player',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brawler-exploding-fist-front',
+    class: 'Brawler',
+    skill: 'Exploding Fist (specialization 2)',
+    skillName: 'Exploding Fist',
+    target: 'self',
+    effects: [
+      {
+        stat: 'frontDamageBoost',
+        value: 0.1,
+        appliesTo: 'player',
+      },
+    ],
+    level: 1,
+    durationSeconds: 10,
+    cooldownSeconds: 10,
+    stackCategory: null,
+    replaces: [],
+    conditions: [
+      'Requires Exploding Fist specialization 2',
+      'The build MetaBot names (0.0.4387.0) is older than Season 2; not checked in the game.',
+    ],
+    confidence: 'OBSERVED',
+    sources: [94, 104],
   },
 ];

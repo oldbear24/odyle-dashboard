@@ -4,6 +4,8 @@
 // not listed, which the calculator shows as UNKNOWN, and the reader can set their own value.
 // accuracyTarget and criticalTarget are the players' targets for a boss (the totals at which parries
 // stop and critical hits are "enough"), not the boss's own stats.
+// combatPower is the Combat Power a difficulty asks to enter (since Season 2, 2026-12-16; an item level
+// before), left out where it is not known.
 // Generated from the research notes; change values here, keep the shape.
 export const bossSources = [
   {
@@ -151,6 +153,30 @@ export const bossSources = [
     region: 'Global',
     date: '2026-10',
   },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2',
+    title: 'AION 2 Global update notes, December 16, 2026 (Season 2) – official, read through the copy at aion2.fyi',
+    region: 'Global',
+    date: '2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/patch-notes/2026-12-16',
+    title: 'MetaBot: what changed in the client data on 2026-12-16 (build 27411248)',
+    region: 'Global',
+    date: '2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/dungeons/cradle-of-nihility',
+    title: 'MetaBot dungeon page: Cradle of Nihility',
+    region: 'Global',
+    date: '2026-12-16',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/dungeons/submerged-life-temple',
+    title: 'MetaBot dungeon page: Submerged Life Temple (the page as it stood before the patch, 2026-12-09 data)',
+    region: 'Global',
+    date: '2026-12-09',
+  },
 ];
 
 export const bosses = [
@@ -161,13 +187,12 @@ export const bosses = [
     type: 'raid',
     partySize: 10,
     onGlobal: true,
-    note: 'Global = 10 players as two 5-player parties; KR launch was 8 players (savetip, Inven Global 2025-12). Level 75 Hero. 2 revives per run (Conquest), 1 reward per week.',
-    sources: [0, 1, 2, 3],
+    note: 'Global = 10 players as two 5-player parties; KR launch was 8 players (savetip, Inven Global 2025-12). Level 75 Hero. 2 revives per run (Conquest), 1 reward per week. The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found.',
+    sources: [0, 1, 2, 3, 25],
     difficulties: [
       {
         id: 'easy',
         name: 'Easy',
-        itemLevel: 2800,
         stats: {
           criticalDamageTolerance: {
             value: 0.25,
@@ -241,7 +266,6 @@ export const bosses = [
       {
         id: 'normal',
         name: 'Normal (client name: Conquest)',
-        itemLevel: 2800,
         stats: {
           accuracyTarget: {
             value: 1200,
@@ -327,7 +351,6 @@ export const bosses = [
       {
         id: 'hard',
         name: 'Hard (client name: Conquest [Hard])',
-        itemLevel: 3000,
         stats: {
           accuracyTarget: {
             value: 1200,
@@ -419,13 +442,12 @@ export const bosses = [
     type: 'raid',
     partySize: 5,
     onGlobal: true,
-    note: 'Lv75 Hero. Raid requires splitting into two 5-player teams; Rahu/Ketu are handled by separate parties (the exact assignment is guide-level info). No accuracy/critical requirement was published for Rahu (Timesaver: "No figure"). Mechanics from guide summaries: purple bombs, gaze checks, orb intercep…',
-    sources: [0, 13, 14],
+    note: 'Lv75 Hero. Raid requires splitting into two 5-player teams; Rahu/Ketu are handled by separate parties (the exact assignment is guide-level info). No accuracy/critical requirement was published for Rahu (Timesaver: "No figure"). Mechanics from guide summaries: purple bombs, gaze checks, orb intercep… The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found.',
+    sources: [0, 13, 14, 25],
     difficulties: [
       {
         id: 'normal',
         name: 'Normal (Conquest)',
-        itemLevel: 2800,
         stats: {},
         mechanics: [
           {
@@ -445,7 +467,6 @@ export const bosses = [
       {
         id: 'hard',
         name: 'Hard (Conquest [Hard])',
-        itemLevel: 3000,
         stats: {},
         mechanics: [
           {
@@ -471,13 +492,12 @@ export const bosses = [
     type: 'raid',
     partySize: 5,
     onGlobal: true,
-    note: 'Lv75. Mechanics (search summary of mobalytics, page 403): jump attack to be blocked by tank, two chasing scythes, rotating lasers with one safe wedge, gaze orb, crystal breaking. No stat values published.',
-    sources: [0, 14],
+    note: 'Lv75. Mechanics (search summary of mobalytics, page 403): jump attack to be blocked by tank, two chasing scythes, rotating lasers with one safe wedge, gaze orb, crystal breaking. No stat values published. The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found.',
+    sources: [0, 14, 25],
     difficulties: [
       {
         id: 'normal',
         name: 'Normal (Conquest)',
-        itemLevel: 2800,
         stats: {},
         mechanics: [
           {
@@ -491,7 +511,6 @@ export const bosses = [
       {
         id: 'hard',
         name: 'Hard (Conquest [Hard])',
-        itemLevel: 3000,
         stats: {},
         mechanics: [
           {
@@ -511,13 +530,12 @@ export const bosses = [
     type: 'raid',
     partySize: 10,
     onGlobal: true,
-    note: 'Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. Whether Muspel was live on Global by 2026-12-05 is likely yes (global client build 0.0.4387.0 contains it) but release/open date not verified.',
-    sources: [15, 16, 11],
+    note: 'Lv85 Hero. Other bosses: Iscariel, Muspel Guardian Statue, Blazing Guardian Sword. Whether Muspel was live on Global by 2026-12-05 is likely yes (global client build 0.0.4387.0 contains it) but release/open date not verified. The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found.',
+    sources: [15, 16, 11, 25],
     difficulties: [
       {
         id: 'normal',
         name: 'Normal (Conquest)',
-        itemLevel: 4300,
         stats: {
           enrageSeconds: {
             value: 480,
@@ -531,12 +549,11 @@ export const bosses = [
       {
         id: 'hard',
         name: 'Hard (Conquest [Hard])',
-        itemLevel: 4500,
         stats: {
           accuracyTarget: {
             value: 2800,
             confidence: 'OBSERVED',
-            note: 'KR-derived "Muspel (Hard)" target 2800 accuracy; page says "not yet confirmed for Global". Global Hard entry ilvl is 4,500, much higher than the Season-1 KR context, so applicability is doubtful. Normal: "?" (not provided).',
+            note: 'KR-derived "Muspel (Hard)" target 2800 accuracy; page says "not yet confirmed for Global". Global Hard entry ilvl was 4,500 before Season 2, much higher than the Season-1 KR context, so applicability is doubtful. Normal: "?" (not provided).',
             sources: [11],
           },
           criticalTarget: {
@@ -563,13 +580,12 @@ export const bosses = [
     type: 'raid',
     partySize: 10,
     onGlobal: true,
-    note: 'Level shown inconsistently (80 vs 10). Other stage bosses: Hydraulic Press, Surveillance Device, Black Blood Blatt, Devouring Klawfly (Unstable Venom Sphere 20s cast).',
-    sources: [17, 11],
+    note: 'Level shown inconsistently (80 vs 10). Other stage bosses: Hydraulic Press, Surveillance Device, Black Blood Blatt, Devouring Klawfly (Unstable Venom Sphere 20s cast). The entry item level is gone since 16 Dec 2026; which Combat Power replaces it was not found. The client data of that day locks the place (minimum level 99).',
+    sources: [17, 11, 25],
     difficulties: [
       {
         id: 'conquest',
         name: 'Conquest (only mode)',
-        itemLevel: 3500,
         stats: {
           accuracyTarget: {
             value: 2350,
@@ -601,13 +617,27 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known. A Gladiator with 800 Accuracy / 1,200 Crit reported damage loss in Vakron Hard (Timesaver, unsourced).',
-    sources: [18, 19],
+    note: 'No stats are published; the gates are official. A Gladiator with 800 Accuracy / 1,200 Crit reported damage loss in Vakron Hard (Timesaver, unsourced).',
+    sources: [18, 19, 24],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 1400,
+        id: 'exploration',
+        name: 'Exploration',
+        combatPower: 60000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'normal',
+        name: 'Normal',
+        combatPower: 60000,
+        stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'hard',
+        name: 'Hard',
+        combatPower: 120000,
         stats: {},
         mechanics: [],
       },
@@ -620,13 +650,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 3800,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -639,13 +668,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 3000,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -658,13 +686,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 3000,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -677,13 +704,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 2800,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -692,18 +718,100 @@ export const bosses = [
   {
     id: 'afflicted-bakarma',
     name: 'Afflicted Bakarma',
-    location: 'Cradle of Nihility / Draupnir (Expedition, 5-player)',
+    location: 'Cradle of Nihility (Expedition, 5-player), last boss',
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'Level 72 (70 before 16 Dec 2026). Opened with Season 2. No defensive stats are published: the calculator counts them as 0 until you enter your own. Hard mode allows 3 revives a player in this fight. The Exploration mode is from the official list of gates and the client data; its Frenzy timer is not stated.',
+    sources: [24, 25, 26],
     difficulties: [
       {
-        id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: 2800,
+        id: 'exploration',
+        name: 'Exploration',
+        combatPower: 180000,
         stats: {},
+        mechanics: [],
+      },
+      {
+        id: 'normal',
+        name: 'Normal',
+        combatPower: 180000,
+        stats: {
+          enrageSeconds: {
+            value: 300,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-16: the Frenzy timer is 5 minutes.',
+            sources: [24],
+          },
+        },
+        mechanics: [],
+      },
+      {
+        id: 'hard',
+        name: 'Hard',
+        combatPower: 220000,
+        stats: {
+          enrageSeconds: {
+            value: 240,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-16: the Frenzy timer is 4 minutes.',
+            sources: [24],
+          },
+        },
+        mechanics: [],
+      },
+    ],
+  },
+  {
+    id: 'submerged-emon',
+    name: 'Submerged Emon',
+    location: 'Submerged Life Temple (Transcendence), last boss',
+    type: 'dungeon',
+    partySize: 5,
+    onGlobal: true,
+    note: 'Level 73 (72 before 16 Dec 2026); whether the stages differ in level is not known. Opened with Season 2. No defensive stats are published: the calculator counts them as 0 until you enter your own. The party of 5 is from MetaBot.',
+    sources: [24, 25, 27],
+    difficulties: [
+      {
+        id: 'stage-1',
+        name: 'Stage 1',
+        combatPower: 180000,
+        stats: {
+          enrageSeconds: {
+            value: 300,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-16: the Frenzy timer is 5 minutes.',
+            sources: [24],
+          },
+        },
+        mechanics: [],
+      },
+      {
+        id: 'stage-2',
+        name: 'Stage 2',
+        combatPower: 210000,
+        stats: {
+          enrageSeconds: {
+            value: 300,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-16: the Frenzy timer is 5 minutes.',
+            sources: [24],
+          },
+        },
+        mechanics: [],
+      },
+      {
+        id: 'stage-3',
+        name: 'Stage 3',
+        combatPower: 240000,
+        stats: {
+          enrageSeconds: {
+            value: 300,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-16: the Frenzy timer is 5 minutes.',
+            sources: [24],
+          },
+        },
         mechanics: [],
       },
     ],
@@ -715,13 +823,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: null,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -734,13 +841,12 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'Only the dungeon minimum item level (first/lowest mode) is known.',
-    sources: [18, 19],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; the official list of that day does not name this dungeon, so its gate is unknown.',
+    sources: [18, 19, 24],
     difficulties: [
       {
         id: 'conquest',
-        name: 'Up to 5 modes per dungeon, names/ilvls per mode not captured',
-        itemLevel: null,
+        name: 'Up to 5 modes per dungeon, names and gates per mode not captured',
         stats: {},
         mechanics: [],
       },
@@ -760,7 +866,6 @@ export const bosses = [
       {
         id: 'default',
         name: 'Default',
-        itemLevel: null,
         stats: {},
         mechanics: [
           {

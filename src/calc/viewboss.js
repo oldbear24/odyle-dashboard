@@ -68,7 +68,7 @@ function listPanel(vm) {
     .filter(b => !filter || `${b.name} ${b.location}`.toLowerCase().includes(filter))
     .map(b => {
       const levels = b.difficulties
-        .map(d => `${d.name || d.id}${d.itemLevel ? ` (${fmt(d.itemLevel)})` : ''}`)
+        .map(d => `${d.name || d.id}${d.combatPower ? ` (${fmt(d.combatPower)})` : ''}`)
         .join(' · ');
       const chosen = sheet.boss?.id === b.id;
       return `<li class="calc-boss${chosen ? ' is-chosen' : ''}"><button type="button" class="calc-boss-pick" data-calc-do="boss-pick" data-calc-arg="${esc(b.id)}" aria-pressed="${chosen}"><strong>${esc(b.name)}</strong><span>${esc(b.location || '')}</span><small>${esc([typeName(b.type), b.partySize ? t('{n} players', { n: b.partySize }) : '', levels].filter(Boolean).join(' · '))}</small></button></li>`;
@@ -112,7 +112,7 @@ function profilePanel(vm) {
         `<li><strong>${esc(m.name)}</strong>${m.affectsDamage ? ` <span class="calc-tag">${t('affects damage')}</span>` : ''}<p>${esc(m.effect)}</p></li>`,
     )
     .join('');
-  const head = `<p>${esc(boss.location || '')}${d?.itemLevel ? ` · ${t('entry item level {n}', { n: fmt(d.itemLevel) })}` : ''}</p>${boss.note ? `<p class="calc-note">${esc(boss.note)}</p>` : ''}`;
+  const head = `<p>${esc(boss.location || '')}${d?.combatPower ? ` · ${t('entry Combat Power {n}', { n: fmt(d.combatPower) })}` : ''}</p>${boss.note ? `<p class="calc-note">${esc(boss.note)}</p>` : ''}`;
   return panel(
     `${boss.name}${d?.name ? ' · ' + d.name : ''}`,
     `${head}<div class="calc-scroll"><table class="calc-table"><thead><tr><th scope="col">${t('Stat')}</th><th scope="col">${t('Database')}</th><th scope="col">${t('How sure')}</th><th scope="col">${t('Your value')}</th><th scope="col">${t('Sources')}</th></tr></thead><tbody>${rows}</tbody></table></div>${mechanics ? `<h3>${t('Mechanics')}</h3><ul class="calc-mechanics">${mechanics}</ul>` : ''}${boss.sources?.length ? `<details><summary>${t('Sources of the boss')}</summary><ul class="calc-sources">${sourceLinks(boss.sources)}</ul></details>` : ''}`,
