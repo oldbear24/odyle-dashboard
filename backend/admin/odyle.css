@@ -124,9 +124,15 @@
   margin: 4px 0;
 }
 /* Dungeons: the dungeon catalog, a table like PocketBase's rate limit rules */
-/* On a phone the table scrolls sideways rather than squeezing its fields shut. */
+/* Where it does not fit, the table scrolls sideways rather than squeezing its fields shut;
+   the buttons that add a row start where a phone shows them. */
 .rate-limit-table-wrapper .odyle-catalog {
-  min-width: 900px;
+  min-width: 1060px;
+}
+@media (max-width: 700px) {
+  .rate-limit-table .col-new-btn .btn {
+    justify-content: flex-start;
+  }
 }
 .odyle-catalog .col-label {
   width: auto;
@@ -541,6 +547,18 @@
 }
 .odyle-roles .odyle-col-role {
   width: 150px;
+}
+/* Two columns fit a phone: each role stays in sight beside its class. */
+@media (max-width: 700px) {
+  .rate-limit-table-wrapper .odyle-roles {
+    min-width: 0;
+  }
+  .odyle-roles .col-label {
+    min-width: 110px;
+  }
+  .odyle-roles .odyle-col-role {
+    width: 130px;
+  }
 }
 .odyle-maps .col-label {
   width: auto;
