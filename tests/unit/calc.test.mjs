@@ -12,12 +12,16 @@ import {
   contributionOrder,
 } from '../../src/calc/engine.js';
 import { rng } from '../../src/calc/random.js';
+import { skills as skillData, removedSkills } from '../../src/calc/data/skills.js';
+import { buffs as buffData, skillSources, stackingRules } from '../../src/calc/data/buffs.js';
+import { bosses as bossData, bossSources } from '../../src/calc/data/bosses.js';
+import { classNames } from '../../src/calc/data/classes.js';
 import { resolve, uptime, changes, debuffed, windows } from '../../src/calc/buffs.js';
 import { buffAt, flatAt, catalogOf, characterSkills } from '../../src/calc/catalog.js';
 import { windowFromProfile, windowLayer, windowUpdate } from '../../src/calc/window.js';
 import { modelSheet, profileOf } from '../../src/calc/sheet.js';
 import { runRotation, skillTimes } from '../../src/calc/rotation.js';
-import { evaluate, score } from '../../src/calc/model.js';
+import { evaluate, rotationOf, score } from '../../src/calc/model.js';
 import {
   marginalValues,
   readiness,
@@ -391,6 +395,12 @@ test('H: a 180-second fight with cooldowns, combat speed and buff uptime', () =>
   );
   assert.equal(times.animation, 0.5);
   assert.equal(times.cooldown, 8);
+  // The Assault stigmas keep their cooldown whatever the reduction, one of each class.
+  const fixed = skillData.filter(s => s.cooldownFixed);
+  assert.equal(fixed.length, 9);
+  assert.equal(new Set(fixed.map(s => s.class)).size, 9);
+  for (const s of fixed)
+    assert.equal(skillTimes(s, { cooldownReduction: 0.2 }, plainConfig()).cooldown, s.cooldownSeconds, s.id);
   // A self buff from a skill is up from its cast.
   const shout = { id: 'shout', target: 'self', effects: [{ stat: 'damageBoost', value: 0.2 }], durationSeconds: 5 };
   const own = runRotation({
@@ -675,4 +685,180 @@ test('a character of the player works from its window, with every skill of its c
   // A loadout's in-game value of 2.5.0 is left out: the window holds it now.
   sheet.loadouts[0].overrides = { attack: 5 };
   assert.ok(Math.abs(modelSheet(sheet, own, store, catalog).game.values.attack - 1000) < 1e-6);
+});
+
+// A character of the player's own with a typed window, as the page evaluates it.
+function ownCharacter(cls, situation = {}) {
+  const store = emptyStore();
+  const sheet = ownSheet({ name: 'Kai', cls, level: 45 });
+  sheet.window = { values: { attack: 2100, weaponMin: 900, weaponMax: 1100 }, typed: ['attack'] };
+  Object.assign(sheet.situation, situation);
+  const own = profileOf(sheet, null, true);
+  const catalog = catalogOf(store, own);
+  return { store, sheet, own, catalog, built: () => modelSheet(sheet, own, store, catalog) };
+}
+const damageOf = (cls, skill, situation) => {
+  const c = ownCharacter(cls, situation);
+  c.sheet.skill = skill;
+  const built = c.built();
+  assert.equal(built.skill.id, skill);
+  return evaluate(built.model, c.catalog).damage.perCast;
+};
+
+test('the game data name classes, sources and buffs that exist', () => {
+  assert.equal(classNames.length, 9);
+  const unique = list => assert.equal(new Set(list.map(x => x.id)).size, list.length);
+  [skillData, buffData, bossData].forEach(unique);
+  const known = (list, sources, what) =>
+    list.forEach(i => assert.ok(Number.isInteger(i) && sources[i], `${what}: source ${i}`));
+  for (const s of skillData) {
+    assert.ok(classNames.includes(s.class), s.id);
+    assert.ok(s.sources.length, s.id);
+    known(s.sources, skillSources, s.id);
+    if (s.pvpScale === undefined) continue;
+    assert.ok(s.pvpScale > 0 && s.pvpScale < 2, s.id);
+    assert.notEqual(s.confidence, 'VERIFIED', `${s.id}: a derived share is never official`);
+    assert.match(s.note, /derived/, s.id);
+  }
+  const ids = new Set(buffData.map(b => b.id));
+  for (const b of buffData) {
+    assert.ok(classNames.includes(b.class), b.id);
+    known(b.sources, skillSources, b.id);
+    b.replaces.forEach(id => assert.ok(ids.has(id), `${b.id} replaces ${id}`));
+    for (const l of b.levels || []) assert.equal(l.effects.length, b.effects.length, `${b.id} level ${l.level}`);
+  }
+  for (const r of stackingRules) {
+    r.appliesTo.forEach(id => assert.ok(ids.has(id), `a rule names ${id}`));
+    known(r.sources, skillSources, r.rule);
+  }
+  for (const b of bossData) {
+    known(b.sources, bossSources, b.id);
+    for (const d of b.difficulties) for (const s of Object.values(d.stats)) known(s.sources, bossSources, b.id);
+  }
+  for (const id of removedSkills) assert.ok(!skillData.some(s => s.id === id), id);
+});
+
+test('the Brawler works as a class: every skill deals damage, its own buffs raise it', () => {
+  const c = ownCharacter('Brawler', { position: 'front' });
+  const built = c.built();
+  assert.equal(built.skills.length, skillData.filter(s => s.class === 'Brawler').length);
+  assert.ok(built.skills.length >= 20);
+  for (const s of built.skills) assert.ok(damageOf('Brawler', s.id, { position: 'front' }) > 0, s.id);
+  c.sheet.skill = 'brawler.exploding-fist';
+  const plain = evaluate(c.built().model, c.catalog).damage.perCast;
+  c.sheet.own = ['brawler-rampage'];
+  const raging = evaluate(c.built().model, c.catalog).damage.perCast;
+  assert.ok(raging > plain * 1.2, 'Rampage: front and PvE damage');
+});
+
+test('a patch that changes PvE damage alone moves PvE and not PvP', () => {
+  const stats = { weaponMin: 500, weaponMax: 600, attack: 1000 };
+  const of = (skill, pvp) => expectedHit(context({ stats, skill, situation: { pvp }, config: plainConfig() }));
+  const before = { coefficient: 2, flat: 100 };
+  const after = { coefficient: 2.6, flat: 130, pvpScale: 1 / 1.3 };
+  assert.ok(Math.abs(of(after, false) / of(before, false) - 1.3) < 1e-9);
+  assert.ok(Math.abs(of(after, true) / of(before, true) - 1) < 1e-9);
+  // Without the field both follow the tooltip.
+  assert.equal(of(before, true), of({ ...before, pvpScale: 1 }, true));
+  // The database: Keen Strike's coefficient was 43 % before the 16 Dec 2026 patch (+30 % in PvE).
+  const keen = skillData.find(s => s.id === 'gladiator.keen-strike');
+  assert.equal(keen.coefficient, 0.559);
+  assert.ok(Math.abs(keen.coefficient * keen.pvpScale - 0.43) < 1e-4);
+  assert.ok(damageOf('Gladiator', keen.id, { pvp: true }) < damageOf('Gladiator', keen.id, { pvp: false }));
+  // A change of both modes has no share: Punishment, an instant cast now.
+  assert.equal(skillData.find(s => s.id === 'templar.punishment').pvpScale, undefined);
+  // The reader's own share is kept with the skill's other changes.
+  const c = ownCharacter('Gladiator');
+  c.sheet.skillEdits = { [keen.id]: { pvpScale: 0.5 } };
+  const kept = cleanStore({ characters: { 'own/mabc12': c.sheet } }).characters['own/mabc12'];
+  assert.deepEqual(kept.skillEdits, { [keen.id]: { pvpScale: 0.5 } });
+});
+
+test('the party buffs of Season 2: the values of each level, the caster apart from the party', () => {
+  const at = (id, level) =>
+    buffAt(
+      buffData.find(b => b.id === id),
+      level,
+    ).effects.map(e => e.value);
+  assert.deepEqual(at('gladiator-experienced-counterstrike', 1), [0.004, 0.002, 0.004]);
+  assert.deepEqual(at('gladiator-experienced-counterstrike', 20), [0.08, 0.04, 0.08]);
+  assert.deepEqual(at('templar-fury', 20).slice(0, 2), [0.1, 0.05]);
+  assert.deepEqual(at('chanter-undefeated-mantra', 11), [0.105, 0.105, 0.0525]);
+  assert.deepEqual(at('cleric-light-of-protection', 25), [0.175, 0.175, 0.0875]);
+  const storm = buffData.find(b => b.id === 'chanter-power-of-the-storm');
+  const given = from => changes([{ buff: storm, from, uptime: 1 }]).player.map(c => [c.stat, c.value]);
+  assert.deepEqual(given('self'), [
+    ['combatSpeed', 0.2],
+    ['cooldownReduction', 0.2],
+  ]);
+  assert.deepEqual(given('m1'), [
+    ['combatSpeed', 0.1],
+    ['cooldownReduction', 0.1],
+  ]);
+});
+
+test('a sheet kept before Season 2 still opens, with the skills and buffs that are gone', () => {
+  const row = (id, extra) => ({ id, name: id, enabled: true, priority: 0, buff: '', source: 'character', ...extra });
+  const old = {
+    characters: {
+      'own/mabc12': {
+        ...ownSheet({ name: 'Old', cls: 'Spiritmaster', level: 45 }),
+        window: { values: { attack: 2100, weaponMin: 900, weaponMax: 1100 }, typed: ['attack'] },
+        skill: 'spiritmaster.spirit-s-descent',
+        skillEdits: {
+          'spiritmaster.spirit-s-descent': { coefficient: 3 },
+          'spiritmaster.cold-shock': { coefficient: 1.5, canCrit: false },
+        },
+        own: ['gladiator-ruinous-blow-prepare-for-battle', 'spiritmaster-spirit-strike'],
+        party: {
+          members: [{ id: 'm1', class: 'Chanter', buffs: ['chanter-sprint-mantra', 'chanter-undefeated-mantra'] }],
+        },
+        boss: { id: 'afflicted-bakarma', difficulty: 'conquest', overrides: {} },
+        rotation: {
+          skills: [
+            row('spiritmaster.spirit-s-descent'),
+            row('spiritmaster.cold-shock', { buff: 'gladiator-ruinous-blow-prepare-for-battle' }),
+          ],
+          seconds: 60,
+        },
+      },
+    },
+  };
+  const memory = new Map([['odyle.calc', JSON.stringify(old)]]);
+  const store = loadStore({ getItem: k => memory.get(k) ?? null });
+  const sheet = store.characters['own/mabc12'];
+  assert.ok(sheet, 'the character is still there');
+  assert.equal(sheet.name, 'Old');
+  assert.deepEqual(
+    sheet.rotation.skills.map(s => s.id),
+    ['spiritmaster.cold-shock'],
+  );
+  const own = profileOf(sheet, null, true);
+  const catalog = catalogOf(store, own);
+  const built = modelSheet(sheet, own, store, catalog);
+  assert.ok(built.skill && built.skill.id !== 'spiritmaster.spirit-s-descent', 'another skill stands in');
+  assert.equal(built.skills.find(s => s.id === 'spiritmaster.cold-shock').coefficient, 1.5, 'own changes stay');
+  assert.equal(built.boss.id, 'afflicted-bakarma');
+  const ev = evaluate(built.model, catalog);
+  assert.ok(ev.damage.perCast > 0);
+  const fight = rotationOf(built.model, catalog);
+  assert.ok(Number.isFinite(fight.dps) && fight.dps > 0);
+  // An export of those days is read the same way.
+  assert.ok(importStore(emptyStore(), exportStore(old)).characters['own/mabc12']);
+});
+
+test('the bosses of Season 2 say what is known, and nothing else', () => {
+  const catalog = catalogOf(emptyStore());
+  const bakarma = catalog.bosses.find(b => b.id === 'afflicted-bakarma'),
+    emon = catalog.bosses.find(b => b.id === 'submerged-emon');
+  const gates = b => b.difficulties.map(d => d.combatPower);
+  assert.deepEqual(gates(bakarma), [180000, 180000, 220000]);
+  assert.deepEqual(gates(emon), [180000, 210000, 240000]);
+  for (const b of [bakarma, emon])
+    for (const d of b.difficulties)
+      assert.deepEqual(
+        Object.keys(d.stats).filter(k => k !== 'enrageSeconds'),
+        [],
+      );
+  assert.ok(!bossData.some(b => b.difficulties.some(d => 'itemLevel' in d)), 'no gate is an item level');
 });

@@ -9,7 +9,7 @@
 //              criticalDamageTolerance, criticalDamageDefense, perfectResist, doubleResist,
 //              multiHitResist, damageTolerance, pveDamageTolerance, weaponDamageTolerance, damageTaken,
 //              accuracyTarget }), each missing one 0
-//   skill      { coefficient, flat, hits, canCrit, canPerfect, canDouble, canMultiHit } per natural hit
+//   skill      { coefficient, flat, hits, canCrit, canPerfect, canDouble, canMultiHit, pvpScale } per natural hit
 //   situation  { pvp, boss, species, position: 'front' | 'back' | 'side' }
 //   config     formulas.js config ({ variants, params, stacking })
 import { configured, modifierDefs } from './formulas.js';
@@ -26,6 +26,7 @@ export const defaultSkill = () => ({
   canPerfect: true,
   canDouble: true,
   canMultiHit: true,
+  pvpScale: 1,
 });
 
 // A rating's total (Accuracy, Critical Hit, …) through the rating-total formula: { value, parts }.
@@ -46,6 +47,12 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
     e = enemy,
     sit = { ...defaultSituation(), ...situation },
     sk = { ...defaultSkill(), ...skill };
+  // A skill whose PvE and PvP damage the patches changed apart deals a share of its tooltip in PvP.
+  if (sit.pvp) {
+    const share = Number.isFinite(Number(sk.pvpScale)) ? Number(sk.pvpScale) : 1;
+    sk.coefficient *= share;
+    sk.flat *= share;
+  }
   const f = id => configured(config, id);
   const formulas = {
     roll: f('weapon-roll'),

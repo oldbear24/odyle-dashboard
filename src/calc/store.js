@@ -7,6 +7,7 @@
 import { statKeys } from './stats.js';
 import { formulaOf } from './formulas.js';
 import { isWindowKey, windowFromProfile } from './window.js';
+import { removedSkills } from './data/skills.js';
 
 export const storeKey = 'odyle.calc';
 export const storeVersion = 1;
@@ -105,6 +106,7 @@ export const skillFields = [
   'canPerfect',
   'canDouble',
   'canMultiHit',
+  'pvpScale',
 ];
 export function cleanSkill(s) {
   if (!s || !id(s.id)) return null;
@@ -128,6 +130,7 @@ export function cleanSkill(s) {
     canPerfect: bool(s.canPerfect),
     canDouble: bool(s.canDouble),
     canMultiHit: bool(s.canMultiHit),
+    pvpScale: num(s.pvpScale, 0, 10) ?? 1,
     confidence: 'USER',
     custom: true,
   };
@@ -187,7 +190,7 @@ function cleanSheet(c) {
     .filter(Boolean);
   const rotationSkills = list(c.rotation?.skills, 40)
     .map(s =>
-      s && id(s.id)
+      s && id(s.id) && !removedSkills.includes(s.id)
         ? {
             ...cleanSkill(s),
             custom: undefined,

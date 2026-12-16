@@ -2,11 +2,12 @@
 // the armory), the bar that sets what every section works with (loadout, boss, skill, situation),
 // the headline numbers, the sections' tabs and the section open. Pure functions of the view model
 // app/calc.js builds; HTML strings.
-import { t } from '../i18n.js';
+import { t, locale } from '../i18n.js';
 import { icon } from '../icons.js';
 import { link } from '../routes.js';
 import { serverOptions, regionNames } from '../armory.js';
 import { classNames } from './data/classes.js';
+import { dataPatch } from './data/skills.js';
 import { windowSection } from './viewwindow.js';
 import {
   esc,
@@ -259,9 +260,15 @@ export function calcStart(vm) {
   return `${heading()}<div class="calc-start">${ownForm(vm.page)}${armoryForm(vm.page)}</div><p class="calc-note">${t('The calculator keeps your characters, their windows, loadouts and parties in this browser only. Export them on the Data tab to move them.')}</p>`;
 }
 
+// The patch the data follow, as the page names it.
+const patchDate = () =>
+  new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(dataPatch.date),
+  );
+
 // The whole calculator.
 export function calcPage(vm) {
   const body = (renderers[vm.section] || overviewSection)(vm);
   const adding = vm.page.adding === 'own' ? ownForm(vm.page) : vm.page.adding === 'armory' ? armoryForm(vm.page) : '';
-  return `${heading()}${sheetBar(vm)}${adding}<div class="calc"><div class="calc-intro"><span class="calc-legend" aria-label="${esc(t('How sure each value is'))}">${badge('VERIFIED')}${badge('OBSERVED')}${badge('UNKNOWN')}${badge('USER')}</span><p class="calc-note">${t('What you change stays in this browser only. Formulas the game does not publish are marked, and you can change them on the Formulas tab.')}</p></div>${contextBar(vm)}${headline(vm)}${nav(vm.section)}<div class="calc-section" id="calc-section">${vm.section === 'overview' ? windowWarning(vm) : ''}${body}</div></div>`;
+  return `${heading()}${sheetBar(vm)}${adding}<div class="calc"><div class="calc-intro"><span class="calc-legend" aria-label="${esc(t('How sure each value is'))}">${badge('VERIFIED')}${badge('OBSERVED')}${badge('UNKNOWN')}${badge('USER')}</span><p class="calc-note">${t('What you change stays in this browser only. Formulas the game does not publish are marked, and you can change them on the Formulas tab.')}</p><p class="calc-note">${t('Class skills, buffs and entry gates follow Season {n} (patch of {date}).', { n: dataPatch.season, date: esc(patchDate()) })}</p></div>${contextBar(vm)}${headline(vm)}${nav(vm.section)}<div class="calc-section" id="calc-section">${vm.section === 'overview' ? windowWarning(vm) : ''}${body}</div></div>`;
 }

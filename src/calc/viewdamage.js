@@ -70,6 +70,11 @@ function skillPanel(vm) {
     ],
     [t('Flat damage per hit'), numberField(f('flat'), s.flat, { label: t('Flat damage per hit') }), ''],
     [
+      t('Share dealt in PvP'),
+      numberField(f('pvpScale'), s.pvpScale ?? 1, { percent: true, label: t('Share dealt in PvP'), min: 0, step: 1 }),
+      t('% of both values above'),
+    ],
+    [
       t('Hits'),
       numberField(f('hits'), s.hits, { label: t('Hits'), min: 1, max: 50, step: 1 }),
       t('natural hits, not multi-hits'),

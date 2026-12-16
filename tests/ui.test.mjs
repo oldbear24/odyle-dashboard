@@ -1798,6 +1798,30 @@ test('the calculator page adds a character of your own, works from its character
       ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) === was,
       ['.calc-headline dd strong', base],
     );
+    // A skill's own values are typed on the Damage tab: they count, are kept within bounds and reset.
+    await page.locator('.calc-tabs [data-calc-section="damage"]').click();
+    const flat = page.locator('[data-calc-field^="skill.gladiator."][data-calc-field$=".flat"]'),
+      share = page.locator('[data-calc-field^="skill.gladiator."][data-calc-field$=".pvpScale"]');
+    const was = Number(await flat.inputValue());
+    await flat.fill(String(was + 1000));
+    await flat.press('Tab');
+    await page.waitForFunction(
+      ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) > was,
+      ['.calc-headline dd strong', base],
+    );
+    await share.fill('50');
+    await share.press('Tab');
+    await page.locator('[data-calc-do="skill-reset"]').waitFor();
+    assert.equal(await share.inputValue(), '50');
+    await page.reload();
+    await page.locator('.calc-tabs [data-calc-section="damage"][aria-current="page"]').waitFor();
+    assert.equal(await share.inputValue(), '50');
+    assert.equal(Number(await flat.inputValue()), was + 1000);
+    await page.locator('[data-calc-do="skill-reset"]').click();
+    await page.waitForFunction(
+      ([sel, was]) => Number(document.querySelector(sel).innerText.replace(/[^\d.]/g, '')) === was,
+      ['.calc-headline dd strong', base],
+    );
     // The character and its window stay in this browser over a reload.
     await page.reload();
     await headline.waitFor({ timeout: 20000 });
