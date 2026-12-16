@@ -27,8 +27,8 @@ export function reach(entry, power) {
   };
 }
 
-// A character's combat power beside its name in a run: "171k", marked when it is too low for every
-// mode, with the number and what it opens on hover and for screen readers. '' where the dungeon
+// A character's combat power beside its name in a run: "171k", with an arrow down when it is too
+// low for every mode, with the number and what it opens on hover and for screen readers. '' where the dungeon
 // asks for none or the armory does not know the character.
 export function powerBadge(entry, power) {
   if (!modesOf(entry).length || !power) return '';
@@ -38,7 +38,7 @@ export function powerBadge(entry, power) {
       enters?.name ? t('enough for {mode}', { mode: enters.name }) : enters ? t('enough for this dungeon') : '',
       next ? t('{n} short of {mode}', { n: number(next.combatPower - power), mode: modeName(next) }) : '',
     ].filter(Boolean);
-  return ` <b class="power-badge ${enters ? 'is-met' : 'is-short'}" title="${esc(words.join(' · '))}"><span aria-hidden="true">${esc(shortPower(power))}</span><span class="sr-only">${esc(words.join(', '))}</span></b>`;
+  return ` <b class="power-badge ${enters ? 'is-met' : 'is-short'}" title="${esc(words.join(' · '))}"><span aria-hidden="true">${esc(shortPower(power))}${enters ? '' : ' ↓'}</span><span class="sr-only">${esc(words.join(', '))}</span></b>`;
 }
 
 // A run's line: each mode with how many of the party's characters meet it, "Combat power: Normal

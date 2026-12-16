@@ -971,13 +971,10 @@ dialog .scope-note {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.power-badge.is-met {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
 .power-badge.is-short {
+  border-style: dashed;
+  border-color: currentColor;
   color: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
 }
 .run-power {
   display: block;
@@ -999,10 +996,8 @@ dialog .scope-note {
   display: none;
 }
 .power-plan {
-  margin: 8px 0 2px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
 .power-title {

@@ -43,7 +43,7 @@ test('a character meets the modes its combat power reaches', async () => {
   assert.equal(powerBadge(null, 200000), '');
   assert.match(
     powerBadge(nest, 171200),
-    /power-badge is-short" title="Combat power 171,200 · 8,800 short of Normal 180,000"/,
+    /power-badge is-short" title="Combat power 171,200 · 8,800 short of Normal 180,000"><span aria-hidden="true">171k ↓</,
   );
   assert.match(
     powerBadge(nest, 190000),
