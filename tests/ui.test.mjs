@@ -1550,12 +1550,13 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
     await page.mouse.move(1, 1);
     await tip.waitFor({ state: 'hidden' });
     // The other tabs show what was fetched, each at its own address.
+    // The scout may have read another Chanter by now, so the comparison lists up to two.
     for (const [tab, ready, text] of [
       ['Skills', '.armory-skill', /Bolt/],
       ['Daevanion', '.armory-node.is-open', /Combat Speed \+1.5%/],
       ['Titles', '.armory-title-card', /Guardian of Altgard/],
       ['Appearance', '.armory-gear-slot', /Howling Dragon/],
-      ['Upgrade', '.armory-tab .armory-note', /too few Chanter characters to compare with yet \(0 of 3\)/],
+      ['Upgrade', '.armory-tab .armory-note', /too few Chanter characters to compare with yet \([0-2] of 3\)/],
     ]) {
       await page.locator('.armory-tabs a', { hasText: tab }).click();
       await page.waitForURL(new RegExp(`/${tab.toLowerCase()}$`));
