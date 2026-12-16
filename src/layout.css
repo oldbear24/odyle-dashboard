@@ -1325,6 +1325,9 @@ footer a:hover {
 .setup-action .add-chips {
   margin: 0;
 }
+.roll-word {
+  flex-shrink: 0;
+}
 .wish-person .roll-call {
   font-weight: 650;
 }
