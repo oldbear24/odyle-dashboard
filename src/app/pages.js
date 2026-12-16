@@ -61,10 +61,14 @@ export function timersRender() {
   if (!timers) return;
   const now = timersNow();
   timersDrawn = JSON.stringify(timers.timerTargets(timersGame, now));
+  // The days past stay unfolded when the page is drawn again.
+  const past = state.shown === '/timers' && document.querySelector('.season-here')?.open;
   shell(
     timers.timersView({ game: timersGame, now, signedIn: pb.authStore.isValid && !state.demo, failed: timersFailed }),
     'timers',
   );
+  const fold = document.querySelector('.season-here');
+  if (past && fold) fold.open = true;
 }
 export async function loadTimers() {
   timersAt = Date.now();

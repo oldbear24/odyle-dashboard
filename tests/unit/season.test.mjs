@@ -12,11 +12,13 @@ const at = iso => Date.parse(iso),
       .trim();
 
 test('the season counts its days and ranking halves, and is over on its last day', () => {
-  assert.equal(seasonNow(at('2026-12-15T23:59:00Z')), null);
+  // A day turns with the maintenance, at 07:00 UTC.
+  assert.equal(seasonNow(at('2026-12-16T06:59:00Z')), null);
   assert.deepEqual(seasonNow(at('2026-12-16T09:00:00Z')), { day: 1, days: 84, left: 84, half: 1 });
   assert.deepEqual(seasonNow(at('2027-01-26T23:00:00Z')), { day: 42, days: 84, left: 43, half: 1 });
-  assert.equal(seasonNow(at('2027-01-27T00:00:00Z')).half, 2);
-  assert.deepEqual(seasonNow(at('2027-03-09T23:00:00Z')), { day: 84, days: 84, left: 1, half: 2 });
+  assert.equal(seasonNow(at('2027-01-27T06:59:00Z')).half, 1);
+  assert.equal(seasonNow(at('2027-01-27T07:00:00Z')).half, 2);
+  assert.deepEqual(seasonNow(at('2027-03-10T06:59:00Z')), { day: 84, days: 84, left: 1, half: 2 });
   assert.equal(seasonNow(at('2027-03-10T07:00:00Z')), null);
 });
 
@@ -35,7 +37,7 @@ test('the calendar lists what comes by day, with what is planned and what runs o
   assert.match(text(coming), /Ends Odyle Energy and Abyss Rift Stones/);
   assert.match(text(coming), /New Abyss ranking, second half/);
   assert.doesNotMatch(coming.slice(coming.indexOf('datetime="' + season.to)), /Planned/);
-  assert.match(text('<details' + here), /Already here .*The Brawler a new class .*Submerged Life Temple/);
+  assert.match(text('<details' + here), /Earlier this season .*The Brawler a new class .*Submerged Life Temple/);
   assert.doesNotMatch(coming, /Brawler/);
   // Days are in order, each once.
   const days = [...coming.matchAll(/datetime="([\d-]+)"/g)].map(m => m[1]);
@@ -44,6 +46,12 @@ test('the calendar lists what comes by day, with what is planned and what runs o
   const later = seasonSection(at('2027-02-01T12:00:00Z'));
   assert.match(text(later), /second half until/);
   assert.match(text(later), /Ended Winter events/);
+  // What NC only planned is not called new once its day is past.
+  assert.match(text(later), /Planned Middle Abyss/);
+  // Before the day's maintenance what ends then still counts, and says today.
+  const morning = seasonSection(at('2027-01-13T00:30:00Z')).split('<details')[0];
+  assert.match(text(morning), /today Planned Hall of Illusion .*Ends Odyle Energy/);
+  assert.match(text(seasonSection(at('2027-03-10T00:30:00Z'))), /1 day left .*today Ends Season 2/);
   try {
     await useLanguage('cs');
     assert.match(text(seasonSection(now)), /Sezóna 2 7\. den z 84 .*zbývá 78 dnů .*zítra V plánu Dying Dramata’s Nest/);
