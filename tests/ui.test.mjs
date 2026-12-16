@@ -753,7 +753,7 @@ test('rooms plan, change and export runs, and members see each character history
     // From 15 minutes before the start (here: from :45) the roll call adds each attendee's word.
     assert.match(
       await page.locator('.runs .wish-people .wish-person').innerText(),
-      /^You · Second · 3 cubes(\n\(live\)| ·\s*(ready|short|not in game))?$/,
+      /^You · Second · 3 cubes(\n\(live\)|\s*· (ready|short|not in game))?$/,
     );
     await page.locator('.runs [data-run][data-going="false"]').click();
     await page.locator('.runs .run-nobody').waitFor();
@@ -767,7 +767,7 @@ test('rooms plan, change and export runs, and members see each character history
     await page.locator('.runs .wish-people .wish-person', { hasText: 'Charted' }).waitFor();
     assert.match(
       await page.locator('.runs .wish-people .wish-person').innerText(),
-      /^You · Charted · 2 cubes(\n\(live\)| ·\s*(ready|short|not in game))?$/,
+      /^You · Charted · 2 cubes(\n\(live\)|\s*· (ready|short|not in game))?$/,
     );
     assert.match(
       await page.locator('.runs .wish-people .wish-person').getAttribute('title'),
