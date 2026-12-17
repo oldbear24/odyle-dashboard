@@ -387,6 +387,8 @@ after(async () => {
 const lastYear = new Date().getFullYear() - 1,
   summerDay = new Date(lastYear, 6, 1, 12),
   christmasDay = new Date(lastYear, 11, 24, 12);
+// The Look button in sight: in the sidebar, or in the top bar on a phone, which has no sidebar.
+const lookPlace = (Number(process.env.ODYLE_UI_WIDTH) || 1280) > 900 ? '.sidebar' : '.topbar';
 // A browser tab signed in as `auth` (or signed out), in the given language, failing on page errors.
 // `at` fixes the browser's clock on a day; the note of the season the browser is in counts as seen,
 // so it covers no page, unless `seasonNote` asks for it.
@@ -3843,7 +3845,7 @@ test('in its season everyone wears Christmas, hears of it once and can turn it o
   // news), which saw the note already.
   const elsewhere = await open(user, '#/account', 'en', { at: christmasDay });
   const skin = p => p.evaluate(() => document.documentElement.dataset.skin ?? '');
-  const look = p => p.locator('.sidebar .skin-menu');
+  const look = p => p.locator(`${lookPlace} .skin-menu`);
   try {
     const subscribed = elsewhere.page.waitForResponse(
       r =>
@@ -3901,7 +3903,7 @@ test('in its season everyone wears Christmas, hears of it once and can turn it o
     await look(page).locator('.skin-menu-choice', { hasText: 'Christmas' }).click();
     assert.equal(await skin(page), 'christmas');
     await elsewhere.page.waitForFunction(() => document.documentElement.dataset.skin === 'christmas');
-    assert.ok(await elsewhere.page.locator('.sidebar [data-skin-choice="christmas"]').isChecked());
+    assert.ok(await look(elsewhere.page).locator('[data-skin-choice="christmas"]').isChecked());
     // After the season the account wears what it chose last, and Look no longer offers Christmas.
     const after = await open(user, '#/', 'en', { at: summerDay, seasonNote: true });
     try {
@@ -3935,8 +3937,8 @@ test('a signed-out browser wears Christmas in its season, says so once and keeps
     assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'christmas');
     assert.equal(await page.locator('.season-note').count(), 0);
     // Turned off without an account: this browser only, until the season is over.
-    await page.locator('.sidebar .skin-menu summary').click();
-    await page.locator('.sidebar .skin-menu-choice', { hasText: 'Hvězdná noc' }).click();
+    await page.locator(`${lookPlace} .skin-menu summary`).click();
+    await page.locator(`${lookPlace} .skin-menu-choice`, { hasText: 'Hvězdná noc' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'starlight');
     await page.reload();
     await page.locator('main').first().waitFor();
