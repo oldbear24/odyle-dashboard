@@ -16,6 +16,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { createServer } from 'node:http';
+import { seasonOn } from '../src/skins.js';
 const port = Number(process.env.ODYLE_UI_PORT || 18091);
 const url = `http://127.0.0.1:${port}`;
 const dashboardVersion = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
@@ -381,25 +382,40 @@ after(async () => {
   }
   if (directory) await rm(directory, { recursive: true, force: true });
 });
+// A summer day and a Christmas day of last year, for the seasonal skin (src/skins.js): before now, so
+// the accounts' tokens are good on both.
+const lastYear = new Date().getFullYear() - 1,
+  summerDay = new Date(lastYear, 6, 1, 12),
+  christmasDay = new Date(lastYear, 11, 24, 12);
 // A browser tab signed in as `auth` (or signed out), in the given language, failing on page errors.
+// `at` fixes the browser's clock on a day; the note of the season the browser is in counts as seen,
+// so it covers no page, unless `seasonNote` asks for it.
 async function open(auth, path = '#/', language = 'en', options = {}) {
+  const { at, seasonNote = false, ...contextOptions } = options;
   const context = await browser.newContext({
     viewport: { width: Number(process.env.ODYLE_UI_WIDTH) || 1280, height: 900 },
     acceptDownloads: true,
     locale: language === 'cs' ? 'cs-CZ' : 'en-GB',
-    ...options,
+    ...contextOptions,
   });
+  if (at) await context.clock.setFixedTime(at);
   // The browser has seen this version, so no page says it was updated (the What's new test sets an older one).
   await context.addInitScript(
-    ([session, lang, version]) => {
+    ([session, lang, version, season]) => {
       if (!sessionStorage.getItem('seeded')) {
         sessionStorage.setItem('seeded', '1');
         if (session) localStorage.setItem('odyle.account', session);
         localStorage.setItem('odyle.language', lang);
         localStorage.setItem('odyle.seenVersion', version);
+        if (season) localStorage.setItem('odyle.seasonNote', season);
       }
     },
-    [auth ? JSON.stringify({ token: auth.token, record: auth.record }) : '', language, dashboardVersion],
+    [
+      auth ? JSON.stringify({ token: auth.token, record: auth.record }) : '',
+      language,
+      dashboardVersion,
+      seasonNote ? '' : seasonOn(at || new Date())?.id || '',
+    ],
   );
   const page = await context.newPage(),
     errors = [];
@@ -3675,8 +3691,9 @@ test('the account page renames, switches to Czech, exports data, deletes charact
 
 test('a skin chosen on the account page colours the dashboard in this browser, before its code runs after a reload', async () => {
   const user = await account('Skin chooser');
-  // No service worker, so the reload below fetches the dashboard's code where the test can hold it back.
-  const { page, errors, close } = await open(user, '#/account', 'en', { serviceWorkers: 'block' });
+  // No service worker, so the reload below fetches the dashboard's code where the test can hold it back;
+  // out of every season, so it wears what it chose.
+  const { page, errors, close } = await open(user, '#/account', 'en', { serviceWorkers: 'block', at: summerDay });
   const other = await page.context().newPage();
   try {
     await page.locator('.skin-choices').waitFor();
@@ -3684,7 +3701,7 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
     const felt = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const ivory = await felt(page);
     assert.equal(await skin(page), '');
-    assert.ok(await page.locator('[data-skin-choice="ivory"]').isChecked());
+    assert.ok(await page.locator('.skin-card [data-skin-choice="ivory"]').isChecked());
     assert.equal(await page.locator('.skin-choice').count(), 4);
     await other.goto(url + '/#/timers');
     await other.locator('.timer-card').first().waitFor();
@@ -3705,7 +3722,7 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
     await page.unroute('**/assets/index-*.js');
     await page.reload();
     await page.locator('.skin-choices').waitFor();
-    assert.ok(await page.locator('[data-skin-choice="midnight"]').isChecked());
+    assert.ok(await page.locator('.skin-card [data-skin-choice="midnight"]').isChecked());
     // Ivory, the default, takes the attribute off again.
     await page.locator('.skin-choice', { hasText: 'Starlight' }).click();
     assert.equal(await skin(page), 'starlight');
@@ -3722,10 +3739,11 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
 
 test('a skin chosen on the account page goes with the account to its other browsers, at once to open ones', async () => {
   const user = await account('Skin traveller');
-  const { page, errors, close } = await open(user, '#/account');
+  // Out of every season, so each browser wears what was chosen.
+  const { page, errors, close } = await open(user, '#/account', 'en', { at: summerDay });
   // Another browser of the account (its own storage) on a page of the account, and one signed out.
-  const elsewhere = await open(user, '#/account'),
-    stranger = await open(null, '#/timers');
+  const elsewhere = await open(user, '#/account', 'en', { at: summerDay }),
+    stranger = await open(null, '#/timers', 'en', { at: summerDay });
   const skin = p => p.evaluate(() => document.documentElement.dataset.skin ?? '');
   try {
     // It hears the account's news once it subscribed to them: loaded again, it does so for sure.
@@ -3744,10 +3762,10 @@ test('a skin chosen on the account page goes with the account to its other brows
     // The open browser of the account puts it on at once and keeps it for its next visit.
     await elsewhere.page.waitForFunction(() => document.documentElement.dataset.skin === 'emerald');
     assert.equal(await elsewhere.page.evaluate(() => localStorage.getItem('odyle.skin')), 'emerald');
-    assert.ok(await elsewhere.page.locator('[data-skin-choice="emerald"]').isChecked());
+    assert.ok(await elsewhere.page.locator('.skin-card [data-skin-choice="emerald"]').isChecked());
     assert.equal(await skin(stranger.page), '');
     // A browser signed in later (its kept record from before the choice) wears it from the sign-in's renewal.
-    const later = await open(user, '#/');
+    const later = await open(user, '#/', 'en', { at: summerDay });
     try {
       await later.page.waitForFunction(() => document.documentElement.dataset.skin === 'emerald');
       assert.deepEqual(later.errors, []);
@@ -3788,9 +3806,10 @@ test('the main pages pass the axe check in every skin', async () => {
     [lead, '#/builds'],
   ];
   const found = [];
-  for (const skin of ['midnight', 'emerald', 'starlight'])
+  // The lasting skins out of season, Christmas in its season.
+  for (const skin of ['midnight', 'emerald', 'starlight', 'christmas'])
     for (const [auth, path] of pages) {
-      const { page, close } = await open(auth, path);
+      const { page, close } = await open(auth, path, 'en', { at: skin === 'christmas' ? christmasDay : summerDay });
       try {
         await page.evaluate(s => localStorage.setItem('odyle.skin', s), skin);
         await page.reload();
@@ -3814,6 +3833,118 @@ test('the main pages pass the axe check in every skin', async () => {
       }
     }
   assert.deepEqual(found, []);
+});
+
+test('in its season everyone wears Christmas, hears of it once and can turn it off with Look for the season', async () => {
+  const user = await account('Season wearer'),
+    season = seasonOn(christmasDay).id;
+  const { page, errors, close } = await open(user, '#/', 'en', { at: christmasDay, seasonNote: true });
+  // Another browser of the account on a page of the account (pages open to anyone hear no account
+  // news), which saw the note already.
+  const elsewhere = await open(user, '#/account', 'en', { at: christmasDay });
+  const skin = p => p.evaluate(() => document.documentElement.dataset.skin ?? '');
+  const look = p => p.locator('.sidebar .skin-menu');
+  try {
+    const subscribed = elsewhere.page.waitForResponse(
+      r =>
+        r.url().includes('/api/realtime') &&
+        r.request().method() === 'POST' &&
+        (r.request().postData() || '').includes('odyle.user.'),
+    );
+    await elsewhere.page.reload();
+    await subscribed;
+    // Over the skin it would wear otherwise, with a note above the page that says until when.
+    const note = page.locator('.season-note');
+    await note.waitFor();
+    assert.equal(await skin(page), 'christmas');
+    assert.equal(await skin(elsewhere.page), 'christmas');
+    assert.match(await note.innerText(), /Merry Christmas!.*until 6 January/s);
+    assert.equal(await elsewhere.page.locator('.season-note').count(), 0);
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#2c0b12');
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    assert.deepEqual(
+      result.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id),
+      [],
+    );
+    await shot(page, 'season-christmas');
+    // Look, above the membership, offers it with the lasting skins, and it is the one on.
+    await look(page).locator('summary').click();
+    assert.deepEqual(await look(page).locator('.skin-menu-choice').allInnerTexts(), [
+      'Ivory',
+      'Midnight',
+      'Emerald',
+      'Starlight',
+      'Christmas',
+    ]);
+    assert.ok(await look(page).locator('[data-skin-choice="christmas"]').isChecked());
+    await page.keyboard.press('Escape');
+    assert.equal(await look(page).getAttribute('open'), null);
+    // Back to my look: the skin chosen before, for this season, in every browser of the account.
+    const kept = page.waitForResponse(r => r.url().endsWith('/api/odyle/skin'));
+    await note.getByRole('button', { name: 'Back to my look' }).click();
+    const answer = await kept;
+    assert.equal(answer.status(), 200);
+    assert.deepEqual(JSON.parse(answer.request().postData()), { skin: 'ivory', season });
+    assert.equal(await skin(page), '');
+    assert.equal(await page.locator('.season-note').count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('odyle.seasonSkinOff')), season);
+    await elsewhere.page.waitForFunction(() => !document.documentElement.dataset.skin);
+    await page.reload();
+    await look(page).waitFor();
+    assert.equal(await skin(page), '');
+    assert.equal(await page.locator('.season-note').count(), 0);
+    // A lasting skin chosen with Look stays for the season; Christmas chosen with it comes back everywhere.
+    await look(page).locator('summary').click();
+    await look(page).locator('.skin-menu-choice', { hasText: 'Midnight' }).click();
+    assert.equal(await skin(page), 'midnight');
+    await elsewhere.page.waitForFunction(() => document.documentElement.dataset.skin === 'midnight');
+    await look(page).locator('.skin-menu-choice', { hasText: 'Christmas' }).click();
+    assert.equal(await skin(page), 'christmas');
+    await elsewhere.page.waitForFunction(() => document.documentElement.dataset.skin === 'christmas');
+    assert.ok(await elsewhere.page.locator('.sidebar [data-skin-choice="christmas"]').isChecked());
+    // After the season the account wears what it chose last, and Look no longer offers Christmas.
+    const after = await open(user, '#/', 'en', { at: summerDay, seasonNote: true });
+    try {
+      await after.page.waitForFunction(() => document.documentElement.dataset.skin === 'midnight');
+      await look(after.page).locator('summary').click();
+      assert.equal(await look(after.page).locator('.skin-menu-choice').count(), 4);
+      assert.equal(await after.page.locator('.season-note').count(), 0);
+      assert.deepEqual(after.errors, []);
+    } finally {
+      await after.close();
+    }
+    assert.deepEqual(errors, []);
+    assert.deepEqual(elsewhere.errors, []);
+  } finally {
+    await elsewhere.close();
+    await close();
+  }
+});
+
+test('a signed-out browser wears Christmas in its season, says so once and keeps it when the note is closed', async () => {
+  const { page, errors, close } = await open(null, '#/', 'cs', { at: christmasDay, seasonNote: true });
+  try {
+    const note = page.locator('.season-note');
+    await note.waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'christmas');
+    assert.match(await note.innerText(), /Veselé Vánoce!.*do 6\. ledna/s);
+    await note.getByRole('button', { name: 'Skrýt tuto zprávu' }).click();
+    assert.equal(await note.count(), 0);
+    await page.reload();
+    await page.locator('main').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'christmas');
+    assert.equal(await page.locator('.season-note').count(), 0);
+    // Turned off without an account: this browser only, until the season is over.
+    await page.locator('.sidebar .skin-menu summary').click();
+    await page.locator('.sidebar .skin-menu-choice', { hasText: 'Hvězdná noc' }).click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'starlight');
+    await page.reload();
+    await page.locator('main').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), 'starlight');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
 });
 
 test('pairing shows one link with a countdown, confirms the PC it paired and names the reader', async () => {

@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { defaultNotifications, leadChoices, leadLabel, browserZone, capTickChoices } from './notify.js';
 import { locationCard } from './places.js';
 import { pvpCard } from './pvp.js';
-import { skins, defaultSkin } from './skins.js';
+import { skins as allSkins, defaultSkin } from './skins.js';
 import { membershipReported } from './membership.js';
 // The account page (#/account): profile, language, the paired Windows PCs and the apps
 // reading for the account, and the account's data: download it, sign out everywhere or delete it.
@@ -26,8 +26,9 @@ function pushRow(push) {
             : `<button class="button secondary small" type="button" data-action="push-on">${t('Turn on push on this device')}</button>`;
   return `${here}${devices.length ? `<small class="account-note">${esc(tn(devices.length, 'Push is on for {n} device: {names}', 'Push is on for {n} devices: {names}', { names: devices.map(d => d.device || t('a device')).join(', ') }))}</small>` : ''}`;
 }
-// The skins (skins.js) as tiles, each a small picture of the page in its colours.
-function skinCard(current) {
+// The skins to choose from now (skins.js: the season's only in its season) as tiles, each a small
+// picture of the page in its colours.
+function skinCard(current, skins) {
   const tile = s =>
     `<label class="skin-choice"><input type="radio" name="skin" value="${s.id}" data-skin-choice="${s.id}" ${s.id === current ? 'checked' : ''}><span class="skin-swatch" style="--sw-felt:${s.swatch.felt};--sw-panel:${s.swatch.panel};--sw-tab:${s.swatch.tab};--sw-accent:${s.swatch.accent};--sw-ink:${s.swatch.ink}" aria-hidden="true"><i></i><i></i><i></i></span><span class="skin-text"><strong>${esc(s.name())}</strong><small>${esc(s.about())}</small></span></label>`;
   return `<div class="setup-card skin-card"><h2 id="skin-title">${t('Look')}</h2><p>${t('The colours of the whole dashboard, on every device you sign in on.')}</p><div class="skin-choices" role="radiogroup" aria-labelledby="skin-title">${skins.map(tile).join('')}</div></div>`;
@@ -99,6 +100,7 @@ export function accountView({
   calendar = { on: false },
   calendarLink = '',
   skin = defaultSkin,
+  skins = allSkins.filter(s => !s.season),
 }) {
   const day = at =>
     new Date(timestamp(at)).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
@@ -129,7 +131,7 @@ export function accountView({
 <div class="account-grid">
 <div class="account-column"><form id="profile-form" class="setup-card"><h2>${t('Display name')}</h2><p>${t('Room members see this name next to your characters.')}</p><label>${t('Display name')}<input name="displayName" maxlength="40" autocomplete="nickname" required value="${esc(account.displayName)}"></label><button class="button primary" type="submit">${t('Save name')}</button></form>
 <div class="setup-card"><h2>${t('Language')}</h2><p>${t('Used for the whole dashboard in this browser.')}</p><label>${t('Language')}<select id="language-select">${languages.map(l => `<option value="${l.code}" ${l.code === language() ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label></div>
-${skinCard(skin)}
+${skinCard(skin, skins)}
 ${membershipCard(membershipUntil, now)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
 ${notificationsCard(notifications, reminders, push, paused.reminders)}
 </div>
