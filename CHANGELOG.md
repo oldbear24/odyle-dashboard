@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.8.0 · 2026-12-17
+
+### New
+- **Christmas on Odyle.** From 1 December to 6 January the dashboard wears its Christmas look: cranberry velvet, pine-green panels with gold edges, a string of lights along the top, holly on the Odyle mark and snow falling softly behind the panels (it stands still if your device asks for less motion). The first page of the season tells you, and **Back to my look** brings back the look you had. Turned off, it stays off for the rest of the season on every device you sign in on, and after 6 January your own look comes back by itself.
+- **A Look button on every page.** The small Look button above the membership, in the bar on top on phones, changes the dashboard's look without a trip to Account & data.
+
 ## 3.7.2 · 2026-12-17
 
 ### Fixed

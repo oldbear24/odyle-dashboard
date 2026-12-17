@@ -5,15 +5,15 @@ import { escape as esc, timestamp, canonical } from '../model.js';
 import { accountView } from '../account.js';
 import { defaultNotifications } from '../notify.js';
 import { forgetPairing } from '../readers.js';
-import { skinKey, skinOf } from '../skins.js';
+import { offeredSkins } from '../skins.js';
 import { state, storage, leaveRoomTopic, clearRoom } from './state.js';
 import { pb, send } from './server.js';
 import { modal, ask, toast, formError, closeModal, keepingDrafts, updateAges, download } from './ui.js';
-import { onData, onAction, onSubmit, onChange } from './actions.js';
+import { onData, onAction, onSubmit } from './actions.js';
 import { shell } from './shell.js';
 import { show } from './router.js';
-import { logout, unwatchOwnTopic, failure } from './session.js';
-import { wearSkin, keepAccountSkin } from './skin.js';
+import { logout, unwatchOwnTopic } from './session.js';
+import { wornNow } from './skin.js';
 import {
   reminderState,
   toggleReminders,
@@ -52,7 +52,8 @@ export function accountRender() {
         push: { state: pushState(), devices: account.push?.devices || [] },
         now: Date.now() + state.serverOffset,
         calendarLink,
-        skin: skinOf(storage.getItem(skinKey)),
+        skin: wornNow(),
+        skins: offeredSkins(new Date()),
       }),
       'account',
     ),
@@ -114,25 +115,6 @@ onData({
       () => toast(t('Calendar link copied.')),
       () => toast(t('Copy the link from the field.')),
     );
-  },
-});
-// A skin goes on at once; the account keeps it for its other dashboards, which put it on at once
-// (skin.js). One the server refused comes off again, unless another was chosen since; one whose
-// request never got an answer (offline, or the page left or loaded again meanwhile) stays here.
-onChange({
-  skinChoice: async el => {
-    if (!el.checked) return;
-    const before = skinOf(storage.getItem(skinKey)),
-      skin = wearSkin(el.value),
-      still = () => skinOf(storage.getItem(skinKey)) === skin;
-    if (!pb.authStore.isValid) return;
-    try {
-      await send('skin', { skin });
-      if (still()) keepAccountSkin(skin);
-    } catch (error) {
-      if (error?.status && still()) wearSkin(before);
-      failure(error);
-    }
   },
 });
 onAction({

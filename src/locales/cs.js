@@ -23,6 +23,7 @@ export default {
   'The colours of the whole dashboard, on every device you sign in on.':
     'Barvy celého dashboardu na každém zařízení, kde se přihlásíš.',
   'Choose one of the skins offered.': 'Vyber jeden z nabízených vzhledů.',
+  'Choose one of the seasons offered.': 'Vyber jednu z nabízených sezón.',
   Ivory: 'Slonovina',
   'Green felt with ivory cards': 'Zelené sukno a slonovinové karty',
   Midnight: 'Půlnoc',
@@ -31,6 +32,14 @@ export default {
   'Deep green with gold lines': 'Tmavá zeleň se zlatými linkami',
   Starlight: 'Hvězdná noc',
   'Night indigo with silver': 'Noční indigo se stříbrem',
+  Christmas: 'Vánoce',
+  'Cranberry velvet, pine and falling snow': 'Brusinkový samet, jehličí a padající sníh',
+  'Change the look': 'Změnit vzhled',
+  'Merry Christmas!': 'Veselé Vánoce!',
+  'Odyle wears its Christmas look until {date}. You can change it any time with the Look button.':
+    'Odyle má do {date} vánoční vzhled. Změnit ho můžeš kdykoli tlačítkem Vzhled.',
+  'Keep Christmas': 'Nechat Vánoce',
+  'Back to my look': 'Vrátit můj vzhled',
   'Windows apps': 'Windows aplikace',
   'Pair Windows app': 'Spárovat Windows aplikaci',
   'No Windows app has read for this account in the last day.':

@@ -70,8 +70,8 @@ type userNews struct {
 	invites []runInvite
 	// achievements it reached (achievements.go)
 	achievements []achievementNotice
-	// the skin it chose meanwhile (skins.go)
-	skin string
+	// the skins it chose meanwhile: its own and whether the season's is off (skins.go)
+	skin *accountSkin
 	// its membership answer and the game's end after a change, and warnings of that end (membership.go)
 	membership       *membershipNews
 	membershipAlerts []membershipAlert
@@ -291,8 +291,8 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 	if n.notifications != nil {
 		message["notifications"] = n.notifications
 	}
-	if n.skin != "" {
-		message["skin"] = n.skin
+	if n.skin != nil {
+		message["skin"], message["seasonSkinOff"] = n.skin.Skin, n.skin.SeasonSkinOff
 	}
 	if len(n.capAlerts) > 0 {
 		message["capAlerts"] = n.capAlerts

@@ -144,3 +144,141 @@
   --mark-bg: linear-gradient(160deg, #dfe5ff, #7d8cc8);
   --mark-ink: #10163a;
 }
+/* Christmas: cranberry velvet felt, pine-green panels with gold edges, a snowy plate for the open
+   page, a string of lights along the top, holly on the mark and snow falling on the felt behind
+   the panels (still for those who ask for less motion). */
+:root[data-skin='christmas'] {
+  --felt: #2c0b12;
+  --felt-deep: #1e070c;
+  --felt-dots: radial-gradient(rgba(255, 244, 232, 0.045) 1px, transparent 1px);
+  --vignette: rgba(14, 2, 5, 0.82);
+  --velvet: #1d0a0e;
+  --glow: #b3283a;
+  --ink: #f7eee2;
+  --ink-2: #e6d9c7;
+  --muted: #c9b3a8;
+  --on-accent: #2c0b12;
+  --line: rgba(247, 238, 226, 0.16);
+  --line-strong: rgba(247, 238, 226, 0.34);
+  --accent: #eccb74;
+  --gold: #eccb74;
+  --surface: linear-gradient(160deg, #18432f, #0f2e21);
+  --surface-solid: #143b2a;
+  --surface-lift: linear-gradient(160deg, #1d4e38, #133627);
+  --parchment: linear-gradient(160deg, #11331f, #0b2617);
+  --surface-2: #143a29;
+  --field: rgba(0, 0, 0, 0.28);
+  --primary-ink: #2c0b12;
+  --panel-edge: 0 0 0 1px rgba(236, 203, 116, 0.55), 0 16px 34px rgba(0, 0, 0, 0.5);
+  --i-scheme: dark;
+  --i-ink: #f7eee2;
+  --i-ink-2: #e6dccb;
+  --i-muted: #b4c1ae;
+  --i-line: rgba(247, 238, 226, 0.15);
+  --i-line-strong: rgba(247, 238, 226, 0.32);
+  --i-accent: #eccb74;
+  --i-gold: #eccb74;
+  --i-good: #a6e8c0;
+  --i-warn: #f5bd85;
+  --i-bad: #ffbcc4;
+  --i-surface-2: rgba(0, 0, 0, 0.16);
+  --i-field: rgba(0, 0, 0, 0.28);
+  --i-on-accent: #0f2e21;
+  --i-primary-bg: linear-gradient(160deg, #f6e3a8, #c9a24e);
+  --i-primary-ink: #0f2e21;
+  --i-primary-edge: #c9a24e;
+  --edge: #eccb74;
+  --edge-deep: #c9a24e;
+  --brand-ink: #eccb74;
+  --nav-ink: #f0e2d2;
+  --nav-num: #e0a9a0;
+  --tab-bg: linear-gradient(160deg, #ffffff, #e4e8ee);
+  --tab-hover: #ffffff;
+  --tab-ink: #2c0b12;
+  --tab-muted: #5a4a4d;
+  --tab-num: #a3192c;
+  --mark-bg: linear-gradient(160deg, #e0414f, #8a1626);
+  --mark-ink: #fff6ea;
+}
+/* The felt is the page's own background here, so the snow can fall between it and the panels. */
+:root[data-skin='christmas'] {
+  background-color: var(--felt);
+  background-image:
+    url(/skins/christmas-lights.svg), radial-gradient(ellipse at 55% 30%, transparent 30%, var(--vignette) 100%),
+    var(--felt-dots);
+  background-size:
+    176px 36px,
+    auto,
+    4px 4px;
+  background-repeat: repeat-x, no-repeat, repeat;
+  background-attachment: scroll, fixed, fixed;
+}
+:root[data-skin='christmas'] body {
+  background: transparent;
+}
+/* On phones the lights hang below the bar on top. */
+@media (max-width: 900px) {
+  :root[data-skin='christmas'] {
+    background-position:
+      0 56px,
+      0 0,
+      0 0;
+  }
+}
+:root[data-skin='christmas'] body::before,
+:root[data-skin='christmas'] body::after {
+  content: '';
+  position: fixed;
+  inset: -380px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 8% 14%, rgba(255, 255, 255, 0.6) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 37% 71%, rgba(255, 255, 255, 0.45) 0 1.2px, transparent 2.6px),
+    radial-gradient(circle at 61% 28%, rgba(255, 255, 255, 0.55) 0 1.9px, transparent 3.3px),
+    radial-gradient(circle at 84% 57%, rgba(255, 255, 255, 0.4) 0 1.3px, transparent 2.7px),
+    radial-gradient(circle at 22% 46%, rgba(255, 255, 255, 0.35) 0 1px, transparent 2.4px),
+    radial-gradient(circle at 73% 92%, rgba(255, 255, 255, 0.5) 0 1.5px, transparent 2.9px),
+    radial-gradient(circle at 95% 9%, rgba(255, 255, 255, 0.35) 0 1.1px, transparent 2.5px);
+  background-size: 380px 380px;
+  animation: christmas-snow 30s linear infinite;
+}
+:root[data-skin='christmas'] body::after {
+  inset: -260px 0 0;
+  opacity: 0.5;
+  background-size: 260px 260px;
+  background-position: 90px 50px;
+  animation-duration: 42s;
+}
+@keyframes christmas-snow {
+  to {
+    transform: translate3d(0, 380px, 0);
+  }
+}
+:root[data-skin='christmas'] body::after {
+  animation-name: christmas-snow-far;
+}
+@keyframes christmas-snow-far {
+  to {
+    transform: translate3d(0, 260px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='christmas'] body::before,
+  :root[data-skin='christmas'] body::after {
+    animation: none;
+  }
+}
+/* Holly on the diamond of the mark. */
+:root[data-skin='christmas'] .brand-symbol {
+  position: relative;
+}
+:root[data-skin='christmas'] .brand-symbol::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: -15px;
+  width: 24px;
+  height: 24px;
+  background: url(/skins/christmas-holly.svg) center / contain no-repeat;
+}

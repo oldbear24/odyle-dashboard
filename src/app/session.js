@@ -339,8 +339,9 @@ async function ownNews(data) {
     // News for everyone: a changed announcement shows at once, and a new Windows release
     // refreshes the download links and says so.
     announced(data);
-    // A skin chosen on another device or in another tab goes on here too (skin.js).
-    if (data.skin) keepAccountSkin(data.skin);
+    // A skin chosen on another device or in another tab, or the season's turned off or on again,
+    // goes on here too (skin.js).
+    if ('skin' in data || 'seasonSkinOff' in data) keepAccountSkin(data);
     // The membership's answer and the game's end changed (a login read it, it ended, another tab's
     // answer): the account's record carries them to the note above every page (notes.js).
     if (data.membership) {
