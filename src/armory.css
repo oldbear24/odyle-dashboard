@@ -2211,19 +2211,54 @@ i.armory-stone-art {
   }
 }
 /* The top players by class (src/armory.js armoryTop). */
+.armory-top {
+  container-type: inline-size;
+}
+/* Every class in one row, how many Odyle knows under its name. */
 .top-classes a {
-  display: inline-flex;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto auto;
+  justify-content: center;
   align-items: center;
-  gap: 6px;
+  column-gap: 7px;
+  padding: 8px 6px;
+  line-height: 1.25;
 }
 .top-classes .class-icon {
-  width: 18px;
-  height: 18px;
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
 }
 .top-classes small {
-  font-size: 10px;
+  grid-column: 2;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--muted);
+}
+/* Where they do not fit, they wrap as chips: none is ever cut off. */
+@container (max-width: 920px) {
+  .top-classes {
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 0;
+  }
+  .top-classes a {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .top-classes a[aria-current='page'] {
+    border-color: var(--accent);
+  }
+  .top-classes .class-icon {
+    width: 18px;
+    height: 18px;
+  }
 }
 .armory-top .section-heading h2 {
   display: flex;
@@ -2319,19 +2354,6 @@ i.armory-stone-art {
   height: 14px;
 }
 @media (max-width: 640px) {
-  .top-classes {
-    flex-wrap: wrap;
-    border-bottom: 0;
-  }
-  .top-classes a {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    margin: 0;
-    padding: 6px 12px;
-  }
-  .top-classes a[aria-current='page'] {
-    border-color: var(--accent);
-  }
   .top-list a {
     grid-template-columns: 30px auto minmax(0, 1fr);
     row-gap: 2px;

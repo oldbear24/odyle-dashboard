@@ -6,6 +6,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 
 ### Fixed
 - The armory opens characters that took all their equipment off, with empty slots. Before, it said that PLAYNC answered something else than a character profile.
+- Top players by class shows every class. The last ones were cut off at the edge of the page.
 - The names of items of Common quality, pets among them, are readable on the light panels.
 - For the server's operators: a character PLAYNC answers oddly for is asked for ever more seldom instead of every ten minutes. Robots asking for pages that do not exist, and a login alert that cannot be sent without a mail server, are no longer logged as errors or warnings.
 

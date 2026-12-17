@@ -1652,6 +1652,21 @@ test('the armory looks a character up for anyone, waits for PLAYNC and opens fro
     await page.locator('.heading-actions a', { hasText: 'Top players by class' }).click();
     await page.waitForURL(/\/armory\/top$/);
     await page.locator('.top-classes a[aria-current="page"]', { hasText: 'Gladiator' }).waitFor();
+    // No class is cut off at the edge of the page, whatever its width.
+    const size = page.viewportSize();
+    for (const width of [1366, 1024, size.width]) {
+      await page.setViewportSize({ width, height: size.height });
+      assert.deepEqual(
+        await page
+          .locator('.top-classes')
+          .evaluate(nav =>
+            [...nav.querySelectorAll('a')]
+              .filter(a => a.getBoundingClientRect().right > nav.getBoundingClientRect().right + 1)
+              .map(a => a.textContent),
+          ),
+        [],
+      );
+    }
     await page.locator('.top-classes a', { hasText: 'Chanter' }).click();
     await page.waitForURL(/\/armory\/top\/Chanter$/);
     await page.locator('.top-list').waitFor();

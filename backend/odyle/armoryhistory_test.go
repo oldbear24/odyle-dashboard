@@ -58,7 +58,7 @@ func TestArmoryHistoryKeepsOnePointADay(t *testing.T) {
 	}
 	// The last 180 days, the oldest first.
 	for d := 1; d <= 200; d++ {
-		pointOf(t, app, id, time.Now().AddDate(0, 0, -d), int64(100000-d))
+		pointOf(t, app, id, time.Now().UTC().AddDate(0, 0, -d), int64(100000-d))
 	}
 	history = ask(t, app, "GET", armoryPath(id), nil, "", 200)["history"].([]any)
 	first, last := history[0].(map[string]any), history[len(history)-1].(map[string]any)
@@ -78,7 +78,7 @@ func TestArmoryHistoryGoesWithAHiddenCharacter(t *testing.T) {
 	if err := keepRank(app, "eu", 2304, ranked, p, false); err != nil {
 		t.Fatal(err)
 	}
-	pointOf(t, app, ranked, time.Now().AddDate(0, 0, -3), 90000)
+	pointOf(t, app, ranked, time.Now().UTC().AddDate(0, 0, -3), 90000)
 	if n := historyCount(t, app, ranked); n != 2 {
 		t.Fatalf("%d points", n)
 	}
@@ -133,9 +133,9 @@ func TestArmoryHistoryIsCleanedNightly(t *testing.T) {
 	ranked, hidden := "AAAAAAAAAAAAAAAAAAAAA001", "AAAAAAAAAAAAAAAAAAAAA002"
 	for _, id := range []string{ranked, hidden, "ProfiledAAAAAAAAAAAAAAA", "GoneAAAAAAAAAAAAAAAAAAA"} {
 		pointOf(t, app, id, time.Now(), 100000)
-		pointOf(t, app, id, time.Now().AddDate(0, 0, -(historyKeep-1)), 90000)
+		pointOf(t, app, id, time.Now().UTC().AddDate(0, 0, -(historyKeep-1)), 90000)
 	}
-	pointOf(t, app, ranked, time.Now().AddDate(0, 0, -(historyKeep+1)), 80000)
+	pointOf(t, app, ranked, time.Now().UTC().AddDate(0, 0, -(historyKeep+1)), 80000)
 	if _, err := cleanArmory(app); err != nil {
 		t.Fatal(err)
 	}
