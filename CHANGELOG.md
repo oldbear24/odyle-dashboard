@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.7.2 · 2026-12-17
+
+### Fixed
+- The armory opens characters that took all their equipment off, with empty slots. Before, it said that PLAYNC answered something else than a character profile.
+- Top players by class shows every class. The last ones were cut off at the edge of the page.
+- The names of items of Common quality, pets among them, are readable on the light panels.
+- For the server's operators: a character PLAYNC answers oddly for is asked for ever more seldom instead of every ten minutes. Robots asking for pages that do not exist, and a login alert that cannot be sent without a mail server, are no longer logged as errors or warnings.
+
 ## 3.7.1 · 2026-12-17
 
 ### Changed

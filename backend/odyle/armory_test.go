@@ -164,6 +164,24 @@ func TestArmoryKeepsWhatTheOfficialPagesList(t *testing.T) {
 	if _, err := readArmory(decoded(t, officialInfo("Ka")), renamed); err != errArmoryAnswer {
 		t.Fatalf("a renamed equipment list: %v", err)
 	}
+	// A character that took everything off is a profile: PLAYNC lists its skills and an empty list
+	// of equipment. An empty list alone is a page that failed.
+	bare := decoded(t, officialEquipment())
+	bare["equipment"].(map[string]any)["equipmentList"] = []any{}
+	if p, err := readArmory(decoded(t, officialInfo("Ka")), bare); err != nil || p.dressed() || len(p.Gear) != 2 || len(p.Skills) == 0 {
+		t.Fatalf("a character without equipment: %+v %v", p, err)
+	}
+	delete(bare, "petwing")
+	if p, err := readArmory(decoded(t, officialInfo("Ka")), bare); err != nil || p.Gear == nil || len(p.Gear) != 0 {
+		t.Fatalf("one without wings or pet either: %+v %v", p, err)
+	}
+	bare["skill"] = nil
+	if _, err := readArmory(decoded(t, officialInfo("Ka")), bare); err != errArmoryAnswer {
+		t.Fatalf("an equipment page without anything: %v", err)
+	}
+	if p, err := readArmory(decoded(t, officialInfo("Ka")), officialEquipment()); err != nil || !p.dressed() {
+		t.Fatalf("a dressed character: %+v %v", p, err)
+	}
 	if p, err := readArmory(decoded(t, officialInfo("Ka")), nil); err != nil || p.CombatPower != 107458 || len(p.Gear) != 0 {
 		t.Fatalf("the info page alone: %+v %v", p, err)
 	}

@@ -762,6 +762,11 @@
   font-style: italic;
   color: color-mix(in srgb, var(--grade, var(--c-ink)) 72%, var(--c-ink));
 }
+/* The card has its own ink, so Common stays the light grey of its faces. */
+.tcg-line.grade-common,
+.tcg-gem.grade-common {
+  --grade: #e6e9e7;
+}
 .tcg-line.is-legion {
   color: var(--c-accent);
 }

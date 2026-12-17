@@ -96,6 +96,7 @@ func Register(app core.App) {
 	watchPresence(app)
 	watchHealth(app)
 	watchDevices(app)
+	loginAlerts(app)
 
 	// The Background jobs page counts from this server start.
 	app.OnBootstrap().BindFunc(func(e *core.BootstrapEvent) error {

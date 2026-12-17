@@ -221,3 +221,16 @@ func TestUpgradeComparisonsAreWorkedOutOnceAndMakeRoom(t *testing.T) {
 		t.Fatal("the comparison read last went")
 	}
 }
+
+// A character that took everything off has wings and a pet at most: nothing to compare with.
+func TestUpgradesLeaveOutWhoWearsNothing(t *testing.T) {
+	app := newTestApp(t)
+	for n := 1; n <= 3; n++ {
+		rankOf(t, app, n, "Chanter", int64(n)*10000, true, nil)
+	}
+	rankOf(t, app, 4, "Chanter", 25000, true, map[string]any{"build": map[string]any{"v": armoryVersion, "name": "Hero4", "class": "Chanter", "gear": []any{map[string]any{"slot": "Wings", "name": "Lesser Daeva Wings"}, map[string]any{"slot": "Pet", "name": "Basilisk"}}, "boards": []any{}, "skills": []any{}}})
+	ref, members, err := buildUpgrades(app, upgradeAsk{class: "Chanter"})
+	if err != nil || ref.Sample != 3 || members[armoryKey(2304, "AAAAAAAAAAAAAAAAAAAAA004")] {
+		t.Fatalf("compared %d of %v, %v", ref.Sample, members, err)
+	}
+}

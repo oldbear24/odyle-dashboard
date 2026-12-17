@@ -51,7 +51,7 @@ func cleanHistory(app core.App) (int, error) {
 		"AND NOT EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = armory_history.serverId AND p.characterId = armory_history.characterId) " +
 		"OR EXISTS (SELECT 1 FROM armory_ranks r WHERE r.serverId = armory_history.serverId AND r.characterId = armory_history.characterId AND r.hidden = TRUE AND r.goneAt = '') " +
 		"OR EXISTS (SELECT 1 FROM armory_profiles p WHERE p.serverId = armory_history.serverId AND p.characterId = armory_history.characterId AND p.hidden = TRUE)").
-		Bind(dbx.Params{"before": historyDay(time.Now().AddDate(0, 0, -historyKeep))}).Execute()
+		Bind(dbx.Params{"before": historyDay(time.Now().UTC().AddDate(0, 0, -historyKeep))}).Execute()
 	if err != nil {
 		return 0, err
 	}

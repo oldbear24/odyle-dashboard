@@ -146,6 +146,14 @@ type armoryMiss struct {
 	until   time.Time
 	missing bool // PLAYNC does not list it
 	error   string
+	fails   int // the scout's lookups of it failed in a row (scoutWait)
+}
+
+// scoutWait is how long the scout leaves a character whose lookup failed fails times in a row:
+// armoryRetry, then twice as long each time up to scoutGiveUp, so one PLAYNC answers oddly for is
+// not asked for, and warned about, every ten minutes for good.
+func scoutWait(fails int) time.Duration {
+	return min(armoryRetry<<min(max(fails-1, 0), 10), scoutGiveUp)
 }
 
 // armoryState is where a profile's lookup stands, for the reader: queued (position profiles
@@ -466,6 +474,7 @@ func (w *armoryWork) lane(app core.App) {
 		switch {
 		case err == nil:
 			w.done, w.failing = w.done+1, 0
+			delete(w.misses, j.key)
 			if !j.auto {
 				w.took = (3*w.took + at.Sub(run.startedAt)) / 4
 			}
@@ -475,10 +484,15 @@ func (w *armoryWork) lane(app core.App) {
 			w.failed++
 			w.failing++
 			w.lastError, w.errorAt = message(err), at
-			w.misses[j.key] = armoryMiss{until: at.Add(armoryRetry), error: message(err)}
+			miss := armoryMiss{until: at.Add(armoryRetry), error: message(err), fails: w.misses[j.key].fails}
 			if errors.As(err, &refused) {
+				// PLAYNC refuses the server, whoever is asked for.
 				w.blocked = later(w.blocked, at.Add(max(refused.wait, armoryBlocked)))
+			} else if j.auto {
+				miss.fails++
+				miss.until = at.Add(scoutWait(miss.fails))
 			}
+			w.misses[j.key] = miss
 			warn(app, "Odyle armory lookup failed", "character", j.key, "error", message(err))
 		}
 		// Old misses go once there are many.
