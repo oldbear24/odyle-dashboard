@@ -105,12 +105,20 @@ test('every skin but ivory has its colours in skins.css and is set early by publ
   const styled = [...new Set([...css.matchAll(/:root\[data-skin='([a-z]+)'\]/g)].map(m => m[1]))];
   const others = skins.filter(s => s.id !== defaultSkin).map(s => s.id);
   assert.deepEqual(styled.sort(), [...others].sort());
-  // Each dark skin turns the panels' ink light and sets every piece of the shell.
+  // Each dark skin turns the panels' ink light, each light page the felt's ink dark (and the bands'
+  // night colours with it), and every skin sets every piece of the shell.
+  const lightPages = ['porcelain', 'vellum', 'dawn'];
   for (const id of others) {
     const block = css.match(new RegExp(`:root\\[data-skin='${id}'\\] \\{([^}]*)\\}`))[1];
-    for (const name of ['--felt', '--surface', '--parchment', '--i-scheme: dark', '--i-ink', '--tab-bg', '--tab-ink'])
+    const scheme = lightPages.includes(id)
+      ? ['color-scheme: light', '--i-scheme: light', '--ink', '--velvet', '--party-band', '--force-ink', '--band-wash']
+      : ['--i-scheme: dark'];
+    for (const name of ['--felt', '--surface', '--parchment', '--i-ink', '--tab-bg', '--tab-ink', ...scheme])
       assert.ok(block.includes(name), `${id} lacks ${name}`);
   }
+  // The reading table stays on its night velvet on the light pages.
+  const night = css.match(/:root:is\(([^)]*)\)\s+:is\(\.fortune-felt/)?.[1] ?? '';
+  for (const id of lightPages) assert.ok(night.includes(`[data-skin='${id}']`), id);
   // Out of season the boot script sets each lasting skin and nothing else.
   const summer = on(2026, 7, 1);
   for (const id of lasting.filter(id => id !== defaultSkin)) assert.equal(boot(summer, { 'odyle.skin': id }), id);

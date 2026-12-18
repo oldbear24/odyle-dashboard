@@ -73,6 +73,13 @@
   --mark-ink: #23201a;
   --glow: #5b3e93;
   --vignette: rgba(4, 10, 8, 0.75);
+  /* The game's party (blue) and force (violet) on the felt (deck.css, layout.css), the force's
+     label, and the wash under a band and under a party inside its force. */
+  --party-band: #8fc3ea;
+  --force-band: #b9a7ee;
+  --force-ink: #cfc2f2;
+  --band-wash: rgba(0, 0, 0, 0.12);
+  --band-wash-inner: rgba(0, 0, 0, 0.1);
 }
 /* Ivory cards: these panels lay a card of ivory on the felt and switch their content to dark ink. */
 .ivory,

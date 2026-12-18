@@ -862,22 +862,20 @@ footer a:hover {
 }
 /* Players in one party (blue) or one force (violet) in the game: a framed band under its label, a party framed inside its force. The cards keep their left edge (ready, main). */
 .game-band {
-  --band: #8fc3ea;
+  --band: var(--party-band);
   display: grid;
   grid-template-columns: subgrid;
   margin: 8px;
-  border: 1px solid #8fc3ea59;
+  border: 1px solid color-mix(in srgb, var(--band) 35%, transparent);
   border-radius: 10px;
-  background: #8fc3ea0a;
+  background: color-mix(in srgb, var(--band) 4%, transparent);
   overflow: hidden;
 }
 .game-band > * {
   grid-column: 1/-1;
 }
 .game-band.is-force {
-  --band: #b9a7ee;
-  border-color: #b9a7ee59;
-  background: #b9a7ee0a;
+  --band: var(--force-band);
 }
 .game-band .game-band {
   margin: 0 8px 8px;

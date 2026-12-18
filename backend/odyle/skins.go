@@ -12,8 +12,13 @@ import (
 
 // Skins colour the whole dashboard (src/skins.js and src/skins.css, from 2.1.0). The account keeps
 // the one it chose last (users.skin, from 2.3.0), so every dashboard it signs in to wears it; an
-// account that never chose one leaves each browser its own (localStorage odyle.skin).
-var skins = []string{"ivory", "midnight", "emerald", "starlight", "christmas"}
+// account that never chose one leaves each browser its own (localStorage odyle.skin). The nine
+// after starlight came in 3.11.0.
+var skins = []string{
+	"ivory", "midnight", "emerald", "starlight",
+	"amethyst", "bordeaux", "mint", "ember", "slate", "lagoon", "porcelain", "vellum", "dawn",
+	"christmas",
+}
 
 // Seasonal skins (from 3.8.0) are offered and worn only in their season, which the dashboard keeps
 // (src/skins.js): everyone wears the season's skin then, over the one they chose, unless they turned
