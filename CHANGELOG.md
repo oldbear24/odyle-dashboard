@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.9.1 · 2026-12-18
+
+### Fixed
+- The server runs on PocketBase 0.43.3, which corrects a fault that 0.43.2's security fix brought into saving new records with files.
+
 ## 3.9.0 · 2026-12-18
 
 ### New

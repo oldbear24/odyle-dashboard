@@ -10,8 +10,8 @@ ganigeorgiev.com/pocketbase/dbx v1.14.0 h1:7d0AFRC6X1/vWf7Z9KsPkFbhRDCDu6gUoxXdT
 ganigeorgiev.com/pocketbase/dbx v1.14.0/go.mod h1:QefEiWbbE/YoSipLGg33FbNc/GAX/2f3ymz02j2MGKo=
 ganigeorgiev.com/pocketbase/ozzo-validation/v4 v4.4.1 h1:teL3Lw7HCGZRdIQdqE/gV5DueFaN5Wj+/r4Ewg3M2WA=
 ganigeorgiev.com/pocketbase/ozzo-validation/v4 v4.4.1/go.mod h1:oV1SPPkS3PlKYYj+r9YDs48ooAWgC736cuFanXDXxbM=
-ganigeorgiev.com/pocketbase/pocketbase v0.43.2 h1:eaZzKfkbYRwnCaUawEKP+Qtqg9DAFNWOM8vZP/WKvdI=
-ganigeorgiev.com/pocketbase/pocketbase v0.43.2/go.mod h1:dNeM5VrGC0sOB7/pYXA2ZjAVc3xZOKcoILFqVNbbjBc=
+ganigeorgiev.com/pocketbase/pocketbase v0.43.3 h1:TgMFM7sVBQuVQjIosDnmjmBN8pjvhJiFyTB8SfbjwBE=
+ganigeorgiev.com/pocketbase/pocketbase v0.43.3/go.mod h1:dNeM5VrGC0sOB7/pYXA2ZjAVc3xZOKcoILFqVNbbjBc=
 github.com/anthropics/anthropic-sdk-go/v2 v2.24.0 h1:7sU3WnJmVD5PtbLnWBHhubbY9f5HSg+mQKmN9BVqXgs=
 github.com/anthropics/anthropic-sdk-go/v2 v2.24.0/go.mod h1:BNnpwTpGVAmxFvpLmI8K61rZqFbzhJIYzg19qiMIN7g=
 github.com/asaskevich/govalidator v0.0.0-20200108200545-475eaeb16496/go.mod h1:oGkLhpf+kjZl6xBf758TQhh5XrAeiJv/7FRz/2spLIg=
