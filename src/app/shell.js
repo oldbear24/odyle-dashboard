@@ -124,10 +124,13 @@ function accountMenu() {
     help = `<button class="menu-item" data-action="help">${icon('shield')}<span>${t('Reader & privacy')}</span></button>`;
   if (state.demo || !pb.authStore.isValid)
     return `<div class="account-guest">${phoneItems()}${help}${connection}${state.demo ? `<button class="button secondary" data-action="exit-demo">${t('Leave the demo')}</button>` : ''}</div>`;
-  const name = pb.authStore.record?.displayName || '',
+  const record = pb.authStore.record,
+    name = record?.displayName || '',
+    // The Discord profile picture the server keeps from each Discord sign-in, over the initial.
+    photo = record?.avatar ? `<img src="${esc(pb.files.getURL(record, record.avatar))}" alt="">` : '',
     item = (action, glyph, label) =>
       `<button class="menu-item" data-action="${action}">${icon(glyph)}<span>${label}</span></button>`;
-  return `<details class="account-menu"><summary title="${esc(t('Account menu'))}"><span class="avatar">${esc(name.slice(0, 1).toUpperCase() || 'O')}</span><span class="account-text"><strong>${esc(name)}</strong>${connection}</span><span class="sr-only">${t('Account menu')}</span>${icon('chevron')}</summary><div class="menu">${readerItem()}<a class="menu-item" href="${link('/account')}" data-action="account">${icon('user')}<span>${t('Account & data')}</span></a>${phoneItems()}${item('desktop', 'download', t('Pair Windows app'))}${item('invite', 'plus', t('Invitations'))}${help}<a class="menu-item" href="${link('/changelog')}">${icon('info')}<span>${t("What's new")}</span></a>${item('logout', 'out', t('Sign out'))}</div></details>`;
+  return `<details class="account-menu"><summary title="${esc(t('Account menu'))}"><span class="avatar">${esc(name.slice(0, 1).toUpperCase() || 'O')}${photo}</span><span class="account-text"><strong>${esc(name)}</strong>${connection}</span><span class="sr-only">${t('Account menu')}</span>${icon('chevron')}</summary><div class="menu">${readerItem()}<a class="menu-item" href="${link('/account')}" data-action="account">${icon('user')}<span>${t('Account & data')}</span></a>${phoneItems()}${item('desktop', 'download', t('Pair Windows app'))}${item('invite', 'plus', t('Invitations'))}${help}<a class="menu-item" href="${link('/changelog')}">${icon('info')}<span>${t("What's new")}</span></a>${item('logout', 'out', t('Sign out'))}</div></details>`;
 }
 // Phones have no sidebar: the pages the bar at the bottom has no room for are in the account
 // menu (signed out, beside it), hidden on wide screens, where the sidebar lists them.

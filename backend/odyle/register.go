@@ -161,6 +161,7 @@ func Register(app core.App) {
 	watchShares(app)
 	watchCharacters(app)
 	watchMembership(app)
+	watchSignIns(app)
 	watchArmoryProfiles(app)
 	watchArmoryRanks(app)
 	watchRunPosts(app)

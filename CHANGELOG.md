@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.9.0 · 2026-12-18
+
+### New
+- **Your Discord profile picture** shows in the account menu instead of your initial. Odyle takes it each time you sign in with Discord: if you are signed in already, sign out and in again to bring it in, and after you change or remove your picture in Discord, the next sign-in does the same here.
+
 ## 3.8.1 · 2026-12-18
 
 ### Fixed
