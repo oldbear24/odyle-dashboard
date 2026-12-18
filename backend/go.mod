@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	ganigeorgiev.com/pocketbase/dbx v1.14.0
-	ganigeorgiev.com/pocketbase/pocketbase v0.43.1
+	ganigeorgiev.com/pocketbase/pocketbase v0.43.2
 	github.com/anthropics/anthropic-sdk-go/v2 v2.24.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/spf13/cobra v1.10.2
