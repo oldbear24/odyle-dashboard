@@ -58,6 +58,7 @@ func newTestApp(t testing.TB) *tests.TestApp {
 		"PLAYNC_IMAGE_URL":          "http://127.0.0.1:9",
 		"PLAYNC_ASSETS_URL":         "http://127.0.0.1:9/assets/",
 		"PLAYNC_CLASS_ICONS_URL":    "http://127.0.0.1:9/class/",
+		"DISCORD_AVATAR_URL":        "http://127.0.0.1:9",
 	} {
 		if os.Getenv(name) == "" {
 			t.Setenv(name, link)

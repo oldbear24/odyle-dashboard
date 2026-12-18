@@ -14,12 +14,12 @@ import (
 // _FORCE_PATH_STYLE=true for hosts that need it) set PocketBase's file storage (Settings → Files
 // storage) at every start, as ODYLE_BACKUP_S3_* set the backups' (backups.go), so the secret
 // stays out of the repository and the image. While it is on, PocketBase keeps its files in the
-// bucket, the characters' portraits and the armory's images (records of armory_images,
-// imagestore.go), and nothing of them stays on the data volume: the files kept on disk before
+// bucket, the characters' portraits, the accounts' Discord avatars (avatars.go) and the armory's
+// images (records of armory_images, imagestore.go), and nothing of them stays on the data volume: the files kept on disk before
 // are moved into the bucket when the server starts or a superuser turns the storage on
 // (moveToBucket). Browsers
 // load them from the Odyle server as before, which keeps them a year (the armory's images) or
-// a month (portraits). Every file is a copy of one of PLAYNC's, so the bucket needs no backup;
+// a month (portraits). Every file is a copy of one of PLAYNC's or Discord's, so the bucket needs no backup;
 // backups hold the database only.
 
 // configureStorage applies ODYLE_STORAGE_S3_* to the file storage settings, saving them only when

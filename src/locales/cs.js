@@ -453,6 +453,7 @@ export default {
   'Confirm that the account should be deleted.': 'Potvrď, že se má účet smazat.',
   'This character is not shared with you.': 'Tahle postava s tebou není sdílená.',
   'The official portrait could not be downloaded.': 'Oficiální portrét se nepodařilo stáhnout.',
+  'Discord did not send the avatar.': 'Discord profilový obrázek neposlal.',
   'The latest release is not a versioned release.': 'Nejnovější vydání nemá číslo verze.',
   'Dungeons must be a list of names.': 'Dungeony musí být seznam názvů.',
   'The dungeon list can hold up to 200 names.': 'Seznam dungeonů pojme nejvýš 200 názvů.',
