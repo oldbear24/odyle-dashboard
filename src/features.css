@@ -1304,11 +1304,14 @@ dialog .scope-note {
   height: 15px;
   color: var(--gold);
 }
+/* Two columns, so a dozen skins and the season's stay a short menu. */
 .skin-menu .menu {
   top: auto;
   bottom: calc(100% + 6px);
   right: auto;
-  width: 210px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(380px, calc(100vw - 20px));
+  box-sizing: border-box;
 }
 .skin-menu-choice {
   display: flex;

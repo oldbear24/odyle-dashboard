@@ -16,7 +16,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { createServer } from 'node:http';
-import { seasonOn } from '../src/skins.js';
+import { seasonOn, skins } from '../src/skins.js';
 const port = Number(process.env.ODYLE_UI_PORT || 18091);
 const url = `http://127.0.0.1:${port}`;
 const dashboardVersion = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
@@ -3704,7 +3704,7 @@ test('a skin chosen on the account page colours the dashboard in this browser, b
     const ivory = await felt(page);
     assert.equal(await skin(page), '');
     assert.ok(await page.locator('.skin-card [data-skin-choice="ivory"]').isChecked());
-    assert.equal(await page.locator('.skin-choice').count(), 4);
+    assert.equal(await page.locator('.skin-choice').count(), skins.filter(s => !s.season).length);
     await other.goto(url + '/#/timers');
     await other.locator('.timer-card').first().waitFor();
     // A tile puts its skin on at once, keeps it in the browser and recolours the other tab too.
@@ -3809,7 +3809,7 @@ test('the main pages pass the axe check in every skin', async () => {
   ];
   const found = [];
   // The lasting skins out of season, Christmas in its season.
-  for (const skin of ['midnight', 'emerald', 'starlight', 'christmas'])
+  for (const skin of skins.filter(s => s.id !== 'ivory').map(s => s.id))
     for (const [auth, path] of pages) {
       const { page, close } = await open(auth, path, 'en', { at: skin === 'christmas' ? christmasDay : summerDay });
       try {
@@ -3871,13 +3871,10 @@ test('in its season everyone wears Christmas, hears of it once and can turn it o
     await shot(page, 'season-christmas');
     // Look, above the membership, offers it with the lasting skins, and it is the one on.
     await look(page).locator('summary').click();
-    assert.deepEqual(await look(page).locator('.skin-menu-choice').allInnerTexts(), [
-      'Ivory',
-      'Midnight',
-      'Emerald',
-      'Starlight',
-      'Christmas',
-    ]);
+    assert.deepEqual(
+      await look(page).locator('.skin-menu-choice').allInnerTexts(),
+      skins.map(s => s.name()),
+    );
     assert.ok(await look(page).locator('[data-skin-choice="christmas"]').isChecked());
     await page.keyboard.press('Escape');
     assert.equal(await look(page).getAttribute('open'), null);
@@ -3909,7 +3906,7 @@ test('in its season everyone wears Christmas, hears of it once and can turn it o
     try {
       await after.page.waitForFunction(() => document.documentElement.dataset.skin === 'midnight');
       await look(after.page).locator('summary').click();
-      assert.equal(await look(after.page).locator('.skin-menu-choice').count(), 4);
+      assert.equal(await look(after.page).locator('.skin-menu-choice').count(), skins.filter(s => !s.season).length);
       assert.equal(await after.page.locator('.season-note').count(), 0);
       assert.deepEqual(after.errors, []);
     } finally {

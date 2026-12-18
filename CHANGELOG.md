@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.11.0 · 2026-12-18
+
+### New
+- **Nine new looks.** Six dark ones: **Amethyst** (plum velvet with rose gold), **Bordeaux** (oxblood leather with brass), **Mint leaf** (dark green with mint, like the Windows app), **Glowing embers** (charcoal with glowing orange), **Slate** (neutral graphite without gold) and **Lagoon** (deep teal with copper). And the first three with a light page: **Porcelain** (white china with cobalt blue), **Vellum** (old paper with oxblood ink) and **Dawn** (blush rose with plum). Pick one with the Look button or on Account & data. Your deck colours, the cards' art and the reading table look the same in every one.
+
+### Changed
+- The Look menu lists the looks in two columns, so it stays short.
+
 ## 3.10.0 · 2026-12-18
 
 ### Fixed

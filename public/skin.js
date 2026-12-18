@@ -10,10 +10,25 @@
       return null; /* storage blocked: the default skin, or the season's */
     }
   };
+  // The lasting skins but ivory, the default, which sets no attribute.
+  var lasting = [
+    'midnight',
+    'emerald',
+    'starlight',
+    'amethyst',
+    'bordeaux',
+    'mint',
+    'ember',
+    'slate',
+    'lagoon',
+    'porcelain',
+    'vellum',
+    'dawn',
+  ];
   var chosen = stored('odyle.skin'),
     now = new Date(),
     day = (now.getMonth() + 1) * 100 + now.getDate(),
-    skin = chosen === 'midnight' || chosen === 'emerald' || chosen === 'starlight' ? chosen : '';
+    skin = lasting.indexOf(chosen) >= 0 ? chosen : '';
   if (day >= 1201 || day <= 106) {
     if (stored('odyle.seasonSkinOff') !== 'christmas-' + (now.getFullYear() - (day <= 106 ? 1 : 0))) skin = 'christmas';
   }

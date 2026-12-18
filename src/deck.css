@@ -35,14 +35,14 @@
   padding: 10px 12px 0;
   border: 1px dashed color-mix(in srgb, var(--gold) 50%, transparent);
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--band-wash);
 }
 .deck-band.is-force {
   border-style: solid;
-  border-color: color-mix(in srgb, #b9a7ee 45%, transparent);
+  border-color: color-mix(in srgb, var(--force-band) 45%, transparent);
 }
 .deck-band .deck-band {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--band-wash-inner);
 }
 .deck-band-label {
   display: flex;
@@ -57,7 +57,7 @@
   color: var(--gold);
 }
 .deck-band.is-force > .deck-band-label {
-  color: #cfc2f2;
+  color: var(--force-ink);
 }
 .deck-band-label svg {
   width: 15px;
