@@ -200,7 +200,8 @@ func TestDeletedCharactersLeaveTheTopPlayers(t *testing.T) {
 	// A quarter of an hour later once more, since one 404 may be a stray one, then every goneAgain.
 	set("goneAt = '" + ago(goneSoon+time.Minute) + "', checkedAt = '" + ago(goneSoon+time.Minute) + "'")
 	step(1)
-	set("checkedAt = '" + ago(goneSoon+time.Minute) + "'")
+	// Checked after it went (not in the same millisecond, which nextGone takes for the first time).
+	set("checkedAt = '" + ago(goneSoon+30*time.Second) + "'")
 	step(0)
 	// The nightly clean-up keeps its history meanwhile.
 	if _, err := cleanHistory(app); err != nil || points() != 1 {
