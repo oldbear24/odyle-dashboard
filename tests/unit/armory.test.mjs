@@ -1236,6 +1236,12 @@ test('the top players page lists the strongest of a class, with a tab for each c
   assert.match(html, /<span class="top-place">2<\/span>[\s\S]*Lumiel · Europe · Level 45/);
   assert.match(html, /Odyle knows 1,234 Chanter characters\./);
   assert.doesNotMatch(html, /<i>/);
+  assert.doesNotMatch(html, /left out/);
+  // Those whose combat power their item level does not give, left out.
+  assert.match(
+    armoryTop({ ...top, excluded: 3 }, images),
+    /<\/ol><small class="upgrade-excluded">3 characters left out: their combat power does not match their item level\.<\/small><\/section>/,
+  );
   // While it loads, and a class nobody is known of.
   assert.match(armoryTop(null, images, 'Ranger'), /Loading the top players…/);
   assert.match(

@@ -364,8 +364,9 @@ type rankPlayer struct {
 }
 
 // topRoute answers GET /api/odyle/armory/top?class=: the classes, and the strongest rankLimit
-// characters the armory knows of the class asked for (the first class when none is). Public;
-// rate limited per address with the armory.
+// characters the armory knows of the class asked for (the first class when none is), without
+// those whose combat power their item level does not give (powercurve.go), with how many of them
+// it passed over. Public; rate limited per address with the armory.
 func topRoute(e *core.RequestEvent) error {
 	classes, err := rankClasses(e.App)
 	if err != nil {
@@ -384,19 +385,37 @@ func topRoute(e *core.RequestEvent) error {
 	if class != "" && !known {
 		return notFound("The armory keeps no character of that class.")
 	}
-	players := []rankPlayer{}
-	if err := e.App.DB().NewQuery("SELECT region, serverId, characterId, name, level, combatPower, itemLevel, portrait, checkedAt, builtAt != '' AS built FROM armory_ranks WHERE class = {:class} AND hidden = FALSE ORDER BY combatPower DESC, id LIMIT {:limit}").
-		Bind(dbx.Params{"class": class, "limit": rankLimit}).All(&players); err != nil {
+	curve, err := stateOf(e.App).curves.of(e.App, class)
+	if err != nil {
 		return err
 	}
-	book := serversOf(e.App)
-	for i := range players {
-		p := &players[i]
-		p.Place, p.Server = i+1, book.name(p.ServerId)
+	// The strongest first, read until rankLimit are kept (the top players index gives them in
+	// order, so no more are read).
+	rows, err := e.App.DB().NewQuery("SELECT region, serverId, characterId, name, level, combatPower, itemLevel, portrait, checkedAt, builtAt != '' AS built FROM armory_ranks WHERE class = {:class} AND hidden = FALSE ORDER BY combatPower DESC, id").
+		Bind(dbx.Params{"class": class}).Rows()
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	players, excluded, book := []rankPlayer{}, 0, serversOf(e.App)
+	for len(players) < rankLimit && rows.Next() {
+		var p rankPlayer
+		if err := rows.ScanStruct(&p); err != nil {
+			return err
+		}
+		if curve.odd(powerLevel{p.CombatPower, p.ItemLevel}) {
+			excluded++
+			continue
+		}
+		p.Place, p.Server = len(players)+1, book.name(p.ServerId)
 		if at, err := time.Parse(stampLayout, p.CheckedAt); err == nil {
 			p.CheckedAt = isoTime(at)
 		}
+		players = append(players, p)
+	}
+	if err := rows.Err(); err != nil {
+		return err
 	}
 	e.Response.Header().Set("Cache-Control", "public, max-age=60")
-	return e.JSON(200, map[string]any{"class": class, "classes": classes, "characters": characters, "players": players})
+	return e.JSON(200, map[string]any{"class": class, "classes": classes, "characters": characters, "players": players, "excluded": excluded})
 }

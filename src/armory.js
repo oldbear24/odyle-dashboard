@@ -256,11 +256,16 @@ export function armoryTop(answer, images = '', chosen = '') {
     : players.length
       ? `<ol class="top-list">${players.map(row).join('')}</ol>`
       : `<p class="armory-empty">${esc(t('Odyle knows no {class} character yet.', { class: current }))}</p>`;
+  // PLAYNC lists a few characters with far more combat power than their gear gives: the backend
+  // leaves them out (backend/odyle/ranks.go oddRatio) and says how many.
+  const excluded = answer?.excluded
+    ? `<small class="upgrade-excluded">${esc(tn(answer.excluded, '{n} character left out: its combat power does not match its item level.', '{n} characters left out: their combat power does not match their item level.'))}</small>`
+    : '';
   const heading = current
     ? `<div class="section-heading"><h2>${classBadge(images, classes.find(c => c.name === current)?.icon, current)}${esc(t('Strongest {class} characters', { class: current }))} <span>${esc(number(players.length))}</span></h2></div>`
     : '';
   return `<main class="dashboard armory armory-top"><div class="heading"><div><h1>${t('Top players by class')}</h1><p>${t("The strongest characters of each class that Odyle knows on AION 2 Global, by combat power, from every region. Open one to see its gear, or your own character's Upgrade tab to compare with them.")}</p></div></div>
-${tabs}<section class="armory-panel">${heading}${list}</section><p class="armory-note">${icon('info')}<span>${esc(t("PLAYNC's Global pages list no rankings and its character search lists no combat power, so this is what Odyle knows: every character anyone looked up, and those its scout reads slowly from PLAYNC's character search, some 7,000 pages a day. It grows more complete over time, but it is no full ranking. Odyle knows {n} {class} characters.", { n: number(answer?.characters || 0), class: current }))}</span></p><a class="text-button armory-back" href="${link('/armory')}">${icon('arrow')} ${t('Search another character')}</a></main>`;
+${tabs}<section class="armory-panel">${heading}${list}${excluded}</section><p class="armory-note">${icon('info')}<span>${esc(t("PLAYNC's Global pages list no rankings and its character search lists no combat power, so this is what Odyle knows: every character anyone looked up, and those its scout reads slowly from PLAYNC's character search, some 7,000 pages a day. It grows more complete over time, but it is no full ranking. Odyle knows {n} {class} characters.", { n: number(answer?.characters || 0), class: current }))}</span></p><a class="text-button armory-back" href="${link('/armory')}">${icon('arrow')} ${t('Search another character')}</a></main>`;
 }
 
 // Where the profile's lookup stands, in words.

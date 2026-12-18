@@ -30,10 +30,8 @@ import (
 // Beside the strongest, a character can be compared with the next step: the characters of its
 // class a little stronger than it (upgradeNextLow to upgradeNextHigh times its combat power, the
 // upgradeNextSample nearest), whose gear the scout reads below the top too (scout.go). Characters
-// whose combat power is far above what their item level gives (upgradeOddPower times their
-// group's median of combat power per item level; PLAYNC lists a few such, 397,228 combat power at
-// item level 861, say) are left out of either comparison, so their gear does not count as the
-// strongest's.
+// whose combat power is far above what their item level gives (powercurve.go) are left out of
+// either comparison, so their gear does not count as the strongest's.
 
 const (
 	upgradeSample     = rankLimit        // the strongest characters of a class compared with
@@ -44,7 +42,6 @@ const (
 	upgradeRolls      = 8                // rolled stats listed for a slot, most rolled first
 	upgradeNextSample = 100              // characters of the next step compared with, nearest first
 	upgradeNextLeast  = 10               // fewer of the next step and the strongest are compared instead
-	upgradeOddPower   = 1.5              // combat power per item level past their median this many times is left out
 )
 
 // The next step's combat power: a band of characters' combat power (upgradeBandStep apart, so the
@@ -802,14 +799,11 @@ func nextRange(band int) (low, high int64) {
 	return int64(math.Ceil(top * upgradeNextLow)), int64(top * upgradeNextHigh)
 }
 
-// upgradeOddRoom is how many characters past the sample a comparison reads at most to make up for
-// those it leaves out.
-const upgradeOddRoom = 50
-
 // buildUpgrades works out a comparison (upgradeAsk) from the characters of the class the armory
 // knows the gear of (armory_ranks, ranks.go): the strongest upgradeSample, or the upgradeNextSample
 // nearest of the next step; without the character asked to leave out and those whose combat power
-// their item level does not give (upgradeOddPower). It names those it compared.
+// their item level does not give (powercurve.go), read in order until it has enough. It names
+// those it compared.
 func buildUpgrades(app core.App, ask upgradeAsk) (upgradeReference, map[string]bool, error) {
 	where, order, sample, group := "class = {:class} AND hidden = FALSE AND builtAt != ''", "combatPower DESC, id", upgradeSample, "top"
 	params := dbx.Params{"class": ask.class}
@@ -818,30 +812,18 @@ func buildUpgrades(app core.App, ask upgradeAsk) (upgradeReference, map[string]b
 		where += " AND combatPower >= {:low} AND combatPower <= {:high}"
 		order, sample, group, params["low"], params["high"] = "combatPower, id", upgradeNextSample, "next", low, high
 	}
-	params["limit"] = sample + 1 + upgradeOddRoom
-	// The median of combat power per item level of those read, to leave out the odd ones.
-	powers := []struct {
-		CombatPower int64 `db:"combatPower"`
-		ItemLevel   int64 `db:"itemLevel"`
-	}{}
-	if err := app.DB().NewQuery("SELECT combatPower, itemLevel FROM armory_ranks WHERE " + where + " ORDER BY " + order + " LIMIT {:limit}").Bind(params).All(&powers); err != nil {
+	curve, err := stateOf(app).curves.of(app, ask.class)
+	if err != nil {
 		return upgradeReference{}, nil, err
 	}
-	ratios := []float64{}
-	for _, p := range powers {
-		if p.ItemLevel > 0 {
-			ratios = append(ratios, float64(p.CombatPower)/float64(p.ItemLevel))
-		}
-	}
-	odd := median(ratios) * upgradeOddPower
-	rows, err := app.DB().NewQuery("SELECT region, serverId, characterId, name, level, combatPower, itemLevel, portrait, COALESCE(CAST(build AS TEXT), '') FROM armory_ranks WHERE " + where + " ORDER BY " + order + " LIMIT {:limit}").
+	rows, err := app.DB().NewQuery("SELECT region, serverId, characterId, name, level, combatPower, itemLevel, portrait, COALESCE(CAST(build AS TEXT), '') FROM armory_ranks WHERE " + where + " ORDER BY " + order).
 		Bind(params).Rows()
 	if err != nil {
 		return upgradeReference{}, nil, err
 	}
 	defer rows.Close()
 	t, members, book, excluded := newUpgradeTally(), map[string]bool{}, serversOf(app), 0
-	for rows.Next() && len(t.players) < sample {
+	for len(t.players) < sample && rows.Next() {
 		var player upgradePlayer
 		var build string
 		if err := rows.Scan(&player.Region, &player.ServerId, &player.CharacterId, &player.Name, &player.Level, &player.CombatPower, &player.ItemLevel, &player.Portrait, &build); err != nil {
@@ -850,7 +832,7 @@ func buildUpgrades(app core.App, ask upgradeAsk) (upgradeReference, map[string]b
 		if player.ServerId == ask.serverId && player.CharacterId == ask.characterId {
 			continue
 		}
-		if player.ItemLevel > 0 && odd > 0 && float64(player.CombatPower)/float64(player.ItemLevel) > odd {
+		if curve.odd(powerLevel{player.CombatPower, player.ItemLevel}) {
 			excluded++
 			continue
 		}

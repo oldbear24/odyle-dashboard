@@ -51,6 +51,7 @@ type state struct {
 	lost         atomic.Int32       // characters PLAYNC stopped listing in a row (ranks.go, loseRank)
 	upgrades     *upgradeCache      // has its own lock (upgrades.go)
 	catalogs     *buildCatalogCache // has its own lock (buildcatalog.go)
+	curves       *powerCurves       // has its own lock (powercurve.go)
 	ai           *aiWork            // has its own lock (armoryai.go)
 	scout        *armoryScout       // has its own lock (scout.go)
 
@@ -89,7 +90,7 @@ type state struct {
 
 func stateOf(app core.App) *state {
 	return app.Store().GetOrSet("odyle.state", func() any {
-		return &state{traffic: newTraffic(), jobs: map[string]*jobRecord{}, running: map[string]jobRun{}, vacuums: map[string]*vacuumRecord{}, portraits: newPortraitWork(), armory: newArmoryWork(), armorySearch: newArmorySearches(), upgrades: newUpgradeCache(), catalogs: newBuildCatalogCache(), ai: newAiWork(), scout: newArmoryScout(),
+		return &state{traffic: newTraffic(), jobs: map[string]*jobRecord{}, running: map[string]jobRun{}, vacuums: map[string]*vacuumRecord{}, portraits: newPortraitWork(), armory: newArmoryWork(), armorySearch: newArmorySearches(), upgrades: newUpgradeCache(), catalogs: newBuildCatalogCache(), curves: newPowerCurves(), ai: newAiWork(), scout: newArmoryScout(),
 			changes: newOutbox(changesDelay), sightings: newOutbox(presenceDelay), presence: newPresence(), health: newHealth()}
 	}).(*state)
 }

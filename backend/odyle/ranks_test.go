@@ -88,25 +88,32 @@ func TestArmoryLookupsKeepTheTopPlayers(t *testing.T) {
 }
 
 // The top players page lists the classes in their class ids' order with how many characters of
-// each the armory knows, and the strongest of the class asked for, hidden ones left out.
+// each the armory knows, and the strongest of the class asked for, hidden ones left out and those
+// whose combat power their item level does not give too, with how many.
 func TestTopPlayersByClass(t *testing.T) {
 	app := newTestApp(t)
 	rankOf(t, app, 1, "Chanter", 100000, true, map[string]any{"portrait": "portrait-a.jpg"})
 	rankOf(t, app, 2, "Chanter", 300000, false, map[string]any{"serverId": 1101, "region": "nae"})
 	rankOf(t, app, 3, "Chanter", 900000, false, map[string]any{"hidden": true})
 	rankOf(t, app, 4, "Cleric", 200000, false, nil)
+	// As PLAYNC lists a few: far more combat power than their item level gives, told among the
+	// class's others (curveLeast at least).
+	rankOf(t, app, 5, "Chanter", 405617, false, map[string]any{"itemLevel": 1734})
+	for n := 10; n < 30; n++ {
+		rankOf(t, app, n, "Chanter", int64(n)*2000, false, nil)
+	}
 	top := ask(t, app, "GET", "/api/odyle/armory/top?class=Chanter", nil, "", 200)
 	// The classes the Global pages named on 2026-10-16 are built in (classes.go).
 	classes := []string{}
 	for _, c := range top["classes"].([]any) {
 		classes = append(classes, fmt.Sprintf("%s %v", c.(map[string]any)["name"], c.(map[string]any)["characters"]))
 	}
-	if strings.Join(classes, ",") != "Gladiator 0,Templar 0,Ranger 0,Assassin 0,Spiritmaster 0,Sorcerer 0,Cleric 1,Chanter 2" || top["class"] != "Chanter" || top["characters"].(float64) != 2 {
+	if strings.Join(classes, ",") != "Gladiator 0,Templar 0,Ranger 0,Assassin 0,Spiritmaster 0,Sorcerer 0,Cleric 1,Chanter 23" || top["class"] != "Chanter" || top["characters"].(float64) != 23 || top["excluded"].(float64) != 1 {
 		t.Fatalf("classes %v, %v", classes, top)
 	}
 	players := top["players"].([]any)
 	first, second := players[0].(map[string]any), players[1].(map[string]any)
-	if len(players) != 2 || first["place"].(float64) != 1 || first["name"] != "Hero2" || first["server"] != "Siel" || first["region"] != "nae" || first["built"] != false ||
+	if len(players) != 22 || first["place"].(float64) != 1 || players[21].(map[string]any)["place"].(float64) != 22 || first["name"] != "Hero2" || first["server"] != "Siel" || first["region"] != "nae" || first["built"] != false ||
 		second["name"] != "Hero1" || second["portrait"] != "portrait-a.jpg" || second["built"] != true || !strings.HasSuffix(second["checkedAt"].(string), "Z") {
 		t.Fatalf("players %v", players)
 	}
