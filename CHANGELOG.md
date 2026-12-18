@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
 
+## 3.10.0 · 2026-12-18
+
+### Fixed
+- **Top players by class** no longer puts characters whose combat power their gear does not give at the top. PLAYNC's own pages list a few with far more combat power than their item level allows (three Spiritmasters at exactly 405,617 CP with item levels of 1,734 to 2,768 and +5 gear, say): they are left out, the list reads on to fill its places, and it says how many it passed over. Their profiles still open.
+- The Upgrade tab tells these characters apart more reliably: by what the class's characters usually have at each item level, not by one average for all, so the same characters are left out of the top players, the Upgrade tab and the armory AI's list of the strongest, and the comparisons always fill their sample.
+
 ## 3.9.1 · 2026-12-18
 
 ### Fixed

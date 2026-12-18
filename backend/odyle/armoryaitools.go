@@ -544,7 +544,7 @@ func (q *aiQuestion) topPlayers(class, code, server string, limit int) (map[stri
 		limit = 15
 	}
 	book := serversOf(q.app)
-	where, params := []string{"class = {:class}", "hidden = FALSE"}, dbx.Params{"class": named, "limit": limit}
+	where, params := []string{"class = {:class}", "hidden = FALSE"}, dbx.Params{"class": named}
 	region := regionOfCode(code).odyle
 	if server != "" {
 		name := book.serverNamed(trim(server))
@@ -563,11 +563,34 @@ func (q *aiQuestion) topPlayers(class, code, server string, limit int) (map[stri
 		params["region"] = code
 	}
 	q.out.status("Listing the strongest {class} characters…", map[string]any{"class": named})
-	rows := []knownCharacter{}
-	if err := q.app.DB().NewQuery("SELECT name, level, class, serverId, region, characterId, combatPower, itemLevel, portrait, checkedAt FROM armory_ranks WHERE " + strings.Join(where, " AND ") + " ORDER BY combatPower DESC, id LIMIT {:limit}").
-		Bind(params).All(&rows); err != nil {
+	curve, err := stateOf(q.app).curves.of(q.app, named)
+	if err != nil {
 		return nil, err
 	}
+	// As the top players page: the strongest first, without those whose combat power their item
+	// level does not give (powercurve.go), read until there are enough.
+	found, err := q.app.DB().NewQuery("SELECT name, level, class, serverId, region, characterId, combatPower, itemLevel, portrait, checkedAt FROM armory_ranks WHERE " + strings.Join(where, " AND ") + " ORDER BY combatPower DESC, id").
+		Bind(params).Rows()
+	if err != nil {
+		return nil, err
+	}
+	defer found.Close()
+	rows, excluded := []knownCharacter{}, 0
+	for len(rows) < limit && found.Next() {
+		var r knownCharacter
+		if err := found.ScanStruct(&r); err != nil {
+			return nil, err
+		}
+		if curve.odd(powerLevel{r.CombatPower, r.ItemLevel}) {
+			excluded++
+			continue
+		}
+		rows = append(rows, r)
+	}
+	if err := found.Err(); err != nil {
+		return nil, err
+	}
+	found.Close()
 	var total int
 	if err := q.app.DB().NewQuery("SELECT COUNT(*) FROM armory_ranks WHERE " + strings.Join(where, " AND ")).Bind(params).Row(&total); err != nil {
 		return nil, err
@@ -577,7 +600,11 @@ func (q *aiQuestion) topPlayers(class, code, server string, limit int) (map[stri
 		list = append(list, map[string]any{"place": i + 1, "name": r.Name, "level": r.Level, "combatPower": r.CombatPower, "itemLevel": r.ItemLevel, "server": book.name(r.ServerId), "region": r.Region,
 			"serverId": r.ServerId, "characterId": r.CharacterId, "path": profilePathOf(r.Region, r.ServerId, r.CharacterId)})
 	}
-	return map[string]any{"class": named, "charactersOdyleKnows": total, "players": list}, nil
+	out := map[string]any{"class": named, "charactersOdyleKnows": total, "players": list}
+	if excluded > 0 {
+		out["leftOut"] = fmt.Sprintf("%d characters whose combat power their item level does not give (PLAYNC lists a few such)", excluded)
+	}
+	return out, nil
 }
 
 // compareWithClass is the Upgrade tab's comparison of a character with the stronger characters of
