@@ -127,6 +127,12 @@ func TestReleaseNotesGiveTheChangesBetweenTheirMarkers(t *testing.T) {
 	if len(got) != 2 || got[0]["title"] != "New" || len(got[0]["items"].([]string)) != 2 || got[0]["items"].([]string)[0] != "**Compact mode** shows your party." || got[1]["items"].([]string)[0] != "Updates work again." {
 		t.Fatalf("changes %v", got)
 	}
+	// One release can carry many merged changes: all of them are kept, long ones whole.
+	long := strings.Repeat("a", 600)
+	many := releaseChanges("<!-- changes -->\n### Fixed\n" + strings.Repeat("- "+long+"\n", 45) + "<!-- /changes -->")
+	if items := many[0]["items"].([]string); len(items) != 45 || items[44] != long {
+		t.Fatalf("%d entries, the last of %d characters", len(items), len(items[len(items)-1]))
+	}
 	if got := releaseChanges("## What's Changed\n- a PR"); len(got) != 0 {
 		t.Fatalf("notes without markers: %v", got)
 	}

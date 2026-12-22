@@ -6,7 +6,7 @@ Self-hosting works with these documents, but it is not supported: the project ru
 
 ## Deploy a new version
 
-Every push to `main` publishes the image `ghcr.io/oldbear24/odyle-dashboard` tagged `latest`, its version (for example `0.16.0`) and `sha-<commit>`, and a GitHub release with the server ZIPs ([Releases](deployment.md#releases)).
+To publish what is on `main`, run **Actions → Dashboard release → Run workflow** with **publish** ticked; merging alone publishes nothing. Run it without publish first to only build and check. The release publishes the image `ghcr.io/oldbear24/odyle-dashboard` tagged `latest`, its version (for example `0.16.0`) and `sha-<commit>`, and a GitHub release with the server ZIPs ([Releases](deployment.md#releases)).
 
 1. Back up: **Settings → Backups → Backup now** (or let the nightly backup be the one; see [Backups and restore](deployment.md#backups-and-restore)).
 2. Read the release notes of every version since the running one (the GitHub releases, or the dashboard's **What's new**): a release that needs anything from operators says so.
@@ -32,7 +32,7 @@ Rolling back from 1.0.0 to 0.67.1 needs its two migrations undone first (`migrat
 
 ## Pin a version
 
-Run a known version instead of `latest`, so a push to `main` does not reach the server before you deploy it:
+Run a known version instead of `latest`, so a new release does not reach the server before you deploy it:
 
 ```yaml
 services:
@@ -42,7 +42,7 @@ services:
 
 ## Roll back
 
-Prefer rolling forward: a fixed version is usually a push away. When the running version has to go:
+Prefer rolling forward: a fixed version is a merge and a release away. When the running version has to go:
 
 1. **Without new migrations** in the bad version (its release notes and pull request name them; they are the files `backend/migrations/<number>_*.go` it added): pin the previous tag and `docker compose up -d`.
 2. **With new migrations**, undo them with the bad version first, which knows them, then pin the previous tag:
@@ -58,7 +58,7 @@ Prefer rolling forward: a fixed version is usually a push away. When the running
 
 ## Hold back or roll back a Windows release
 
-Every push to main of odyle-windows publishes a release that installed apps update to within a day (at their next start, or at once when the backend hears of it).
+A release of odyle-windows is published by hand (its **Windows release** workflow with **publish** ticked); installed apps update to it within a day (at their next start, or at once when the backend hears of it).
 
 1. **Hold a bad release back**: **Apps & adapters → Windows app updates → Hold back versions**, add its version (for example `0.18.0`) and save. Apps from 0.18.0 that have not installed it yet never will, and drop a copy they downloaded already.
 2. **Roll back** the apps that installed it: also mark its GitHub release as a **pre-release** (Releases → the version → Edit → *Set as a pre-release*), so the previous release is `latest` again. Apps running the held-back version then install the latest one within a minute, although it is older; the dashboard's download card offers it too.

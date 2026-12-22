@@ -1,6 +1,11 @@
 # Changelog
 
-What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it.
+What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
+
+## 3.11.1 · 2026-12-22
+
+### Fixed
+- **What's new** lists everything a Windows app release changed. It used to stop after 20 entries of a kind and cut long ones off.
 
 ## 3.11.0 · 2026-12-18
 

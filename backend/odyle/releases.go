@@ -181,7 +181,8 @@ func parseRelease(res response) (map[string]any, error) {
 
 // releaseChanges reads what a release changed from its notes, between <!-- changes --> and
 // <!-- /changes --> (the release workflows write them from CHANGELOG.md): groups of "### Title"
-// and "- " entries, at most 6 groups of 20, for the dashboard's What's new. Notes without the
+// and "- " entries, at most 6 groups of 100, for the dashboard's What's new (a release lists everything
+// merged since the one before it). Notes without the
 // markers (releases before the changelog) have none.
 func releaseChanges(notes string) []map[string]any {
 	out := []map[string]any{}
@@ -196,8 +197,8 @@ func releaseChanges(notes string) []map[string]any {
 			group = map[string]any{"title": cut(trim(title), 40), "items": []string{}}
 			out = append(out, group)
 		} else if item, ok := strings.CutPrefix(line, "- "); ok && group != nil {
-			if items := group["items"].([]string); len(items) < 20 {
-				group["items"] = append(items, cut(trim(item), 400))
+			if items := group["items"].([]string); len(items) < 100 {
+				group["items"] = append(items, cut(trim(item), 1000))
 			}
 		}
 	}

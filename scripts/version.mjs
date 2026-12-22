@@ -5,11 +5,13 @@
 //                                           ships, its version must be higher than base's
 //                                           (default: where it left origin/main), and
 //                                           CHANGELOG.md must describe it
-//   node scripts/version.mjs release       the release workflow: writes version= and
-//                                           release= to $GITHUB_OUTPUT. No release when
+//   node scripts/version.mjs release       the release workflow, publishing: writes version=
+//                                           and release= to $GITHUB_OUTPUT. No release when
 //                                           nothing that ships changed since the latest
 //                                           release; a failure when shipped code changed
 //                                           without a version above every earlier release
+//   node scripts/version.mjs preview       the release workflow, building only: writes the
+//                                           same, but what would stop a release is a warning
 import { execFileSync } from 'node:child_process';
 import { readFileSync, appendFileSync } from 'node:fs';
 import { changelogProblem } from '../src/changelog.js';
@@ -77,23 +79,25 @@ if (mode === 'check') {
   const before = JSON.parse(git('show', `${base}:package.json`)).version;
   const changed = shipped(lines(git('diff', '--name-only', base, 'HEAD')), base);
   if (!changed.length) console.log(`Nothing that ships changed; the version stays ${version}.`);
-  // A version main has but never released (its release failed) may stay: the change goes out with it.
-  else if (compare(version, before) < 0 || (compare(version, before) === 0 && lines(git('tag', '--list', 'v' + version)).length)) fail(`${changed.length} shipped file(s) changed (${list(changed)}) but the version is still ${version}. Bump package.json's version by what changed: MAJOR for a breaking change, MINOR for a feature, PATCH for a fix (AGENTS.md, Versioning).`);
+  // Also above a version main has but has not released yet: each change describes itself, and the
+  // release lists them together (scripts/changelog.mjs release).
+  else if (compare(version, before) <= 0) fail(`${changed.length} shipped file(s) changed (${list(changed)}) but the version is still ${version}. Bump package.json's version by what changed: MAJOR for a breaking change, MINOR for a feature, PATCH for a fix (AGENTS.md, Versioning).`);
   else {
     // A new version says what it changed, for players (CHANGELOG.md).
     const problem = changelogProblem(readFileSync('CHANGELOG.md', 'utf8'), version);
     if (problem) fail(problem);
-    console.log(version === before ? `Version ${version} is not released yet; ${changed.length} shipped file(s) go out with it, described in CHANGELOG.md.` : `Version ${before} → ${version} for ${changed.length} shipped file(s), described in CHANGELOG.md.`);
+    console.log(`Version ${before} → ${version} for ${changed.length} shipped file(s), described in CHANGELOG.md.`);
   }
-} else if (mode === 'release') {
+} else if (mode === 'release' || mode === 'preview') {
   const tags = lines(git('tag', '--list', 'v*')).filter(t => /^v\d+(\.\d+){1,3}$/.test(t)).sort(compare), latest = tags.at(-1);
   const changed = latest ? shipped(lines(git('diff', '--name-only', latest, 'HEAD')), latest) : ['(no release yet)'];
   let release = true;
+  const stop = message => { if (mode === 'release') fail(message); console.log('::warning::This build cannot be published: ' + message); release = false; };
   if (!changed.length) {
     console.log(`Nothing that ships changed since ${latest}: no release.`);
     release = false;
-  } else if (tags.includes('v' + version)) fail(`v${version} is already released and ${changed.length} shipped file(s) changed since the latest release ${latest} (${list(changed)}). Bump package.json's version (AGENTS.md, Versioning).`);
-  else if (latest && compare(version, latest) <= 0) fail(`${version} is not above the latest release ${latest}; installed apps would not take it as newer.`);
+  } else if (tags.includes('v' + version)) stop(`v${version} is already released and ${changed.length} shipped file(s) changed since the latest release ${latest} (${list(changed)}). Bump package.json's version (AGENTS.md, Versioning).`);
+  else if (latest && compare(version, latest) <= 0) stop(`${version} is not above the latest release ${latest}; installed apps would not take it as newer.`);
   const out = `version=${version}\nrelease=${release}\n`;
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, out); else process.stdout.write(out);
-} else fail('Usage: node scripts/version.mjs check [base] | release');
+} else fail('Usage: node scripts/version.mjs check [base] | release | preview');

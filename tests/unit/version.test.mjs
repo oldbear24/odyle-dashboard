@@ -50,6 +50,7 @@ function repo({ version = '0.1.0', tags = ['v' + version] } = {}) {
   mkdirSync(join(dir, 'src'));
   copyFileSync(join(root, 'scripts', 'version.mjs'), join(dir, 'scripts', 'version.mjs'));
   copyFileSync(join(root, 'src', 'changelog.js'), join(dir, 'src', 'changelog.js'));
+  copyFileSync(join(root, 'scripts', 'changelog.mjs'), join(dir, 'scripts', 'changelog.mjs'));
   write('package.json', manifest(version));
   write('CHANGELOG.md', changelog(version));
   write('src/main.js', 'export {};\n');
@@ -58,20 +59,39 @@ function repo({ version = '0.1.0', tags = ['v' + version] } = {}) {
   const base = git('rev-parse', 'HEAD');
   for (const tag of tags) git('tag', tag);
   git('checkout', '-q', '-b', 'work');
-  const run = (...args) => {
-    const done = spawnSync(process.execPath, ['scripts/version.mjs', ...args], {
+  const script = (file, ...args) => {
+    const done = spawnSync(process.execPath, ['scripts/' + file, ...args], {
       cwd: dir,
       encoding: 'utf8',
       env: { ...process.env, GITHUB_OUTPUT: '' },
     });
     return { status: done.status, out: done.stdout, err: done.stderr };
   };
+  const run = (...args) => script('version.mjs', ...args);
   const commit = (files = {}) => {
     for (const [path, text] of Object.entries(files)) write(path, text);
     git('add', '-A');
     git('commit', '-q', '-m', 'change');
   };
-  return { dir, git, write, run, commit, base, check: () => run('check', base), release: () => run('release') };
+  return {
+    dir,
+    git,
+    write,
+    run,
+    commit,
+    base,
+    check: () => run('check', base),
+    release: () => run('release'),
+    // What the release workflow builds: CHANGELOG.md as rewritten for the version, put back after.
+    built: version => {
+      const done = script('changelog.mjs', 'release', version);
+      assert.equal(done.status, 0, done.err);
+      const text = readFileSync(join(dir, 'CHANGELOG.md'), 'utf8'),
+        notes = script('changelog.mjs', 'notes', version).out;
+      git('checkout', '--', 'CHANGELOG.md');
+      return { text, notes };
+    },
+  };
 }
 
 test('a change that ships needs a higher version, described in the changelog', () => {
@@ -190,15 +210,66 @@ test("package.json ships only through the runtime dependencies, the build tool a
   }
 });
 
-test('a version main never released may stay for the change to go out with it, a released one may not', () => {
-  const free = repo({ tags: [] });
-  free.commit({ 'src/main.js': 'export const a = 1;\n' });
-  const pending = free.check();
-  assert.equal(pending.status, 0, pending.err);
-  assert.match(pending.out, /Version 0\.1\.0 is not released yet; 1 shipped file\(s\) go out with it/);
-  const released = repo();
-  released.commit({ 'src/main.js': 'export const a = 1;\n' });
-  assert.equal(released.check().status, 1);
+test('a change needs its own version also while the one on main is not released yet', () => {
+  for (const tags of [[], ['v0.1.0']]) {
+    const r = repo({ tags });
+    r.commit({ 'src/main.js': 'export const a = 1;\n' });
+    const same = r.check();
+    assert.equal(same.status, 1);
+    assert.match(same.err, /the version is still 0\.1\.0/);
+  }
+});
+
+test('one release lists everything merged since the one before it (#278)', () => {
+  const section = (version, ...lines) => `## ${version} · 2026-12-22\n\n${lines.join('\n')}\n\n`;
+  const old = section('3.11.0', '### New', '- Released before'),
+    fix = section('3.11.1', '### Fixed', '- A fix', '  over two lines', '- The same words'),
+    next = section('3.11.2', '### Fixed', '- Another **fix**', '- The same words', '', '### New', '- A `feature`');
+  const r = repo({ version: '3.11.0' });
+  r.commit({ 'CHANGELOG.md': '# Changelog\n\nIntro.\n\n' + old });
+  r.git('tag', '-f', 'v3.11.0');
+  r.commit({
+    'src/main.js': 'export const a = 1;\n',
+    'package.json': manifest('3.11.1'),
+    'CHANGELOG.md': '# Changelog\n\nIntro.\n\n' + fix + old,
+  });
+  r.commit({ 'docs/a.md': 'x' });
+  r.commit({
+    'src/main.js': 'export const a = 2;\n',
+    'package.json': manifest('3.11.2'),
+    'CHANGELOG.md': '# Changelog\n\nIntro.\n\n' + next + fix + old,
+  });
+  const notes = '### New\n- A `feature`\n\n### Fixed\n- Another **fix**\n- The same words\n- A fix over two lines\n\n';
+  // A build that publishes nothing, or a run that fails, leaves the next one the same.
+  for (let i = 0; i < 2; i++) {
+    const built = r.built('3.11.2');
+    assert.equal(built.text, `# Changelog\n\nIntro.\n\n## 3.11.2 · 2026-12-22\n\n${notes}${old}`);
+    assert.equal(built.notes, `<!-- changes -->\n${notes}<!-- /changes -->\n`);
+    assert.match(r.release().out, /^version=3\.11\.2\nrelease=true\n$/);
+  }
+  // Released: a repeat releases nothing, and the next release starts after it.
+  r.git('tag', 'v3.11.2');
+  assert.match(r.release().out, /Nothing that ships changed since v3\.11\.2: no release\.[^]*release=false/);
+  const later = section('3.11.3', '### Changed', '- Later');
+  r.commit({
+    'src/main.js': 'export const a = 3;\n',
+    'package.json': manifest('3.11.3'),
+    'CHANGELOG.md': '# Changelog\n\nIntro.\n\n' + later + next + fix + old,
+  });
+  const after = r.built('3.11.3');
+  assert.equal(after.notes, '<!-- changes -->\n### Changed\n- Later\n\n<!-- /changes -->\n');
+  assert.equal(after.text, `# Changelog\n\nIntro.\n\n${later}## 3.11.2 · 2026-12-22\n\n${notes}${old}`);
+});
+
+test('a build that publishes nothing works where a release would be refused, and says why', () => {
+  const r = repo();
+  assert.match(r.run('preview').out, /version=0\.1\.0\nrelease=false/, 'the released version itself');
+  r.commit({ 'src/main.js': 'export const a = 1;\n' });
+  assert.equal(r.release().status, 1);
+  const preview = r.run('preview');
+  assert.equal(preview.status, 0, preview.err);
+  assert.match(preview.out, /::warning::This build cannot be published: v0\.1\.0 is already released/);
+  assert.match(preview.out, /version=0\.1\.0\nrelease=false/);
 });
 
 test('a release is made for shipped changes under a new version above every earlier release', () => {

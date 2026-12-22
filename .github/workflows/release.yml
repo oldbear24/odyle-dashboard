@@ -1,19 +1,27 @@
 name: Dashboard release
+# By hand only (Actions → Dashboard release → Run workflow); merging to main builds nothing.
+# Without "publish" a run builds the server's ZIPs, kept as the run's artifact, and tries the
+# container image on the runner: no tag, no release, nothing pushed to the registry. With it, on
+# main, the run releases package.json's version with everything merged since the latest release.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release (main only); off = only build and check
+        type: boolean
+        default: false
 permissions:
   contents: read
-# Releases run one at a time; a newer push replaces a release still waiting to start.
+# Releases run one at a time, and a newer one replaces one still waiting to start; builds that
+# publish nothing run on their own.
 concurrency:
-  group: release
+  group: ${{ inputs.publish && 'release' || format('build-{0}', github.run_id) }}
   cancel-in-progress: false
 # The checks of a pull request (checks.yml) are not run again for what they already passed on:
-# they record each tree they passed on, and a push to main with one of those trees, merged from
-# that pull request's last checked commit, skips them (job checked). Any other push, for example
+# they record each tree they passed on, and a run on a commit with one of those trees, merged from
+# that pull request's last checked commit, skips them (job checked). Any other commit, for example
 # one merged after main moved on, runs them here, side by side, while the server's ZIPs and the
-# container image are built next to them. The image is pushed under its commit's tag only
+# container image are built next to them. A release's image is pushed under its commit's tag only
 # (sha-<commit>); the publish job gives it the version and latest tags and creates the GitHub
 # release once the checks passed, so nothing reaches operators before that.
 jobs:
@@ -29,6 +37,12 @@ jobs:
     outputs:
       checked: ${{ steps.checked.outputs.checked }}
     steps:
+      # Every other job waits for this one, so a refused run builds and pushes nothing.
+      - name: Publish from main only
+        if: inputs.publish && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Only main can be published; run this on main, or without publish."
+          exit 1
       - id: checked
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,10 +62,13 @@ jobs:
           echo "checked=$checked" >> "$GITHUB_OUTPUT"
 
   version:
+    needs: checked
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      release: ${{ steps.version.outputs.release }}
+      # A run that publishes builds only when there is something to release.
+      build: ${{ !inputs.publish || steps.version.outputs.release == 'true' }}
+      publish: ${{ inputs.publish && steps.version.outputs.release == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,9 +78,9 @@ jobs:
           node-version-file: .node-version
       # package.json's semantic version, bumped by each change (CLAUDE.md, Versioning). A version
       # already released ships nothing when only docs or tests changed, and fails when shipped
-      # code changed without a bump.
+      # code changed without a bump; a run that publishes nothing only warns about it.
       - id: version
-        run: node scripts/version.mjs release
+        run: node scripts/version.mjs ${{ inputs.publish && 'release' || 'preview' }}
 
   checks:
     needs: checked
@@ -74,10 +91,12 @@ jobs:
 
   build:
     needs: version
-    if: needs.version.outputs.release == 'true'
+    if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the release tags, for scripts/changelog.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
@@ -87,7 +106,11 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
       - run: npm ci
+      # What's new lists the release with everything since the one before it. The file is put back
+      # after the build, so Go stamps the server as built from the commit itself.
+      - run: node scripts/changelog.mjs release ${{ needs.version.outputs.version }}
       - run: npm run build
+      - run: git checkout -- CHANGELOG.md
       # The server for Linux and Windows, with the migrations and the dashboard built in
       # (backend/web).
       - name: Package the server
@@ -112,9 +135,11 @@ jobs:
             artifacts/*.zip
             artifacts/*.sha256
 
+  # Built and tried on the runner in every run; logging in to the registry and pushing are for a
+  # run that publishes.
   image:
     needs: version
-    if: needs.version.outputs.release == 'true'
+    if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -123,6 +148,13 @@ jobs:
       image: ${{ steps.meta.outputs.tags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the release tags, for scripts/changelog.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      # What's new in the image: the same changelog as in the ZIPs.
+      - run: node scripts/changelog.mjs release ${{ needs.version.outputs.version }}
       # No emulation: the Dockerfile builds on the runner's own platform for every architecture.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # The image for this runner first, loaded into Docker: it starts on a data volume the
@@ -142,16 +174,19 @@ jobs:
       - name: Container image upgrade
         run: bash scripts/image-smoke.sh odyle-candidate "ghcr.io/${GITHUB_REPOSITORY,,}:latest"
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: needs.version.outputs.publish == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - id: meta
+        if: needs.version.outputs.publish == 'true'
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: type=sha
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: needs.version.outputs.publish == 'true'
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -168,7 +203,7 @@ jobs:
     needs: [checked, version, checks, build, image]
     # The checks passed here, or in the pull request on this very tree (checks skipped).
     if: >-
-      !cancelled() && needs.version.outputs.release == 'true' &&
+      !cancelled() && needs.version.outputs.publish == 'true' &&
       needs.build.result == 'success' && needs.image.result == 'success' &&
       (needs.checks.result == 'success' || needs.checked.outputs.checked == 'true')
     runs-on: ubuntu-latest
@@ -176,16 +211,22 @@ jobs:
       contents: write
       packages: write
     steps:
-      # The release notes start with what the version changed, from CHANGELOG.md (src/changelog.js);
-      # checked out first, as checkout cleans the workspace.
+      # The release notes start with what changed since the release before, from CHANGELOG.md
+      # (src/changelog.js), as the build's What's new lists it; checked out first, as checkout
+      # cleans the workspace.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: |
-            CHANGELOG.md
-            package.json
-            src/changelog.js
-            scripts/changelog.mjs
-          sparse-checkout-cone-mode: false
+          fetch-depth: 0 # the release tags
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      # Asked again right before publishing: when only this job of an older run is run again, a
+      # newer release may be out by now, and latest must not go back.
+      - name: Still above every release
+        run: |
+          node scripts/version.mjs release
+          grep -qx release=true "$GITHUB_OUTPUT"
+      - run: node scripts/changelog.mjs release ${{ needs.version.outputs.version }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: odyle-dashboard
