@@ -2225,6 +2225,19 @@ test('planned runs can be changed, are posted to Discord and listed as upcoming'
   assert.deepEqual(await upcoming(mate), []);
   assert.equal((await plan({ id: run.id, going: true }, mate)).status, 200);
   assert.equal((await upcoming(mate)).length, 1);
+  // The planner lists them with their cost to the account alone (backend planner.go).
+  const planner = auth => request('/api/odyle/planner', undefined, auth, 'GET');
+  const plans = await planner(mate);
+  assert.equal(plans.status, 200, JSON.stringify(plans.data));
+  assert.deepEqual(
+    plans.data.runs.map(r => [r.id, r.room, r.dungeon, r.cost > 0, r.picked, r.characters, r.waiting]),
+    [[run.id, 'Raid night', 'Draupnir Cave', true, false, [], false]],
+  );
+  assert.deepEqual([plans.data.spends, plans.data.membershipUntil], [[], '']);
+  assert.ok(plans.data.clock.tickHours.length && plans.data.odylePerCube > 0 && plans.data.serverNow);
+  assert.equal(JSON.stringify(plans.data).includes(lead.record.id), false, 'nobody else is named');
+  assert.deepEqual((await planner(watcher)).data.runs, []);
+  assert.equal((await planner(undefined)).status, 401);
   // Only the owner connects Discord; the webhook is tested first and never sent back.
   const hook = discordUrl + '/api/webhooks/123456789012/' + 'a'.repeat(68),
     connect = (body, auth = lead) => action('discord-webhook', { roomId, ...body }, auth);

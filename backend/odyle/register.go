@@ -196,6 +196,7 @@ func routes(se *core.ServeEvent) {
 	se.Router.GET("/api/odyle/invites/{id}", timed("invites", inviteList)).Bind(signedIn)
 	se.Router.GET("/api/odyle/upcoming", timed("upcoming", upcoming)).Bind(signedIn)
 	se.Router.GET("/api/odyle/week", timed("week", weekRoute)).Bind(signedIn)
+	se.Router.GET("/api/odyle/planner", timed("planner", plannerRoute)).Bind(signedIn)
 	// Builds (builds.go): the account's, one with its plan, and a shared one for anyone with its link.
 	se.Router.GET("/api/odyle/builds", timed("builds", buildsRoute)).Bind(signedIn)
 	se.Router.GET("/api/odyle/builds/shared/{code}", timed("build-shared", sharedBuildRoute))

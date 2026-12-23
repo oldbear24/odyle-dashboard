@@ -20,6 +20,7 @@ test('pageOf names the pages the dashboard has and nothing else', () => {
     '/timers',
     '/achievements',
     '/week',
+    '/planner',
     '/armory',
     '/armory/top',
     profile,
@@ -51,6 +52,7 @@ test('pageTitle gives each page the title the backend gives it', async () => {
   assert.equal(pageTitle('/room/abc'), 'Odyle — Party command');
   assert.equal(pageTitle('/timers'), 'AION 2 timers: daily and weekly reset, Odyle regeneration · Odyle');
   assert.equal(pageTitle('/week'), 'Your week in Odyle');
+  assert.equal(pageTitle('/planner'), 'Your Odyle planner');
   assert.equal(pageTitle('/armory'), 'AION 2 armory: look up any Global character · Odyle');
   assert.equal(pageTitle('/armory/top/Chanter'), 'Strongest Chanter characters of AION 2 Global · Odyle Armory');
   // A profile names itself once it is fetched: until then it keeps the title shown.
@@ -69,15 +71,10 @@ test('pageNav lights up the page a loading page belongs to', () => {
   assert.equal(pageNav('/room/abc'), 'overview');
   assert.equal(pageNav('/armory'), 'armory');
   assert.equal(pageNav(profile), 'armory');
-  assert.deepEqual(['/', '/tasks', '/week', '/achievements', '/timers', '/fortune', '/account'].map(pageNav), [
-    'library',
-    'tasks',
-    'week',
-    'achievements',
-    'timers',
-    'fortune',
-    'account',
-  ]);
+  assert.deepEqual(
+    ['/', '/tasks', '/week', '/planner', '/achievements', '/timers', '/fortune', '/account'].map(pageNav),
+    ['library', 'tasks', 'week', 'planner', 'achievements', 'timers', 'fortune', 'account'],
+  );
   for (const path of ['/demo', '/changelog', '/privacy', '/join/ABCD-EFGH']) assert.equal(pageNav(path), '', path);
 });
 

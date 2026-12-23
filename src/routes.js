@@ -89,7 +89,7 @@ export function retitle(title) {
 // (an invite link), the pages by name, the armory's pages, the builds' (buildlinks.js) and the
 // calculator's: /calculator, or /calculator/<region>/<server>/<id> for a character of the armory.
 const pageRoute =
-  /^(\/(?:room\/[A-Za-z0-9]{1,40}|join\/[A-Za-z0-9-]{4,24}|demo|tasks|account|changelog|privacy|fortune|timers|achievements|week)?)$/;
+  /^(\/(?:room\/[A-Za-z0-9]{1,40}|join\/[A-Za-z0-9-]{4,24}|demo|tasks|account|changelog|privacy|fortune|timers|achievements|week|planner)?)$/;
 export const calcRoute = new RegExp(
   String.raw`^\/calculator(?:\/${profileRegionSource}\/[12]\d{3}\/[A-Za-z0-9_-]{8,90}={0,2})?$`,
 );
@@ -123,6 +123,7 @@ export function pageTitle(path, shownTitle = '') {
       '/fortune': t('Card reading · Odyle'),
       '/calculator': t('AION 2 damage calculator · Odyle'),
       '/week': t('Your week in Odyle'),
+      '/planner': t('Your Odyle planner'),
     }[path] || t('Odyle — Party command')
   );
 }
@@ -140,6 +141,7 @@ export const pageNav = path =>
               '/': 'library',
               '/tasks': 'tasks',
               '/week': 'week',
+              '/planner': 'planner',
               '/achievements': 'achievements',
               '/fortune': 'fortune',
               '/timers': 'timers',

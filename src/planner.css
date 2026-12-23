@@ -1,0 +1,169 @@
+/* The Odyle planner (planner.js): the date and the reserve, the answer, what happens until then,
+   the runs that are not certain and the scenario. */
+.planner-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 0 14px;
+  margin: 0 0 18px;
+}
+.planner-form label,
+.planner-reward label {
+  min-width: 0;
+  margin: 4px 0;
+}
+.planner-form input,
+.planner-form select,
+.planner-reward input {
+  height: 38px;
+}
+.planner-dates {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.planner-answer {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.planner-answer.is-short,
+.planner-short {
+  color: var(--gold);
+}
+.planner-short {
+  font-weight: 650;
+}
+.planner-tiles .metric small {
+  white-space: normal;
+}
+.planner-page .party-section {
+  margin-top: 22px;
+}
+.planner-table th small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.planner-table td {
+  font-weight: 600;
+  color: var(--ink);
+}
+.planner-table td small {
+  font-weight: 400;
+}
+.planner-run {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.planner-run:last-child {
+  border-bottom: 0;
+}
+.planner-run input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.planner-run > span {
+  flex: 1;
+  min-width: 0;
+}
+.planner-run strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+.planner-run small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.planner-run b {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.planner-notes ul {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.planner-notes.is-old {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.planner-scenario .setup-card {
+  border-style: dashed;
+}
+.planner-scenario .setup-card > p {
+  font-size: 12.5px;
+}
+.planner-reward {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 0 14px;
+}
+.planner-reward .button {
+  width: auto;
+  height: 38px;
+  margin: 4px 0;
+}
+.planner-reward .form-error {
+  grid-column: 1 / -1;
+}
+.planner-rewards .text-button {
+  margin: 0;
+}
+.planner-rewards {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.planner-rewards li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.setup-card .planner-scenario-result {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.planner-scenario-result strong {
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .planner-form,
+  .planner-reward {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planner-reward .button {
+    width: 100%;
+  }
+  .planner-answer {
+    font-size: 15px;
+  }
+}
