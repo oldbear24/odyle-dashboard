@@ -3722,4 +3722,96 @@ export default {
   'entry Combat Power {n}': 'vstupní Combat Power {n}',
   'Class skills, buffs and entry gates follow Season {n} (patch of {date}).':
     'Dovednosti povolání, buffy a vstupní požadavky odpovídají sezóně {n} (patch z {date}).',
+  // The Odyle planner (planner.js)
+  'Your Odyle planner': 'Tvůj plánovač Odyle',
+  'ODYLE PLANNER': 'PLÁNOVAČ ODYLE',
+  'How much you can spend now and still have enough for your runs. Only you see it.':
+    'Kolik můžeš utratit teď, aby ti zbylo na tvoje runy. Vidíš to jen ty.',
+  'Your runs could not be loaded. Try again in a moment.': 'Tvoje runy se nepodařilo načíst. Zkus to za chvíli znovu.',
+  'No character to plan for yet.': 'Zatím není pro kterou postavu plánovat.',
+  Until: 'Do kdy',
+  'Reserve to keep': 'Rezerva, která má zbýt',
+  'In 3 days': 'Za 3 dny',
+  'In a week': 'Za týden',
+  'your reserve on {when}': 'tvoje rezerva ({when})',
+  '{dungeon} on {when}': '{dungeon} ({when})',
+  'Nothing to spare: even if you spend nothing now, {what} is about {n} Odyle short.':
+    'Teď není co utratit: i když neutratíš nic, bude chybět asi {n} Odyle na: {what}.',
+  'You can spend all {n} Odyle now ({cubes}) and still cover everything until {when}.':
+    'Teď můžeš utratit všech {n} Odyle ({cubes}) a do {when} ti stejně na všechno zbyde.',
+  'Nothing to spare: all of it is needed for {what}.': 'Teď není co utratit: všechno je potřeba na: {what}.',
+  'You can spend about {n} Odyle now ({cubes}). More would leave you short for {what}.':
+    'Teď můžeš utratit asi {n} Odyle ({cubes}). Kdybys utratil(a) víc, nezbyde na: {what}.',
+  'You can spend now': 'Teď můžeš utratit',
+  '{cubes} at {cost} Odyle': '{cubes} po {cost} Odyle',
+  'Left at the date': 'Zbyde k datu',
+  '≈{n} if you spend nothing now': '≈{n}, když teď neutratíš nic',
+  'on {when}': '{when}',
+  'Wasted at the cap': 'Propadne na stropu',
+  'no tick is lost': 'nic nepropadne',
+  'if you spend nothing · ≈{n} after spending {spent}': 'když neutratíš nic · ≈{n} po utracení {spent}',
+  'if you spend nothing': 'když neutratíš nic',
+  'First shortfall': 'Kde to poprvé nevyjde',
+  'everything is covered': 'na všechno zbyde',
+  '+{n} regenerated': '+{n} regenerace',
+  '{n} lost at the cap': '{n} propadne na stropu',
+  'Your membership ends': 'Končí ti členství',
+  'the cap drops from {from} to {to}': 'strop klesne z {from} na {to}',
+  'Your date': 'Tvoje datum',
+  'reserve {n}': 'rezerva {n}',
+  'no reserve': 'bez rezervy',
+  '{cost} Odyle (unconfirmed)': '{cost} Odyle (nepotvrzeno)',
+  '{n} short': 'chybí {n}',
+  Now: 'Teď',
+  '{natural} natural + {items} from items': '{natural} přirozených + {items} z předmětů',
+  '{n} spent': 'utraceno {n}',
+  'Until your date': 'Co bude do tvého data',
+  'What happens': 'Co se stane',
+  'Spending nothing': 'Bez utrácení',
+  'Spending {n}': 'Po utracení {n}',
+  'You are waiting for a place.': 'Čekáš na místo.',
+  'You have not picked the character you bring.': 'Nemáš vybranou postavu, kterou bereš.',
+  'Not certain': 'Není jisté',
+  Counted: 'Počítá se',
+  'Not counted': 'Nepočítá se',
+  'The reader reads this character now.': 'Čtečka tuhle postavu právě čte.',
+  'Estimated from the reading {age}. Odyle spent since then on a PC without the reader is not counted.':
+    'Odhad z posledního čtení ({age}). Odyle utracené od té doby na PC bez čtečky v něm není.',
+  'Log in with the character while Odyle is running for a surer answer.':
+    'Pro jistější odpověď se s postavou přihlas do hry, když Odyle běží.',
+  'Whether this character has the bigger cap is not known, so the plan counts with {cap}.':
+    'Není známo, jestli má tahle postava vyšší strop, takže plán počítá se stropem {cap}.',
+  'When your membership ends is not known, so the plan counts with a cap of {cap} all the way.':
+    'Není známo, kdy ti končí členství, takže plán celou dobu počítá se stropem {cap}.',
+  '{a} and {b} are less than an hour apart. Both are counted.': '{a} a {b} dělí méně než hodina. Počítají se oba runy.',
+  '{n} run after your date is not counted.|{n} runs after your date are not counted.': [
+    '{n} run po tvém datu se nepočítá.',
+    '{n} runy po tvém datu se nepočítají.',
+    '{n} runů po tvém datu se nepočítá.',
+  ],
+  'Every run you go to counts as one cube at its dungeon’s cost, and a cube takes natural Odyle before Odyle from items.':
+    'Každý run, na který jdeš, se počítá jako jedna kostka za cenu jeho dungeonu. Kostka bere nejdřív přirozené Odyle, až pak Odyle z předmětů.',
+  'A cost marked unconfirmed has not been checked in the game yet.':
+    'Cena označená jako nepotvrzená ještě nebyla ověřená ve hře.',
+  'An estimate, not a promise': 'Odhad, ne jistota',
+  'after your date, not counted': 'po tvém datu, nepočítá se',
+  'Remove +{n} on {when}': 'Odebrat +{n} ({when})',
+  'If you get them, you can spend about {n} Odyle now ({cubes}).':
+    'Když je dostaneš, můžeš teď utratit asi {n} Odyle ({cubes}).',
+  'Even then {what} is about {n} Odyle short.': 'I tak bude chybět asi {n} Odyle na: {what}.',
+  'Spending nothing now would leave about {n} at your date.': 'Když teď neutratíš nic, k tvému datu ti zbyde asi {n}.',
+  'The Odyle clock is paused.': 'Hodiny Odyle jsou pozastavené.',
+  "The server's operators paused it, most likely after a game patch. The planner works again once the regeneration is checked.":
+    'Pozastavili je provozovatelé serveru, nejspíš po patchi hry. Plánovač zase poběží, až bude regenerace ověřená.',
+  'Pick a date ahead.': 'Vyber budoucí datum.',
+  'The planner looks from now up to 60 days ahead.': 'Plánovač počítá od teď až 60 dní dopředu.',
+  '{name} has no reading to plan from.': '{name} nemá čtení, ze kterého by šlo plánovat.',
+  'Log in with the character while Odyle for Windows is running: the plan needs its natural Odyle and its Odyle from items.':
+    'Přihlas se s postavou do hry, když běží Odyle pro Windows: plán potřebuje znát její přirozené Odyle a Odyle z předmětů.',
+  'What if you got more?': 'Co kdybys dostal(a) víc?',
+  'A scenario for Odyle you only expect, such as a pass reward. It never changes the plan above, your readings or your history.':
+    'Scénář pro Odyle, které zatím jen čekáš, třeba odměnu z passu. Nikdy nezmění plán nahoře, tvoje čtení ani historii.',
+  'Add to the scenario': 'Přidat do scénáře',
+  'Type 1 to 2,000 Odyle.': 'Zadej 1 až 2 000 Odyle.',
+  'Choose when you expect it.': 'Vyber, kdy je čekáš.',
 };

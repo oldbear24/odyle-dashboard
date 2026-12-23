@@ -2745,6 +2745,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
       'Builds',
       'Card reading',
       'Calculator',
+      'Planner',
     ]);
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="builds"]').getAttribute('href'), './builds');
     assert.equal(await page.locator('.sidebar a.nav-item[data-action="fortune"]').getAttribute('href'), './fortune');
@@ -2796,7 +2797,7 @@ test('phones get around with the bar at the bottom, and the pages are links, lab
     );
     assert.deepEqual(
       await page.locator('.topbar .account-menu .phone-only span:not(.nav-badge):not(.sr-only)').allInnerTexts(),
-      ['My week', 'Achievements', 'Timers', 'Builds', 'Card reading', 'Calculator'],
+      ['My week', 'Achievements', 'Timers', 'Builds', 'Card reading', 'Calculator', 'Planner'],
     );
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topbar .account-menu[open]').count(), 0);
@@ -3034,6 +3035,7 @@ test('the main pages pass the axe accessibility check, signed out and in', async
     [lead, '#/timers'],
     [lead, '#/achievements'],
     [lead, '#/week'],
+    [lead, '#/planner'],
     [lead, '#/builds'],
     [lead, '#/builds/' + build.id],
     [lead, '#/builds/' + build.id + '/skills'],
@@ -3182,6 +3184,202 @@ test('timers, achievements and your week: open game rules, milestones with their
     assert.deepEqual(errors, []);
   } finally {
     await close();
+  }
+});
+
+// The Odyle planner: how much can be spent now with a run and a reserve still covered. The numbers
+// are worked out here from the ticks (15 at 01, 04, … 22 UTC) the page counts until each moment.
+test('the planner says what can be spent now for the runs ahead and a reserve, and keeps a scenario apart', async () => {
+  const player = await account('Planner player');
+  const roomId = (await request('/api/odyle/create', { name: 'Planner room' }, player)).data.room.id;
+  const session = (await request('/api/odyle/session', {}, player)).data;
+  const reading = {
+    sessionId: session.sessionId,
+    server: 'Lumiel',
+    region: 'GLOBAL_EU',
+    source: 'packet',
+    parserVersion: 'test-fixture-v1',
+    confirmed: true,
+  };
+  let sequence = 0;
+  const report = async (characterName, base, bonus) => {
+    const answer = await request(
+      '/api/odyle/report',
+      { ...reading, characterName, sequence: ++sequence, value: base + bonus, base, bonus, kind: 'snapshot' },
+      player,
+    );
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    const { id } = answer.data.character;
+    assert.equal((await request('/api/odyle/sharing', { roomId, characterId: id, enabled: true }, player)).status, 200);
+    return id;
+  };
+  const other = await report('Alternate', 500, 0),
+    main = await report('Planned', 90, 30);
+  const minute = 60000,
+    hour = 60 * minute,
+    start = Math.floor(Date.now() / minute) * minute;
+  const plan = async (dungeon, at, character) => {
+    const planned = await request('/api/odyle/plan', { roomId, dungeon, startsAt: new Date(at).toISOString() }, player);
+    assert.equal(planned.status, 200, JSON.stringify(planned.data));
+    const run = planned.data.runs.find(r => r.dungeon === dungeon);
+    if (character)
+      assert.equal(
+        (await request('/api/odyle/plan', { roomId, id: run.id, going: true, character }, player)).status,
+        200,
+      );
+    return run;
+  };
+  const listed = (await request('/api/odyle/planner', undefined, player, 'GET')).data;
+  const cost = listed.odylePerCube;
+  await plan('Fire Temple', start + 90 * minute, main);
+  await plan('Draupnir Cave', start + 3 * hour);
+  const ticks = until => {
+    let n = 0;
+    for (let at = (Math.floor(Date.now() / hour) + 1) * hour; at <= until; at += hour)
+      if (listed.clock.tickHours.includes(new Date(at).getUTCHours())) n++;
+    return n * listed.clock.tick;
+  };
+  const target = start + 8 * hour,
+    reserve = 60;
+  // What is left at the date with nothing spent now, and the most that can go now.
+  const left = (runs = 1) => 120 + ticks(target) - runs * cost,
+    most = (runs = 1) =>
+      Math.max(
+        0,
+        Math.min(
+          120,
+          120 + ticks(start + 90 * minute) - cost,
+          runs > 1 ? 120 + ticks(start + 3 * hour) - 2 * cost : Infinity,
+          left(runs) - reserve,
+        ),
+      );
+  const { page, errors, close } = await open(player, '#/planner');
+  // The page's number, given a moment to follow (and a tick that comes in between).
+  const shows = async (selector, expected) => {
+    let seen;
+    for (let i = 0; i < 40; i++) {
+      seen = (await page.locator(selector).first().innerText()).replace(/\s+/g, ' ');
+      if (seen.includes(expected())) return;
+      await delay(150);
+    }
+    assert.fail(`${selector} shows "${seen}", not "${expected()}"`);
+  };
+  const usable = '.planner-tiles .metric.is-main strong';
+  const field = async (name, value) => {
+    await page.locator(`#planner-form [name="${name}"]`).fill(value);
+    await page.locator(`#planner-form [name="${name}"]`).dispatchEvent('change');
+  };
+  const local = at =>
+    page.evaluate(ms => {
+      const d = new Date(ms);
+      return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }, at);
+  try {
+    await page.getByRole('heading', { name: 'Planner.' }).waitFor();
+    assert.equal(await page.title(), 'Your Odyle planner');
+    await page.locator('.planner-answer').waitFor();
+    const kept = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage))),
+      before = await kept(),
+      sent = [];
+    page.on('request', r => {
+      if (r.method() !== 'GET' && r.url().includes('/api/odyle/')) sent.push(r.url());
+    });
+    await page.locator('#planner-form [name="character"]').selectOption(main);
+    await field('target', await local(target));
+    await field('reserve', String(reserve));
+    await shows(usable, () => '≈' + most());
+    await shows('.planner-answer', () => (most() ? `You can spend about ${most()} Odyle now` : 'Nothing to spare'));
+    // Step by step: now, the run and the date, each with what is left.
+    assert.deepEqual(
+      (await page.locator('.planner-table tbody th').allInnerTexts()).map(text => text.split('\n')[0]),
+      ['Now', 'Fire Temple', 'Your date'],
+    );
+    assert.match(await page.locator('.planner-table tbody tr').first().innerText(), /90 natural \+ 30 from items/);
+    await shows('.planner-table tbody tr:last-child td', () => String(left()));
+    // The run without a picked character is not counted until ticked.
+    const unsure = page.locator('.planner-run', { hasText: 'Draupnir Cave' });
+    assert.match(await unsure.innerText(), /You have not picked the character you bring\.[\s\S]*Not counted/);
+    await shot(page, 'planner');
+    await unsure.locator('input').check();
+    await page.locator('.planner-run', { hasText: 'Draupnir Cave' }).getByText('Counted', { exact: true }).waitFor();
+    await shows(usable, () => '≈' + most(2));
+    await shows('.planner-table tbody tr:last-child td', () => String(left(2)));
+    await page.locator('.planner-run input').uncheck();
+    await shows(usable, () => '≈' + most());
+    // Expected Odyle is a scenario: it says what would change and leaves the answer alone.
+    await page.locator('#planner-reward-form [name="amount"]').fill('500');
+    await page.locator('#planner-reward-form [name="at"]').fill(await local(start + 60 * minute));
+    await page.locator('#planner-reward-form [type="submit"]').click();
+    await shows('.planner-scenario-result', () => 'If you get them, you can spend about 120 Odyle now');
+    await shows(usable, () => '≈' + most());
+    await shot(page, 'planner-scenario');
+    // A form being filled in survives the page's own redraws.
+    await page.locator('#planner-reward-form [name="amount"]').fill('77');
+    await report('Planned', 80, 30);
+    await shows('.planner-table tbody tr', () => '80 natural + 30 from items');
+    assert.equal(await page.locator('#planner-reward-form [name="amount"]').inputValue(), '77');
+    await page.locator('[data-planner-drop]').click();
+    assert.equal(await page.locator('.planner-scenario-result').count(), 0);
+    // A reserve out of reach: nothing to spare, and by how much it falls short.
+    await field('reserve', '5000');
+    await shows('.planner-answer', () => 'Nothing to spare: even if you spend nothing now, your reserve on');
+    await shows(usable, () => '≈0');
+    await shot(page, 'planner-short');
+    // Its warnings are readable on the ivory panels of the default skin, on a light page and on a dark one.
+    const worn = await page.evaluate(() => document.documentElement.dataset.skin || '');
+    for (const skin of ['', 'porcelain', 'emerald']) {
+      await page.evaluate(id => {
+        if (id) document.documentElement.dataset.skin = id;
+        else delete document.documentElement.dataset.skin;
+      }, skin);
+      const { violations } = await new AxeBuilder({ page })
+        .include('.planner-page')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      assert.deepEqual(
+        violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', ')),
+        [],
+        skin || 'ivory',
+      );
+      await shot(page, 'planner-short-' + (skin || 'ivory'));
+    }
+    await page.evaluate(id => {
+      if (id) document.documentElement.dataset.skin = id;
+      else delete document.documentElement.dataset.skin;
+    }, worn);
+    // The other character has no run of its own; the runs of another are not its.
+    await page.locator('#planner-form [name="character"]').selectOption(other);
+    await field('reserve', '0');
+    await shows('.planner-answer', () => 'You can spend all 500 Odyle now');
+    assert.equal(await page.locator('.planner-table tbody tr', { hasText: 'Fire Temple' }).count(), 0);
+    // Nothing typed is kept or sent.
+    assert.deepEqual(await kept(), before);
+    assert.deepEqual(sent, []);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    assert.deepEqual(
+      axe.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id),
+      [],
+    );
+    // A phone: no part of the page is wider than the screen.
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await shot(page, 'planner-phone');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+  const czech = await open(player, '#/planner', 'cs');
+  try {
+    await czech.page.getByRole('heading', { name: 'Plánovač.' }).waitFor();
+    await czech.page.locator('.planner-answer').waitFor();
+    await czech.page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await czech.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await shot(czech.page, 'planner-cs-phone');
+    await czech.page.setViewportSize({ width: 1280, height: 900 });
+    await shot(czech.page, 'planner-cs');
+    assert.deepEqual(czech.errors, []);
+  } finally {
+    await czech.close();
   }
 });
 
@@ -5461,7 +5659,7 @@ test('hostile room, character, server, display and dungeon names and a hostile b
         'the library lists the character as text',
       );
       await nothingRan(page, who + ' library');
-      for (const path of ['#/room/' + roomId, '#/tasks', '#/week', '#/achievements', '#/account']) {
+      for (const path of ['#/room/' + roomId, '#/tasks', '#/week', '#/planner', '#/achievements', '#/account']) {
         await page.evaluate(path => {
           location.hash = path;
         }, path);

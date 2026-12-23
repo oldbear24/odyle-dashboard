@@ -40,7 +40,8 @@ export const discordPart = lazyPart(() => import('../discord.js')),
   runToolsPart = lazyPart(() => import('../runtools.js'));
 export const timersPart = lazyPart(() => import('../parts/timers.js')),
   achievementsPart = lazyPart(() => import('../parts/achievements.js')),
-  weekPart = lazyPart(() => import('../parts/week.js'));
+  weekPart = lazyPart(() => import('../parts/week.js')),
+  plannerPart = lazyPart(() => import('../parts/planner.js'));
 export const libraryPart = lazyPart(() => import('./library.js')),
   roomPart = lazyPart(() => import('./room.js')),
   tasksPart = lazyPart(() => import('./tasks.js'));
@@ -61,6 +62,7 @@ export function prefetchParts() {
     timersPart,
     achievementsPart,
     weekPart,
+    plannerPart,
     armoryPart,
     buildsPart,
     calcPart,

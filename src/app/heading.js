@@ -16,6 +16,7 @@ export const numerals = {
   builds: 'VIII',
   fortune: 'IX',
   calculator: 'X',
+  planner: 'XI',
   account: '0',
 };
 const cards = {
@@ -29,6 +30,7 @@ const cards = {
   builds: '01-the-magician',
   fortune: '09-the-hermit',
   calculator: '08-the-strength',
+  planner: '02-the-high-priestess',
   account: '11-justice',
   changelog: '20-judgment',
   privacy: '14-temperance',
@@ -44,6 +46,7 @@ const labels = () => ({
   builds: t('Builds'),
   fortune: t('Card reading'),
   calculator: t('Calculator'),
+  planner: t('Planner'),
   account: t('Account'),
   changelog: t("What's new"),
   privacy: t('Privacy'),

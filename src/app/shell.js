@@ -34,6 +34,7 @@ const pages = () => [
   ['builds', 'build', t('Builds')],
   ['fortune', 'star', t('Card reading')],
   ['calculator', 'bolt', t('Calculator')],
+  ['planner', 'calendar', t('Planner')],
 ];
 // The bar at the bottom of phones has room for these four and the account; the other pages are
 // in the account menu there (phoneItems).
@@ -66,6 +67,7 @@ function navHref(action) {
     builds: signedIn ? '/builds' : '/',
     fortune: '/fortune',
     calculator: '/calculator',
+    planner: signedIn ? '/planner' : '/',
     account: signedIn ? '/account' : '/',
   }[action];
   return path ? link(path) : '';

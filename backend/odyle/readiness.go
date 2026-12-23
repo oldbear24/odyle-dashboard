@@ -2,6 +2,7 @@ package odyle
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -177,6 +178,14 @@ func runCost(rules settings, dungeon string) int64 {
 		return rules.OdylePerCube
 	}
 	return 40
+}
+
+// unconfirmedCost is whether the catalog marks a run's dungeon as not confirmed in the game yet.
+func unconfirmedCost(rules settings, dungeon string) bool {
+	key := strings.ToLower(strings.Join(strings.Fields(dungeon), " "))
+	return slices.ContainsFunc(rules.Dungeons, func(d dungeonEntry) bool {
+		return d.Unconfirmed && strings.ToLower(strings.Join(strings.Fields(d.Name), " ")) == key
+	})
 }
 
 // runParty splits those going to a run (#45): the first as many as its dungeon's party size in the

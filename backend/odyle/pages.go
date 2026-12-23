@@ -78,6 +78,8 @@ func DescribePage(e *core.RequestEvent, route, base string) web.Page {
 		return web.Page{Title: "Card reading · Odyle", Private: true}
 	case route == "/week":
 		return web.Page{Title: "Your week in Odyle", Private: true}
+	case route == "/planner":
+		return web.Page{Title: "Your Odyle planner", Private: true}
 	case route == "/tasks", route == "/account", len(parts) == 2 && parts[0] == "room":
 		return web.Page{Private: true}
 	case route == "/builds":

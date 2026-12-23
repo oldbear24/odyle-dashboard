@@ -19,6 +19,7 @@ import { announced } from './notes.js';
 import { armoryPage, armoryRender, stopArmory } from './armory.js';
 import { calcPage, calcRender, stopCalc } from './calc.js';
 import { buildsShow, buildsRender, leaveBuilds } from './builds.js';
+import { plannerPage, plannerRender, plannerRedraw, loadPlanner } from './planner.js';
 import {
   changelogPage,
   changelogRender,
@@ -163,6 +164,7 @@ async function signedInPage(path, id, ticket) {
   if (path === '/tasks') await (await tasksPart()).tasksPage(ticket);
   else if (path === '/account') await (await accountPart()).accountPage(ticket);
   else if (path === '/week') await weekPage(ticket);
+  else if (path === '/planner') await plannerPage(ticket);
   else if (path.startsWith('/builds')) await buildsShow(path, ticket);
   else if (id) await (await roomPart()).openRoom(id, ticket);
   else await (await libraryPart()).library(ticket);
@@ -223,6 +225,7 @@ export async function refreshPage() {
   else if (shown === '/timers') await loadTimers();
   else if (shown === '/achievements') await loadAchievements();
   else if (shown === '/week') await loadWeek();
+  else if (shown === '/planner') await loadPlanner();
   else if (
     shown === null ||
     shown.startsWith('/armory') ||
@@ -266,6 +269,7 @@ export function renderPage() {
   if (state.room) roomPart.loaded()?.renderDashboard();
   else if (document.querySelector('.tasks-page')) tasksPart.loaded()?.renderTasks();
   else if (document.querySelector('.account-page')) accountPart.loaded()?.renderAccount();
+  else if (document.querySelector('.planner-page')) plannerRedraw();
   else if (document.querySelector('.personal-characters') && libraryPart.loaded()?.libraryChanged())
     libraryPart.loaded().renderLibrary();
   else updateAges();
@@ -287,6 +291,7 @@ export function rerender() {
   }[shown];
   if (view) return view();
   if (shown === '/week' && pb.authStore.isValid) return weekRender();
+  if (shown === '/planner' && pb.authStore.isValid) return plannerRender();
   if (shown === '/fortune') return fortuneRender();
   if (shown?.startsWith('/calculator')) return calcRender();
   if (state.room) return roomPart.loaded()?.dashboard();

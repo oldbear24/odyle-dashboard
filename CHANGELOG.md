@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.12.0 · 2026-12-23
+
+### New
+- **Odyle planner.** The new **Planner** page answers how much Odyle a character can spend now and still open the cube of every run you go to, with a reserve of your choice left at a date you pick. It counts the regeneration until then, what a full natural pool would lose, the end of your membership and each dungeon's own cost, and shows step by step what is left after every run and where it would not be enough.
+- Runs you wait for a place in, and runs you have not picked a character for, are listed apart: tick the ones to count. Odyle you only expect, a pass reward for example, goes into a scenario of its own and never changes the plan. Only you see your plan, and what you type stays in the open page.
+
 ## 3.11.1 · 2026-12-22
 
 ### Fixed
