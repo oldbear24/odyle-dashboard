@@ -5057,6 +5057,90 @@ test('superusers set up the armory AI and let accounts use it on the Armory AI p
     await request('/api/odyle/admin/settings', { aiKey: '', aiQuestions: 20 }, operator);
   }
 });
+test('superusers give a player card readings, whose dashboard says so until the note is put away', async () => {
+  const player = await account('Gifted Greta'),
+    other = await account('Gifted Gus');
+  const mine = await open(player, '#/tasks');
+  const { page, errors, close } = await superuser();
+  const note = mine.page.locator('.gift-note');
+  try {
+    await mine.page.locator('.tasks-page').waitFor();
+    assert.equal(await note.count(), 0);
+    await page.goto(url + '/_/#/odyle/fortune');
+    const send = page.locator('.odyle-gifts').getByRole('button', { name: 'Send the gift' });
+    await send.waitFor();
+    assert.ok(await send.isDisabled(), 'nobody picked yet');
+    // Everyone needs no list of players.
+    const search = page.getByPlaceholder('Find a player by account or character name');
+    await page.locator('label[for="odyle-gift-everyone"]').click();
+    await page.getByText(/^All \d+ accounts get it/).waitFor();
+    assert.equal(await search.count(), 0);
+    await page.locator('label[for="odyle-gift-everyone"]').click();
+    // Both found and added, one taken off again.
+    await search.fill('gifted');
+    await search.press('Enter');
+    const row = name => page.locator('.odyle-gifts tr', { hasText: name });
+    await row('Gifted Greta').getByRole('button', { name: 'Add' }).click();
+    await row('Gifted Gus').getByRole('button', { name: 'Add' }).click();
+    await page.locator('.odyle-gift-picked button', { hasText: 'Gifted Gus' }).click();
+    await row('Gifted Gus').getByRole('button', { name: 'Add' }).waitFor();
+    await page.locator('#odyle-gift-readings').fill('3');
+    await page.locator('#odyle-gift-message').fill('Merry <b>Christmas</b>!');
+    await shot(page, 'admin-gifts');
+    await send.click();
+    await page.getByText(/Give 3 card readings to Gifted Greta, with the message “Merry <b>Christmas<\/b>!”/).waitFor();
+    await shot(page, 'admin-gifts-confirm');
+    await page.locator('.modal').getByRole('button', { name: 'Send the gift' }).click();
+    await page.getByText('Gave 3 card readings to 1 account.').waitFor();
+    const sent = page.locator('.odyle-gifts table').last().locator('tbody tr', { hasText: 'Gifted Greta' });
+    await sent.getByRole('button', { name: 'Not yet' }).waitFor();
+    // The form starts over, and the page's own settings were never touched.
+    await page.locator('.modal').waitFor({ state: 'hidden' });
+    assert.ok(await send.isDisabled());
+    assert.equal(await page.getByRole('button', { name: 'Save changes' }).count(), 0);
+    // The player's open page says so at once, as text.
+    await note.waitFor({ timeout: 5000 });
+    assert.match(await note.innerText(), /You got 3 card readings\s+Merry <b>Christmas<\/b>!/);
+    // A panel's ink on a panel: in Ivory the page's own ink is as light as the note.
+    assert.ok(
+      await note.evaluate(
+        el =>
+          getComputedStyle(el).getPropertyValue('--ink') ===
+          getComputedStyle(document.documentElement).getPropertyValue('--i-ink'),
+      ),
+    );
+    await shot(mine.page, 'gift-note');
+    // It is there after a reload too, and leads to the cards, which count them.
+    await mine.page.reload();
+    await note.locator('[data-action="gift-open"]').click();
+    await mine.page.locator('.fortune-page [data-action="fortune-read"]').waitFor();
+    assert.equal(Number(await mine.page.locator('.fortune-tile.is-ivory strong').innerText()), 3);
+    await note.waitFor({ state: 'detached' });
+    // One more while the card reading page is open counts there at once; put away, it stays away.
+    const operator = (await request('/__test__/superuser', {})).data;
+    const gift = { id: 'ui-' + Date.now(), users: [player.record.id], readings: 2 };
+    assert.equal((await request('/api/odyle/admin/gifts', gift, operator)).data.given, 1);
+    await mine.page.locator('.fortune-tile.is-ivory strong', { hasText: /^5$/ }).waitFor({ timeout: 5000 });
+    await note.waitFor();
+    assert.equal(await note.locator('[data-action="gift-open"]').count(), 0);
+    await note.locator('[data-action="gift-seen"]').click();
+    await note.waitFor({ state: 'detached' });
+    await mine.page.reload();
+    await mine.page.locator('.fortune-page [data-action="fortune-read"]').waitFor();
+    assert.equal(await note.count(), 0);
+    assert.equal((await request('/api/odyle/rooms', undefined, other, 'GET')).data.gifts.length, 0);
+    // The operator sees who has seen it.
+    await page.reload();
+    await sent.first().getByRole('button', { name: 'Seen' }).click();
+    await page.locator('.odyle-gifts .label.success', { hasText: 'Gifted Greta ✓' }).waitFor();
+    await shot(page, 'admin-gifts-sent');
+    assert.deepEqual(mine.errors, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await mine.close();
+    await close();
+  }
+});
 test('superusers read, edit, switch off, add and delete the armory AI knowledge on its page', async () => {
   const { operator, page, errors, close } = await superuser();
   const knowledge = async () => (await request('/api/odyle/admin/ai/knowledge', undefined, operator, 'GET')).data;

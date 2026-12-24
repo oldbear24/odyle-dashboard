@@ -238,6 +238,10 @@ func exportData(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
+		gifts, err := giftsExport(app, user.Id)
+		if err != nil {
+			return err
+		}
 		return e.JSON(200, map[string]any{
 			"exportedAt":        now(),
 			"notifications":     notificationsOf(user.Record),
@@ -245,7 +249,7 @@ func exportData(e *core.RequestEvent) error {
 			"membershipUntil":   membershipEnd(user.Record),
 			"pushSubscriptions": pushExport(e.App, user.Id),
 			"account":           map[string]any{"id": user.Id, "displayName": user.DisplayName(), "email": user.Email(), "created": user.Created(), "lastActiveAt": user.LastActiveAt(), "signIns": signIns, "skin": user.GetString("skin"), "seasonSkinOff": user.GetString("seasonSkinOff"), "avatar": user.GetString("avatar")},
-			"fortune":           map[string]any{"readings": user.GetInt("spins"), "deck": deckOf(user.Record), "history": history},
+			"fortune":           map[string]any{"readings": user.GetInt("spins"), "deck": deckOf(user.Record), "history": history, "gifts": gifts},
 			"achievements":      progressOf(user.Record),
 			"calendarFeed":      calendarState(user.Record),
 			"characters":        exportedCharacters,

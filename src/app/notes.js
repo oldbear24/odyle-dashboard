@@ -1,16 +1,19 @@
-// The notes above every page: the message superusers set under Announcement & switches, and what
-// changed since this browser's last visit or a newer release on the server.
+// The notes above every page: the message superusers set under Announcement & switches, the card
+// readings they gave the player, and what changed since this browser's last visit or a newer
+// release on the server.
 import { t } from '../i18n.js';
 import { escape as esc } from '../model.js';
 import { icon } from '../icons.js';
 import { updated, updatedNote, newerNote, newerRelease } from '../updatenote.js';
 import { membershipBadge } from '../membership.js';
+import { giftList, giftNote, giftTitle, giftMessages } from '../gifts.js';
 import { link } from '../routes.js';
 import { state, storage, tabStorage } from './state.js';
-import { pb } from './server.js';
+import { pb, send } from './server.js';
 import { announce, drafted } from './ui.js';
 import { onAction } from './actions.js';
 import { renderConnection } from './shell.js';
+import { go } from './router.js';
 
 // After an update the dashboard says so once (whatsnew.js). A browser that never had the
 // dashboard open starts at this version; one that did, but from before What's new, hears of it.
@@ -122,6 +125,7 @@ export function announced(data) {
     announcementAt = Date.now();
     showAnnouncement(data.announcement || null);
   }
+  noteGifts(data);
 }
 // A new announcement is read out once (the bar itself is no live region, as pages redraw it).
 function showAnnouncement(next) {
@@ -130,6 +134,38 @@ function showAnnouncement(next) {
   renderAnnouncement();
   if (next?.text && storage.getItem(hiddenAnnouncementKey) !== next.text) announce(next.text, next.level === 'warning');
 }
+
+// Card readings superusers gave the player (gifts.js), from the rooms list and the account's news,
+// which carry every gift not put away yet. Putting the note away does so on every device.
+let gifts = [];
+export const giftBar = () =>
+  `<div class="gift-slot">${state.demo || !pb.authStore.isValid ? '' : giftNote(gifts, state.shown === '/fortune')}</div>`;
+export function noteGifts(data) {
+  if (data && 'gifts' in data) showGifts(giftList(data.gifts));
+}
+function showGifts(next) {
+  const known = new Set(gifts.map(g => g.id)),
+    came = next.filter(g => !known.has(g.id));
+  if (!came.length && next.length === gifts.length) return;
+  gifts = next;
+  const el = document.querySelector('.gift-slot');
+  if (el) el.outerHTML = giftBar();
+  if (came.length) announce([giftTitle(came), ...giftMessages(came)].join('. '));
+}
+async function giftsSeen() {
+  const before = gifts;
+  if (!before.length) return;
+  showGifts([]);
+  try {
+    // The server takes up to 200 at a time; what is left waits for the next look.
+    await send('gift-seen', { ids: before.slice(0, 200).map(g => g.id) });
+  } catch (error) {
+    showGifts(before);
+    throw error;
+  }
+}
+// They stay with the account, not with the next one signing in here.
+export const forgetGifts = () => showGifts([]);
 
 // The game membership (membership.js), from the account's record: what is left, always, at the
 // bottom left of every page and in the top bar on phones, where "none" takes no room.
@@ -156,6 +192,11 @@ onAction({
     renderUpdateNote();
   },
   'reload-release': () => location.reload(),
+  'gift-seen': () => giftsSeen(),
+  'gift-open': async () => {
+    await go('/fortune');
+    await giftsSeen();
+  },
   'hide-announcement': () => {
     storage.setItem(hiddenAnnouncementKey, announcement?.text || '');
     renderAnnouncement();

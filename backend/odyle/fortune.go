@@ -22,8 +22,8 @@ import (
 //
 // Readings are earned, never bought, and carry over (users.spins, the slot machine's column): the
 // first character the reader reads in a day earns its account the day's readings
-// (fortuneRules.PerDay; 2.8.0, it used to be every character), and achievements give more. There
-// are no free daily readings. The last readings of each account are kept
+// (fortuneRules.PerDay; 2.8.0, it used to be every character), achievements give more, and
+// superusers can give some as a gift (gifts.go). There are no free daily readings. The last readings of each account are kept
 // (fortune_readings, readingsKept), so every reading can be checked again from its record.
 
 // tarotCard is a card of the deck as src/fortune/deck.json lists it: its picture's file name and

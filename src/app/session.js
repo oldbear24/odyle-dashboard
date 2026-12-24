@@ -14,8 +14,8 @@ import { app, toast, modal, failed } from './ui.js';
 import { onAction } from './actions.js';
 import { libraryPart, roomPart, tasksPart, accountPart, notificationsPart, pairingPart, quietly } from './parts.js';
 import { shell, embedded, loadRoomList, loadWindowsRelease, renderAppLinks, renderConnection } from './shell.js';
-import { announced, loadAnnouncement, reloadWhenIdle } from './notes.js';
-import { reachedAchievements, forgetPages } from './pages.js';
+import { announced, forgetGifts, loadAnnouncement, reloadWhenIdle } from './notes.js';
+import { reachedAchievements, readingsGiven, forgetPages } from './pages.js';
 import { forgetPlanner } from './planner.js';
 import { keepAccountSkin } from './skin.js';
 import { show, go, dropNavigation, refreshPage, renderPage, loadingShell, currentPath } from './router.js';
@@ -261,6 +261,7 @@ export async function logout() {
   tasksPart.loaded()?.forgetTasks();
   // The account's achievements and week stay with it, not with the next one signing in here.
   forgetPages();
+  forgetGifts();
   forgetPlanner();
   await go('/', true);
 }
@@ -393,6 +394,7 @@ async function ownNews(data) {
     if (data.seen) applySeen(data.seen, state.characters);
     await notify(data);
     if (Array.isArray(data.achievements) && data.achievements.length) await reachedAchievements(data.achievements);
+    if (Array.isArray(data.gifts) && data.gifts.length) await readingsGiven();
     // Notification settings saved in another tab or app.
     // An open dialog (a typed confirmation) stays; the page is drawn again once it closes (#199).
     if (data.notifications) {

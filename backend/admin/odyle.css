@@ -759,3 +759,12 @@
     align-items: baseline;
   }
 }
+/* Card reading: the gifts above the page's settings, which start below a line. */
+.odyle-page .odyle-gifts {
+  margin-bottom: var(--spacing);
+}
+/* Card reading: who gets the gift, each a button that takes them off again. */
+.odyle-gift-picked button.label {
+  border: 0;
+  cursor: pointer;
+}

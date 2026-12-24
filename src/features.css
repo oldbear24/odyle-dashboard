@@ -476,6 +476,71 @@ select:focus-visible {
     margin-top: 10px;
   }
 }
+/* Card readings superusers gave the player (gifts.js), above every page until put away. */
+.gift-note {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  max-width: 1474px;
+  width: calc(100% - 56px);
+  margin: 14px auto 0;
+  padding: 10px 8px 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.gift-sign {
+  font-size: 22px;
+  line-height: 1;
+}
+.gift-note p {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.gift-note p span {
+  color: var(--muted);
+}
+.gift-note .button {
+  flex: none;
+}
+.gift-note .close-button {
+  align-self: start;
+  padding: 2px 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+@media (max-width: 1150px) {
+  .gift-note {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 540px) {
+  .gift-note {
+    flex-wrap: wrap;
+    width: calc(100% - 28px);
+    margin-top: 10px;
+  }
+  .gift-note p {
+    flex-basis: calc(100% - 100px);
+  }
+  .gift-note .button {
+    order: 1;
+    width: 100%;
+    margin-right: 8px;
+  }
+}
+/* Below the Christmas skin's string of lights (skins.css); the season's note then follows it closely. */
+:root[data-skin='christmas'] .gift-note {
+  margin-top: 40px;
+}
+.gift-slot:has(.gift-note) + .season-slot .season-note {
+  margin-top: 10px;
+}
 /* The game membership at the bottom left of every page (notes.js membershipChip), in the top bar
    on phones: gold from a week before its end, filled on its last day and for three days after it. */
 .membership-chip {

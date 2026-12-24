@@ -25,7 +25,8 @@ import (
 //     characters, rooms, tasks, Windows apps or profile changed, {"characters": […]}
 //     when only its characters did, {"seen": {…}, "contact": {<reader session id>:
 //     <time>}} for its readers' heartbeats and {"achievements": [{id, readings}]} for
-//     the achievements it reached (achievements.go). News for everyone comes on each account's topic
+//     the achievements it reached (achievements.go), {"gifts": […]} with every card reading
+//     gift it has not put away when one came or went (gifts.go). News for everyone comes on each account's topic
 //     too: {"release": {version, publishedAt, url}} when a newer Windows release is out,
 //     {"announcement": {text, level} | null} when the announcement changed,
 //     {"windowsBlocked": [...]} when the held-back Windows versions changed and
@@ -70,6 +71,8 @@ type userNews struct {
 	invites []runInvite
 	// achievements it reached (achievements.go)
 	achievements []achievementNotice
+	// the card reading gifts that wait for it after one came or was put away, all of them (gifts.go)
+	gifts *[]giftNotice
 	// the skins it chose meanwhile: its own and whether the season's is off (skins.go)
 	skin *accountSkin
 	// its membership answer and the game's end after a change, and warnings of that end (membership.go)
@@ -311,6 +314,9 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 	}
 	if len(n.achievements) > 0 {
 		message["achievements"] = n.achievements
+	}
+	if n.gifts != nil {
+		message["gifts"] = *n.gifts
 	}
 	for _, kind := range []struct {
 		key   string

@@ -301,6 +301,7 @@ const auditKinds = [
   { id: 'armory-refresh', label: 'Armory refreshes' },
   { id: 'ai-access', label: 'AI access' },
   { id: 'ai-knowledge', label: 'AI knowledge' },
+  { id: 'card-gift', label: 'Card gifts' },
 ];
 const auditLabels = {
   settings: 'settings',
@@ -310,6 +311,7 @@ const auditLabels = {
   'armory-refresh': 'armory refresh',
   'ai-access': 'AI access',
   'ai-knowledge': 'AI knowledge',
+  'card-gift': 'card gift',
 };
 const auditClass = { settings: 'info', 'update-apps': 'warning', 'armory-refresh': 'warning' };
 const isoMoment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
@@ -537,6 +539,19 @@ export function auditPage(route) {
         fact('Took', millis(d.ms)),
         d.error ? fact('Error', d.error) : null,
       );
+    else if (e.kind === 'card-gift')
+      body = t.dl(
+        { className: 'odyle-fields' },
+        fact('Card readings', number(d.readings) + (d.accounts === 1 ? '' : ' each')),
+        fact(
+          'To',
+          d.everyone
+            ? 'every account (' + number(d.accounts) + ')'
+            : (d.users || []).map(u => u.displayName).join(', ') +
+                (d.accounts > (d.users || []).length ? ' and ' + number(d.accounts - d.users.length) + ' more' : ''),
+        ),
+        fact('Message', d.message || 'none'),
+      );
     return t.div(
       { className: 'odyle-packet-detail', onclick: ev => ev.stopPropagation() },
       body,
@@ -749,7 +764,7 @@ export function auditPage(route) {
       t.p(
         { className: 'txt-hint txt-sm m-t-sm' },
         () =>
-          'What superusers did to Odyle: the settings they saved, on these pages or under Collections → odyle_settings, with every value that changed and what it was before; the jobs they ran by hand; Update all apps now; database vacuums; who may use the armory AI; and the entries of its knowledge base they added, changed or deleted. Entries are kept for ' +
+          'What superusers did to Odyle: the settings they saved, on these pages or under Collections → odyle_settings, with every value that changed and what it was before; the jobs they ran by hand; Update all apps now; database vacuums; who may use the armory AI; the entries of its knowledge base they added, changed or deleted; and the card readings they gave players. Entries are kept for ' +
           number(state.keptDays) +
           " days, and nobody can change or delete one, superusers included. Edits of other collections and PocketBase's own settings are not recorded here.",
       ),

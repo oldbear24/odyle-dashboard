@@ -1,9 +1,10 @@
 // The game's rules and lists: Game rules (#/odyle/settings), Dungeons (#/odyle/dungeons), Classes &
 // maps (#/odyle/classes), Task list (#/odyle/tasks) and Card reading (#/odyle/fortune). Each page is
-// a form over its own settings (settingsForm).
+// a form over its own settings (settingsForm); Card reading starts with the gifts (gifts.js).
 const { number, capital, when, localHour, copy, integer, lines, layout, field, section, settingsForm } = await import(
   './odyle.js' + new URL(import.meta.url).search
 );
+const { giftsPanel } = await import('./gifts.js' + new URL(import.meta.url).search);
 
 const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 // Names match regardless of case and spacing, as the server matches them.
@@ -981,6 +982,7 @@ export function fortunePage() {
   return layout(
     '#/odyle/fortune',
     null,
+    giftsPanel(),
     view(
       'Saved the card reading rules.',
       () => [

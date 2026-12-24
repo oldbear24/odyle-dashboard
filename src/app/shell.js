@@ -14,7 +14,7 @@ import { pb } from './server.js';
 import { app, announce, modal, toast, badgeOf, copyText } from './ui.js';
 import { onData, onAction } from './actions.js';
 import { helpPart, pairingPart } from './parts.js';
-import { announcementBar, membershipChip, updateNote, appVersion } from './notes.js';
+import { announcementBar, giftBar, noteGifts, membershipChip, updateNote, appVersion } from './notes.js';
 import { skinMenu, seasonNote } from './skin.js';
 import { noteAchievements } from './pages.js';
 import { numerals, spread } from './heading.js';
@@ -118,6 +118,7 @@ export async function loadRoomList() {
   state.roomsKnown = true;
   renderRoomSwitch();
   noteAchievements(list);
+  noteGifts(list);
 }
 // The account menu behind the avatar: the account page, pairing, invites, help, what's new and
 // signing out. Signed out (or in the demo) the same place offers help and the way back.
@@ -209,7 +210,7 @@ export function shell(content, active = 'overview') {
     .map(([action, name, label]) => navItem(action, active, name, label))
     .join(
       '',
-    )}</nav><div class="sidebar-foot">${skinMenu('side')}${membershipChip()}${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${skinMenu('top')}${membershipChip()}${accountMenu()}</header><div class="main">${announcementBar()}${updateNote()}${seasonNote()}${spread(content, active)}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
+    )}</nav><div class="sidebar-foot">${skinMenu('side')}${membershipChip()}${reader}${accountMenu()}</div></aside><header class="topbar">${home('brand brand-mini')}${roomSwitch()}${skinMenu('top')}${membershipChip()}${accountMenu()}</header><div class="main">${announcementBar()}${updateNote()}${giftBar()}${seasonNote()}${spread(content, active)}<footer><span>Odyle <a class="version-link" href="${link('/changelog')}" title="${esc(t("What's new"))}">${esc(appVersion)}</a></span><span>${t('Unofficial fan project')} · <a class="footer-link" href="${link('/privacy')}">${t('Privacy')}</a></span></footer></div>${bottomNav(active)}<dialog id="modal" aria-labelledby="modal-title"></dialog>`;
 }
 
 // Browsers built into other apps often cannot finish the Discord sign-in (signin.js); an
