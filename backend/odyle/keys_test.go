@@ -197,6 +197,91 @@ func TestKeysOfACharacterWithoutCounts(t *testing.T) {
 	}
 }
 
+// Both counts belong to the server: one read on a character is stored on the account's other
+// characters of that server, never on those of another server, region or account.
+func TestKeysAreSharedByTheCharactersOfAServer(t *testing.T) {
+	app := newTestApp(t)
+	player, other := newUser(t, app, "Altkeeper"), newUser(t, app, "Neighbour")
+	auth, session := pairedReader(t, app, player)
+	character := func(user, name, server, region string, keys any) string {
+		t.Helper()
+		return saved(t, app, "characters", map[string]any{"user": user, "characterName": name, "server": server, "region": region, "value": 75, "confirmed": true, "keys": keys}).Id
+	}
+	old := map[string]any{"shugo": map[string]any{"base": 2, "bonus": 5, "at": "2026-12-20T10:00:00.000Z"}, "invasion": map[string]any{"base": 1, "bonus": 0, "at": "2026-12-19T10:00:00.000Z"}}
+	main, alt, fresh := character(player.Id, "Main", "Lumiel", "GLOBAL_EU", old), character(player.Id, "Alt", "Lumiel", "GLOBAL_EU", old), character(player.Id, "Fresh", "Lumiel", "GLOBAL_EU", nil)
+	apart := []string{character(player.Id, "Elsewhere", "Gauss", "GLOBAL_EU", old), character(player.Id, "Overseas", "Lumiel", "GLOBAL_NA", old), character(other.Id, "Theirs", "Lumiel", "GLOBAL_EU", old)}
+	stored := func(id string) map[string]keyCount {
+		t.Helper()
+		record, err := app.FindRecordById("characters", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if record.GetInt("value") != 75 {
+			t.Fatal("the keys' write touched the Odyle value")
+		}
+		return keysOf(viewOf[Character](record))
+	}
+	send := func(id, keys string) {
+		t.Helper()
+		ask(t, app, http.MethodPost, "/api/odyle/keys", auth, `{"sessionId":"`+session.Id+`","characterId":"`+id+`","adapter":"global-reference-v2","keys":`+keys+`}`, 200)
+	}
+	names := func(l *listener) int {
+		t.Helper()
+		_, data, ok := l.next()
+		if !ok {
+			t.Fatal("heard nothing")
+		}
+		list, _ := data["characters"].([]any)
+		return len(list)
+	}
+	deliver(app)
+	own := listen(t, app, player, userTopic+player.Id)
+
+	// A key spent on the main: the alt shows it too, and a character never read gets the count.
+	send(main, `{"shugo":{"base":1,"bonus":5}}`)
+	spent := stored(main)["shugo"]
+	if spent.Base != 1 || spent.Bonus != 5 || spent.At == "2026-12-20T10:00:00.000Z" {
+		t.Fatalf("the main has %v", spent)
+	}
+	for _, id := range []string{alt, fresh} {
+		if got := stored(id)["shugo"]; got != spent {
+			t.Fatalf("a character of the server has %v, want %v", got, spent)
+		}
+	}
+	// A count the request does not send stays as it is.
+	if got := stored(alt)["invasion"]; got.Base != 1 || got.At != "2026-12-19T10:00:00.000Z" {
+		t.Fatalf("the alt's invasion keys became %v", got)
+	}
+	if _, has := stored(fresh)["invasion"]; has {
+		t.Fatal("a count nobody sent was stored")
+	}
+	for _, id := range apart {
+		if got := stored(id)["shugo"]; got.Base != 2 || got.At != "2026-12-20T10:00:00.000Z" {
+			t.Fatalf("a character apart has %v", got)
+		}
+	}
+	deliver(app)
+	if n := names(own); n != 3 {
+		t.Fatalf("the owner heard of %d characters, want 3", n)
+	}
+
+	// The same numbers again are no news, but an alt left with an old count is brought up to date.
+	send(alt, `{"shugo":{"base":1,"bonus":5}}`)
+	deliver(app)
+	own.quiet()
+	if _, err := app.DB().NewQuery("UPDATE characters SET keys = json_set(keys, '$.shugo.base', 3) WHERE id = {:id}").Bind(dbx.Params{"id": alt}).Execute(); err != nil {
+		t.Fatal(err)
+	}
+	send(main, `{"shugo":{"base":1,"bonus":5}}`)
+	if got := stored(alt)["shugo"]; got != spent {
+		t.Fatalf("the alt kept %v, want %v", got, spent)
+	}
+	deliver(app)
+	if n := names(own); n != 1 {
+		t.Fatalf("the owner heard of %d characters, want 1", n)
+	}
+}
+
 // Windows 1.3.0 read the keys from the wrong counters: its counts are answered as taken and never stored,
 // while 1.3.1's are.
 func TestKeysOfTheAppThatReadTheWrongCounters(t *testing.T) {

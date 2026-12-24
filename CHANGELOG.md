@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.13.1 · 2026-12-24
+
+### Fixed
+- **Shugo Festival and Invasion keys are the same on all your characters of a server**, as in the game. A key spent on one character used to stay counted on the others until you logged in to them.
+
 ## 3.13.0 · 2026-12-24
 
 ### New
