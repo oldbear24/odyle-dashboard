@@ -175,7 +175,11 @@ export function deckCard(c, o) {
     fresh && c.gameGroup && o.stamp
       ? `<span class="deck-stamp is-${o.stamp}">${esc(o.stamp === 'force' ? t('Force') : t('Party'))}</span>`
       : '';
-  const lines = o.demo ? '' : placeButton(c, o.maps || [], now) + pvpButton(c) + keysLine(c, now);
+  // The card has room for three lines: a place and PvP share one, beside the two of the entries.
+  const both = Boolean(c.location?.map && c.pvp),
+    place = placeButton(c, o.maps || [], now, { short: both }),
+    pvp = pvpButton(c, { short: both });
+  const lines = o.demo ? '' : (both ? `<div class="deck-facts">${place}${pvp}</div>` : place + pvp) + keysLine(c, now);
   const where = [c.server, regionLabel(c.region)].filter(Boolean).join(' ');
   const kind = [classOf(c), c.main ? t('main') : o.mains ? t('alt') : ''].filter(Boolean).join(' · ');
   const label = [name, classOf(c), c.main ? t('Main character') : ''].filter(Boolean).join(' · ');

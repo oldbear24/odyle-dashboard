@@ -665,8 +665,8 @@
   flex-direction: column;
   gap: 1px;
   min-height: 0;
-  margin-top: 4px;
-  padding-top: 4px;
+  margin-top: 3px;
+  padding-top: 3px;
   border-top: 1px dotted var(--deck-hair);
   overflow: hidden;
   font-size: 10.5px;
@@ -702,6 +702,22 @@
 .deck-lines .place-line .place-age::before {
   margin: 0 4px 0 -2px;
 }
+/* Nothing in the lines' box gives way to the rest, or a line would lose its top and bottom. */
+.deck-lines > * {
+  flex: none;
+}
+/* A place and PvP on one line: a long map name is shortened, the numbers never. */
+.deck-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.deck-lines .deck-facts .place-line {
+  min-width: 0;
+}
+.deck-lines .deck-facts .pvp-line {
+  flex: none;
+}
 /* The entry counts, three beside each other: signs and numbers only, the names in the tooltip. */
 .deck-lines .place-line.entries-line {
   display: grid;
@@ -709,7 +725,7 @@
   justify-content: space-between;
   gap: 0 4px;
   width: 100%;
-  padding: 1px 3px;
+  padding: 0 3px;
   border-radius: 4px;
 }
 .deck-lines .entry-count {
