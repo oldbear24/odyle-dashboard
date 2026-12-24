@@ -702,9 +702,26 @@
 .deck-lines .place-line .place-age::before {
   margin: 0 4px 0 -2px;
 }
+/* The entry counts, three beside each other: signs and numbers only, the names in the tooltip. */
+.deck-lines .place-line.entries-line {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0 4px;
+  width: 100%;
+}
+.deck-lines .entry-count {
+  gap: 1px;
+}
+.deck-lines .entry-numbers {
+  color: var(--deck-ink);
+}
+.deck-lines .entry-bonus {
+  color: var(--deck-accent);
+}
 .deck-lines button.place-line:focus-visible {
   outline: 2px solid var(--deck-accent);
-  outline-offset: 0;
+  outline-offset: -2px;
 }
 
 /* The bottom band: the name in caps, its class, and the history and armory buttons. */

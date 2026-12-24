@@ -22,7 +22,7 @@ import { toast, onAges } from './ui.js';
 import { onData } from './actions.js';
 import { libraryPart, roomPart } from './parts.js';
 import { armoryImages } from './armory.js';
-import { historyDialog, locationDialog, pvpDialog } from './dialogs.js';
+import { historyDialog, locationDialog, pvpDialog, entriesDialog } from './dialogs.js';
 
 const colors = ['jade', 'amber', 'blue', 'pink', 'violet'];
 // The official game portrait (downloaded by the backend) sits over the initials,
@@ -114,8 +114,11 @@ export function card(c, index, counted = null, cost = state.room?.cost || state.
   const meta = [classOf(c), where].filter(Boolean).map(esc).join(' · '),
     clock = known && clockOf(c, now, state.clockRules);
   // Where the character was last seen, when its player shares it (places.js), its PvP counts
-  // and the game keys the reader saw (keysline.js).
-  const place = demo ? '' : placeButton(c, state.gameMaps, now) + pvpButton(c) + keysLine(c, now);
+  // and the entry counts the reader saw (keysline.js). Outside a room the list has its servers'
+  // counts above it (library.js), so a row there shows only the character's own.
+  const place = demo
+    ? ''
+    : placeButton(c, state.gameMaps, now) + pvpButton(c) + keysLine(c, now, { own: !room, named: true });
   const counts = counted?.has(c.id)
     ? `<span class="counts-for" title="${esc(t('Counts for {name}', { name: c.displayName }))}">${icon('diamond')}${t('counts')}</span>`
     : '';
@@ -211,6 +214,7 @@ onData({
   history: el => historyDialog(el.dataset.history, el.dataset.name),
   location: el => locationDialog(el.dataset.location, el.dataset.name),
   pvp: el => pvpDialog(el.dataset.pvp, el.dataset.name),
+  entries: el => entriesDialog((state.room ? flattened() : state.characters).find(c => c.id === el.dataset.entries)),
   shareNew: async el => {
     const roomId = el.dataset.shareNew,
       enabled = el.dataset.enabled === 'true',

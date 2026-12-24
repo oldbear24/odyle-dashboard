@@ -1812,15 +1812,110 @@ dialog .place-off {
 .pvp-line:hover .pvp-count {
   text-decoration: underline;
 }
-/* Game keys: the counts the reader saw, on a character's row (keysline.js) */
-.place-line.keys-line {
+/* Entry counts: what the reader saw, on a character's row and above the list (keysline.js) */
+.place-line.entries-line {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   width: fit-content;
-  cursor: default;
 }
-.keys-line .keys-counts {
+.entry-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   white-space: nowrap;
+}
+.entry-count.is-empty {
+  opacity: 0.6;
+}
+.entry-count svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+.entry-numbers {
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.entry-bonus {
+  color: var(--accent);
+}
+.entries-line:hover .entry-name {
+  text-decoration: underline;
+}
+.server-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.server-counts-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.server-counts-name strong {
+  color: var(--ink);
+}
+.server-counts-name small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.server-counts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.server-counts .entry-count svg {
+  width: 15px;
+  height: 15px;
+}
+.entries-dialog h3 {
+  margin: 14px 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.entries-dialog h3:first-child {
+  margin-top: 0;
+}
+.entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entry-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.entry-list li:last-child {
+  border-bottom: 0;
+}
+.entry-list svg {
+  flex: none;
+  color: var(--accent);
+}
+.entry-what {
+  flex: 1;
+  min-width: 0;
+}
+.entry-what strong {
+  display: block;
+  font-weight: 600;
+}
+.entry-what small {
+  color: var(--muted);
+}
+.entry-list .entry-numbers {
+  font-size: 17px;
 }
 .pvp-figures {
   display: grid;

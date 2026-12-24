@@ -242,6 +242,7 @@ func snapshot(e *core.RequestEvent) error {
 				if mine || m.Shares(e.App, c.Id) {
 					shown = append(shown, c.Id)
 					present(e.App, c)
+					showCounts(e.App, c)
 					j := c.PublicExport()
 					j["shared"] = m.Shares(e.App, c.Id)
 					visible = append(visible, j)

@@ -2791,17 +2791,33 @@ export default {
   '{n} point|{n} points': ['{n} bod', '{n} body', '{n} bodů'],
   'Open a node next to it first: a node opens next to the start or an open node.':
     'Nejdřív otevři uzel vedle něj: uzel se otevře jen vedle startu nebo otevřeného uzlu.',
-  // Game keys (keysline.js and the backend's keys.go)
+  // Entry counts (keysline.js and the backend's keys.go)
+  Nightmare: 'Nightmare',
+  Ludra: 'Ludra',
+  'Daily Dungeon': 'Daily Dungeon',
+  Ascension: 'Ascension',
+  'Nightmare entries': 'Vstupy do Nightmare',
+  'Abyssal Forge: Ludra rewards': 'Odměny z Abyssal Forge: Ludra',
+  'Daily Dungeon entries': 'Vstupy do Daily Dungeonu',
+  'Ascension Trial entries': 'Vstupy do Ascension Trialu',
+  'Entries of {name} as the game last showed them': 'Vstupy postavy {name}, jak je hra naposledy ukázala',
+  '{name} · Entries': '{name} · Vstupy',
+  'Shared by every character on {server}': 'Společné pro všechny postavy na serveru {server}',
+  'shared by your {n} character|shared by your {n} characters': [
+    'společné pro tvoji {n} postavu',
+    'společné pro tvoje {n} postavy',
+    'společné pro tvých {n} postav',
+  ],
+  'As the game showed them last. The number after + comes from tickets and keys in items. A character you do not play keeps its last counts.':
+    'Tak, jak je hra naposledy ukázala. Číslo za + je z ticketů a klíčů v předmětech. Postava, za kterou nehraješ, si drží poslední počty.',
   Shugo: 'Shugo',
   Invasion: 'Invaze',
   'Shugo Festival keys': 'Klíče Shugo festivalu',
   'Dimensional Invasion keys': 'Klíče Dimenzionální invaze',
-  'Keys of {name} as the game last showed them': 'Klíče postavy {name}, jak je hra naposledy ukázala',
   '{label}: {count} · changed {age}': '{label}: {count} · změna {age}',
   '{base} + {bonus} from items': '{base} + {bonus} z předmětů',
   'Key counts must be whole numbers from 0 to 1000.': 'Počty klíčů musí být celá čísla od 0 do 1000.',
-  'Send at least one key count the game showed: shugo or invasion.':
-    'Pošli aspoň jeden počet klíčů, který hra ukázala: shugo nebo invasion.',
+  'Send at least one count the game showed.': 'Pošli aspoň jeden počet, který hra ukázala.',
   'This packet adapter is not accepted.': 'Tento adaptér paketů server nepřijímá.',
   // Card reading page (fortune.js) and achievements with readings
   'Card reading · Odyle': 'Výklad karet · Odyle',

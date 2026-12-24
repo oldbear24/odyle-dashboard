@@ -1,6 +1,7 @@
 package odyle
 
 import (
+	"maps"
 	"math"
 	"slices"
 
@@ -8,19 +9,29 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Game keys. The Windows app reads two key counts from the own character's game traffic and
-// sends them (POST /api/odyle/keys): the Shugo Festival keys, which the game shows as base +
-// bonus (keys from items), and the Dimensional Invasion reward keys, one number. The latest
-// counts are characters.keys, which rooms see with the shared character like its Odyle. They
-// come only from the game: nobody types or edits them, and no history, cap or forecast is kept.
+// Entry counts. The Windows app reads from the own character's game traffic the counts the game shows on
+// its character selection, and sends them (POST /api/odyle/keys): each a base and a bonus (tickets and
+// keys from items). They come only from the game: nobody types or edits them, and no history, cap or
+// forecast is kept.
 //
-// Both counts belong to the server, not the character: the game shows the same numbers on every
-// character of the account there. A count read on one is therefore stored on all of them, so an
-// alt never keeps the count from before the main spent a key.
+// Some belong to the server: the game shows the same number on every character of the account there.
+// Those are kept once, in server_counts (account, region and server), so an alt never shows the count
+// from before the main spent a key. The others are the character's own, in characters.keys. A character
+// is shown with both, as one `keys` (showCounts), so rooms and older dashboards read one field.
 
-// keyNames are the counts the backend stores; the app may send others, which are ignored, so a
-// newer app can send a count an older backend does not know yet.
-var keyNames = []string{"shugo", "invasion"}
+// countNames are the counts the backend stores, and whether each belongs to the server; the app may send
+// others, which are ignored, so a newer app can send a count an older backend does not know yet.
+var countNames = []struct {
+	name   string
+	server bool
+}{
+	{"nightmare", false}, // Nightmare: 14, two more a day
+	{"ludra", false},     // Abyssal Forge: Ludra, rewards a week
+	{"shugo", true},      // Shugo Festival keys
+	{"invasion", true},   // Dimensional Invasion keys
+	{"daily", true},      // Daily Dungeon: 14 a week
+	{"ascension", false}, // Ascension Trial: 3 a week
+}
 
 // keyMax bounds each number of a count.
 const keyMax = 1000
@@ -40,14 +51,44 @@ type keyCount struct {
 // same is whether both show the same numbers, whenever the game first showed them.
 func (k keyCount) same(other keyCount) bool { return k.Base == other.Base && k.Bonus == other.Bonus }
 
-// keysOf is the character's stored counts by name, empty without any.
-func keysOf(c *Character) map[string]keyCount {
+// countsIn is the counts a record's field holds by name, empty without any.
+func countsIn(r interface{ UnmarshalJSONField(string, any) error }, field string) map[string]keyCount {
 	stored := map[string]keyCount{}
 	// A stored null leaves the map nil.
-	if c.UnmarshalJSONField("keys", &stored) != nil || stored == nil {
+	if r.UnmarshalJSONField(field, &stored) != nil || stored == nil {
 		return map[string]keyCount{}
 	}
 	return stored
+}
+
+// keysOf is the counts stored with the character: its own, not its server's.
+func keysOf(c *Character) map[string]keyCount { return countsIn(c, "keys") }
+
+// serverCounts is the row of the account's counts on the character's server, nil without one.
+func serverCounts(app core.App, c *Character) (*core.Record, error) {
+	if c.Server() == "" || c.Region() == "" {
+		return nil, nil
+	}
+	found, err := app.FindAllRecords("server_counts", dbx.HashExp{"user": c.User(), "region": c.Region(), "server": c.Server()})
+	if err != nil || len(found) == 0 {
+		return nil, err
+	}
+	return found[0], nil
+}
+
+// showCounts puts the counts of the character's server beside its own in `keys`, for a character about to
+// be shown. Only for a copy or a record that is not saved again.
+func showCounts(app core.App, c *Character) {
+	row, err := serverCounts(app, c)
+	if err != nil {
+		warn(app, "Odyle could not read a server's entry counts", "character", c.Id, "error", err.Error())
+	}
+	if row == nil {
+		return
+	}
+	keys := keysOf(c)
+	maps.Copy(keys, countsIn(row, "counts"))
+	c.Set("keys", keys)
 }
 
 // keyNumber reads a base or a bonus: a whole number from 0 to keyMax.
@@ -64,8 +105,8 @@ func keyNumber(value any) (int64, error) {
 func validKeys(value any) (map[string]keyCount, error) {
 	sent, ok := value.(map[string]any)
 	out := map[string]keyCount{}
-	for _, name := range keyNames {
-		raw, has := sent[name]
+	for _, kind := range countNames {
+		raw, has := sent[kind.name]
 		if !has || raw == nil {
 			continue
 		}
@@ -83,35 +124,19 @@ func validKeys(value any) (map[string]keyCount, error) {
 				return nil, err
 			}
 		}
-		out[name] = keyCount{Base: base, Bonus: bonus}
+		out[kind.name] = keyCount{Base: base, Bonus: bonus}
 	}
 	if !ok || len(out) == 0 {
-		return nil, badRequest("Send at least one key count the game showed: shugo or invasion.")
-	}
-	return out, nil
-}
-
-// sameServer is the account's characters the character shares its server's counts with, itself first.
-func sameServer(app core.App, c *Character) ([]*Character, error) {
-	out := []*Character{c}
-	if c.Server() == "" {
-		return out, nil
-	}
-	others, err := app.FindAllRecords("characters", dbx.HashExp{"user": c.User(), "region": c.Region(), "server": c.Server()}, dbx.Not(dbx.HashExp{"id": c.Id}))
-	if err != nil {
-		return nil, err
-	}
-	for _, record := range others {
-		out = append(out, viewOf[Character](record))
+		return nil, badRequest("Send at least one count the game showed.")
 	}
 	return out, nil
 }
 
 // gameKeys stores the key counts the game showed a character of the account (POST /api/odyle/keys,
-// the Windows app's paired PC), on it and on the account's other characters of its server. A
-// request replaces only the counts it sends; a count sent unchanged keeps the time it was first
-// shown, and a character whose counts did not change is not written. Answers { keys, serverNow }
-// with every stored count.
+// the Windows app's paired PC): the server's own once for all the account's characters there, the
+// others with the character. A request replaces only the counts it sends; a count sent unchanged
+// keeps the time it was first shown, and nothing is written when no count changed. Answers
+// { keys, serverNow } with every count of the character and its server.
 func gameKeys(e *core.RequestEvent) error {
 	return mutate(e, func(app core.App, user *core.Record, b body, _ *[]string) (any, error) {
 		if readSettings(app).ReaderPaused {
@@ -136,45 +161,95 @@ func gameKeys(e *core.RequestEvent) error {
 		if err != nil {
 			return nil, err
 		}
-		at, stored := now(), keysOf(c)
-		// Windows 1.3.0 read the keys from the wrong counters (80000001 and 90000004 are per-character
-		// counters of something else): its counts are answered as taken, so it does not retry, and never stored.
-		if wrongKeysApp(session.AppVersion()) {
-			return map[string]any{"keys": stored, "serverNow": at, "ignored": true}, nil
-		}
-		for name, count := range read {
-			if was, ok := stored[name]; !ok || !was.same(count) {
-				count.At = at
-				stored[name] = count
-			}
-		}
-		characters, err := sameServer(app, c)
+		at, own := now(), keysOf(c)
+		row, err := serverCounts(app, c)
 		if err != nil {
 			return nil, err
 		}
-		for _, character := range characters {
-			keys, changed := keysOf(character), false
-			for name := range read {
-				if was, ok := keys[name]; !ok || !was.same(stored[name]) {
-					keys[name], changed = stored[name], true
-				}
-			}
-			if !changed {
+		shared := map[string]keyCount{}
+		if row != nil {
+			shared = countsIn(row, "counts")
+		}
+		answer := func() map[string]any {
+			keys := maps.Clone(own)
+			maps.Copy(keys, shared)
+			return map[string]any{"keys": keys, "serverNow": at}
+		}
+		// Windows 1.3.0 read the keys from the wrong counters (80000001 and 90000004 are other
+		// counters): its counts are answered as taken, so it does not retry, and never stored.
+		if wrongKeysApp(session.AppVersion()) {
+			out := answer()
+			out["ignored"] = true
+			return out, nil
+		}
+		ownChanged, sharedChanged := false, false
+		for _, kind := range countNames {
+			count, sent := read[kind.name]
+			if !sent {
 				continue
 			}
-			character.Set("keys", keys)
+			// A character without a server (none is saved so) would keep its counts itself.
+			stored, changed := own, &ownChanged
+			if kind.server && c.Server() != "" && c.Region() != "" {
+				stored, changed = shared, &sharedChanged
+			}
+			if was, ok := stored[kind.name]; ok && was.same(count) {
+				continue
+			}
+			count.At = at
+			stored[kind.name], *changed = count, true
+		}
+		if ownChanged {
+			c.Set("keys", own)
 			// Only the counts: a whole save would write every field of the copy read here (and
 			// run its hooks), as location() explains. Rooms and the owner hear of it below.
-			if _, err := app.DB().NewQuery("UPDATE characters SET keys = {:keys} WHERE id = {:id}").Bind(dbx.Params{"keys": character.GetString("keys"), "id": character.Id}).Execute(); err != nil {
+			if _, err := app.DB().NewQuery("UPDATE characters SET keys = {:keys} WHERE id = {:id}").Bind(dbx.Params{"keys": c.GetString("keys"), "id": c.Id}).Execute(); err != nil {
 				return nil, err
 			}
-			// The character as it is after the commit: a reading saved meanwhile is not taken back.
+		}
+		if sharedChanged {
+			if row == nil {
+				if row, err = newRecord(app, "server_counts"); err != nil {
+					return nil, err
+				}
+				row.Set("user", user.Id)
+				row.Set("region", c.Region())
+				row.Set("server", c.Server())
+			}
+			row.Set("counts", shared)
+			if err := app.Save(row); err != nil {
+				return nil, err
+			}
+		}
+		if ownChanged || sharedChanged {
+			// The characters as they are after the commit: a reading saved meanwhile is not taken back.
+			// A count of the server is news of every character there.
 			afterCommit(app, func(root core.App) {
-				if record, err := root.FindRecordById("characters", character.Id); err == nil {
+				where := dbx.HashExp{"id": c.Id}
+				if sharedChanged {
+					where = dbx.HashExp{"user": c.User(), "region": c.Region(), "server": c.Server()}
+				}
+				records, err := root.FindAllRecords("characters", where)
+				if err != nil {
+					warn(root, "Odyle could not tell of new entry counts", "character", c.Id, "error", err.Error())
+				}
+				for _, record := range records {
 					tellCharacter(root, viewOf[Character](record), true, true)
 				}
 			})
 		}
-		return map[string]any{"keys": stored, "serverNow": at}, nil
+		return answer(), nil
+	})
+}
+
+// watchServerCounts forgets the counts of a server the account has no character on any more.
+func watchServerCounts(app core.App) {
+	app.OnRecordAfterDeleteSuccess("characters").BindFunc(func(e *core.RecordEvent) error {
+		if _, err := e.App.DB().NewQuery(`DELETE FROM server_counts WHERE user = {:user} AND NOT EXISTS
+			(SELECT 1 FROM characters c WHERE c.user = server_counts.user AND c.region = server_counts.region AND c.server = server_counts.server)`).
+			Bind(dbx.Params{"user": e.Record.GetString("user")}).Execute(); err != nil {
+			warn(e.App, "Odyle could not forget a server's entry counts", "error", err.Error())
+		}
+		return e.Next()
 	})
 }

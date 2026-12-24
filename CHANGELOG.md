@@ -2,10 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
-## 3.13.1 · 2026-12-24
+## 3.14.0 · 2026-12-24
+
+### New
+- **All the entries of the game's character selection.** Next to the Shugo Festival and Invasion keys, Odyle now shows your **Nightmare**, **Ludra**, **Daily Dungeon** and **Ascension Trial** entries, with the tickets after the plus, on your characters and on every card of a room. Click them for the whole list with when each count last changed. Odyle for Windows 1.8.0 reads them.
+- **What belongs to the server is shown once.** Shugo Festival keys, Invasion keys and Daily Dungeon entries are the same on all your characters of a server, so **Rooms & characters** has them in one line above the characters.
 
 ### Fixed
-- **Shugo Festival and Invasion keys are the same on all your characters of a server**, as in the game. A key spent on one character used to stay counted on the others until you logged in to them.
+- A Shugo or Invasion key spent on one character no longer stays counted on your other characters of that server until you log in to them.
 
 ## 3.13.0 · 2026-12-24
 

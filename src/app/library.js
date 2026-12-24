@@ -17,6 +17,7 @@ import { weekSeenKey } from './pages.js';
 import { go, show } from './router.js';
 import { inviteDialog } from './invites.js';
 import { card, portrait, listHead, clockState, shareNewChip } from './cards.js';
+import { serverCounts } from '../keysline.js';
 
 let renderedLibrary = '';
 export function libraryView() {
@@ -52,7 +53,9 @@ const ownCards = () =>
     )
     .join('');
 const characterCards = () =>
-  (state.characters.length ? listHead() + ownCards() : '') ||
+  (state.characters.length
+    ? serverCounts(state.characters, Date.now() + state.serverOffset) + listHead() + ownCards()
+    : '') ||
   `<div class="info-panel"><h3>${t('Every character gets its own reading.')}</h3><p>${t('Connect the Windows reader to read Odyle straight from the game. Values update live while the reader runs and stay saved when you leave a room or sign out.')}</p>${appLink('text-button', t('Download the Windows app'))}</div>`;
 // One row per saved character, one switch per room: the account's whole sharing
 // setup in one place. Viewer rooms cannot see shared characters.

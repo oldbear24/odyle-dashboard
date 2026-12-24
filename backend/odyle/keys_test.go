@@ -2,6 +2,7 @@ package odyle
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -36,7 +37,9 @@ func TestGameKeysAreStoredMergedAndShared(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		v, _ := parseJSON(record.GetString("keys"), "null").(map[string]any)
+		shown := viewOf[Character](record)
+		showCounts(app, shown)
+		v, _ := parseJSON(shown.GetString("keys"), "null").(map[string]any)
 		return v
 	}
 	heard := func(l *listener) map[string]any {
@@ -84,7 +87,7 @@ func TestGameKeysAreStoredMergedAndShared(t *testing.T) {
 	}
 
 	// A request replaces only the counts it sends; the others keep their numbers and time.
-	if _, err := app.DB().NewQuery("UPDATE characters SET keys = json_set(keys, '$.invasion.at', '2026-12-01T10:00:00.000Z') WHERE id = {:id}").Bind(dbx.Params{"id": c.Id}).Execute(); err != nil {
+	if _, err := app.DB().NewQuery("UPDATE server_counts SET counts = json_set(counts, '$.invasion.at', '2026-12-01T10:00:00.000Z') WHERE user = {:user}").Bind(dbx.Params{"user": player.Id}).Execute(); err != nil {
 		t.Fatal(err)
 	}
 	send(auth, session.Id, c.Id, `{"shugo":{"base":4},"abyss":{"base":9}}`, 200)
@@ -105,7 +108,7 @@ func TestGameKeysAreStoredMergedAndShared(t *testing.T) {
 	heard(own)
 
 	// The same numbers again change nothing: the time stays and nobody hears of it.
-	if _, err := app.DB().NewQuery("UPDATE characters SET keys = json_set(keys, '$.shugo.at', '2026-12-02T08:00:00.000Z') WHERE id = {:id}").Bind(dbx.Params{"id": c.Id}).Execute(); err != nil {
+	if _, err := app.DB().NewQuery("UPDATE server_counts SET counts = json_set(counts, '$.shugo.at', '2026-12-02T08:00:00.000Z') WHERE user = {:user}").Bind(dbx.Params{"user": player.Id}).Execute(); err != nil {
 		t.Fatal(err)
 	}
 	answer = send(auth, session.Id, c.Id, `{"shugo":{"base":4,"bonus":0}}`, 200)
@@ -136,9 +139,9 @@ func TestGameKeysAreStoredMergedAndShared(t *testing.T) {
 		status     int
 		message    string
 	}{
-		{"no counts", `{}`, 400, "Send at least one key count"},
-		{"only unknown counts", `{"abyss":{"base":1}}`, 400, "Send at least one key count"},
-		{"not an object", `[3,3]`, 400, "Send at least one key count"},
+		{"no counts", `{}`, 400, "Send at least one count the game showed."},
+		{"only unknown counts", `{"abyss":{"base":1}}`, 400, "Send at least one count the game showed."},
+		{"not an object", `[3,3]`, 400, "Send at least one count the game showed."},
 		{"a count above 1000", `{"shugo":{"base":1001}}`, 400, "Key counts must be whole numbers from 0 to 1000."},
 		{"a negative bonus", `{"shugo":{"base":1,"bonus":-1}}`, 400, "Key counts must be whole numbers from 0 to 1000."},
 		{"a fraction", `{"invasion":{"base":2.5}}`, 400, "Key counts must be whole numbers from 0 to 1000."},
@@ -197,89 +200,131 @@ func TestKeysOfACharacterWithoutCounts(t *testing.T) {
 	}
 }
 
-// Both counts belong to the server: one read on a character is stored on the account's other
-// characters of that server, never on those of another server, region or account.
-func TestKeysAreSharedByTheCharactersOfAServer(t *testing.T) {
+// The Shugo and invasion keys and the Daily Dungeon entries belong to the server: they are kept once for the
+// account's characters there, and every one of them shows them, a new one too. The other counts stay with
+// the character. No character of another server, region or account shows them.
+func TestCountsOfTheServerAreKeptOnce(t *testing.T) {
 	app := newTestApp(t)
 	player, other := newUser(t, app, "Altkeeper"), newUser(t, app, "Neighbour")
 	auth, session := pairedReader(t, app, player)
-	character := func(user, name, server, region string, keys any) string {
+	character := func(user, name, server, region string) string {
 		t.Helper()
-		return saved(t, app, "characters", map[string]any{"user": user, "characterName": name, "server": server, "region": region, "value": 75, "confirmed": true, "keys": keys}).Id
+		return saved(t, app, "characters", map[string]any{"user": user, "characterName": name, "server": server, "region": region, "value": 75, "confirmed": true}).Id
 	}
-	old := map[string]any{"shugo": map[string]any{"base": 2, "bonus": 5, "at": "2026-12-20T10:00:00.000Z"}, "invasion": map[string]any{"base": 1, "bonus": 0, "at": "2026-12-19T10:00:00.000Z"}}
-	main, alt, fresh := character(player.Id, "Main", "Lumiel", "GLOBAL_EU", old), character(player.Id, "Alt", "Lumiel", "GLOBAL_EU", old), character(player.Id, "Fresh", "Lumiel", "GLOBAL_EU", nil)
-	apart := []string{character(player.Id, "Elsewhere", "Gauss", "GLOBAL_EU", old), character(player.Id, "Overseas", "Lumiel", "GLOBAL_NA", old), character(other.Id, "Theirs", "Lumiel", "GLOBAL_EU", old)}
-	stored := func(id string) map[string]keyCount {
+	main, alt := character(player.Id, "Main", "Lumiel", "GLOBAL_EU"), character(player.Id, "Alt", "Lumiel", "GLOBAL_EU")
+	apart := []string{character(player.Id, "Elsewhere", "Gauss", "GLOBAL_EU"), character(player.Id, "Overseas", "Lumiel", "GLOBAL_NA"), character(other.Id, "Theirs", "Lumiel", "GLOBAL_EU")}
+	// The counts a character is shown with, as "base+bonus".
+	shown := func(id string) map[string]string {
 		t.Helper()
 		record, err := app.FindRecordById("characters", id)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if record.GetInt("value") != 75 {
-			t.Fatal("the keys' write touched the Odyle value")
+			t.Fatal("the counts' write touched the Odyle value")
 		}
-		return keysOf(viewOf[Character](record))
+		c := viewOf[Character](record)
+		showCounts(app, c)
+		out := map[string]string{}
+		for name, count := range keysOf(c) {
+			out[name] = strconv.FormatInt(count.Base, 10) + "+" + strconv.FormatInt(count.Bonus, 10)
+		}
+		return out
 	}
-	send := func(id, keys string) {
+	want := func(id string, counts map[string]string) {
 		t.Helper()
-		ask(t, app, http.MethodPost, "/api/odyle/keys", auth, `{"sessionId":"`+session.Id+`","characterId":"`+id+`","adapter":"global-reference-v2","keys":`+keys+`}`, 200)
+		if got := shown(id); !maps.Equal(got, counts) {
+			t.Fatalf("shown %v, want %v", got, counts)
+		}
 	}
-	names := func(l *listener) int {
+	rows := func(n int64) {
 		t.Helper()
-		_, data, ok := l.next()
+		if got, err := app.CountRecords("server_counts"); err != nil || got != n {
+			t.Fatalf("%d rows of server counts (%v), want %d", got, err, n)
+		}
+	}
+	send := func(id, keys string) map[string]any {
+		t.Helper()
+		return ask(t, app, http.MethodPost, "/api/odyle/keys", auth, `{"sessionId":"`+session.Id+`","characterId":"`+id+`","adapter":"global-reference-v2","keys":`+keys+`}`, 200)
+	}
+	deliver(app)
+	own := listen(t, app, player, userTopic+player.Id)
+	heard := func() int {
+		t.Helper()
+		deliver(app)
+		_, data, ok := own.next()
 		if !ok {
 			t.Fatal("heard nothing")
 		}
 		list, _ := data["characters"].([]any)
 		return len(list)
 	}
-	deliver(app)
-	own := listen(t, app, player, userTopic+player.Id)
 
-	// A key spent on the main: the alt shows it too, and a character never read gets the count.
-	send(main, `{"shugo":{"base":1,"bonus":5}}`)
-	spent := stored(main)["shugo"]
-	if spent.Base != 1 || spent.Bonus != 5 || spent.At == "2026-12-20T10:00:00.000Z" {
-		t.Fatalf("the main has %v", spent)
+	// The game's own numbers of 24 Dec 2026, from the main's login.
+	answer := send(main, `{"nightmare":{"base":8,"bonus":19},"ludra":{"base":0,"bonus":1},"shugo":{"base":0,"bonus":4},"invasion":{"base":1},"daily":{"base":14,"bonus":15},"ascension":{"base":3,"bonus":25}}`)
+	if keys, _ := answer["keys"].(map[string]any); len(keys) != 6 {
+		t.Fatalf("answered %v", answer)
 	}
-	for _, id := range []string{alt, fresh} {
-		if got := stored(id)["shugo"]; got != spent {
-			t.Fatalf("a character of the server has %v, want %v", got, spent)
-		}
-	}
-	// A count the request does not send stays as it is.
-	if got := stored(alt)["invasion"]; got.Base != 1 || got.At != "2026-12-19T10:00:00.000Z" {
-		t.Fatalf("the alt's invasion keys became %v", got)
-	}
-	if _, has := stored(fresh)["invasion"]; has {
-		t.Fatal("a count nobody sent was stored")
-	}
+	server := map[string]string{"shugo": "0+4", "invasion": "1+0", "daily": "14+15"}
+	mains := map[string]string{"nightmare": "8+19", "ludra": "0+1", "ascension": "3+25"}
+	maps.Copy(mains, server)
+	want(main, mains)
+	want(alt, server)
 	for _, id := range apart {
-		if got := stored(id)["shugo"]; got.Base != 2 || got.At != "2026-12-20T10:00:00.000Z" {
-			t.Fatalf("a character apart has %v", got)
-		}
+		want(id, map[string]string{})
 	}
-	deliver(app)
-	if n := names(own); n != 3 {
-		t.Fatalf("the owner heard of %d characters, want 3", n)
+	rows(1)
+	if n := heard(); n != 2 {
+		t.Fatalf("the owner heard of %d characters, want both of the server", n)
 	}
-
-	// The same numbers again are no news, but an alt left with an old count is brought up to date.
-	send(alt, `{"shugo":{"base":1,"bonus":5}}`)
+	// Then the alt's: its own counts are news of it alone.
+	send(alt, `{"nightmare":{"base":14,"bonus":8},"ludra":{"base":1},"shugo":{"base":0,"bonus":4},"invasion":{"base":1},"daily":{"base":14,"bonus":15},"ascension":{"base":3,"bonus":25}}`)
+	want(main, mains)
+	alts := map[string]string{"nightmare": "14+8", "ludra": "1+0", "ascension": "3+25"}
+	maps.Copy(alts, server)
+	want(alt, alts)
+	rows(1)
+	if n := heard(); n != 1 {
+		t.Fatalf("the owner heard of %d characters, want the alt", n)
+	}
+	// The same again is no news.
+	send(alt, `{"nightmare":{"base":14,"bonus":8},"daily":{"base":14,"bonus":15}}`)
 	deliver(app)
 	own.quiet()
-	if _, err := app.DB().NewQuery("UPDATE characters SET keys = json_set(keys, '$.shugo.base', 3) WHERE id = {:id}").Bind(dbx.Params{"id": alt}).Execute(); err != nil {
-		t.Fatal(err)
+
+	// A key spent on the main shows on the alt, and on a character saved afterwards.
+	send(main, `{"shugo":{"base":0,"bonus":3}}`)
+	fresh := character(player.Id, "Fresh", "Lumiel", "GLOBAL_EU")
+	if a, f := shown(alt)["shugo"], shown(fresh)["shugo"]; a != "0+3" || f != "0+3" {
+		t.Fatalf("the alt shows %s, the new character %s", a, f)
 	}
-	send(main, `{"shugo":{"base":1,"bonus":5}}`)
-	if got := stored(alt)["shugo"]; got != spent {
-		t.Fatalf("the alt kept %v, want %v", got, spent)
+	// Another server has counts of its own.
+	send(apart[0], `{"shugo":{"base":2}}`)
+	want(apart[0], map[string]string{"shugo": "2+0"})
+	if got := shown(main)["shugo"]; got != "0+3" {
+		t.Fatalf("the main shows %s", got)
 	}
-	deliver(app)
-	if n := names(own); n != 1 {
-		t.Fatalf("the owner heard of %d characters, want 1", n)
+	rows(2)
+
+	// The counts go with the last character of their server.
+	remove := func(ids ...string) {
+		t.Helper()
+		for _, id := range ids {
+			record, err := app.FindRecordById("characters", id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := app.Delete(record); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
+	remove(main, alt)
+	rows(2)
+	remove(fresh)
+	rows(1)
+	remove(apart[0])
+	rows(0)
 }
 
 // Windows 1.3.0 read the keys from the wrong counters: its counts are answered as taken and never stored,
@@ -299,7 +344,9 @@ func TestKeysOfTheAppThatReadTheWrongCounters(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return record.GetString("keys")
+		shown := viewOf[Character](record)
+		showCounts(app, shown)
+		return shown.GetString("keys")
 	}
 	for _, version := range []string{"1.3.0", "1.3.0.0"} {
 		session.Set("appVersion", version)

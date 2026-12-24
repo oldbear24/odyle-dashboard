@@ -147,6 +147,7 @@ func exportData(e *core.RequestEvent) error {
 				return err
 			}
 			present(app, c)
+			showCounts(app, c)
 			j := c.PublicExport()
 			j["history"] = pluck(points, (*HistoryPoint).JSON)
 			if j["locations"], err = placesOf(app, c.Id, 0, 0); err != nil {
