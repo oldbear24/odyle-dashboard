@@ -709,6 +709,8 @@
   justify-content: space-between;
   gap: 0 4px;
   width: 100%;
+  padding: 1px 3px;
+  border-radius: 4px;
 }
 .deck-lines .entry-count {
   gap: 1px;
@@ -720,8 +722,8 @@
   color: var(--deck-accent);
 }
 .deck-lines button.place-line:focus-visible {
-  outline: 2px solid var(--deck-accent);
-  outline-offset: -2px;
+  outline: 1px solid var(--deck-accent);
+  outline-offset: -1px;
 }
 
 /* The bottom band: the name in caps, its class, and the history and armory buttons. */
