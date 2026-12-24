@@ -3136,6 +3136,21 @@ export default {
     'Každá váha pozice musí být číslo od 0 do 1 a dohromady musí dát 1.',
   'Each loot weight must be a whole number from 0 to 1000, and at least one must be above 0.':
     'Každá váha kořisti musí být celé číslo od 0 do 1000 a aspoň jedna musí být nad 0.',
+  // Card reading gifts (gifts.js, gifts.go)
+  'You got {n} card reading|You got {n} card readings': [
+    'Dostáváš dárek: {n} výklad karet',
+    'Dostáváš dárek: {n} výklady karet',
+    'Dostáváš dárek: {n} výkladů karet',
+  ],
+  'Name the gifts to put away.': 'Napiš, které dárky schovat.',
+  'The gift needs an id of its own. Reload the page and try again.':
+    'Dárek potřebuje vlastní id. Načti stránku znovu a zkus to ještě jednou.',
+  'A gift is 1 to 20 card readings.': 'Dárek má 1 až 20 výkladů karet.',
+  'The message can have up to 200 characters.': 'Zpráva může mít nejvýš 200 znaků.',
+  'Choose who gets the gift, up to 200 accounts, or everyone.':
+    'Vyber, kdo dárek dostane: nejvýš 200 účtů, nebo všichni.',
+  'One of the accounts no longer exists. Nobody got the gift.': 'Jeden z účtů už neexistuje. Dárek nikdo nedostal.',
+  'There is no account to give it to yet.': 'Zatím není žádný účet, kterému by šel dárek dát.',
   // Damage calculator page (/calculator, app/calc.js, calc/window.js)
   'Load {name} into the damage calculator': 'Načíst postavu {name} do kalkulačky poškození',
   'Open in the calculator': 'Otevřít v kalkulačce',

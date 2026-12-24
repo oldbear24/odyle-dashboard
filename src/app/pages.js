@@ -415,6 +415,16 @@ async function readFortune() {
   if (focused && state.shown === '/fortune')
     document.querySelector('[data-action="fortune-read"]')?.focus({ preventScroll: true });
 }
+// Readings given while the page is open (gifts.js) count on it at once. One being laid out counts
+// them itself: its answer comes after the gift.
+export async function readingsGiven() {
+  await fortunePlayed;
+  if (state.shown !== '/fortune' || !fortuneState || fortuneBusy || later()) return;
+  const answer = await send('fortune');
+  if (fortuneBusy || !fortuneState) return;
+  fortuneState = answer;
+  fortuneRedraw();
+}
 // Whether it was worn: while a reading plays, the collection waits for it to end.
 async function wearFortune(body) {
   if (fortuneBusy) return false;

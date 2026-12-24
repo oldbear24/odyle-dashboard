@@ -15,7 +15,7 @@ import (
 // The audit log (#55): what superusers did to Odyle, by whom and when. It records the game
 // settings they saved, on the Odyle pages or under Collections →
 // odyle_settings, with every value that changed and what it was before; the jobs they ran by
-// hand; Update all apps now; and database vacuums. The Odyle page's Audit log lists it. Entries
+// hand; Update all apps now; database vacuums; and the card readings they gave players. The Odyle page's Audit log lists it. Entries
 // are kept in odyle_audit for a year (auditDays), then the expiry job deletes them. Only the
 // server writes them: the API refuses to add, change or delete one, for superusers too.
 

@@ -6,6 +6,7 @@
 //   status.js     Server status, Usage, Storage & backups
 //   jobs.js       Background jobs, Audit log: what the server and superusers did
 //   game.js       Game rules, Dungeons, Classes & maps, Task list, Card reading
+//   gifts.js      the gifts of card readings on the Card reading page
 //   armory.js     Armory, Armory AI
 //   knowledge.js  AI knowledge
 //   server.js     Announcement & switches, Apps & adapters, Data retention
@@ -434,4 +435,4 @@ export const knowledgePage = lazy('knowledge', 'knowledgePage');
 export const controlsPage = lazy('server', 'controlsPage');
 export const adaptersPage = lazy('server', 'adaptersPage');
 export const retentionPage = lazy('server', 'retentionPage');
-for (const file of ['packets', 'status', 'jobs', 'game', 'armory', 'knowledge', 'server']) load(file);
+for (const file of ['packets', 'status', 'jobs', 'game', 'gifts', 'armory', 'knowledge', 'server']) load(file);

@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.13.0 · 2026-12-24
+
+### New
+- **Card readings as a gift.** The people who run Odyle can now give you card readings. A note above every page tells you how many you got and what they wrote; the readings are on your account at once, never expire, and wait for you at the Wheel of Fortune.
+
 ## 3.12.0 · 2026-12-23
 
 ### New

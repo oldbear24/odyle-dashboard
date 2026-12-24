@@ -172,6 +172,10 @@ func rooms(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
+		gifts, err := giftsOf(e.App, e.Auth.Id)
+		if err != nil {
+			return err
+		}
 		out, at := []any{}, time.Now()
 		for _, m := range memberships {
 			room := byId[m.Room()]
@@ -187,7 +191,7 @@ func rooms(e *core.RequestEvent) error {
 			out = append(out, j)
 		}
 		return e.JSON(200, map[string]any{"odylePerCube": rules.OdylePerCube, "serverNow": now(), "announcement": announcement(rules), "readerPaused": rules.ReaderPaused, "readers": readers, "rooms": out, "clock": rules.Clock, "notifications": notificationsOf(e.Auth), "maps": rules.Maps, "classIcons": classIcons(e.App), "kept": map[string]any{"historyDays": rules.HistoryDays, "locationDays": rules.LocationDays, "pvpDays": rules.PvpDays},
-			"achievements": map[string]any{"new": progressOf(e.Auth).unseen()}})
+			"achievements": map[string]any{"new": progressOf(e.Auth).unseen()}, "gifts": gifts})
 	})
 }
 

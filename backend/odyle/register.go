@@ -32,7 +32,7 @@ var accountActions = []action{
 	{"delete-account", deleteAccount}, {"delete-character", deleteCharacter}, {"notifications", notifications},
 	{"push-subscribe", pushSubscribe}, {"push-unsubscribe", pushUnsubscribe}, {"push-test", pushTest}, {"share-new", shareNewSetting},
 	{"no-odyle", noOdyle}, {"main-character", mainCharacter},
-	{"fortune", fortune}, {"fortune-read", fortuneRead}, {"fortune-wear", fortuneWear}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
+	{"fortune", fortune}, {"fortune-read", fortuneRead}, {"fortune-wear", fortuneWear}, {"gift-seen", giftSeen}, {"calendar", calendarFeed}, {"room-features", roomFeaturesSetting},
 	{"location", location}, {"location-sharing", locationSharing}, {"card", cardChoice}, {"game-group", group},
 	{"achievements", achievementsRoute}, {"pvp-stats", pvpSetting}, {"teammates-sharing", teammatesSharing}, {"keys", gameKeys}, {"game-membership", gameMembership}, {"skin", skinChoice},
 }
@@ -275,6 +275,11 @@ func routes(se *core.ServeEvent) {
 	se.Router.DELETE("/api/odyle/admin/ai/knowledge/{id}", aiKnowledgeDeleteRoute).Bind(superuser)
 	se.Router.GET("/api/odyle/admin/ai/accounts", aiAccountsRoute).Bind(superuser)
 	se.Router.POST("/api/odyle/admin/ai/access", aiAccessRoute).Bind(superuser)
+	// Card readings superusers give players (gifts.go); a gift names up to 200 accounts.
+	se.Router.GET("/api/odyle/admin/gifts", giftsRoute).Bind(superuser)
+	se.Router.GET("/api/odyle/admin/gifts/accounts", giftAccountsRoute).Bind(superuser)
+	se.Router.GET("/api/odyle/admin/gifts/{batch}", giftRoute).Bind(superuser)
+	se.Router.POST("/api/odyle/admin/gifts", giftSendRoute).Bind(superuser, apis.BodyLimit(16384))
 	// A full dungeon catalog (200 names of up to 60 characters) needs more than the 4 KB of the other routes.
 	se.Router.POST("/api/odyle/admin/settings", saveSettingsRoute).Bind(superuser, apis.BodyLimit(65536))
 }
