@@ -355,7 +355,7 @@ test('the card reading previews a whole deck of sample characters as rooms show 
   assert.match(html, /Templar · Lv 45 · main/);
   assert.match(html, /class="deck-stamp is-party"/);
   assert.match(html, /class="deck-pips"/);
-  assert.match(html, /keys-line/);
+  assert.match(html, /entries-line/);
   assert.match(html, /deck-clock energy-clock/);
   assert.doesNotMatch(html, /data-history|data-share|data-location|data-pvp/);
   // A strip brings its card to the front; the main one is a strip then.

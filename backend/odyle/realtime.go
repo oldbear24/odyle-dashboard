@@ -388,6 +388,7 @@ func characterChanged(app core.App, c *Character) {
 func tellCharacter(app core.App, c *Character, rooms, owner bool) {
 	account, copy := c.User(), viewOf[Character](c.Clone())
 	present(app, copy)
+	showCounts(app, copy)
 	if rooms {
 		roomIds, err := roomsFor(app, account)
 		if err != nil {

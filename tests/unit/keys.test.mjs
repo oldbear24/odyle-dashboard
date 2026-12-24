@@ -1,17 +1,44 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useLanguage } from '../../src/i18n.js';
-import { keyText, keysOf, keysLine } from '../../src/keysline.js';
-const now = Date.parse('2026-12-03T20:00:00Z');
-const both = {
+import { keyText, keysOf, keysLine, serverCounts, countsBody } from '../../src/keysline.js';
+const now = Date.parse('2026-12-24T16:00:00Z');
+const count = (base, bonus, at = '2026-12-24T14:00:00.000Z') => ({ base, bonus, at });
+// The owner's two characters as the game showed them on 24 Dec 2026.
+const main = {
   id: 'c1',
-  characterName: 'Keybearer',
+  characterName: 'DaveCZ',
+  server: 'Lumiel',
+  region: 'GLOBAL_EU',
   keys: {
-    invasion: { base: 6, bonus: 0, at: '2026-12-02T20:00:00.000Z' },
-    shugo: { base: 3, bonus: 3, at: '2026-12-03T18:00:00.000Z' },
-    abyss: { base: 9, bonus: 0, at: '2026-12-03T18:00:00.000Z' },
+    ascension: count(3, 25),
+    daily: count(14, 15),
+    invasion: count(1, 0, '2026-12-23T16:00:00.000Z'),
+    shugo: count(0, 4),
+    ludra: count(0, 1),
+    nightmare: count(8, 19),
+    abyss: count(9, 0),
   },
 };
+const alt = {
+  ...main,
+  id: 'c2',
+  characterName: 'DaveTheChant',
+  keys: {
+    nightmare: count(14, 8),
+    ludra: count(1, 0),
+    shugo: count(0, 4),
+    invasion: count(1, 0),
+    daily: count(14, 15),
+    ascension: count(3, 25),
+  },
+};
+const text = html =>
+  html
+    .replace(/<svg.*?<\/svg>/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 test('a count reads as the game shows it', () => {
   assert.equal(keyText({ base: 3, bonus: 3 }), '3+3');
@@ -23,46 +50,89 @@ test('a count reads as the game shows it', () => {
   assert.equal(keyText(null), '0');
 });
 
-test('only the known counts are listed, Shugo first', () => {
+test("only the known counts are listed, in the order of the game's character selection", () => {
   assert.deepEqual(
-    keysOf(both).map(k => k.name),
-    ['shugo', 'invasion'],
+    keysOf(main).map(k => k.name),
+    ['nightmare', 'ludra', 'shugo', 'invasion', 'daily', 'ascension'],
   );
   assert.deepEqual(
-    keysOf({ keys: { invasion: { base: 1 } } }).map(k => k.name),
-    ['invasion'],
+    keysOf(main)
+      .filter(k => k.server)
+      .map(k => k.name),
+    ['shugo', 'invasion', 'daily'],
   );
-  for (const none of [{}, { keys: null }, { keys: {} }, { keys: 'x' }, { keys: { shugo: 3 } }, null])
+  for (const none of [{}, { keys: null }, { keys: {} }, { keys: 'x' }, { keys: { shugo: 3 } }, null]) {
     assert.deepEqual(keysOf(none), []);
+    assert.equal(keysLine(none, now), '');
+  }
 });
 
-test('the row shows the counts compactly and says in its tooltip when they changed', async () => {
+test('a card lists every count, a row of the own characters only those of the character', async () => {
+  await useLanguage('en');
   try {
-    await useLanguage('en');
-    const line = keysLine(both, now);
-    assert.match(line, /class="place-line keys-line"/);
-    assert.match(line, /<span class="keys-counts">Shugo 3\+3 · Invasion 6<\/span>/);
+    const card = keysLine(main, now);
+    assert.equal(text(card), 'Nightmare 8 +19 Ludra 0 +1 Shugo 0 +4 Invasion 1 Daily Dungeon 14 +15 Ascension 3 +25');
+    assert.match(card, /^<button class="place-line entries-line" type="button" data-entries="c1"/);
+    // On a card the names are for screen readers and the tooltip only.
+    assert.equal(card.match(/class="sr-only"/g).length, 6);
     assert.match(
-      line,
-      /title="Keys of Keybearer as the game last showed them\nShugo Festival keys: 3 \+ 3 from items · changed 2h ago\nDimensional Invasion keys: 6 · changed 1d ago"/,
+      card,
+      /title="Entries of DaveCZ as the game last showed them\nNightmare entries: 8 \+ 19 from items · changed 2h ago\n/,
     );
-    assert.doesNotMatch(line, /abyss|Abyss|· 9|: 9/);
-    assert.match(
-      keysLine({ characterName: 'A', keys: { shugo: { base: 2, bonus: 0, at: '2026-12-03T19:59:30.000Z' } } }, now),
-      /Shugo 2</,
-    );
-    assert.equal(keysLine({ characterName: 'A' }, now), '');
-    assert.equal(keysLine({ characterName: 'A', keys: {} }, now), '');
-    // Names are escaped.
-    assert.match(keysLine({ ...both, characterName: '<b>"x"</b>' }, now), /Keys of &lt;b&gt;&quot;x&quot;&lt;\/b&gt;/);
+    assert.match(card, /\nDimensional Invasion keys: 1 · changed 1d ago\n/);
+    const row = keysLine(main, now, { own: true, named: true });
+    assert.equal(text(row), 'Nightmare 8 +19 Ludra 0 +1 Ascension 3 +25');
+    assert.doesNotMatch(row, /sr-only/);
+    assert.equal(keysLine({ ...main, keys: { shugo: count(1, 0) } }, now, { own: true }), '');
+    // Nothing left is drawn fainter.
+    assert.match(keysLine({ id: 'c', keys: { ludra: count(0, 0) } }, now), /entry-count is-empty/);
     await useLanguage('cs');
-    const cs = keysLine(both, now);
-    assert.match(cs, /Shugo 3\+3 · Invaze 6/);
-    assert.match(
-      cs,
-      /Klíče postavy Keybearer, jak je hra naposledy ukázala\nKlíče Shugo festivalu: 3 \+ 3 z předmětů · změna před 2 h/,
-    );
+    assert.match(keysLine(main, now), /title="Vstupy postavy DaveCZ, jak je hra naposledy ukázala\n/);
   } finally {
     await useLanguage('en');
   }
+});
+
+test("a server's counts stand once above its characters", () => {
+  const rows = html =>
+    html
+      .split('<div class="server-counts"')
+      .slice(1)
+      .map(r => text('<div' + r));
+  assert.deepEqual(rows(serverCounts([main, alt], now)), [
+    'Lumiel EU shared by your 2 characters Shugo 0 +4 Invasion 1 Daily Dungeon 14 +15',
+  ]);
+  // Another server or region has a line of its own, and counts that differ are the latest shown.
+  const away = { ...main, id: 'c3', region: 'GLOBAL_NA', keys: { shugo: count(7, 0) } },
+    late = { ...alt, keys: { shugo: count(0, 3, '2026-12-24T15:00:00.000Z') } };
+  assert.deepEqual(rows(serverCounts([main, late, away], now)), [
+    'Lumiel EU shared by your 2 characters Shugo 0 +3 Invasion 1 Daily Dungeon 14 +15',
+    'Lumiel NA-E shared by your 1 character Shugo 7',
+  ]);
+  assert.equal(
+    serverCounts(
+      [
+        { ...main, keys: { nightmare: count(1, 0) } },
+        { ...main, keys: null },
+      ],
+      now,
+    ),
+    '',
+  );
+  assert.equal(serverCounts([], now), '');
+});
+
+test("the dialog lists the character's own counts apart from its server's", () => {
+  const [own, shared] = countsBody({ ...main, characterName: '<b>' }, now).split(
+    'Shared by every character on Lumiel EU',
+  );
+  assert.match(
+    text(own),
+    /^Only &lt;b&gt; Nightmare entries changed 2h ago 8 \+19 .*Ludra rewards .*Ascension Trial entries/,
+  );
+  assert.match(
+    text(shared),
+    /Shugo Festival keys .*Dimensional Invasion keys changed 1d ago 1 .*Daily Dungeon entries/,
+  );
+  assert.doesNotMatch(countsBody({ ...main, keys: { ludra: count(1, 0) } }, now), /Shared by every/);
 });

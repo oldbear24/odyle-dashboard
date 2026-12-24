@@ -223,7 +223,9 @@ func watchPresence(app core.App) {
 		return e.Next()
 	})
 	app.OnRecordEnrich("characters").BindFunc(func(e *core.RecordEnrichEvent) error {
-		present(e.App, viewOf[Character](e.Record))
+		c := viewOf[Character](e.Record)
+		present(e.App, c)
+		showCounts(e.App, c)
 		return e.Next()
 	})
 	app.OnRecordAfterDeleteSuccess("publisher_sessions").BindFunc(func(e *core.RecordEvent) error {

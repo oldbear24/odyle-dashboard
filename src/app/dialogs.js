@@ -2,6 +2,7 @@
 // seen and its PvP stats. Each view (history.js, places.js, pvp.js) loads with its first opening.
 import { t } from '../i18n.js';
 import { escape as esc } from '../model.js';
+import { countsBody } from '../keysline.js';
 import { state } from './state.js';
 import { pb } from './server.js';
 import { modal, redraw } from './ui.js';
@@ -102,6 +103,14 @@ function historyWeek(page, used) {
   );
 }
 
+// Every entry count of a character, its own and its server's (keysline.js), as it was when opened.
+export function entriesDialog(c) {
+  if (!c) return;
+  modal(
+    esc(t('{name} · Entries', { name: c.characterName })),
+    `<div class="entries-dialog">${countsBody(c, Date.now() + state.serverOffset)}</div>`,
+  );
+}
 // Where a character was last seen and its kept places (places.js), on TH.GL's map, with the
 // places a page at a time beside it. The open dialog follows the character: a newer place
 // recentres the map, at most every 20 seconds and only while the latest place shows on the
