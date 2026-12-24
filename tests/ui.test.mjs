@@ -3509,6 +3509,85 @@ test('an open room checks no health while live, waits while hidden and draws its
     await close();
   }
 });
+test("a room's card shows its place, PvP and every entry count without cutting a line off", async () => {
+  const operator = (await request('/__test__/superuser', {})).data,
+    record = async (collection, data) => {
+      const res = await request(`/api/collections/${collection}/records`, data, operator);
+      assert.equal(res.status, 200, JSON.stringify(res.data));
+      return res.data;
+    };
+  const lead = await account('Card filler'),
+    roomId = (await request('/api/odyle/create', { name: 'Full cards' }, lead)).data.room.id,
+    at = new Date().toISOString(),
+    count = (base, bonus) => ({ base, bonus, at }),
+    location = { map: 1110, x: 1, y: 2, z: 3, at },
+    pvp = { kills: 12044, assists: 9, deaths: 10165 };
+  // Everything a card can hold at once, the widest numbers, and a place or PvP alone.
+  for (const [i, lines] of [{ location, pvp }, { location }, { pvp }].entries()) {
+    const player = i ? await account('Card filler ' + i) : lead,
+      c = await record('characters', {
+        user: player.record.id,
+        characterName: 'Full' + 'abc'[i],
+        server: 'Lumiel',
+        region: 'GLOBAL_EU',
+        value: 12345,
+        parts: { base: 60, bonus: 12285 },
+        confirmed: true,
+        valid: true,
+        source: 'packet',
+        lastReadingAt: at,
+        lastSeenAt: at,
+        main: true,
+        keys: { nightmare: count(14, 27), ludra: count(1, 10), ascension: count(13, 30) },
+        ...lines,
+      });
+    await record('server_counts', {
+      user: player.record.id,
+      region: 'GLOBAL_EU',
+      server: 'Lumiel',
+      counts: { shugo: count(21, 13), invasion: count(10, 0), daily: count(14, 30) },
+    });
+    if (i) await record('room_members', { room: roomId, user: player.record.id, role: 'reporter' });
+    assert.equal(
+      (await request('/api/odyle/sharing', { roomId, characterId: c.id, enabled: true }, player)).status,
+      200,
+    );
+  }
+  for (const language of ['en', 'cs']) {
+    const { page, errors, close } = await open(lead, '#/room/' + roomId, language);
+    try {
+      await page.locator('.deck-card .entries-line').nth(2).waitFor();
+      const cards = await page.locator('.deck-card').evaluateAll(list =>
+        list.map(card => {
+          const box = card.querySelector('.deck-lines').getBoundingClientRect(),
+            foot = card.querySelector('.deck-foot').getBoundingClientRect(),
+            parts = [...card.querySelectorAll('.deck-lines *:not(.sr-only)')].map(x => x.getBoundingClientRect());
+          return {
+            counts: card.querySelectorAll('.entry-count').length,
+            above: Math.min(...parts.map(p => p.top)) - box.top,
+            below: Math.min(box.bottom, foot.top) - Math.max(...parts.map(p => p.bottom)),
+            right:
+              box.right -
+              Math.max(
+                ...[...card.querySelectorAll('.entry-numbers, .pvp-count')].map(x => x.getBoundingClientRect().right),
+              ),
+          };
+        }),
+      );
+      assert.equal(cards.length, 3);
+      for (const card of cards)
+        assert.ok(
+          card.counts === 6 && card.above >= 0 && card.below >= 0 && card.right >= -0.5,
+          `${language}: a line is cut off: ${JSON.stringify(card)}`,
+        );
+      await shot(page, 'room-full-cards-' + language);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  }
+});
+
 test('the daily and weekly checklist adds, ticks, renames, orders and removes tasks', async () => {
   const user = await account('Checklist owner');
   const { page, errors, close } = await open(user, '#/tasks');

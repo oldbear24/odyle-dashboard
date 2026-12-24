@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.1 · 2026-12-24
+
+### Fixed
+- A room's card no longer cuts off the second row of entries when it also shows the character's place and PvP. The two now share one line, *Altgard* and *104/165* (kills/deaths); point at them for how long ago and for the assists, or click for the details as before.
+
 ## 3.14.0 · 2026-12-24
 
 ### New

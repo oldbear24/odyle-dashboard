@@ -277,6 +277,20 @@ test('the status line follows the readiness and the Odyle clock', async () => {
   assert.equal(status(character({ confirmed: false })).html, 'No confirmed reading yet');
 });
 
+test('a place and PvP share a line of the card, and each has its own without the other', async () => {
+  await useLanguage('en');
+  const o = { position: 1, now, cost: 40, rules: defaultClock, maps: [{ id: 1110, name: 'Altgard' }] },
+    location = { map: 1110, at: iso(now - 120000) },
+    pvp = { kills: 104, assists: 9, deaths: 165 };
+  const both = deckCard(character({ location, pvp }), o);
+  assert.match(both, /<div class="deck-lines"><div class="deck-facts"><button [^>]*data-location="c1"[^]*?>104\/165</);
+  assert.doesNotMatch(both, /104 kills<\/span><span class="place-age"/);
+  const place = deckCard(character({ location }), o),
+    fights = deckCard(character({ pvp }), o);
+  assert.doesNotMatch(place + fights, /deck-facts/);
+  assert.match(place, /class="place-age"[^>]*>2m ago</);
+  assert.match(fights, />104 kills<.*>165 deaths</);
+});
 test('the front card and its strips carry the row classes, actions and escaped text', async () => {
   await useLanguage('en');
   const c = character({

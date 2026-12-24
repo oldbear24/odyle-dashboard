@@ -71,6 +71,11 @@ test('a character whose player counts PvP shows its kills and deaths on its row'
   assert.match(row, />1 kill</);
   assert.match(row, />31 deaths</);
   assert.match(row, /title="PvP of Hero: kills 1 · assists 12 · deaths 31"/);
+  // Beside the place on a card: the numbers, which a screen reader hears in words.
+  assert.match(
+    pvpButton({ id: 'c1', characterName: 'Hero', pvp: { kills: 104, assists: 9, deaths: 165 } }, { short: true }),
+    /<span class="pvp-count" aria-hidden="true">104\/165<\/span><span class="sr-only">104 kills, 165 deaths<\/span><\/button>$/,
+  );
   // Counted from zero once PvP stats are on; nothing while they are off or for a character not saved yet.
   assert.match(
     pvpButton({ id: 'c2', characterName: 'Alt', pvp: { kills: 0, assists: 0, deaths: 0 } }),

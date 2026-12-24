@@ -25,6 +25,10 @@ test('a shared place shows its map and age on the row, and TH.GL is centred y,x 
   assert.match(row, /data-location="c1"/);
   assert.match(row, />Altgard</);
   assert.match(row, /4m ago/);
+  // Beside PvP on a card: the map alone, how long ago in the tooltip.
+  const short = placeButton(c, maps, now, { short: true });
+  assert.match(short, /title="Where [^"]* was last seen\nAltgard · 4m ago"/);
+  assert.doesNotMatch(short, /place-age/);
   assert.equal(placeButton({ id: 'c2', characterName: 'Hidden', location: null }, maps, now), '');
   // TH.GL keys its markers y:x, so its centre is the game's y, then x.
   assert.equal(
