@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.2 · 2026-12-24
+
+### Fixed
+- **Ascension Trial** entries belong to the server, not to one character, so **Rooms & characters** shows them above your characters with the other shared counts. An Ascension Trial done on one character no longer stays counted on your others until you log in to them.
+
 ## 3.14.1 · 2026-12-24
 
 ### Fixed

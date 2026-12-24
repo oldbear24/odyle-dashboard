@@ -3538,14 +3538,14 @@ test("a room's card shows its place, PvP and every entry count without cutting a
         lastReadingAt: at,
         lastSeenAt: at,
         main: true,
-        keys: { nightmare: count(14, 27), ludra: count(1, 10), ascension: count(13, 30) },
+        keys: { nightmare: count(14, 27), ludra: count(1, 10) },
         ...lines,
       });
     await record('server_counts', {
       user: player.record.id,
       region: 'GLOBAL_EU',
       server: 'Lumiel',
-      counts: { shugo: count(21, 13), invasion: count(10, 0), daily: count(14, 30) },
+      counts: { shugo: count(21, 13), invasion: count(10, 0), daily: count(14, 30), ascension: count(13, 30) },
     });
     if (i) await record('room_members', { room: roomId, user: player.record.id, role: 'reporter' });
     assert.equal(

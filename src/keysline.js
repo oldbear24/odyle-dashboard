@@ -28,7 +28,13 @@ const kinds = [
     long: () => t('Daily Dungeon entries'),
     server: true,
   },
-  { name: 'ascension', icon: 'eye', short: () => t('Ascension'), long: () => t('Ascension Trial entries') },
+  {
+    name: 'ascension',
+    icon: 'eye',
+    short: () => t('Ascension'),
+    long: () => t('Ascension Trial entries'),
+    server: true,
+  },
 ];
 
 const whole = value => Math.max(0, Math.trunc(Number(value) || 0));
