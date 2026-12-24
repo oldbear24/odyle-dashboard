@@ -265,8 +265,8 @@ func TestCountsOfTheServerAreKeptOnce(t *testing.T) {
 	if keys, _ := answer["keys"].(map[string]any); len(keys) != 6 {
 		t.Fatalf("answered %v", answer)
 	}
-	server := map[string]string{"shugo": "0+4", "invasion": "1+0", "daily": "14+15"}
-	mains := map[string]string{"nightmare": "8+19", "ludra": "0+1", "ascension": "3+25"}
+	server := map[string]string{"shugo": "0+4", "invasion": "1+0", "daily": "14+15", "ascension": "3+25"}
+	mains := map[string]string{"nightmare": "8+19", "ludra": "0+1"}
 	maps.Copy(mains, server)
 	want(main, mains)
 	want(alt, server)
@@ -280,7 +280,7 @@ func TestCountsOfTheServerAreKeptOnce(t *testing.T) {
 	// Then the alt's: its own counts are news of it alone.
 	send(alt, `{"nightmare":{"base":14,"bonus":8},"ludra":{"base":1},"shugo":{"base":0,"bonus":4},"invasion":{"base":1},"daily":{"base":14,"bonus":15},"ascension":{"base":3,"bonus":25}}`)
 	want(main, mains)
-	alts := map[string]string{"nightmare": "14+8", "ludra": "1+0", "ascension": "3+25"}
+	alts := map[string]string{"nightmare": "14+8", "ludra": "1+0"}
 	maps.Copy(alts, server)
 	want(alt, alts)
 	rows(1)
@@ -292,11 +292,14 @@ func TestCountsOfTheServerAreKeptOnce(t *testing.T) {
 	deliver(app)
 	own.quiet()
 
-	// A key spent on the main shows on the alt, and on a character saved afterwards.
-	send(main, `{"shugo":{"base":0,"bonus":3}}`)
+	// A key and an Ascension Trial spent on the main show on the alt, and on a character saved afterwards.
+	send(main, `{"shugo":{"base":0,"bonus":3},"ascension":{"base":2,"bonus":25}}`)
 	fresh := character(player.Id, "Fresh", "Lumiel", "GLOBAL_EU")
 	if a, f := shown(alt)["shugo"], shown(fresh)["shugo"]; a != "0+3" || f != "0+3" {
 		t.Fatalf("the alt shows %s, the new character %s", a, f)
+	}
+	if a, f := shown(alt)["ascension"], shown(fresh)["ascension"]; a != "2+25" || f != "2+25" {
+		t.Fatalf("the alt shows %s Ascension Trials, the new character %s", a, f)
 	}
 	// Another server has counts of its own.
 	send(apart[0], `{"shugo":{"base":2}}`)

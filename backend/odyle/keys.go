@@ -30,7 +30,7 @@ var countNames = []struct {
 	{"shugo", true},      // Shugo Festival keys
 	{"invasion", true},   // Dimensional Invasion keys
 	{"daily", true},      // Daily Dungeon: 14 a week
-	{"ascension", false}, // Ascension Trial: 3 a week
+	{"ascension", true},  // Ascension Trial: 3 a week
 }
 
 // keyMax bounds each number of a count.

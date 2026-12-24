@@ -59,7 +59,7 @@ test("only the known counts are listed, in the order of the game's character sel
     keysOf(main)
       .filter(k => k.server)
       .map(k => k.name),
-    ['shugo', 'invasion', 'daily'],
+    ['shugo', 'invasion', 'daily', 'ascension'],
   );
   for (const none of [{}, { keys: null }, { keys: {} }, { keys: 'x' }, { keys: { shugo: 3 } }, null]) {
     assert.deepEqual(keysOf(none), []);
@@ -81,7 +81,7 @@ test('a card lists every count, a row of the own characters only those of the ch
     );
     assert.match(card, /\nDimensional Invasion keys: 1 · changed 1d ago\n/);
     const row = keysLine(main, now, { own: true, named: true });
-    assert.equal(text(row), 'Nightmare 8 +19 Ludra 0 +1 Ascension 3 +25');
+    assert.equal(text(row), 'Nightmare 8 +19 Ludra 0 +1');
     assert.doesNotMatch(row, /sr-only/);
     assert.equal(keysLine({ ...main, keys: { shugo: count(1, 0) } }, now, { own: true }), '');
     // Nothing left is drawn fainter.
@@ -100,13 +100,13 @@ test("a server's counts stand once above its characters", () => {
       .slice(1)
       .map(r => text('<div' + r));
   assert.deepEqual(rows(serverCounts([main, alt], now)), [
-    'Lumiel EU shared by your 2 characters Shugo 0 +4 Invasion 1 Daily Dungeon 14 +15',
+    'Lumiel EU shared by your 2 characters Shugo 0 +4 Invasion 1 Daily Dungeon 14 +15 Ascension 3 +25',
   ]);
   // Another server or region has a line of its own, and counts that differ are the latest shown.
   const away = { ...main, id: 'c3', region: 'GLOBAL_NA', keys: { shugo: count(7, 0) } },
     late = { ...alt, keys: { shugo: count(0, 3, '2026-12-24T15:00:00.000Z') } };
   assert.deepEqual(rows(serverCounts([main, late, away], now)), [
-    'Lumiel EU shared by your 2 characters Shugo 0 +3 Invasion 1 Daily Dungeon 14 +15',
+    'Lumiel EU shared by your 2 characters Shugo 0 +3 Invasion 1 Daily Dungeon 14 +15 Ascension 3 +25',
     'Lumiel NA-E shared by your 1 character Shugo 7',
   ]);
   assert.equal(
@@ -126,13 +126,11 @@ test("the dialog lists the character's own counts apart from its server's", () =
   const [own, shared] = countsBody({ ...main, characterName: '<b>' }, now).split(
     'Shared by every character on Lumiel EU',
   );
-  assert.match(
-    text(own),
-    /^Only &lt;b&gt; Nightmare entries changed 2h ago 8 \+19 .*Ludra rewards .*Ascension Trial entries/,
-  );
+  assert.match(text(own), /^Only &lt;b&gt; Nightmare entries changed 2h ago 8 \+19 .*Ludra rewards/);
+  assert.doesNotMatch(text(own), /Ascension/);
   assert.match(
     text(shared),
-    /Shugo Festival keys .*Dimensional Invasion keys changed 1d ago 1 .*Daily Dungeon entries/,
+    /Shugo Festival keys .*Dimensional Invasion keys changed 1d ago 1 .*Daily Dungeon entries .*Ascension Trial entries/,
   );
   assert.doesNotMatch(countsBody({ ...main, keys: { ludra: count(1, 0) } }, now), /Shared by every/);
 });
