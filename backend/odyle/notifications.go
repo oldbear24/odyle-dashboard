@@ -217,11 +217,14 @@ func notifications(e *core.RequestEvent) error {
 		if err != nil {
 			return nil, err
 		}
-		checked, err := checkNotifications(sent.keeping(notificationsOf(record)))
-		if err != nil {
+		had := notificationsOf(record)
+		sent = sent.keeping(had)
+		// Before the count: a page still listing a deleted character's pairs is not over the limit.
+		if sent.Affordable, err = ownPairs(app, user.Id, sent.Affordable, had.Affordable); err != nil {
 			return nil, err
 		}
-		if checked.Affordable, err = ownPairs(app, user.Id, checked.Affordable); err != nil {
+		checked, err := checkNotifications(sent)
+		if err != nil {
 			return nil, err
 		}
 		record.Set("notifications", checked)

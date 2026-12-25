@@ -23,7 +23,8 @@ import (
 // goes out, so neither a restart nor a repeated reading tells it twice. Alerts go to the owner
 // alone, like cap alerts: on the account's topic and by Web Push, never to a room or a Discord
 // channel. In quiet hours the job keeps looking (Odyle spent then arms an alert again) but tells
-// and marks nothing, so what is still true comes after them.
+// and marks nothing, so what is still true comes after them. Only the warning of entries, which is of
+// no use after the reset, comes before them when they last until it.
 //
 // Odyle between readings is the Odyle clock's estimate. Without its rules, a reading of the last 30
 // days with the game's two numbers, or a settled cap, nothing is said of the character.
@@ -33,6 +34,9 @@ type affordPair struct {
 	Character string `json:"character"`
 	Dungeon   string `json:"dungeon"`
 }
+
+// playerAlertsEvery is how often the job looks (jobs.go).
+const playerAlertsEvery = 5 * time.Minute
 
 // affordPairs is how many an account may choose; entryHoursMost how long before a reset the
 // warning of unused entries may come.
@@ -228,7 +232,7 @@ func playerAlerts(app core.App) (result, error) {
 func alertPlayer(app core.App, user *core.Record, rules settings, at time.Time, out *result) error {
 	n := notificationsOf(user)
 	reset := weekStart(at, rules.DailyResetHour, rules.WeeklyResetDay).AddDate(0, 0, 7)
-	entriesDue := *n.Kinds.Entries && reset.Sub(at) <= time.Duration(*n.EntryHours)*time.Hour
+	entriesDue := *n.Kinds.Entries && (reset.Sub(at) <= time.Duration(*n.EntryHours)*time.Hour || n.lastLook(at, reset))
 	odyle := (*n.Kinds.Short || len(n.Affordable) > 0) && !rules.Clock.Paused
 	if !odyle && !entriesDue {
 		return nil
@@ -272,6 +276,22 @@ func alertPlayer(app core.App, user *core.Record, rules settings, at time.Time, 
 		out.Done++
 	}
 	return nil
+}
+
+// lastLook says whether this is the job's last look before quiet hours that last until the reset: the
+// warning of unused entries then comes now, ahead of the hours chosen, or never.
+func (n notificationSettings) lastLook(at, reset time.Time) bool {
+	next := at.Add(playerAlertsEvery)
+	// Quiet hours are less than a day, so an earlier look has another one after them.
+	if reset.Sub(at) > 24*time.Hour || n.quietAt(at) || !next.Before(reset) || !n.quietAt(next) {
+		return false
+	}
+	for ; next.Before(reset); next = next.Add(playerAlertsEvery) {
+		if !n.quietAt(next) {
+			return false
+		}
+	}
+	return true
 }
 
 // alerting is one account's turn of the job: told is what stands after it, sends what goes out.
@@ -412,8 +432,9 @@ func (a *alerting) short() error {
 	return nil
 }
 
-// entries warns of the weekly entries left before the reset, one alert a server: its own counts once
-// and those of each character there. Only the base counts (tickets from items do not expire), and
+// entries warns of the weekly entries left before the reset, one alert a server and reset: its own
+// counts once and those of each character there, all that is known at the first look that finds any
+// left. A character read later adds no alert, or starting eight alts would bring eight. Only the base counts (tickets from items do not expire), and
 // only counts the game showed since the last reset.
 func (a *alerting) entries(reset time.Time) error {
 	rows, err := a.app.FindAllRecords("server_counts", dbx.HashExp{"user": a.user.Id})
@@ -424,7 +445,6 @@ func (a *alerting) entries(reset time.Time) error {
 	// What was told before an earlier reset is over.
 	maps.DeleteFunc(a.told, func(key, told string) bool { return strings.HasPrefix(key, entryKey) && told != state })
 	servers, alerts := []string{}, map[string]*entryAlert{}
-	untold := map[string][]string{}
 	look := func(server, region string, counts map[string]keyCount, c *Character) {
 		for _, kind := range countNames {
 			count, read := counts[kind.name]
@@ -435,14 +455,11 @@ func (a *alerting) entries(reset time.Time) error {
 			if alerts[at] == nil {
 				servers, alerts[at] = append(servers, at), &entryAlert{Server: server, Region: region, ResetAt: state}
 			}
-			left, scope := entryLeft{Name: kind.name, Left: count.Base}, at
+			left := entryLeft{Name: kind.name, Left: count.Base}
 			if c != nil {
-				left.CharacterId, left.CharacterName, scope = c.Id, c.Name(), c.Id
+				left.CharacterId, left.CharacterName = c.Id, c.Name()
 			}
 			alerts[at].Entries = append(alerts[at].Entries, left)
-			if key := entryKey + scope + "|" + kind.name; a.told[key] == "" {
-				untold[at] = append(untold[at], key)
-			}
 		}
 	}
 	for _, row := range rows {
@@ -455,12 +472,10 @@ func (a *alerting) entries(reset time.Time) error {
 		return nil
 	}
 	for _, server := range servers {
-		if len(untold[server]) == 0 {
+		if a.told[entryKey+server] != "" {
 			continue
 		}
-		for _, key := range untold[server] {
-			a.told[key] = state
-		}
+		a.told[entryKey+server] = state
 		alert := *alerts[server]
 		a.sends = append(a.sends, func() {
 			changes(a.app).user(a.app, a.user.Id, func(news *userNews) { news.entryAlerts = append(news.entryAlerts, alert) })
@@ -470,9 +485,10 @@ func (a *alerting) entries(reset time.Time) error {
 	return nil
 }
 
-// ownPairs keeps the pairs of the account's own characters and of dungeons in the catalog, in the
-// catalog's spelling: one of a character deleted or a dungeon taken off the list goes by itself.
-func ownPairs(app core.App, user string, pairs []affordPair) ([]affordPair, error) {
+// ownPairs keeps the pairs of the account's own characters, in the catalog's spelling of the
+// dungeons. A pair the account had stays when its dungeon went off the list (it tells nothing, and
+// the page shows it so that the player can remove it); a new one needs a listed dungeon.
+func ownPairs(app core.App, user string, pairs, had []affordPair) ([]affordPair, error) {
 	if len(pairs) == 0 {
 		return pairs, nil
 	}
@@ -486,11 +502,55 @@ func ownPairs(app core.App, user string, pairs []affordPair) ([]affordPair, erro
 		if err != nil {
 			return nil, err
 		}
-		if name != nil && slices.ContainsFunc(owned, func(c *Character) bool { return c.Id == p.Character }) {
-			out = append(out, affordPair{p.Character, name.dungeon})
+		if !slices.ContainsFunc(owned, func(c *Character) bool { return c.Id == p.Character }) {
+			continue
 		}
+		if name != nil {
+			p.Dungeon = name.dungeon
+		} else if !slices.ContainsFunc(had, func(h affordPair) bool { return h.key() == p.key() }) {
+			return nil, badRequest("Choose a dungeon from the list.")
+		}
+		out = append(out, p)
 	}
 	return out, nil
+}
+
+// watchAffordable drops a deleted character's pairs from its account's settings.
+func watchAffordable(app core.App) {
+	app.OnRecordAfterDeleteSuccess("characters").BindFunc(func(e *core.RecordEvent) error {
+		if err := forgetPairs(e.App, e.Record.GetString("user"), e.Record.Id); err != nil {
+			warn(e.App, "Odyle could not forget a character's dungeon alerts", "error", err.Error())
+		}
+		return e.Next()
+	})
+}
+
+func forgetPairs(app core.App, account, character string) error {
+	return app.RunInTransaction(func(app core.App) error {
+		user, err := app.FindRecordById("users", account)
+		if err != nil {
+			return nil // deleted with its account
+		}
+		n := notificationsOf(user)
+		had := len(n.Affordable)
+		n.Affordable = slices.DeleteFunc(n.Affordable, func(p affordPair) bool { return p.Character == character })
+		if len(n.Affordable) == had {
+			return nil
+		}
+		raw, err := json.Marshal(n)
+		if err != nil {
+			return err
+		}
+		told, err := json.Marshal(keptAlerts(toldOf(user), n))
+		if err != nil {
+			return err
+		}
+		if _, err := app.DB().NewQuery("UPDATE users SET notifications = {:n}, alertsTold = {:told} WHERE id = {:id}").Bind(dbx.Params{"n": string(raw), "told": string(told), "id": account}).Execute(); err != nil {
+			return err
+		}
+		changes(app).user(app, account, func(news *userNews) { news.notifications = &n })
+		return nil
+	})
 }
 
 // alertChoices is what the account page offers for affordable: the account's characters and the

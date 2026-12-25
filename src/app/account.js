@@ -52,6 +52,7 @@ export function accountRender() {
         push: { state: pushState(), devices: account.push?.devices || [] },
         now: Date.now() + state.serverOffset,
         calendarLink,
+        affordSaving,
         skin: wornNow(),
         skins: offeredSkins(new Date()),
       }),
@@ -64,18 +65,45 @@ export function renderAccount() {
   else updateAges();
 }
 // The characters and dungeons to tell of once there is enough Odyle are saved as they are added and
-// removed; what else changed in the form stays as typed until it is saved.
-async function saveAffordable(affordable) {
-  const result = await send('notifications', {
-    ...(state.account.notifications || defaultNotifications),
-    affordable,
-  });
-  if (!state.account) return; // signed out meanwhile, maybe in another tab
-  state.account.notifications = result.notifications;
-  accountRender();
-  toast(t('Notifications saved.'));
-}
+// removed; what else changed in the form stays as typed until it is saved. Each save sends the
+// settings whole, so they go one at a time, like forms (state.busy): the controls wait for the
+// answer. `at` is the chip the change was made on, -1 for an added one.
+let affordSaving = false;
 const affordable = () => state.account.notifications?.affordable || [];
+async function saveAffordable(list, at = -1) {
+  if (state.busy) return;
+  const focused = document.activeElement,
+    mine = !focused || focused === document.body || Boolean(focused.closest('.afford'));
+  state.busy = affordSaving = true;
+  accountRender();
+  try {
+    const result = await send('notifications', {
+      ...(state.account.notifications || defaultNotifications),
+      affordable: list,
+    });
+    if (!state.account) return; // signed out meanwhile, maybe in another tab
+    state.account.notifications = result.notifications;
+    toast(t('Notifications saved.'));
+  } finally {
+    state.busy = affordSaving = false;
+    if (state.account && state.shown === '/account') {
+      accountRender();
+      if (mine) focusAfford(at);
+    }
+  }
+}
+// The keyboard goes on where it was: on the chip that took the removed one's place, else on the list
+// of characters; after adding on Add, or on the last chip once there is no room for more. Not when
+// the player went elsewhere meanwhile.
+function focusAfford(at) {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const chips = [...document.querySelectorAll('.afford-chip')],
+    el =
+      at < 0
+        ? document.querySelector('[data-action="afford-add"]') || chips.at(-1)
+        : chips[at] || document.querySelector('.afford [name="affordCharacter"]') || chips.at(-1);
+  el?.focus({ preventScroll: true });
+}
 // The calendar feed's address, shown once after it was made (#35).
 let calendarLink = '';
 // News for the account page that came while a dialog was open (newsArrived).
@@ -109,7 +137,10 @@ export async function accountPage(ticket) {
 onData({
   affordRemove: el => {
     const [character, dungeon] = JSON.parse(el.dataset.affordRemove);
-    return saveAffordable(affordable().filter(p => p.character !== character || p.dungeon !== dungeon));
+    return saveAffordable(
+      affordable().filter(p => p.character !== character || p.dungeon !== dungeon),
+      [...document.querySelectorAll('.afford-chip')].indexOf(el),
+    );
   },
   forgetDevice: el =>
     ask(

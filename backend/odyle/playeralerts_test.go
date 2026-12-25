@@ -516,18 +516,22 @@ func TestUnusedWeeklyEntriesAreWarnedOfOnceBeforeTheReset(t *testing.T) {
 		"daily": {Base: 6, Bonus: 20, At: week}, "ascension": {Base: 0, Bonus: 25, At: week}, "shugo": {Base: 3, At: week}, "invasion": {Base: 4, At: week}}})
 	p.silent("2026-12-08T12:02:00Z", "off until turned on")
 	p.settings(func(n *notificationSettings) { n.Kinds.Entries = &on; n.Quiet = quietNow("06:00", "12:00") })
-	p.silent("2026-12-08T06:32:00Z", "more than 24 hours ahead")
 	p.silent("2026-12-08T07:32:00Z", "quiet")
 	p.heard("2026-12-08T12:02:00Z", "a day ahead", `{"server":"Siel","region":"GLOBAL_EU","resetAt":"2026-12-09T07:00:00.000Z","entries":[{"name":"daily","left":6},{"name":"ludra","left":1,"characterId":"`+main+`","characterName":"Lumina"}]}`)
 	p.silent("2026-12-08T12:07:00Z", "once")
-	// Fewer left is the same warning; the alt's, read only now, is a new one with all that is left.
+	// One alert a server for a reset: neither fewer left nor an alt that logs in brings another.
 	row.Set("counts", map[string]keyCount{"daily": {Base: 4, At: "2026-12-08T13:00:00.000Z"}})
 	if err := app.Save(row); err != nil {
 		t.Fatal(err)
 	}
 	p.silent("2026-12-08T13:02:00Z", "some used")
 	keys(alt, map[string]keyCount{"ludra": {Base: 1, At: before, ReadAt: "2026-12-08T14:00:00.000Z"}})
-	p.heard("2026-12-08T14:02:00Z", "the alt's", `"name":"daily","left":4`, `"characterName":"Lumina"`, `"characterName":"Kaelen"`)
+	p.silent("2026-12-08T14:02:00Z", "an alt logged in")
+	// Another server, of which nothing was known, is told of when its first count is read.
+	elsewhere := saved(t, app, "characters", map[string]any{"user": p.user.Id, "characterName": "Nyx", "server": "Gauss", "region": "GLOBAL_EU", "confirmed": true}).Id
+	p.silent("2026-12-08T14:07:00Z", "no count of it")
+	keys(elsewhere, map[string]keyCount{"ludra": {Base: 1, At: "2026-12-08T14:10:00.000Z"}})
+	p.heard("2026-12-08T14:12:00Z", "the other server", `{"server":"Gauss"`, `"entries":[{"name":"ludra","left":1,"characterId":"`+elsewhere+`"`)
 	// After the reset the same counts were read before it; read again, next week's warning is due.
 	p.silent("2026-12-15T12:02:00Z", "nothing read this week")
 	row.Set("counts", map[string]keyCount{"daily": {Base: 14, At: "2026-12-10T13:00:00.000Z"}})
@@ -541,6 +545,81 @@ func TestUnusedWeeklyEntriesAreWarnedOfOnceBeforeTheReset(t *testing.T) {
 	}
 	p.set(func(user *core.Record) { user.Set("alertsTold", nil) })
 	p.heard("2026-12-15T12:12:00Z", "with the clock hidden")
+}
+
+// unusedDaily is a player warned of unused entries, with some left on Siel all week.
+func unusedDaily(t *testing.T, app core.App, name string, hours int64, quiet quietHours) *watchedPlayer {
+	t.Helper()
+	p := watchPlayer(t, app, name)
+	saved(t, app, "server_counts", map[string]any{"user": p.user.Id, "region": "GLOBAL_EU", "server": "Siel", "counts": map[string]keyCount{"daily": {Base: 6, At: "2026-12-03T18:00:00.000Z"}}})
+	on := true
+	p.settings(func(n *notificationSettings) { n.Kinds.Entries, n.EntryHours, n.Quiet = &on, &hours, quiet })
+	return p
+}
+
+// The warning comes the chosen hours before the reset, not earlier.
+func TestTheEntriesWarningComesTheChosenHoursAhead(t *testing.T) {
+	app := newTestApp(t)
+	day := unusedDaily(t, app, "Day", 24, quietHours{})
+	day.silent("2026-12-08T06:57:00Z", "more than 24 hours ahead")
+	day.heard("2026-12-08T07:02:00Z", "24 hours ahead")
+	three := unusedDaily(t, app, "Three", 3, quietHours{})
+	three.silent("2026-12-08T07:02:00Z", "a day ahead of three hours")
+	three.silent("2026-12-09T03:57:00Z", "more than three hours ahead")
+	three.heard("2026-12-09T04:02:00Z", "three hours ahead")
+}
+
+// Every look of the week before the default reset, Wednesday 9 Dec 2026 07:00 UTC (08:00 in Prague,
+// 02:00 in New York): told once, before the quiet hours when they last until the reset.
+func TestQuietHoursUntilTheResetDoNotSwallowTheEntriesWarning(t *testing.T) {
+	app := newTestApp(t)
+	for i, c := range []struct {
+		zone, from, to string
+		hours          int64
+		want           string
+	}{
+		{"Europe/Prague", "22:00", "08:00", 3, "2026-12-08T20:57:00Z"},
+		{"America/New_York", "22:00", "08:00", 3, "2026-12-09T02:57:00Z"},
+		// The window opens by day: as before.
+		{"Europe/Prague", "22:00", "08:00", 24, "2026-12-08T07:02:00Z"},
+		{"America/New_York", "22:00", "08:00", 24, "2026-12-08T13:02:00Z"},
+		// Quiet hours over a part of the window: at its start, or after them.
+		{"Europe/Prague", "06:00", "09:00", 3, "2026-12-09T04:02:00Z"},
+		{"Europe/Prague", "22:00", "07:00", 3, "2026-12-09T06:02:00Z"},
+		{"America/New_York", "20:00", "01:30", 3, "2026-12-09T06:32:00Z"},
+	} {
+		p, told := unusedDaily(t, app, "Quiet"+string(rune('A'+i)), c.hours, quietHours{From: c.from, To: c.to, TimeZone: c.zone}), []string{}
+		for at := mustTime(t, "2026-12-07T00:02:00Z"); at.Before(mustTime(t, "2026-12-10T00:00:00Z")); at = at.Add(playerAlertsEvery) {
+			if len(p.look(at.Format(time.RFC3339))) > 0 {
+				told = append(told, at.Format(time.RFC3339))
+			}
+		}
+		if !slices.Equal(told, []string{c.want}) {
+			t.Errorf("%s quiet %s to %s, %d h ahead: told at %v, want %s", c.zone, c.from, c.to, c.hours, told, c.want)
+		}
+	}
+}
+
+// Starting the alts during the window brings no alert each.
+func TestAltsLoggingInBringNoWarningEach(t *testing.T) {
+	app := newTestApp(t)
+	p, told := unusedDaily(t, app, "Alts", 24, quietHours{}), 0
+	for i := range 8 {
+		at := mustTime(t, "2026-12-08T18:00:00Z").Add(time.Duration(i) * 10 * time.Minute)
+		id := p.character("Alt"+string(rune('a'+i)), 0, 0, iso(at))
+		c, err := app.FindRecordById("characters", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.Set("keys", map[string]keyCount{"ludra": {Base: 1, At: iso(at)}})
+		if err := app.Save(c); err != nil {
+			t.Fatal(err)
+		}
+		told += len(p.look(iso(at.Add(2 * time.Minute))))
+	}
+	if told != 1 {
+		t.Fatalf("told %d times", told)
+	}
 }
 
 // A count nobody used keeps its numbers over the reset: that the game showed them again is kept once a
@@ -656,7 +735,7 @@ func TestAnOlderClientsSaveKeepsTheChosenAlerts(t *testing.T) {
 	}
 	chosen := `"affordable":[{"character":"` + id + `","dungeon":"Fire Temple"}]`
 	has(save(`,"kinds":{"runs":true,"cap":false}`, 200), `"affordable":[]`, `"short":false`, `"entries":false`, `"entryHours":24`)
-	has(save(`,"kinds":{"runs":true,"cap":false,"short":true,"entries":true},"entryHours":48,"affordable":[{"character":"`+id+`","dungeon":"fire  TEMPLE"},{"character":"`+id+`","dungeon":"Fire Temple"},{"character":"`+theirs+`","dungeon":"Fire Temple"},{"character":"`+id+`","dungeon":"Nowhere"}]`, 200),
+	has(save(`,"kinds":{"runs":true,"cap":false,"short":true,"entries":true},"entryHours":48,"affordable":[{"character":"`+id+`","dungeon":"fire  TEMPLE"},{"character":"`+id+`","dungeon":"Fire Temple"},{"character":"`+theirs+`","dungeon":"Fire Temple"}]`, 200),
 		chosen, `"short":true`, `"entries":true`, `"entryHours":48`)
 	p.silent("2026-12-01T08:02:00Z", "noted as below")
 	has(save(`,"kinds":{"runs":false,"cap":true}`, 200), chosen, `"runs":false`, `"short":true`, `"entries":true`, `"entryHours":48`)
@@ -669,11 +748,82 @@ func TestAnOlderClientsSaveKeepsTheChosenAlerts(t *testing.T) {
 		t.Fatalf("kept %v", toldOf(user))
 	}
 	has(save(`,"kinds":{"runs":true},"entryHours":0`, 400), "Warnings of unused entries come 1 to 96 hours before the reset.")
-	many := strings.Repeat(`{"character":"x","dungeon":"%"},`, 21)
-	for i := range 21 {
-		many = strings.Replace(many, "%", string(rune('a'+i)), 1)
+	has(save(`,"kinds":{"runs":true},"affordable":[{"character":"`+id+`","dungeon":"Nowhere"}]`, 400), "Choose a dungeon from the list.")
+	many := func(of string, n int) string {
+		pairs := []string{}
+		for i := range n {
+			pairs = append(pairs, `{"character":"`+of+`","dungeon":"Cave `+string(rune('a'+i))+`"}`)
+		}
+		return strings.Join(pairs, ",")
 	}
-	has(save(`,"kinds":{"runs":true},"affordable":[`+strings.TrimSuffix(many, ",")+`]`, 400), "Choose up to 20 characters and dungeons.")
+	caves := []any{}
+	for i := range 21 {
+		caves = append(caves, map[string]any{"name": "Cave " + string(rune('a'+i)), "cost": 40.0})
+	}
+	if _, err := writeSettings(app, body{"catalog": caves}); err != nil {
+		t.Fatal(err)
+	}
+	has(save(`,"kinds":{"runs":true},"affordable":[`+many(id, 21)+`]`, 400), "Choose up to 20 characters and dungeons.")
+	// A deleted character's pairs a page still lists use up no place.
+	has(save(`,"kinds":{"runs":true},"affordable":[`+many(theirs, 5)+","+many(id, 20)+`]`, 200), `"dungeon":"Cave t"`)
+}
+
+// A deleted character takes its pairs along, at once and with what was told of them; a pair whose
+// dungeon went off the list stays until the player removes it, and tells nothing meanwhile.
+func TestPairsGoWithTheirCharacterAndStayWithoutTheirDungeon(t *testing.T) {
+	app := newTestApp(t)
+	dungeonsListed(t, app)
+	p := watchPlayer(t, app, "Keeper")
+	gone, stays := p.character("Gone", 0, 0, "2026-12-01T08:00:00Z"), p.character("Stays", 0, 0, "2026-12-01T08:00:00Z")
+	ludra := affordPair{stays, "Abyssal Forge: Ludra"}
+	p.settings(func(n *notificationSettings) {
+		n.Affordable = []affordPair{{gone, "Fire Temple"}, ludra, {stays, "Fire Temple"}}
+	})
+	p.silent("2026-12-01T08:02:00Z", "noted")
+	settings := func() (*core.Record, []affordPair) {
+		t.Helper()
+		user, err := app.FindRecordById("users", p.user.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return user, notificationsOf(user).Affordable
+	}
+	deliver(app)
+	heard := listen(t, app, p.user, userTopic+p.user.Id)
+	c, err := app.FindRecordById("characters", gone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Delete(c); err != nil {
+		t.Fatal(err)
+	}
+	user, pairs := settings()
+	if !slices.Equal(pairs, []affordPair{ludra, {stays, "Fire Temple"}}) || len(toldOf(user)) != 2 {
+		t.Fatalf("kept %v, told %v", pairs, toldOf(user))
+	}
+	deliver(app)
+	if _, news, ok := heard.next(); !ok || news["notifications"] == nil {
+		t.Fatalf("open pages heard %v", news)
+	}
+	if _, err := writeSettings(app, body{"catalog": []any{map[string]any{"name": "Fire Temple", "cost": 40.0}}}); err != nil {
+		t.Fatal(err)
+	}
+	token, err := p.user.NewAuthToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Saved as the page sends it, with one more change.
+	ask(t, app, http.MethodPost, "/api/odyle/notifications", map[string]string{"Authorization": token}, `{"channels":{"tray":true},"leadMinutes":[30],"kinds":{"runs":true},"quiet":{"from":"","to":"","timeZone":""},"affordable":`+asJSON(t, pairs)+`}`, 200)
+	if _, after := settings(); !slices.Equal(after, pairs) {
+		t.Fatalf("after a save %v, want %v", after, pairs)
+	}
+	p.read(stays, 0, 100, "2026-12-01T09:00:00Z")
+	p.heard("2026-12-01T09:02:00Z", "only the listed one", `"dungeons":[{"name":"Fire Temple","cost":40}]`)
+	// An account deleted with its characters leaves nothing to forget.
+	user, _ = settings()
+	if err := app.Delete(user); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // A cap alert counts with the smaller cap when the membership ends before the pool is full.
@@ -709,6 +859,44 @@ func TestCapAlertsKnowTheMembershipsEnd(t *testing.T) {
 			t.Errorf("%s: %q %s", check.why, state, asJSON(t, alert))
 		}
 	}
+}
+
+// Told soon for the smaller cap, the owner is not told again when the membership ends, neither before
+// the account is switched nor after.
+func TestACapAlertComesOnceOverTheMembershipsEnd(t *testing.T) {
+	app := newTestApp(t)
+	p := watchPlayer(t, app, "Ending")
+	id := p.character("Lumina", 700, 0, "2026-12-01T17:00:00Z")
+	until := mustTime(t, "2026-12-01T19:03:00Z")
+	p.set(func(user *core.Record) {
+		n := defaultNotifications()
+		n.Kinds.Cap = true
+		user.Set("notifications", n)
+		user.Set("membership", "yes")
+		user.Set("membershipUntil", until)
+	})
+	if _, err := app.DB().NewQuery("UPDATE characters SET answeredCap = 840 WHERE id = {:id}").Bind(dbx.Params{"id": id}).Execute(); err != nil {
+		t.Fatal(err)
+	}
+	job := func(at string, want int, state string) {
+		t.Helper()
+		out, err := capAlertsAt(app, mustTime(t, at))
+		told, jobsErr := jobsOf(app, id)
+		if err != nil || jobsErr != nil || out.Done != want || told.CapAlert != state {
+			t.Fatalf("%s: %v %v %+v, state %q, want %d %q", at, err, jobsErr, out, told.CapAlert, want, state)
+		}
+	}
+	job("2026-12-01T15:05:00Z", 0, "")
+	job("2026-12-01T18:05:00Z", 1, "soon")
+	job("2026-12-01T19:05:00Z", 0, "full") // ended, and the account not switched yet
+	user, err := app.FindRecordById("users", p.user.Id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := endMembership(app, user, until); err != nil {
+		t.Fatal(err)
+	}
+	job("2026-12-01T20:05:00Z", 0, "full")
 }
 
 func TestTheChosenAlertsAreWordedInBothLanguages(t *testing.T) {

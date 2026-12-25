@@ -91,6 +91,7 @@ func Register(app core.App) {
 	watchRealtimeConnections(app)
 	watchChanges(app)
 	watchServerCounts(app)
+	watchAffordable(app)
 	watchGameClasses(app)
 	watchWeekSpends(app)
 	watchPlaces(app)

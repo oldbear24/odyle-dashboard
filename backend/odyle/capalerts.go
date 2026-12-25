@@ -34,7 +34,8 @@ const capAlertsFor = 30 * 24 * time.Hour
 
 // capState projects a character's natural pool to the moment and says whether it is full
 // ("full"), within capTicks ticks of its cap ("soon") or neither (""). When the membership ends
-// (membershipUntil, zero for no end known) before the pool is full, it is full at the smaller cap.
+// (membershipUntil, zero for no end known) before the pool is full, it is full at the smaller cap; once
+// it ended, that cap counts at once, before the odyle-membership job switches the account.
 func capState(c *Character, rules clockRules, capTicks int64, membershipUntil, at time.Time) (string, capAlert) {
 	base, _, ok := c.naturalParts()
 	from := c.GetDateTime("lastReadingAt").Time()
@@ -46,6 +47,9 @@ func capState(c *Character, rules clockRules, capTicks int64, membershipUntil, a
 		return "", capAlert{}
 	}
 	limit, tick := caps[0], tickFor(c.GetInt64("regenTick"), rules)
+	if !membershipUntil.IsZero() && !membershipUntil.After(at) {
+		limit = min(limit, rules.Caps[0])
+	}
 	now := projectBase(base, int64(len(clockTicks(from, at, rules.TickHours, 60*8))), tick, limit)
 	alert := capAlert{CharacterId: c.Id, CharacterName: c.Name(), Base: now, Cap: limit, Settled: len(caps) == 1, Tick: tick}
 	if now >= limit {
@@ -76,7 +80,9 @@ func capState(c *Character, rules clockRules, capTicks int64, membershipUntil, a
 }
 
 // capAlerts is the odyle-cap-alerts job.
-func capAlerts(app core.App) (result, error) {
+func capAlerts(app core.App) (result, error) { return capAlertsAt(app, time.Now()) }
+
+func capAlertsAt(app core.App, at time.Time) (result, error) {
 	rules := loadSettings(app).Clock
 	if rules.Paused {
 		return result{Skipped: "clock"}, nil
@@ -87,7 +93,7 @@ func capAlerts(app core.App) (result, error) {
 	if err := app.DB().NewQuery("SELECT id FROM users WHERE json_extract(notifications, '$.kinds.cap') = 1").All(&accounts); err != nil {
 		return result{}, err
 	}
-	at, out := time.Now(), result{}
+	out := result{}
 	for _, row := range accounts {
 		user, err := app.FindRecordById("users", row.Id)
 		if err != nil {

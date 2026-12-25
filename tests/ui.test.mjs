@@ -4023,8 +4023,67 @@ test('the alerts a player chooses are set in the Notifications form and shown in
     ]);
     assert.equal(await form.evaluate(el => el.scrollWidth > el.clientWidth), false, 'nothing sticks out of the form');
     await shot(page, 'account-alerts');
-    await form.locator('.afford-chip').click();
-    await form.locator('.afford-chip').waitFor({ state: 'detached' });
+    // One change at a time: while an answer is held, neither another change nor the form goes out.
+    const chips = form.locator('.afford-chip'),
+      add = form.locator('[data-action="afford-add"]'),
+      submit = form.locator('[type=submit]'),
+      focused = () => page.evaluate(() => document.activeElement?.innerText || document.activeElement?.name || '');
+    let release,
+      asked = 0;
+    const held = new Promise(done => (release = done));
+    await page.route('**/api/odyle/notifications', async route => {
+      asked++;
+      await held;
+      await route.continue();
+    });
+    await form.locator('[name=affordDungeon]').selectOption('Abyssal Forge: Ludra');
+    await add.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.afford').disabled);
+    assert.equal(await add.isDisabled(), true);
+    assert.equal(await submit.isDisabled(), true);
+    await chips.first().click({ force: true });
+    await add.click({ force: true });
+    await form.evaluate(el => el.requestSubmit());
+    release();
+    await chips.nth(1).waitFor();
+    assert.equal(asked, 1);
+    assert.equal(await add.isDisabled(), false);
+    assert.match(await focused(), /^Add$/i);
+    assert.deepEqual(
+      (await saved()).affordable.map(p => p.dungeon),
+      ['Fire Temple', 'Abyssal Forge: Ludra'],
+    );
+    assert.equal((await saved()).kinds.short, true, 'the rest of the settings stays');
+    // After an error the controls are back and nothing changed.
+    await page.unroute('**/api/odyle/notifications');
+    await page.route('**/api/odyle/notifications', route =>
+      route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Out of order."}' }),
+    );
+    await chips.first().focus();
+    await page.keyboard.press('Enter');
+    await toast(page).filter({ hasText: 'Out of order.' }).waitFor();
+    assert.equal(await chips.first().isEnabled(), true);
+    assert.equal(await submit.isEnabled(), true);
+    assert.equal(await chips.count(), 2);
+    assert.match(await focused(), /Fire Temple/);
+    await page.unroute('**/api/odyle/notifications');
+    // A dungeon off the list is shown, stays over a save and can be removed; the keyboard goes on
+    // to the next chip, then to the characters.
+    assert.equal((await request('/api/odyle/admin/settings', { catalog: catalog.slice(0, 1) }, operator)).status, 200);
+    await page.reload();
+    await chips.filter({ hasText: 'Chooser · Abyssal Forge: Ludra · no longer in the list' }).waitFor();
+    await form.locator('[name=tray]').uncheck();
+    await submit.click();
+    await toast(page).filter({ hasText: 'Notifications saved.' }).waitFor();
+    assert.equal((await saved()).affordable.length, 2);
+    await chips.first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelectorAll('.afford-chip').length === 1);
+    await page.waitForFunction(() => /Ludra/.test(document.activeElement?.innerText));
+    await page.keyboard.press('Enter');
+    await chips.waitFor({ state: 'detached' });
+    await page.waitForFunction(() => document.activeElement?.name === 'affordCharacter');
     assert.deepEqual((await saved()).affordable, []);
     assert.deepEqual(errors, []);
   } finally {

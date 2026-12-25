@@ -985,6 +985,15 @@ dialog .scope-note {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.afford-chip.is-gone {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--muted);
+}
+.afford:disabled .afford-chip {
+  opacity: 0.6;
+}
 .afford-chip i {
   font-size: 15px;
   font-style: normal;

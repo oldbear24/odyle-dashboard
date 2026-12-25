@@ -153,4 +153,30 @@ test('the Notifications card offers the alerts, all off until turned on', async 
   assert.match(on, /<option value="6" selected>/, 'a time saved elsewhere is offered too');
   assert.equal(on.match(/class="afford-chip"/g).length, 1, 'a deleted character is not listed');
   assert.match(on, /Lumina · Fire Temple · 40/);
+  // Said once that the Windows app does not show them yet.
+  assert.equal(on.match(/It does not show the alerts of/g).length, 1);
+  // While a change is saved, neither another one nor the form goes out.
+  assert.match(on, /<fieldset class="afford" >/);
+  const saving = view({ alertChoices, notifications, affordSaving: true });
+  assert.match(saving, /<fieldset class="afford" disabled>/);
+  assert.match(saving, /type="submit" disabled>Save notifications/);
+  // A dungeon taken off the list shows, to be removed, also when none is left to choose.
+  const off = { ...notifications, affordable: [{ character: 'c1', dungeon: 'Old Cave' }] };
+  for (const dungeons of [alertChoices.dungeons, []]) {
+    const html = view({ alertChoices: { ...alertChoices, dungeons }, notifications: off });
+    assert.match(html, /afford-chip is-gone[^>]*>.+Lumina · Old Cave · no longer in the list/);
+    assert.equal(html.includes('affordCharacter'), dungeons.length > 0);
+  }
+  // At 20 it says so instead of offering another; a deleted character's pair counts for nothing.
+  const many = n => ({
+    ...notifications,
+    affordable: [
+      { character: 'gone', dungeon: 'Fire Temple' },
+      ...Array.from({ length: n }, (_, i) => ({ character: 'c1', dungeon: 'Cave ' + i })),
+    ],
+  });
+  assert.match(view({ alertChoices, notifications: many(19) }), /affordCharacter/);
+  const full = view({ alertChoices, notifications: many(20) });
+  assert.match(full, /That is all 20 there can be\. Remove one to add another\./);
+  assert.doesNotMatch(full, /affordCharacter/);
 });
