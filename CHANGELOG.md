@@ -7,6 +7,12 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ### Changed
 - The server uses a newer version of the library that talks to Anthropic's models.
 
+## 3.14.4 · 2026-12-25
+
+### Fixed
+- Signing out, or signing in with another account, in one tab now also reaches a tab that is still loading or waiting for the server. Such a tab could miss it and sign the whole browser back in to the earlier account.
+- **Sign out everywhere** keeps this browser signed in, as it says, also when another of its tabs is just loading.
+
 ## 3.14.3 · 2026-12-25
 
 ### Changed

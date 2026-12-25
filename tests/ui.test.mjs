@@ -57,6 +57,15 @@ async function request(path, body, auth, method = 'POST') {
   }
   return send(path, body, auth, method);
 }
+// Runs a job by hand. The scheduler starts the minute's jobs at :00 and the server refuses a second
+// run of one that is still going, so only that refusal is asked again; every other answer is the test's.
+async function runJob(name, auth) {
+  for (let tries = 40; ; tries--) {
+    const answer = await request('/api/odyle/admin/jobs/' + name, {}, auth);
+    if (!tries || answer.status !== 400 || !/^This job is running right now/.test(answer.data?.message)) return answer;
+    await delay(250);
+  }
+}
 // The membership's end a character login read, as Odyle for Windows 1.5.0 sends it (the test build
 // accepts only its own fixture adapter).
 async function gameMembership(auth, sessionId, left) {
@@ -356,16 +365,18 @@ before(async () => {
       },
     },
   );
-  for (
-    let i = 0;
-    i < 50 &&
-    !(await fetch(url + '/api/health').then(
+  // Up to 30 seconds: a busy machine takes a while to start the backend with all its migrations.
+  const healthy = () =>
+    fetch(url + '/api/health').then(
       r => r.ok,
       () => false,
-    ));
-    i++
-  )
+    );
+  let up = await healthy();
+  for (let i = 0; i < 300 && !up; i++) {
     await delay(100);
+    up = await healthy();
+  }
+  assert.ok(up, 'The backend failed to start (build it with npm run backend:build)');
   browser = await chromium.launch(
     process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {},
   );
@@ -3900,7 +3911,7 @@ test('notifications are kept for the account, reach its other tabs and time the 
       200,
     );
     const operator = (await request('/__test__/superuser', { password: 'ui-test-cap-' + Date.now() })).data;
-    assert.equal((await request('/api/odyle/admin/jobs/odyle-cap-alerts', {}, operator)).status, 200);
+    assert.equal((await runJob('odyle-cap-alerts', operator)).status, 200);
     await page.waitForFunction(() => window.shown.length > 1, null, { timeout: 15000 });
     assert.equal((await page.evaluate(() => window.shown))[1], 'Nearly caps soon');
     // And by push; the minute's run reminders may be pushed around it, so it is looked for, not taken as the last.
@@ -5360,7 +5371,7 @@ test('superusers read who changed what in the audit log, narrow it and see new e
   let before = null;
   try {
     // Done before the page opens: a job run by hand.
-    assert.equal((await request('/api/odyle/admin/jobs/odyle-expiry', {}, operator)).status, 200);
+    assert.equal((await runJob('odyle-expiry', operator)).status, 200);
     await page.goto(url + '/_/#/odyle/audit');
     const rows = page.locator('.odyle-audit-feed .odyle-audit-entry');
     await rows.filter({ hasText: 'Ran odyle-expiry by hand' }).first().waitFor();
@@ -5949,9 +5960,10 @@ test('a tab whose account another tab replaced reloads as the new one, and clear
   const { page, errors, close } = await open(one, '#/account');
   try {
     assert.equal(await page.locator('#profile-form [name=displayName]').inputValue(), 'First tab account');
+    // The second tab shares the storage but runs no dashboard: one would reload by itself when the
+    // first tab renews the new account's sign-in, in the middle of what the test does there.
     const other = await page.context().newPage();
-    await other.goto(url + '/#/account');
-    await other.locator('#profile-form').waitFor();
+    await other.goto(url + '/api/odyle/announcement');
     // Another account signs in in the second tab: the first reloads and is that account.
     const reloaded = page.waitForEvent('load');
     await other.evaluate(
@@ -5967,6 +5979,108 @@ test('a tab whose account another tab replaced reloads as the new one, and clear
     await page.locator('[data-action="discord"]').waitFor({ timeout: 5000 });
     await toast(page).filter({ hasText: 'You signed out in another tab.' }).waitFor();
     assert.equal(await page.locator('.personal-characters').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+test('a tab still renewing its sign-in follows another tab that switches accounts or signs out meanwhile (#198)', async () => {
+  const [one, two] = await Promise.all([account('Renewing first'), account('Renewing second')]);
+  const { page, errors, close } = await open(one, '#/account');
+  // Loads the page again and holds the answer to its renewal, while the page is drawn already (#186):
+  // the server's, a refusal (401) or none at all (0).
+  const reloadHeld = async (name, status = 200) => {
+    let release, sent;
+    const gate = new Promise(resolve => (release = resolve)),
+      asked = new Promise(resolve => (sent = resolve));
+    await page.route(
+      '**/api/collections/users/auth-refresh',
+      async route => {
+        const response = await route.fetch();
+        sent();
+        await gate;
+        if (!status) await route.abort();
+        else if (status === 401) await route.fulfill({ status, json: { status, message: 'Refused.', data: {} } });
+        else await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    await page.reload();
+    await asked;
+    await showsAccount(name);
+    return release;
+  };
+  const showsAccount = name =>
+    page.waitForFunction(wanted => document.querySelector('#profile-form [name=displayName]')?.value === wanted, name);
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('odyle.account') || 'null')?.record?.id);
+  // What the other tab does. Browsers bring a change of the storage to the other tabs a moment later,
+  // so the held answer waits until this tab has it.
+  const signIn = async ({ token, record }) => {
+    await other.evaluate(session => localStorage.setItem('odyle.account', session), JSON.stringify({ token, record }));
+    await page.waitForFunction(
+      id => JSON.parse(localStorage.getItem('odyle.account') || 'null')?.record?.id === id,
+      record.id,
+    );
+  };
+  const signOut = async () => {
+    await other.evaluate(() => localStorage.removeItem('odyle.account'));
+    await page.waitForFunction(() => !localStorage.getItem('odyle.account'));
+  };
+  const signedInAgain = async () => {
+    await signIn(one);
+    await page.locator('[data-action="discord"]').waitFor({ state: 'detached' });
+    await page.goto(url + '/#/account');
+    await showsAccount('Renewing first');
+  };
+  const signedOut = async () => {
+    await page.locator('[data-action="discord"]').waitFor({ timeout: 5000 });
+    await toast(page).filter({ hasText: 'You signed out in another tab.' }).waitFor();
+    assert.equal(await kept(), undefined);
+  };
+  // The other tab: the same browser storage without a dashboard of its own that reacts to it.
+  const other = await page.context().newPage();
+  try {
+    await other.goto(url + '/api/odyle/announcement');
+    // Another account signs in: the late answer neither puts the first one back nor keeps this tab on it.
+    let release = await reloadHeld('Renewing first');
+    await signIn(two);
+    release();
+    await showsAccount('Renewing second');
+    assert.equal(await kept(), two.record.id);
+    // A sign-out: the late answer does not sign this browser in again.
+    release = await reloadHeld('Renewing second');
+    await signOut();
+    release();
+    await signedOut();
+    // The server out of reach meanwhile: signed out all the same, not "still signed in".
+    await signedInAgain();
+    release = await reloadHeld('Renewing first', 0);
+    await signOut();
+    release();
+    await signedOut();
+    // The same while the page waits for the next try: at once, not with it ten seconds later.
+    await signedInAgain();
+    (await reloadHeld('Renewing first', 0))();
+    await page.getByRole('heading', { name: 'The Odyle server is out of reach' }).waitFor();
+    await signOut();
+    await signedOut();
+    // Sign out everywhere in the other tab: the refusal of the old token leaves the new one alone.
+    await signedInAgain();
+    release = await reloadHeld('Renewing first', 401);
+    await delay(1100); // tokens of one second are the same
+    const renewed = await request('/api/collections/users/auth-refresh', {}, one);
+    assert.equal(renewed.status, 200, JSON.stringify(renewed.data));
+    await signIn(renewed.data);
+    await page.waitForFunction(
+      token => JSON.parse(localStorage.getItem('odyle.account')).token === token,
+      renewed.data.token,
+    );
+    release();
+    await page.waitForResponse('**/api/odyle/announcement');
+    await showsAccount('Renewing first');
+    assert.equal(await kept(), one.record.id);
+    assert.equal(await page.locator('[data-action="discord"]').count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await close();
