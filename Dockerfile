@@ -1,6 +1,7 @@
 # The static build is the same for every architecture, so it runs natively instead of under emulation.
 # The Node major must match .node-version (CI reads that file; scripts/check-node-version.mjs checks this line).
 # The base images are pinned by the digest of their multi-platform index; Dependabot moves tag and digest.
+# A newer Go in backend/go.mod needs the digest of a Go image that has it, or the build here fails.
 FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS web
 WORKDIR /src
 COPY package*.json ./

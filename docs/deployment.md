@@ -102,7 +102,7 @@ gh attestation verify odyle-dashboard-<version>-linux-amd64.zip --repo oldbear24
 gh attestation verify oci://ghcr.io/oldbear24/odyle-dashboard:<version> --repo oldbear24/odyle-dashboard
 ```
 
-It succeeds only when a workflow of this repository on GitHub built exactly that file or image, and fails for one that was changed or replaced afterwards. It does not show that the code is safe or free of mistakes. Nothing checks it for you: neither Docker nor the server looks at it. The command checks the image the tag names at that moment; to run exactly that one, pin the digest it prints (`ghcr.io/oldbear24/odyle-dashboard@sha256:…`). The Windows app has its own records in its repository, and its updater does not check them.
+It succeeds only when a workflow of this repository on GitHub built exactly that file or image, and fails for one that was changed afterwards or built elsewhere. It does not check the name or the version: an older release of ours under another name or tag passes too. It does not show that the code is safe or free of mistakes. Nothing checks it for you: neither Docker nor the server looks at it. The command checks the image the tag names at that moment; to run exactly that one, pin the digest it prints (`ghcr.io/oldbear24/odyle-dashboard@sha256:…`). The Windows app has its own records in its repository, and its updater does not check them.
 
 The base images in the `Dockerfile` are pinned by digest. A fixed base image therefore reaches a release only once the digest is raised, which Dependabot proposes every week.
 
