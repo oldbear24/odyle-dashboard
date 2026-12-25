@@ -22,34 +22,34 @@ func TestCapStateFollowsTheOdyleClock(t *testing.T) {
 	}
 	// 530 at 14:00 with the cap open: 560 after two ticks, 16:00 and 19:00.
 	read(530, 530, "2026-10-15T14:00:00Z")
-	if state, _ := capState(c, rules, 1, at); state != "" {
+	if state, _ := capState(c, rules, 1, time.Time{}, at); state != "" {
 		t.Fatalf("two ticks away with one asked: %q", state)
 	}
-	state, alert := capState(c, rules, 2, at)
+	state, alert := capState(c, rules, 2, time.Time{}, at)
 	if state != "soon" || asJSON(t, alert) != `{"characterId":"`+c.Id+`","characterName":"Capped","state":"soon","base":530,"cap":560,"settled":false,"tick":15,"at":"2026-10-15T19:00:00.000Z"}` {
 		t.Fatalf("%s %s", state, asJSON(t, alert))
 	}
 	// A tick since the reading counts; a settled cap of 840 is far.
 	read(530, 530, "2026-10-15T12:30:00Z")
-	if state, alert := capState(c, rules, 1, at); state != "soon" || alert.Base != 545 {
+	if state, alert := capState(c, rules, 1, time.Time{}, at); state != "soon" || alert.Base != 545 {
 		t.Fatalf("%s %+v", state, alert)
 	}
 	read(530, 700, "2026-10-15T14:00:00Z")
-	if state, _ := capState(c, rules, 1, at); state != "" {
+	if state, _ := capState(c, rules, 1, time.Time{}, at); state != "" {
 		t.Fatalf("settled at 840: %q", state)
 	}
 	read(840, 840, "2026-10-15T14:00:00Z")
-	if state, alert := capState(c, rules, 0, at); state != "full" || !alert.Settled || alert.At != "" {
+	if state, alert := capState(c, rules, 0, time.Time{}, at); state != "full" || !alert.Settled || alert.At != "" {
 		t.Fatalf("%s %+v", state, alert)
 	}
 	// Characters not read for 30 days and readings without the two numbers are left alone.
 	read(560, 560, "2026-09-01T14:00:00Z")
-	if state, _ := capState(c, rules, 1, at); state != "" {
+	if state, _ := capState(c, rules, 1, time.Time{}, at); state != "" {
 		t.Fatalf("old: %q", state)
 	}
 	c.Set("parts", nil)
 	c.Set("lastReadingAt", stamp(at))
-	if state, _ := capState(c, rules, 1, at); state != "" {
+	if state, _ := capState(c, rules, 1, time.Time{}, at); state != "" {
 		t.Fatalf("no parts: %q", state)
 	}
 }

@@ -54,7 +54,7 @@ type job struct {
 	work     func(core.App) (result, error)
 }
 
-var jobNames = []string{"odyle-expiry", "odyle-portraits", "odyle-reminders", "odyle-retention", "odyle-old-characters", "odyle-stats", "odyle-health", "odyle-release", "odyle-cap-alerts", "odyle-membership", "odyle-push", "odyle-party-ready", "odyle-armory", "odyle-armory-scout", "odyle-announcement"}
+var jobNames = []string{"odyle-expiry", "odyle-portraits", "odyle-reminders", "odyle-retention", "odyle-old-characters", "odyle-stats", "odyle-health", "odyle-release", "odyle-cap-alerts", "odyle-player-alerts", "odyle-membership", "odyle-push", "odyle-party-ready", "odyle-armory", "odyle-armory-scout", "odyle-announcement"}
 
 // jobPauses are the jobs the Odyle pages can pause, with the setting that pauses each. They sit
 // apart from jobs because the odyle-health job's alerts read them (jobPaused), and jobs names that
@@ -75,6 +75,7 @@ var jobs = map[string]job{
 	"odyle-health":         {schedule: "*/5 * * * *", manual: true, work: checkHealth},
 	"odyle-release":        {schedule: "*/2 * * * *", manual: true, work: checkRelease},
 	"odyle-cap-alerts":     {schedule: "5 * * * *", manual: true, work: capAlerts},
+	"odyle-player-alerts":  {schedule: "2-57/5 * * * *", manual: true, work: playerAlerts},
 	"odyle-membership":     {schedule: "*/10 * * * *", manual: true, work: membershipWatch},
 	"odyle-push":           {schedule: "* * * * *", manual: true, work: pushReminders},
 	"odyle-party-ready":    {schedule: "* * * * *", manual: true, work: partyReady},

@@ -13,7 +13,8 @@ import (
 
 // An account's notification settings, kept on the dashboard (Account & data) and followed by
 // every client: which notifications (planned runs at up to three lead times, Odyle cap alerts,
-// the game membership's end),
+// the game membership's end, and the alerts a player chooses, playeralerts.go: enough Odyle for a
+// dungeon, short for a planned run, weekly entries left before the reset),
 // where (the Windows app's tray, browser tabs with the permission, Web Push), how many ticks
 // before the natural pool's cap a cap alert comes (0: when it is full) and quiet hours, a daily
 // span in the account's time zone in which none is shown. Accounts that never saved any get the
@@ -39,6 +40,10 @@ type notificationKinds struct {
 	// Membership: warnings before and when the game's membership ends (membership.go); on until
 	// turned off, like tasks.
 	Membership *bool `json:"membership"`
+	// Short: a character picked for a run is forecast to be short of its cost. Entries: weekly
+	// entries are left EntryHours before the reset. Both off until turned on (#277).
+	Short   *bool `json:"short"`
+	Entries *bool `json:"entries"`
 }
 
 // From and To are "HH:MM" (both empty: no quiet hours); a span over midnight wraps.
@@ -54,13 +59,34 @@ type notificationSettings struct {
 	Kinds       notificationKinds    `json:"kinds"`
 	CapTicks    *int64               `json:"capTicks"` // left out by older clients: 1
 	Quiet       quietHours           `json:"quiet"`
-	Saved       bool                 `json:"saved"` // false: the defaults, never saved
+	// Affordable: the characters and dungeons to tell of once the character has enough (#277).
+	Affordable []affordPair `json:"affordable"`
+	EntryHours *int64       `json:"entryHours"`
+	Saved      bool         `json:"saved"` // false: the defaults, never saved
 }
 
 func defaultNotifications() notificationSettings {
-	one := int64(1)
-	on := true
-	return notificationSettings{Channels: notificationChannels{Tray: true, Browser: true, Push: true}, LeadMinutes: []int64{15}, Kinds: notificationKinds{Runs: true, Tasks: &on, Ready: &on, Membership: &on}, CapTicks: &one}
+	one, hours := int64(1), int64(entryHours)
+	on, off := true, false
+	return notificationSettings{Channels: notificationChannels{Tray: true, Browser: true, Push: true}, LeadMinutes: []int64{15}, Kinds: notificationKinds{Runs: true, Tasks: &on, Ready: &on, Membership: &on, Short: &off, Entries: &off}, CapTicks: &one, Affordable: []affordPair{}, EntryHours: &hours}
+}
+
+// keeping fills in what a client from before dashboard 3.15.0 does not know and leaves out with
+// what the account had, so its save does not turn those alerts off.
+func (n notificationSettings) keeping(had notificationSettings) notificationSettings {
+	if n.Kinds.Short == nil {
+		n.Kinds.Short = had.Kinds.Short
+	}
+	if n.Kinds.Entries == nil {
+		n.Kinds.Entries = had.Kinds.Entries
+	}
+	if n.Affordable == nil {
+		n.Affordable = had.Affordable
+	}
+	if n.EntryHours == nil {
+		n.EntryHours = had.EntryHours
+	}
+	return n
 }
 
 var clockTime = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
@@ -96,6 +122,28 @@ func checkNotifications(n notificationSettings) (notificationSettings, error) {
 	n.Kinds.Ready = &ready
 	membership := n.Kinds.Membership == nil || *n.Kinds.Membership
 	n.Kinds.Membership = &membership
+	short := n.Kinds.Short != nil && *n.Kinds.Short
+	n.Kinds.Short = &short
+	entries := n.Kinds.Entries != nil && *n.Kinds.Entries
+	n.Kinds.Entries = &entries
+	hours := int64(entryHours)
+	if n.EntryHours != nil {
+		hours = *n.EntryHours
+	}
+	if hours < 1 || hours > entryHoursMost {
+		return n, badRequest("Warnings of unused entries come 1 to 96 hours before the reset.")
+	}
+	n.EntryHours = &hours
+	pairs := []affordPair{}
+	for _, p := range n.Affordable {
+		if !slices.ContainsFunc(pairs, func(had affordPair) bool { return had.key() == p.key() }) {
+			pairs = append(pairs, p)
+		}
+	}
+	if len(pairs) > affordPairs {
+		return n, badRequest("Choose up to 20 characters and dungeons.")
+	}
+	n.Affordable = pairs
 	q := n.Quiet
 	switch {
 	case q.From == "" && q.To == "":
@@ -165,15 +213,20 @@ func notifications(e *core.RequestEvent) error {
 		if json.Unmarshal(raw, &sent) != nil {
 			return nil, badRequest("Notification settings must be an object of channels, leadMinutes, kinds, capTicks and quiet.")
 		}
-		checked, err := checkNotifications(sent)
-		if err != nil {
-			return nil, err
-		}
 		record, err := app.FindRecordById("users", user.Id)
 		if err != nil {
 			return nil, err
 		}
+		checked, err := checkNotifications(sent.keeping(notificationsOf(record)))
+		if err != nil {
+			return nil, err
+		}
+		if checked.Affordable, err = ownPairs(app, user.Id, checked.Affordable); err != nil {
+			return nil, err
+		}
 		record.Set("notifications", checked)
+		// An alert turned off is forgotten, so turned on again it starts over.
+		record.Set("alertsTold", keptAlerts(toldOf(record), checked))
 		if err := app.Save(record); err != nil {
 			return nil, err
 		}

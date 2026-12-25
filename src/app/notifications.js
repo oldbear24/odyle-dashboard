@@ -3,7 +3,16 @@
 // or the first tick of a signed-in tab (parts.js).
 import { t, language, locale } from '../i18n.js';
 import { timestamp } from '../model.js';
-import { defaultNotifications, dueReminders, quietAt, capAlertText, deviceName } from '../notify.js';
+import {
+  defaultNotifications,
+  dueReminders,
+  quietAt,
+  capAlertText,
+  affordAlertText,
+  shortAlertText,
+  entryAlertText,
+  deviceName,
+} from '../notify.js';
 import { membershipAlertText } from '../membership.js';
 import { startsIn } from '../runs.js';
 import { state, storage } from './state.js';
@@ -52,6 +61,21 @@ export async function showCapAlerts(alerts) {
     await notice(title, { body, tag: 'cap-' + alert.characterId + '-' + alert.state, icon: 'icon-192.png' });
   }
 }
+// The alerts the player chose (backend playeralerts.go), once each across open tabs: the server sends
+// only those turned on, so only the place is asked here.
+const showChosen = (text, tag) => async alerts => {
+  if (!settingsNow().channels.browser || reminderState() !== 'on') return;
+  for (const alert of alerts) {
+    const { title, body } = text(alert);
+    await notice(title, { body, tag: tag(alert), icon: 'icon-192.png' });
+  }
+};
+export const showAffordAlerts = showChosen(affordAlertText, a => 'afford-' + a.characterId);
+export const showShortAlerts = showChosen(shortAlertText, a => 'short-' + a.runId);
+export const showEntryAlerts = showChosen(
+  entryAlertText,
+  a => 'entries-' + a.region + '-' + a.server + '-' + a.resetAt,
+);
 // Warnings of the game membership's end (backend membership.go), once per warning across open tabs.
 export async function showMembershipAlerts(alerts) {
   const settings = settingsNow();

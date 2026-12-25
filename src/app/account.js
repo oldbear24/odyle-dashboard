@@ -63,6 +63,18 @@ export function renderAccount() {
   if (accountSignature() !== renderedAccount) accountRender();
   else updateAges();
 }
+// The characters and dungeons to tell of once there is enough Odyle are saved as they are added and
+// removed; what else changed in the form stays as typed until it is saved.
+async function saveAffordable(affordable) {
+  const result = await send('notifications', {
+    ...(state.account.notifications || defaultNotifications),
+    affordable,
+  });
+  state.account.notifications = result.notifications;
+  accountRender();
+  toast(t('Notifications saved.'));
+}
+const affordable = () => state.account.notifications?.affordable || [];
 // The calendar feed's address, shown once after it was made (#35).
 let calendarLink = '';
 // News for the account page that came while a dialog was open (newsArrived).
@@ -94,6 +106,10 @@ export async function accountPage(ticket) {
 }
 
 onData({
+  affordRemove: el => {
+    const [character, dungeon] = JSON.parse(el.dataset.affordRemove);
+    return saveAffordable(affordable().filter(p => p.character !== character || p.dungeon !== dungeon));
+  },
   forgetDevice: el =>
     ask(
       esc(t('Remove {name}?', { name: el.dataset.name })),
@@ -118,6 +134,10 @@ onData({
   },
 });
 onAction({
+  'afford-add': () => {
+    const field = name => document.querySelector(`#notifications-form [name=${name}]`)?.value;
+    return saveAffordable([...affordable(), { character: field('affordCharacter'), dungeon: field('affordDungeon') }]);
+  },
   reminders: async () => {
     await toggleReminders();
     accountRender();
@@ -216,8 +236,11 @@ onSubmit({
         tasks: Boolean(data.tasks),
         ready: Boolean(data.ready),
         membership: Boolean(data.membership),
+        short: Boolean(data.short),
+        entries: Boolean(data.entries),
       },
       capTicks: Number(data.capTicks ?? 1),
+      entryHours: Number(data.entryHours ?? 24),
       quiet: {
         from: data.quietFrom || '',
         to: data.quietTo || '',

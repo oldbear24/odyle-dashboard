@@ -1,5 +1,6 @@
 import { t, locale } from './i18n.js';
 import { timestamp } from './model.js';
+import { membershipWhen } from './membership.js';
 
 // The account's notification settings (backend notifications.go): which notifications,
 // where, and quiet hours in the account's time zone. Every browser and Windows app follows
@@ -7,11 +8,16 @@ import { timestamp } from './model.js';
 export const defaultNotifications = {
   channels: { tray: true, browser: true, push: true, discord: false },
   leadMinutes: [15],
-  kinds: { runs: true, cap: false, tasks: true, ready: true, membership: true },
+  kinds: { runs: true, cap: false, tasks: true, ready: true, membership: true, short: false, entries: false },
   capTicks: 1,
   quiet: { from: '', to: '', timeZone: '' },
+  // The alerts a player chooses (backend playeralerts.go): characters and the dungeons they are
+  // watched for, and how many hours before the weekly reset unused entries are told of.
+  affordable: [],
+  entryHours: 24,
   saved: false,
 };
+export const entryHourChoices = [3, 12, 24, 48];
 // How many regeneration ticks before the cap a cap alert comes (0: when the pool is full).
 export const capTickChoices = [
   [0, 'when it is full'],
@@ -56,6 +62,15 @@ export function capAlertText(alert) {
     ? new Date(alert.at).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })
     : '';
   const values = { name: alert.characterName, when, tick: alert.tick, cap: Number(alert.cap).toLocaleString(locale()) };
+  // The membership ends first: the pool is full at the cap after it.
+  if (alert.state === 'soon' && alert.membershipUntil)
+    return {
+      title: t('{name} caps soon', values),
+      body: t(
+        'Its natural pool is full ≈ {when}: by then your membership ends and the cap is {cap}. Each tick of {tick} after that is lost.',
+        values,
+      ),
+    };
   if (alert.state === 'soon')
     return {
       title: t('{name} caps soon', values),
@@ -68,6 +83,56 @@ export function capAlertText(alert) {
     body: alert.settled
       ? t('Its natural pool is full: each tick of {tick} is lost until you spend some.', values)
       : t('Its natural pool is at {cap}: if that is its cap, each tick of {tick} is lost.', values),
+  };
+}
+// The alerts a player chooses (backend playeralerts.go), worded as its pushes are (pushsend.go) but
+// with local times. A character has enough for dungeons, read from the game or estimated.
+export function affordAlertText(alert) {
+  const values = {
+    name: alert.characterName,
+    value: Number(alert.value).toLocaleString(locale()),
+    dungeons: alert.dungeons.map(d => `${d.name} (${d.cost})`).join(', '),
+  };
+  return {
+    title: t('{name} has enough Odyle', values),
+    body: alert.estimate
+      ? t('An estimate: about {value} Odyle now, enough for: {dungeons}.', values)
+      : t('{value} Odyle now, enough for: {dungeons}.', values),
+  };
+}
+// The character picked for a run is forecast to be short at its start.
+export function shortAlertText(alert) {
+  const values = { ...alert, name: alert.characterName, when: membershipWhen(timestamp(alert.startsAt)) };
+  return {
+    title: t('{name} may be short for {dungeon}', values),
+    body: [
+      t('An estimate for the start {when}: about {missing} Odyle missing ({expected} of {cost}) · {room}.', values),
+      alert.membershipUntil &&
+        t('Your membership ends before it, so this counts with the cap of {cap} from then on.', values),
+    ]
+      .filter(Boolean)
+      .join(' '),
+  };
+}
+// Weekly entries left on a server before the reset; beyond six counts only how many more.
+// The entries go by the game's names, in Czech too, as on the server (data/locales.json).
+const entriesNamed = 6,
+  entryNames = { daily: 'Daily Dungeon', ascension: 'Ascension Trial', ludra: 'Ludra' };
+export function entryAlertText(alert) {
+  const named = alert.entries
+      .slice(0, entriesNamed)
+      .map(e => `${entryNames[e.name] ?? e.name} ${e.left}${e.characterName ? ` (${e.characterName})` : ''}`),
+    more = alert.entries.length - named.length;
+  if (more > 0) named.push('+' + more);
+  return {
+    title: t('{server}: unused entries, reset {when}', {
+      server: alert.server,
+      when: membershipWhen(timestamp(alert.resetAt)),
+    }),
+    body: t(
+      'Left as the game last showed them: {entries}. They are lost at the weekly reset; tickets from items stay.',
+      { entries: named.join(', ') },
+    ),
   };
 }
 // The run reminders due now: for each run not started yet, the smallest reminder time it is

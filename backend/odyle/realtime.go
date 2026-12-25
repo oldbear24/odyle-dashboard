@@ -65,6 +65,10 @@ type userNews struct {
 	notifications *notificationSettings
 	// cap alerts of its characters (capalerts.go)
 	capAlerts []capAlert
+	// the alerts it chose: enough Odyle for a dungeon, short for a run, entries left (playeralerts.go)
+	affordAlerts []affordAlert
+	shortAlerts  []shortAlert
+	entryAlerts  []entryAlert
 	// runs whose party is ready (partyready.go)
 	partyReady []partyNotice
 	// runs planned from the wishlist that invite the account (#45)
@@ -299,6 +303,15 @@ func deliverUser(index clientIndex, id string, n *userNews) {
 	}
 	if len(n.capAlerts) > 0 {
 		message["capAlerts"] = n.capAlerts
+	}
+	if len(n.affordAlerts) > 0 {
+		message["affordAlerts"] = n.affordAlerts
+	}
+	if len(n.shortAlerts) > 0 {
+		message["shortAlerts"] = n.shortAlerts
+	}
+	if len(n.entryAlerts) > 0 {
+		message["entryAlerts"] = n.entryAlerts
 	}
 	if n.membership != nil {
 		message["membership"] = n.membership

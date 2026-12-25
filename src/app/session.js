@@ -426,11 +426,14 @@ async function ownNews(data) {
     renderConnection();
   }
 }
-// Cap alerts of the account's characters (the job checked the quiet hours), parties ready and
+// Cap alerts of the account's characters and the alerts its player chose (the job checked the quiet hours), parties ready and
 // run invitations, as notifications of this browser (notifications.js).
 async function notify(data) {
   const kinds = [
     ['capAlerts', 'showCapAlerts'],
+    ['affordAlerts', 'showAffordAlerts'],
+    ['shortAlerts', 'showShortAlerts'],
+    ['entryAlerts', 'showEntryAlerts'],
     ['membershipAlerts', 'showMembershipAlerts'],
     ['partyReady', 'showPartyReady'],
     ['invites', 'showInvites'],

@@ -4,6 +4,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -24,13 +25,16 @@ import (
 var countNames = []struct {
 	name   string
 	server bool
+	// weekly: the base is given anew at the weekly reset (weekStart), so what is left of it then is
+	// lost. Only for counts whose reset is known; the warning before it is in playeralerts.go.
+	weekly bool
 }{
-	{"nightmare", false}, // Nightmare: 14, two more a day
-	{"ludra", false},     // Abyssal Forge: Ludra, rewards a week
-	{"shugo", true},      // Shugo Festival keys
-	{"invasion", true},   // Dimensional Invasion keys
-	{"daily", true},      // Daily Dungeon: 14 a week
-	{"ascension", true},  // Ascension Trial: 3 a week
+	{"nightmare", false, false}, // Nightmare: 14, two more a day
+	{"ludra", false, true},      // Abyssal Forge: Ludra, rewards a week
+	{"shugo", true, false},      // Shugo Festival keys
+	{"invasion", true, false},   // Dimensional Invasion keys
+	{"daily", true, true},       // Daily Dungeon: 14 a week
+	{"ascension", true, true},   // Ascension Trial: 3 a week
 }
 
 // keyMax bounds each number of a count.
@@ -42,10 +46,22 @@ func wrongKeysApp(version string) bool { return version == "1.3.0" || version ==
 
 // keyCount is one stored count: base and bonus as the game showed them, and at, when the game
 // first showed these numbers (a count sent again unchanged keeps its at, like lastReadingAt).
+// ReadAt is when it first showed them again after the weekly reset that came since, so entries
+// nobody used are told from entries nobody looked at.
 type keyCount struct {
-	Base  int64  `json:"base"`
-	Bonus int64  `json:"bonus"`
-	At    string `json:"at"`
+	Base   int64  `json:"base"`
+	Bonus  int64  `json:"bonus"`
+	At     string `json:"at"`
+	ReadAt string `json:"readAt,omitempty"`
+}
+
+// lastRead is the latest moment the game is known to have shown the count, to the week.
+func (k keyCount) lastRead() time.Time {
+	at, _ := parseDate(k.At)
+	if again, ok := parseDate(k.ReadAt); ok && again.After(at) {
+		return again
+	}
+	return at
 }
 
 // same is whether both show the same numbers, whenever the game first showed them.
@@ -135,11 +151,13 @@ func validKeys(value any) (map[string]keyCount, error) {
 // gameKeys stores the key counts the game showed a character of the account (POST /api/odyle/keys,
 // the Windows app's paired PC): the server's own once for all the account's characters there, the
 // others with the character. A request replaces only the counts it sends; a count sent unchanged
-// keeps the time it was first shown, and nothing is written when no count changed. Answers
+// keeps the time it was first shown, and nothing is written when no count changed, but for the
+// first time after a weekly reset (readAt), which is no news. Answers
 // { keys, serverNow } with every count of the character and its server.
 func gameKeys(e *core.RequestEvent) error {
 	return mutate(e, func(app core.App, user *core.Record, b body, _ *[]string) (any, error) {
-		if readSettings(app).ReaderPaused {
+		rules := readSettings(app)
+		if rules.ReaderPaused {
 			return nil, unavailable("Packet readers are paused by the server operators.")
 		}
 		session, err := ownSession(app, user.Id, b.str("sessionId"))
@@ -183,23 +201,29 @@ func gameKeys(e *core.RequestEvent) error {
 			return out, nil
 		}
 		ownChanged, sharedChanged := false, false
+		ownRead, sharedRead := false, false // the same numbers, for the first time this week
+		week := weekStart(time.Now(), rules.DailyResetHour, rules.WeeklyResetDay)
 		for _, kind := range countNames {
 			count, sent := read[kind.name]
 			if !sent {
 				continue
 			}
 			// A character without a server (none is saved so) would keep its counts itself.
-			stored, changed := own, &ownChanged
+			stored, changed, again := own, &ownChanged, &ownRead
 			if kind.server && c.Server() != "" && c.Region() != "" {
-				stored, changed = shared, &sharedChanged
+				stored, changed, again = shared, &sharedChanged, &sharedRead
 			}
 			if was, ok := stored[kind.name]; ok && was.same(count) {
+				if kind.weekly && was.lastRead().Before(week) {
+					was.ReadAt = at
+					stored[kind.name], *again = was, true
+				}
 				continue
 			}
 			count.At = at
 			stored[kind.name], *changed = count, true
 		}
-		if ownChanged {
+		if ownChanged || ownRead {
 			c.Set("keys", own)
 			// Only the counts: a whole save would write every field of the copy read here (and
 			// run its hooks), as location() explains. Rooms and the owner hear of it below.
@@ -207,7 +231,7 @@ func gameKeys(e *core.RequestEvent) error {
 				return nil, err
 			}
 		}
-		if sharedChanged {
+		if sharedChanged || sharedRead {
 			if row == nil {
 				if row, err = newRecord(app, "server_counts"); err != nil {
 					return nil, err

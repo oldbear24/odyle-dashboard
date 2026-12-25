@@ -60,6 +60,13 @@ const jobInfo = {
     about:
       "Tells players who turned cap alerts on when a character's natural pool, as the Odyle clock projects it, is about to reach its cap or is full: in their Windows app, open dashboards and by Web Push, outside their quiet hours. Never to rooms or Discord.",
   },
+  'odyle-player-alerts': {
+    label: 'Player alerts',
+    schedule: () => 'Every 5 minutes, from :02',
+    unit: 'alerts sent',
+    about:
+      'Tells players who turned them on when a character has enough Odyle for a dungeon they chose, when the character they picked is forecast to be short for a planned run, and which weekly entries are left before the reset: in their Windows app, open dashboards and by Web Push, outside their quiet hours. Never to rooms or Discord. While the Odyle clock is hidden only the entries are looked at.',
+  },
   'odyle-membership': {
     label: 'Membership ends',
     schedule: () => 'Every 10 minutes',

@@ -454,6 +454,95 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
     service.close();
   }
 });
+test('the alerts a player chose reach their devices by push and their own topic, and an older app keeps them', async () => {
+  const user = (await request('/__test__/account', { name: 'Alerted player' })).data,
+    operator = (await request('/__test__/superuser', {})).data,
+    settings = body => request('/api/odyle/admin/settings', body, operator, body === undefined ? 'GET' : 'POST'),
+    { catalog } = (await settings()).data.settings;
+  const service = await pushService();
+  try {
+    assert.equal((await settings({ catalog: [{ name: 'Alert Temple', cost: 40 }] })).status, 200);
+    assert.equal(
+      (
+        await request(
+          '/api/odyle/push-subscribe',
+          { endpoint: service.endpoint, keys: service.keys, language: 'cs', device: 'Edge on Windows' },
+          user,
+        )
+      ).status,
+      200,
+    );
+    const reader = await pairedApp(user),
+      session = (await openSession(reader)).data;
+    let sequence = 0;
+    const read = async (base, kind) => {
+      const res = await request(
+        '/api/odyle/report',
+        {
+          sessionId: session.sessionId,
+          sequence: ++sequence,
+          characterName: 'Alertia',
+          server: 'Lumiel',
+          region: 'GLOBAL_EU',
+          value: base,
+          source: 'packet',
+          parserVersion: 'test-fixture-v1',
+          confirmed: true,
+          base,
+          bonus: 0,
+          kind,
+        },
+        reader,
+      );
+      assert.equal(res.status, 200, JSON.stringify(res.data));
+    };
+    await read(5, 'snapshot');
+    const page = (await request('/api/odyle/account', undefined, user, 'GET')).data;
+    assert.deepEqual([page.notifications.affordable, page.notifications.kinds.short], [[], false]);
+    assert.deepEqual(page.alertChoices.dungeons, [{ name: 'Alert Temple', cost: 40 }]);
+    const character = page.alertChoices.characters[0].id,
+      older = {
+        channels: { tray: true, browser: true, push: true },
+        leadMinutes: [15],
+        kinds: { runs: true, cap: false },
+        capTicks: 1,
+        quiet: { from: '', to: '', timeZone: '' },
+      },
+      chosen = [{ character, dungeon: 'Alert Temple' }];
+    assert.equal((await request('/api/odyle/notifications', { ...older, affordable: chosen }, user)).status, 200);
+    // An app that does not know them saves the rest.
+    const kept = await request('/api/odyle/notifications', { ...older, capTicks: 2 }, user);
+    assert.deepEqual([kept.data.notifications.affordable, kept.data.notifications.capTicks], [chosen, 2]);
+    // The job may also run on its schedule meanwhile, so what arrived counts, not what a run did.
+    const run = async () => {
+      const ran = await request('/api/odyle/admin/jobs/odyle-player-alerts', {}, operator);
+      assert.deepEqual([ran.status, ran.data.result.failed], [200, 0], JSON.stringify(ran.data));
+    };
+    const arrived = () => service.received.filter(r => r.message.tag === 'afford-' + character);
+    await run();
+    assert.equal(arrived().length, 0);
+    await read(45, 'other');
+    await run();
+    await run();
+    assert.deepEqual(
+      arrived().map(r => r.message),
+      [
+        {
+          title: 'Alertia má dost Odyle',
+          body: 'Teď 45 Odyle, to stačí na: Alert Temple (40).',
+          tag: 'afford-' + character,
+          page: '#/',
+        },
+      ],
+    );
+    const exported = (await request('/api/odyle/export', undefined, user, 'GET')).data;
+    assert.deepEqual(exported.notifications.affordable, chosen);
+    assert.deepEqual(Object.values(exported.alertsTold), ['enough']);
+  } finally {
+    service.close();
+    assert.equal((await settings({ catalog })).status, 200);
+  }
+});
 test('catalog upgrade turns saved dungeon names into entries that cost Odyle per cube, with Season 2 in them', async () => {
   const operator = (await request('/__test__/superuser', {})).data,
     settings = body => request('/api/odyle/admin/settings', body, operator, body === undefined ? 'GET' : 'POST');
@@ -1228,6 +1317,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
       ['odyle-health', true, 'active'],
       ['odyle-release', true, 'active'],
       ['odyle-cap-alerts', true, 'active'],
+      ['odyle-player-alerts', true, 'active'],
       ['odyle-membership', true, 'active'],
       ['odyle-push', true, 'active'],
       ['odyle-party-ready', true, 'active'],
@@ -1443,6 +1533,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
       'active',
       'active',
       'off',
+      'active',
       'active',
       'active',
       'active',

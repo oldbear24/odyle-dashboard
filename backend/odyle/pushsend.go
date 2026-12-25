@@ -47,6 +47,9 @@ func capAlertPush(language string, a capAlert, at time.Time) pushMessage {
 		message.Title = pushText(language, "soon", a.CharacterName)
 		if a.Settled {
 			message.Body = pushText(language, "soonBody", hours, a.Tick)
+			if a.MembershipUntil != "" {
+				message.Body = pushText(language, "soonEndsBody", hours, a.Cap, a.Tick)
+			}
 		} else {
 			message.Body = pushText(language, "reachBody", a.Cap, hours)
 		}
@@ -59,6 +62,63 @@ func capAlertPush(language string, a capAlert, at time.Time) pushMessage {
 		message.Body = pushText(language, "atCapBody", a.Cap, a.Tick)
 	}
 	return message
+}
+
+// affordAlertPush words that a character has enough for dungeons; its tag is the one open dashboards
+// use, and a newer alert of the character takes the place of an older one.
+func affordAlertPush(language string, a affordAlert) pushMessage {
+	names := make([]string, len(a.Dungeons))
+	for i, d := range a.Dungeons {
+		names[i] = fmt.Sprintf("%s (%d)", d.Name, d.Cost)
+	}
+	body := "affordBody"
+	if a.Estimate {
+		body = "affordAbout"
+	}
+	return pushMessage{Title: pushText(language, "afford", a.CharacterName), Body: pushText(language, body, a.Value, strings.Join(names, ", ")), Tag: "afford-" + a.CharacterId, Page: "#/"}
+}
+
+// shortAlertPush words a forecast shortfall for a run.
+func shortAlertPush(language string, a shortAlert, at time.Time) pushMessage {
+	body := pushText(language, "shortBody", roughly(language, timeOf(a.StartsAt).Sub(at)), a.Missing, a.Expected, a.Cost, a.Room)
+	if a.MembershipUntil != "" {
+		body += " " + pushText(language, "shortEnds", a.Cap)
+	}
+	return pushMessage{Title: pushText(language, "short", a.CharacterName, a.Dungeon), Body: body, Tag: "short-" + a.RunId, Page: "#/room/" + a.RoomId}
+}
+
+// entriesNamed is how many counts a warning of unused entries names; the rest are "+n".
+const entriesNamed = 6
+
+// entryAlertPush words the weekly entries left before the reset.
+func entryAlertPush(language string, a entryAlert, at time.Time) pushMessage {
+	reset, _ := parseDate(a.ResetAt)
+	named := []string{}
+	for i, left := range a.Entries {
+		if i == entriesNamed {
+			named = append(named, fmt.Sprintf("+%d", len(a.Entries)-i))
+			break
+		}
+		text := fmt.Sprintf("%s %d", pushText(language, "entry-"+left.Name), left.Left)
+		if left.CharacterName != "" {
+			text += " (" + left.CharacterName + ")"
+		}
+		named = append(named, text)
+	}
+	return pushMessage{Title: pushText(language, "entries", a.Server, roughly(language, reset.Sub(at))), Body: pushText(language, "entriesBody", strings.Join(named, ", ")), Tag: entryTag(a), Page: "#/"}
+}
+
+func entryTag(a entryAlert) string { return "entries-" + a.Region + "-" + a.Server + "-" + a.ResetAt }
+
+// roughly is a time left in one unit: minutes, hours, or days from two on.
+func roughly(language string, left time.Duration) string {
+	switch {
+	case left < time.Hour:
+		return pushText(language, "minutes", max(1, int(math.Round(left.Minutes()))))
+	case left < 48*time.Hour:
+		return pushText(language, "hours", int(math.Round(left.Hours())))
+	}
+	return pushText(language, "days", int(math.Round(left.Hours()/24)))
 }
 
 // membershipAlertPush words a warning of the membership's end, in days or hours left as push

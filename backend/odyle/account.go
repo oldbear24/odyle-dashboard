@@ -65,7 +65,12 @@ func account(e *core.RequestEvent) error {
 		for i, d := range devices {
 			paired[i] = map[string]any{"id": d.Id, "name": d.Name(), "pairedAt": d.PairedAt(), "lastSignInAt": d.LastUsedAt()}
 		}
+		choices, err := alertChoices(e.App, user.Id, rules)
+		if err != nil {
+			return err
+		}
 		return e.JSON(200, map[string]any{
+			"alertChoices":    choices,
 			"account":         map[string]any{"id": user.Id, "displayName": user.DisplayName(), "email": user.Email(), "created": user.Created(), "lastActiveAt": user.LastActiveAt()},
 			"notifications":   notificationsOf(user.Record),
 			"membership":      user.GetString("membership"),
@@ -246,6 +251,7 @@ func exportData(e *core.RequestEvent) error {
 		return e.JSON(200, map[string]any{
 			"exportedAt":        now(),
 			"notifications":     notificationsOf(user.Record),
+			"alertsTold":        toldOf(user.Record),
 			"membership":        user.GetString("membership"),
 			"membershipUntil":   membershipEnd(user.Record),
 			"pushSubscriptions": pushExport(e.App, user.Id),

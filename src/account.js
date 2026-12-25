@@ -2,7 +2,14 @@ import { t, tn, languages, language, locale } from './i18n.js';
 import { escape as esc, age, timestamp } from './model.js';
 import { behind } from './release.js';
 import { icon } from './icons.js';
-import { defaultNotifications, leadChoices, leadLabel, browserZone, capTickChoices } from './notify.js';
+import {
+  defaultNotifications,
+  leadChoices,
+  leadLabel,
+  browserZone,
+  capTickChoices,
+  entryHourChoices,
+} from './notify.js';
 import { locationCard } from './places.js';
 import { pvpCard } from './pvp.js';
 import { skins as allSkins, defaultSkin } from './skins.js';
@@ -33,7 +40,25 @@ function skinCard(current, skins) {
     `<label class="skin-choice"><input type="radio" name="skin" value="${s.id}" data-skin-choice="${s.id}" ${s.id === current ? 'checked' : ''}><span class="skin-swatch" style="--sw-felt:${s.swatch.felt};--sw-panel:${s.swatch.panel};--sw-tab:${s.swatch.tab};--sw-accent:${s.swatch.accent};--sw-ink:${s.swatch.ink}" aria-hidden="true"><i></i><i></i><i></i></span><span class="skin-text"><strong>${esc(s.name())}</strong><small>${esc(s.about())}</small></span></label>`;
   return `<div class="setup-card skin-card"><h2 id="skin-title">${t('Look')}</h2><p>${t('The colours of the whole dashboard, on every device you sign in on.')}</p><div class="skin-choices" role="radiogroup" aria-labelledby="skin-title">${skins.map(tile).join('')}</div></div>`;
 }
-function notificationsCard(n, reminders, push, paused = false) {
+// The characters watched for a dungeon's cost, each with its remove button, and the form row that adds
+// one. Nothing while the account has no character or the server lists no dungeon.
+const affordMost = 20;
+function affordPicker(chosen, { characters = [], dungeons = [] } = {}) {
+  if (!characters.length || !dungeons.length) return '';
+  const cost = name => dungeons.find(d => d.name === name)?.cost;
+  const chips = chosen
+    .map(p => ({ ...p, name: characters.find(c => c.id === p.character)?.characterName, cost: cost(p.dungeon) }))
+    .filter(p => p.name && p.cost)
+    .map(p => {
+      const label = `${p.name} · ${p.dungeon} · ${p.cost}`;
+      return `<button class="afford-chip" type="button" data-afford-remove="${esc(JSON.stringify([p.character, p.dungeon]))}" title="${esc(t('Remove {name}', { name: label }))}"><span class="sr-only">${t('Remove')}</span>${esc(label)}<i aria-hidden="true">×</i></button>`;
+    });
+  const option = (value, label, on) => `<option value="${esc(value)}" ${on ? 'selected' : ''}>${esc(label)}</option>`;
+  const twins = name => characters.filter(c => c.characterName === name).length > 1;
+  return `<fieldset><legend>${t('Odyle for a dungeon')}</legend><small class="account-note">${t('Tell me when a character gets enough Odyle for a dungeon, as read from the game or estimated by the Odyle clock.')}</small>${chips.length ? `<div class="lead-choices">${chips.join('')}</div>` : ''}${chosen.length < affordMost ? `<div class="afford-add"><label>${t('Character')}<select name="affordCharacter">${characters.map(c => option(c.id, twins(c.characterName) ? `${c.characterName} (${c.server})` : c.characterName, c.main)).join('')}</select></label><label>${t('Dungeon')}<select name="affordDungeon">${dungeons.map(d => option(d.name, `${d.name} · ${d.cost}`)).join('')}</select></label><button class="button secondary small" type="button" data-action="afford-add">${t('Add')}</button></div>` : ''}</fieldset>
+`;
+}
+function notificationsCard(n, reminders, push, paused = false, choices = {}) {
   const leads = [...new Set([...leadChoices, ...n.leadMinutes])].sort((a, b) => a - b);
   const check = (name, on, label, extra = '') =>
     `<label class="check-row"><input type="checkbox" name="${name}" ${on ? 'checked' : ''} ${extra}> <span>${label}</span></label>`;
@@ -45,10 +70,18 @@ function notificationsCard(n, reminders, push, paused = false) {
         : reminders === 'on'
           ? t('This browser may show them.')
           : '';
+  const ahead = n.entryHours ?? 24,
+    resets = [...new Set([...entryHourChoices, ahead])]
+      .sort((a, b) => a - b)
+      .map(
+        hours =>
+          `<option value="${hours}" ${ahead === hours ? 'selected' : ''}>${esc(t('{n} h before the reset', { n: hours }))}</option>`,
+      );
   const zone = n.quiet.from ? n.quiet.timeZone : browserZone();
   return `<form id="notifications-form" class="setup-card notifications-card"><h2>${t('Notifications')}</h2><p>${t('For this account in every browser and Windows app. Room owners can also post runs to Discord under Room settings.')}</p>
-${paused ? `<p class="pairing-problem" role="status">${t("The server's operator has paused planned-run reminders for now.")}</p>` : ''}<fieldset><legend>${t('Planned runs')}</legend>${check('runs', n.kinds.runs, t('Remind me of runs I am going to'))}<div class="lead-choices" role="group" aria-label="${esc(t('Reminder times'))}">${leads.map(m => `<label class="chip-check"><input type="checkbox" name="lead" value="${m}" ${n.leadMinutes.includes(m) ? 'checked' : ''}><span>${esc(leadLabel(m))}</span></label>`).join('')}</div><small class="account-note">${t('Up to three times before each run.')}</small>${check('ready', n.kinds.ready !== false, t('Tell me when everyone going can claim a cube'))}<small class="account-note">${t('From an hour before a run I am going to, once everyone going plays live with enough Odyle for a cube.')}</small></fieldset>
-<fieldset><legend>${t('Odyle cap alerts')}</legend>${check('cap', n.kinds.cap, t("Tell me before a character's natural pool is full"))}<label>${t('When')}<select name="capTicks">${capTickChoices.map(([ticks, label]) => `<option value="${ticks}" ${(n.capTicks ?? 1) === ticks ? 'selected' : ''}>${esc(t(label))}</option>`).join('')}</select></label><small class="account-note">${t("Estimated by the Odyle clock from each character's last reading; a spend on a PC without the reader is not seen.")}</small></fieldset>
+${paused ? `<p class="pairing-problem" role="status">${t("The server's operator has paused planned-run reminders for now.")}</p>` : ''}<fieldset><legend>${t('Planned runs')}</legend>${check('runs', n.kinds.runs, t('Remind me of runs I am going to'))}<div class="lead-choices" role="group" aria-label="${esc(t('Reminder times'))}">${leads.map(m => `<label class="chip-check"><input type="checkbox" name="lead" value="${m}" ${n.leadMinutes.includes(m) ? 'checked' : ''}><span>${esc(leadLabel(m))}</span></label>`).join('')}</div><small class="account-note">${t('Up to three times before each run.')}</small>${check('ready', n.kinds.ready !== false, t('Tell me when everyone going can claim a cube'))}<small class="account-note">${t('From an hour before a run I am going to, once everyone going plays live with enough Odyle for a cube.')}</small>${check('short', n.kinds.short, t('Tell me when my character may be short for a run'))}<small class="account-note">${t('An estimate of its Odyle at the start, for runs I have a place in and picked a character for.')}</small></fieldset>
+${affordPicker(n.affordable || [], choices)}<fieldset><legend>${t('Odyle cap alerts')}</legend>${check('cap', n.kinds.cap, t("Tell me before a character's natural pool is full"))}<label>${t('When')}<select name="capTicks">${capTickChoices.map(([ticks, label]) => `<option value="${ticks}" ${(n.capTicks ?? 1) === ticks ? 'selected' : ''}>${esc(t(label))}</option>`).join('')}</select></label><small class="account-note">${t("Estimated by the Odyle clock from each character's last reading; a spend on a PC without the reader is not seen.")}</small></fieldset>
+<fieldset><legend>${t('Weekly entries')}</legend>${check('entries', n.kinds.entries, t('Tell me about unused entries before the weekly reset'))}<label>${t('When')}<select name="entryHours">${resets.join('')}</select></label><small class="account-note">${t('Daily Dungeon, Ascension Trial and Ludra, if the game showed them since the last reset. Tickets from items stay, so they do not count.')}</small></fieldset>
 <fieldset><legend>${t('Game membership')}</legend>${check('membership', n.kinds.membership !== false, t('Tell me before my membership ends'))}<small class="account-note">${t('Three days before, on its last day and when it ends, from the end Odyle for Windows reads in the game.')}</small></fieldset>
 <fieldset><legend>${t('Daily and weekly tasks')}</legend>${check('tasks', n.kinds.tasks !== false, t('Two hours before a reset, list the tasks still open'))}<small class="account-note">${t("In the Windows app's tray, once per reset, and never when everything is done.")}</small></fieldset>
 <fieldset><legend>${t('Where')}</legend>${check('tray', n.channels.tray, t('Windows app (tray)'))}${check('browser', n.channels.browser, t('Browsers with the dashboard open'))}${here ? `<small class="account-note">${here}</small>` : reminders === 'off' ? `<button class="button secondary small" type="button" data-action="reminders">${t('Allow in this browser')}</button>` : ''}${check('push', n.channels.push, t('Phones and computers with push on, even with the dashboard closed'))}${pushRow(push)}${check('discord', n.channels.discord, t('A mention in Discord when a room posts a run I am going to'))}<small class="account-note">${t('Only in rooms whose owner connected Discord, with the Discord account you sign in with. Not in your quiet hours.')}</small></fieldset>
@@ -99,6 +132,7 @@ export function accountView({
   now,
   calendar = { on: false },
   calendarLink = '',
+  alertChoices = {},
   skin = defaultSkin,
   skins = allSkins.filter(s => !s.season),
 }) {
@@ -133,7 +167,7 @@ export function accountView({
 <div class="setup-card"><h2>${t('Language')}</h2><p>${t('Used for the whole dashboard in this browser.')}</p><label>${t('Language')}<select id="language-select">${languages.map(l => `<option value="${l.code}" ${l.code === language() ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label></div>
 ${skinCard(skin, skins)}
 ${membershipCard(membershipUntil, now)}${locationCard(shareLocation, retention?.locationDays)}${pvpCard(pvpStats, retention?.pvpDays)}${teammatesCard(shareTeammates)}${calendarCard(calendar, calendarLink)}</div>
-${notificationsCard(notifications, reminders, push, paused.reminders)}
+${notificationsCard(notifications, reminders, push, paused.reminders, alertChoices)}
 </div>
 <section class="party-section"><div class="section-heading"><h2>${t('Windows apps')} <span>${pcRows.length + others.length}</span></h2><button class="button secondary" data-action="desktop">${t('Pair Windows app')} ${icon('arrow')}</button></div><div class="wish-panel">${appRows ? `<div class="wish-list">${appRows}</div>` : `<p class="wish-empty">${t('No Windows app is paired with this account.')}</p>`}<p class="wish-note account-foot">${t('Lost a PC? Remove it above: it stops reading within a minute and needs a new connection link. Shared your account by mistake? Sign out everywhere: every browser and Windows app loses access and needs to sign in or pair again. This browser stays signed in.')} <button class="text-button" data-action="sign-out-everywhere">${t('Sign out everywhere')} ${icon('arrow')}</button></p></div></section>
 <section class="party-section"><div class="section-heading"><h2>${t('Your data')}</h2><span class="refresh-label">${esc(tn(characters, '{n} character saved', '{n} characters saved'))} · ${esc(t('up to {limit}', { limit: limits.characters }))}</span></div>${usage ? `<p class="account-usage">${esc(t('Rooms you lead {owned}/{ownedMax} · rooms {rooms}/{roomsMax} · PCs {pcs}/{pcsMax} · characters {characters}/{charactersMax}', { owned: usage.ownedRooms, ownedMax: limits.ownedRooms, rooms: usage.memberships, roomsMax: limits.memberships, pcs: usage.desktopDevices, pcsMax: limits.desktopDevices, characters: usage.characters, charactersMax: limits.characters }))}${account.created ? ' · ' + esc(t('member since {date}', { date: day(account.created) })) : ''}</p>` : ''}${retention?.deleteAfter ? `<p class="account-usage">${esc(t('Accounts unused for {days} days are deleted. Yours would be on {date} if you stayed away; any visit moves the date.', { days: retention.inactiveAccountDays, date: day(retention.deleteAfter) }))}</p>` : ''}<div class="account-grid">

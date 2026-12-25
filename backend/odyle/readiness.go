@@ -168,9 +168,9 @@ func broughtBy(user string, entries []readyEntry, now time.Time, pick string) *r
 // runCost is what a cube of a run's dungeon costs: its catalog cost, else the server-wide Odyle
 // per cube (src/main.js costOf).
 func runCost(rules settings, dungeon string) int64 {
-	key := strings.ToLower(strings.Join(strings.Fields(dungeon), " "))
+	key := dungeonKey(dungeon)
 	for _, d := range rules.Dungeons {
-		if d.Cost > 0 && strings.ToLower(strings.Join(strings.Fields(d.Name), " ")) == key {
+		if d.Cost > 0 && dungeonKey(d.Name) == key {
 			return d.Cost
 		}
 	}
@@ -178,6 +178,17 @@ func runCost(rules settings, dungeon string) int64 {
 		return rules.OdylePerCube
 	}
 	return 40
+}
+
+// dungeonKey is a dungeon's name as names are compared: any case and spacing.
+func dungeonKey(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), " "))
+}
+
+// catalogCost is what a cube of a dungeon costs, and whether the catalog lists the dungeon.
+func catalogCost(rules settings, dungeon string) (cost int64, listed bool) {
+	key := dungeonKey(dungeon)
+	return runCost(rules, dungeon), slices.ContainsFunc(rules.Dungeons, func(d dungeonEntry) bool { return dungeonKey(d.Name) == key })
 }
 
 // unconfirmedCost is whether the catalog marks a run's dungeon as not confirmed in the game yet.
@@ -226,6 +237,18 @@ func runClaims(r *Run, party []string, entries []readyEntry, users map[string]st
 	return claim, of
 }
 
+// entryOf is a character as the rules see it, with the presence it carries (present).
+func entryOf(c *Character, user, role string) readyEntry {
+	valid := c.GetBool("valid")
+	e := readyEntry{ID: c.Id, User: user, Role: role, CharacterName: c.Name(), Value: c.Value(), Confirmed: c.Confirmed(), Valid: &valid, Source: c.GetString("source"),
+		Sharing: true, LastSeenAt: c.GetString("lastSeenAt"), LastReadingAt: c.GetString("lastReadingAt"),
+		RegenTick: c.GetInt64("regenTick"), NaturalMax: c.GetInt64("naturalMax"), AnsweredCap: c.GetInt64("answeredCap")}
+	if base, bonus, ok := c.naturalParts(); ok {
+		e.Base, e.Bonus = &base, &bonus
+	}
+	return e
+}
+
 // roomEntries are a room's characters as the rules see them (src/main.js flattened): each
 // member's characters shared in the room, with presence from the readers' heartbeats, and a
 // member without one as an entry without a character; users maps memberships to accounts.
@@ -264,14 +287,7 @@ func roomsEntries(app core.App, roomIds []string) (map[string][]readyEntry, map[
 				continue
 			}
 			present(app, c)
-			valid := c.GetBool("valid")
-			e := readyEntry{ID: c.Id, User: m.User(), Role: m.Role(), CharacterName: c.Name(), Value: c.Value(), Confirmed: c.Confirmed(), Valid: &valid, Source: c.GetString("source"),
-				Sharing: true, LastSeenAt: c.GetString("lastSeenAt"), LastReadingAt: c.GetString("lastReadingAt"),
-				RegenTick: c.GetInt64("regenTick"), NaturalMax: c.GetInt64("naturalMax"), AnsweredCap: c.GetInt64("answeredCap")}
-			if base, bonus, ok := c.naturalParts(); ok {
-				e.Base, e.Bonus = &base, &bonus
-			}
-			entries[m.Room()] = append(entries[m.Room()], e)
+			entries[m.Room()] = append(entries[m.Room()], entryOf(c, m.User(), m.Role()))
 			added = true
 		}
 		if !added {

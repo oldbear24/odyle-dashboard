@@ -2797,6 +2797,35 @@ export default {
   'Daily Dungeon': 'Daily Dungeon',
   Ascension: 'Ascension',
   'Nightmare entries': 'Vstupy do Nightmare',
+  // The alerts a player chooses (notify.js, backend playeralerts.go).
+  'Its natural pool is full ≈ {when}: by then your membership ends and the cap is {cap}. Each tick of {tick} after that is lost.':
+    'Přirozená zásoba bude plná ≈ {when}: do té doby ti skončí členství a strop bude {cap}. Každých {tick} potom propadá.',
+  '{name} has enough Odyle': '{name} má dost Odyle',
+  '{value} Odyle now, enough for: {dungeons}.': 'Teď {value} Odyle, to stačí na: {dungeons}.',
+  'An estimate: about {value} Odyle now, enough for: {dungeons}.':
+    'Odhad: teď asi {value} Odyle, to stačí na: {dungeons}.',
+  '{name} may be short for {dungeon}': '{name} možná nebude mít dost na {dungeon}',
+  'An estimate for the start {when}: about {missing} Odyle missing ({expected} of {cost}) · {room}.':
+    'Odhad na začátek {when}: chybí asi {missing} Odyle ({expected} z {cost}) · {room}.',
+  'Your membership ends before it, so this counts with the cap of {cap} from then on.':
+    'Členství ti skončí dřív, proto odhad od té chvíle počítá se stropem {cap}.',
+  '{server}: unused entries, reset {when}': '{server}: nevyužité vstupy, reset {when}',
+  'Left as the game last showed them: {entries}. They are lost at the weekly reset; tickets from items stay.':
+    'Podle hry naposledy zbývá: {entries}. Týdenním resetem propadnou, tickety z předmětů ti zůstanou.',
+  'Tell me when my character may be short for a run': 'Dej mi vědět, když moje postava možná nebude mít dost na run',
+  'An estimate of its Odyle at the start, for runs I have a place in and picked a character for.':
+    'Odhad Odyle na začátku runu, ve kterém máš místo a vybranou postavu.',
+  'Odyle for a dungeon': 'Odyle na dungeon',
+  'Tell me when a character gets enough Odyle for a dungeon, as read from the game or estimated by the Odyle clock.':
+    'Dej mi vědět, až bude mít postava dost Odyle na dungeon, podle hry nebo podle odhadu Odyle hodin.',
+  'Weekly entries': 'Týdenní vstupy',
+  'Tell me about unused entries before the weekly reset': 'Upozorni mě před týdenním resetem na nevyužité vstupy',
+  '{n} h before the reset': '{n} h před resetem',
+  'Daily Dungeon, Ascension Trial and Ludra, if the game showed them since the last reset. Tickets from items stay, so they do not count.':
+    'Daily Dungeon, Ascension Trial a Ludra, pokud je hra od posledního resetu ukázala. Tickety z předmětů nepropadají, proto se nepočítají.',
+  'Warnings of unused entries come 1 to 96 hours before the reset.':
+    'Upozornění na nevyužité vstupy chodí 1 až 96 hodin před resetem.',
+  'Choose up to 20 characters and dungeons.': 'Vyber nejvýše 20 dvojic postavy a dungeonu.',
   'Abyssal Forge: Ludra rewards': 'Odměny z Abyssal Forge: Ludra',
   'Daily Dungeon entries': 'Vstupy do Daily Dungeonu',
   'Ascension Trial entries': 'Vstupy do Ascension Trialu',
