@@ -5960,9 +5960,10 @@ test('a tab whose account another tab replaced reloads as the new one, and clear
   const { page, errors, close } = await open(one, '#/account');
   try {
     assert.equal(await page.locator('#profile-form [name=displayName]').inputValue(), 'First tab account');
+    // The second tab shares the storage but runs no dashboard: one would reload by itself when the
+    // first tab renews the new account's sign-in, in the middle of what the test does there.
     const other = await page.context().newPage();
-    await other.goto(url + '/#/account');
-    await other.locator('#profile-form').waitFor();
+    await other.goto(url + '/api/odyle/announcement');
     // Another account signs in in the second tab: the first reloads and is that account.
     const reloaded = page.waitForEvent('load');
     await other.evaluate(
