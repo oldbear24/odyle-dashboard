@@ -1081,7 +1081,7 @@ test('superusers watch connected apps and their packets live and edit the server
     locationDays: 30,
     pvpDays: 90,
     // The armory AI (1.2.0): off until an API key is saved, of which only the end is ever shown.
-    aiModel: 'claude-opus-5-5',
+    aiModel: 'claude-opus-5-6',
     aiQuestions: 20,
     aiPaused: false,
     aiWeb: true,

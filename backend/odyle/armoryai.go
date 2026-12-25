@@ -44,8 +44,8 @@ type aiModelInfo struct {
 }
 
 var aiModels = []aiModelInfo{
-	{Id: "claude-opus-5-5", Name: "Claude Opus 5.5", fallback: true},
-	{Id: "claude-sonnet-5-5", Name: "Claude Sonnet 5.5", fallback: true},
+	{Id: "claude-opus-5-6", Name: "Claude Opus 5.6", fallback: true},
+	{Id: "claude-sonnet-5-6", Name: "Claude Sonnet 5.6", fallback: true},
 	{Id: "claude-haiku-5-5", Name: "Claude Haiku 5.5"},
 }
 
@@ -60,7 +60,7 @@ func aiModelOf(id string) *aiModelInfo {
 }
 
 const (
-	defaultAiModel                     = "claude-opus-5-5"
+	defaultAiModel                     = "claude-opus-5-6"
 	defaultAiQuestions, maxAiQuestions = 20, 500
 	aiWindow                           = 24 * time.Hour      // an account's questions are counted over this long
 	aiKeep                             = 30 * 24 * time.Hour // a question's row is kept this long
@@ -479,6 +479,10 @@ func (q *aiQuestion) ask(ctx context.Context, conversation []aiTurn) error {
 			return err
 		}
 		params.Messages = append(params.Messages, answer.ToParam())
+		// What the web tools worked out stays in their container, for the next requests to go on with.
+		if answer.Container.ID != "" {
+			params.Container = anthropic.BetaMessageNewParamsContainerUnion{OfString: anthropic.String(answer.Container.ID)}
+		}
 		switch answer.StopReason {
 		case anthropic.BetaStopReasonToolUse:
 			params.Messages = append(params.Messages, anthropic.NewBetaUserMessage(q.runTools(ctx, answer.Content)...))
