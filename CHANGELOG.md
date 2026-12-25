@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.4 · 2026-12-25
+
+### Fixed
+- Signing out, or signing in with another account, in one tab now also reaches a tab that is still loading or waiting for the server. Such a tab could miss it and sign the whole browser back in to the earlier account.
+- **Sign out everywhere** keeps this browser signed in, as it says, also when another of its tabs is just loading.
+
 ## 3.14.3 · 2026-12-25
 
 ### Changed
