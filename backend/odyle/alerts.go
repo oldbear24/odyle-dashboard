@@ -336,7 +336,7 @@ func clearedText(app core.App, key string) string {
 	case "discord":
 		return "Odyle: cleared, Discord takes the rooms' posts again."
 	}
-	return "Odyle: cleared, the apps read Odyle again."
+	return "Odyle: cleared, the apps read Odyle they can save again."
 }
 
 // problemList is the problems for Server status, without the "Odyle alert: " every message starts with.

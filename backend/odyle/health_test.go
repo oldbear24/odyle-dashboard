@@ -81,7 +81,7 @@ func TestReadersThatListenWithoutReadingAlertTheOperatorOnceUntilTheyReadAgain(t
 		t.Fatalf("cleared: %v, %v", out, err)
 	}
 	mu.Lock()
-	if len(posted) != 2 || !strings.HasPrefix(posted[0], "Odyle alert: 2 of 4 apps") || posted[1] != "Odyle: cleared, the apps read Odyle again." {
+	if len(posted) != 2 || !strings.HasPrefix(posted[0], "Odyle alert: 2 of 4 apps") || posted[1] != "Odyle: cleared, the apps read Odyle they can save again." {
 		t.Fatalf("posted %q", posted)
 	}
 	mu.Unlock()

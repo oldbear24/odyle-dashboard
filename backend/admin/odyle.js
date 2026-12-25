@@ -126,7 +126,7 @@ export const minuteLabel = at =>
 // What a Windows app's reader reports with its heartbeat (backend/odyle/health.go).
 export const readerLabels = {
   waiting: 'no game connection',
-  listening: 'listening, no Odyle yet',
+  listening: 'listening, nothing to save yet',
   midstream: 'started after login',
   reading: 'reading Odyle',
   problem: 'capture problem',

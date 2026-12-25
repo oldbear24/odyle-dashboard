@@ -595,7 +595,7 @@ export function statusPage() {
               .join(' · ') || 'no reports yet; apps send them from the next Windows release on',
         ),
         stat(
-          'Listening without Odyle',
+          'Listening, nothing saved',
           () => number(readers().stuck),
           () => 'for 10 minutes, of ' + number(readers().connected) + ' connected to the game',
         ),
