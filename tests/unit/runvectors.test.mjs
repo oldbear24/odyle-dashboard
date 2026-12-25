@@ -21,7 +21,8 @@ const each = (section, check) => {
     test(`shared ${section}: ${c.name}`, { skip: c.skip?.dashboard || false }, () => check(c));
 };
 
-test('the shared cases have names of their own and say why a client skips one', () => {
+test('every section has shared cases, with names of their own and a reason where a client skips one', () => {
+  for (const s of sections) assert.ok(vectors[s]?.length > 0, `no shared cases of ${s}`);
   const names = sections.flatMap(s => vectors[s].map(c => c.name));
   assert.equal(new Set(names).size, names.length, 'a name is used twice');
   assert.deepEqual(Object.keys(vectors), ['about', 'clients', ...sections], 'a section no client runs');

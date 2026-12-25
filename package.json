@@ -15,7 +15,7 @@
     "backend:build": "node scripts/build-backend.mjs",
     "backend": "node scripts/serve-backend.mjs",
     "backend:profile": "node scripts/profile-backend.mjs",
-    "test:backend": "cd backend && go vet ./... && go vet -tags odyletest ./... && go test ./...",
+    "test:backend": "cd backend && go vet ./... && go vet -tags odyletest ./... && go test -count=1 ./...",
     "test:ui": "node --test tests/ui.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write src public backend/admin tests",
