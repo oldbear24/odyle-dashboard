@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.5 · 2026-12-25
+
+### Changed
+- The server uses a newer version of the library that talks to Anthropic's models.
+
 ## 3.14.4 · 2026-12-25
 
 ### Fixed

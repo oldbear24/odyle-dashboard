@@ -1,6 +1,6 @@
 {
   "name": "odyle-dashboard",
-  "version": "3.14.4",
+  "version": "3.14.5",
   "private": true,
   "type": "module",
   "engines": {
@@ -32,7 +32,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "prettier": "^3.10.3",
     "vite": "^8.4.4"
   }
