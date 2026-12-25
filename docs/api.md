@@ -738,6 +738,24 @@ Entries are the records of `odyle_audit` (`1791763268_audit_log.go`), a system c
 
 PocketBase serves extension files with a 14-day browser cache. The backend sends the combined entry `/_/extensions.js` (the extension's `main.js`) with `Cache-Control: no-cache`, so browsers fetch it on every load, and the entry imports the page (`odyle.js`, `odyle.css`) under the `version` hash, so a deploy reaches open dashboards on their next reload. Browsers that loaded the entry before it was sent with `no-cache` would keep it for up to 14 days, so the dashboard page `/_/` answers each browser once with `Clear-Site-Data: "cache"` and marks it with the cookie `odyle_entry=1` (path `/_/`); the browser then fetches the current entry. Browsers honour that header only over HTTPS or on localhost.
 
+## Shared test cases
+
+The dashboard, the server and the Windows app work out some answers each on their own. Two files of cases, which every one of them runs, keep those answers the same:
+
+| File in `tests/` | What it covers | Run by |
+| --- | --- | --- |
+| `readiness-vectors.json` | Party readiness: who is live, stale, offline or unknown, and the cubes a room's party can do | `tests/unit/readiness.test.mjs`, `backend/odyle/readiness_test.go`, the Windows app's `PartyChecks.cs` |
+| `run-vectors.json` | What a run costs (`costs`), the [Odyle clock](#odyle-clock) (`clock`), the character each player brings to a [planned run](#planned-runs) and its cubes now and at the start (`runs`), who waits for a place and who gets one (`promotions`), and the [planner](#odyle-planner)'s forecasts (`forecasts`) | `tests/unit/runvectors.test.mjs`, `backend/odyle/runvectors_test.go`, the Windows app's `SharedCaseChecks.cs` |
+
+The copies in this repository's `tests/` are the authoritative ones. The Windows repository keeps the same bytes in `tests/Odyle.Core.Checks/`. To change or add a case:
+
+1. Work the expected values out from the rules in this document, by hand. A client's own answer is never the source: a case that only repeats it proves nothing.
+2. Change the file here, run `npx prettier --write tests`, then `npm test` and, in `backend/`, `go test ./odyle -count=1 -run "SharedCases"`. Go keeps a passed result when only a file outside `backend/` changed, so it needs `-count=1`.
+3. Copy the file to `odyle-windows/tests/Odyle.Core.Checks/` and run `dotnet run --project tests/Odyle.Core.Checks -c Release -- --only party,shared` there.
+4. Merge the pull request here first, then the Windows one. The integration tests with `ODYLE_WINDOWS_CHECKS` set fail on a stale or missing copy; the Windows repository's pull requests run them against `main` here (so that one passes once this one is merged), and so do the weekly **Windows companion checks** here.
+
+Each case of `run-vectors.json` has a `name` a failure prints, says its UTC time, costs, clock rules, players and characters itself, and needs neither a network nor the time of the day. `observed` is what a reading said and `estimated` what the Odyle clock expects if nothing is spent; they are never mixed. `clients` in the file says which client runs which part and why not the rest (only the planner knows when a membership ends, only the server and the dashboard work out who waits), and `skip` on a case names the client that answers it differently on purpose, with the reason. Words, colours on the page, buttons and what happens around a refresh are tested in each client's own suite.
+
 ## Realtime
 
 Subscribe through the PocketBase SDK (`backend/odyle/realtime.go`):
