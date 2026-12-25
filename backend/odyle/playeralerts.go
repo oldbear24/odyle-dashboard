@@ -278,12 +278,25 @@ func alertPlayer(app core.App, user *core.Record, rules settings, at time.Time, 
 	return nil
 }
 
-// lastLook says whether this is the job's last look before quiet hours that last until the reset: the
-// warning of unused entries then comes now, ahead of the hours chosen, or never.
+// How long before quiet hours the job looks for lastLook: half an hour rather than one look, so that
+// a restart in that minute does not cost the week's warning. What was told keeps it to one.
+const lastLooks = 30 * time.Minute
+
+// lastLook says whether this is one of the job's last looks before quiet hours that last until the
+// reset: the warning of unused entries then comes now, ahead of the hours chosen, or never.
 func (n notificationSettings) lastLook(at, reset time.Time) bool {
+	// Quiet hours are less than a day (an hour more when the clock repeats one), so an earlier look
+	// has another one after them.
+	if reset.Sub(at) > 25*time.Hour || n.quietAt(at) {
+		return false
+	}
 	next := at.Add(playerAlertsEvery)
-	// Quiet hours are less than a day, so an earlier look has another one after them.
-	if reset.Sub(at) > 24*time.Hour || n.quietAt(at) || !next.Before(reset) || !n.quietAt(next) {
+	for next.Before(reset) && !n.quietAt(next) {
+		if next = next.Add(playerAlertsEvery); next.Sub(at) > lastLooks {
+			return false
+		}
+	}
+	if !next.Before(reset) {
 		return false
 	}
 	for ; next.Before(reset); next = next.Add(playerAlertsEvery) {

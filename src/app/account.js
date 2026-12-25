@@ -75,8 +75,8 @@ async function saveAffordable(list, at = -1) {
   const focused = document.activeElement,
     mine = !focused || focused === document.body || Boolean(focused.closest('.afford'));
   state.busy = affordSaving = true;
-  accountRender();
   try {
+    accountRender();
     const result = await send('notifications', {
       ...(state.account.notifications || defaultNotifications),
       affordable: list,

@@ -578,8 +578,8 @@ func TestQuietHoursUntilTheResetDoNotSwallowTheEntriesWarning(t *testing.T) {
 		hours          int64
 		want           string
 	}{
-		{"Europe/Prague", "22:00", "08:00", 3, "2026-12-08T20:57:00Z"},
-		{"America/New_York", "22:00", "08:00", 3, "2026-12-09T02:57:00Z"},
+		{"Europe/Prague", "22:00", "08:00", 3, "2026-12-08T20:32:00Z"},
+		{"America/New_York", "22:00", "08:00", 3, "2026-12-09T02:32:00Z"},
 		// The window opens by day: as before.
 		{"Europe/Prague", "22:00", "08:00", 24, "2026-12-08T07:02:00Z"},
 		{"America/New_York", "22:00", "08:00", 24, "2026-12-08T13:02:00Z"},
@@ -598,6 +598,17 @@ func TestQuietHoursUntilTheResetDoNotSwallowTheEntriesWarning(t *testing.T) {
 			t.Errorf("%s quiet %s to %s, %d h ahead: told at %v, want %s", c.zone, c.from, c.to, c.hours, told, c.want)
 		}
 	}
+}
+
+// A server that was down for most of the half hour before those quiet hours still tells, and once.
+func TestARestartBeforeQuietHoursDoesNotCostTheEntriesWarning(t *testing.T) {
+	app := newTestApp(t)
+	p := unusedDaily(t, app, "Restart", 3, quietHours{From: "22:00", To: "08:00", TimeZone: "Europe/Prague"})
+	p.silent("2026-12-08T20:27:00Z", "too early")
+	p.heard("2026-12-08T20:47:00Z", "the first look after the restart")
+	p.silent("2026-12-08T20:52:00Z", "once")
+	p.silent("2026-12-08T20:57:00Z", "once")
+	p.silent("2026-12-09T04:02:00Z", "quiet")
 }
 
 // Starting the alts during the window brings no alert each.
