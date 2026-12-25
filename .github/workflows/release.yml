@@ -145,7 +145,7 @@ jobs:
       contents: read
       packages: write
     outputs:
-      image: ${{ steps.meta.outputs.tags }}
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -185,7 +185,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: type=sha
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         if: needs.version.outputs.publish == 'true'
         with:
           context: .
@@ -210,6 +211,9 @@ jobs:
     permissions:
       contents: write
       packages: write
+      # For the build provenance.
+      id-token: write
+      attestations: write
     steps:
       # The release notes start with what changed since the release before, from CHANGELOG.md
       # (src/changelog.js), as the build's What's new lists it; checked out first, as checkout
@@ -236,14 +240,27 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      # The pushed image gets its version and becomes latest, without being built again.
+      # Signed records on GitHub of the workflow and commit that built the ZIPs and the image
+      # (docs/deployment.md, Releases). Before anything is published, and required: when one fails,
+      # nothing is published and this job can be run again.
+      - name: Build provenance of the ZIPs
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: artifacts/*.zip
+      - name: Build provenance of the image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ needs.image.outputs.digest }}
+      # The pushed image, by the digest attested above, gets its version and becomes latest, without
+      # being built again.
       - name: Tag the container image
         env:
-          IMAGE: ${{ needs.image.outputs.image }}
+          DIGEST: ${{ needs.image.outputs.digest }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           repository="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker buildx imagetools create --tag "$repository:$VERSION" --tag "$repository:latest" "$IMAGE"
+          docker buildx imagetools create --tag "$repository:$VERSION" --tag "$repository:latest" "$repository@$DIGEST"
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}

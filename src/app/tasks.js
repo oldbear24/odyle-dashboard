@@ -141,16 +141,28 @@ function renderTaskBadge() {
     el.insertAdjacentHTML('beforeend', taskBadge());
   });
 }
+// A save answers with the whole list, so a list that waited beside a save may be older than it and
+// would take back what was just changed: once no save is under way it is asked for again.
+let saves = 0;
+const saving = new Set();
+async function fetchTasks(options) {
+  for (;;) {
+    const before = saves,
+      data = await pb.send('/api/odyle/tasks', options);
+    if (before === saves && !saving.size) return data;
+    await Promise.allSettled(saving);
+  }
+}
 // Fetched once a session, for the badge, without opening the page.
 export async function primeTasks() {
   try {
-    applyTasks(await pb.send('/api/odyle/tasks', { requestKey: 'prime-tasks' }));
+    applyTasks(await fetchTasks({ requestKey: 'prime-tasks' }));
   } catch {
     /* the badge waits */
   }
 }
 export async function refreshTasks() {
-  const data = await pb.send('/api/odyle/tasks');
+  const data = await fetchTasks();
   if (state.shown !== '/tasks') return; // navigated elsewhere while loading
   applyTasks(data);
   if (data.serverNow) state.serverOffset = Date.parse(data.serverNow) - Date.now();
@@ -170,7 +182,15 @@ export function forgetTasks() {
 }
 // A task's answer: the account's tasks again, drawn at once.
 async function saveTask(body) {
-  applyTasks(await send('task', body));
+  const answer = send('task', body);
+  saving.add(answer);
+  try {
+    const data = await answer;
+    saves++;
+    applyTasks(data);
+  } finally {
+    saving.delete(answer);
+  }
 }
 
 onData(
