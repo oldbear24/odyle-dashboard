@@ -5,7 +5,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 3.14.7 · 2026-12-25
 
 ### Fixed
-- A task you just ticked, renamed, moved or removed no longer jumps back for a moment when news from another device arrives at the same time.
+- A task you just ticked, renamed, moved or removed no longer goes back to how it was for a moment when news from another device arrives at the same time.
 
 ## 3.14.5 · 2026-12-25
 

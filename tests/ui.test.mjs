@@ -3638,8 +3638,15 @@ test('the daily and weekly checklist adds, ticks, renames, orders and removes ta
 test('a list fetched before a task was saved does not bring the old one back', async () => {
   const user = await account('Checklist racer');
   await request('/api/odyle/task', { title: 'Arena', cadence: 'daily' }, user);
-  const { page, errors, close } = await open(user, '#/tasks');
+  const { page, errors, close } = await open(user);
   try {
+    // Once the page hears the account's news, so none of what follows is missed.
+    const listening = page.waitForResponse(
+      r => r.url().endsWith('/api/realtime') && r.request().method() === 'POST' && r.ok(),
+    );
+    await page.reload();
+    await listening;
+    await navigate(page, 'tasks');
     await page.locator('.task-row', { hasText: 'Arena' }).waitFor();
     // Every first title of the daily list from here on, also one shown for a moment only.
     await page.evaluate(() => {
@@ -3674,6 +3681,26 @@ test('a list fetched before a task was saved does not bring the old one back', a
     await delay(500);
     const shown = await page.evaluate(() => window.titlesShown);
     assert.deepEqual(shown.slice(shown.indexOf('Arena x3')), ['Arena x3']);
+    // The other way round: the list comes while a tick is still on its way to the server.
+    let send;
+    const held = new Promise(resolve => (send = resolve));
+    await page.route(
+      '**/api/odyle/task',
+      async route => {
+        await held;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    await page.locator('.task-row', { hasText: 'Arena x3' }).locator('.task-main').click();
+    const listed = page.waitForResponse('**/api/odyle/tasks');
+    await request('/api/odyle/task', { title: 'Elsewhere too', cadence: 'weekly' }, user);
+    await listed;
+    await delay(500);
+    assert.ok(await page.locator('.task-row', { hasText: 'Arena x3' }).locator('input[data-task]').isChecked());
+    send();
+    await page.locator('.task-row.done', { hasText: 'Arena x3' }).waitFor();
+    await page.locator('.task-row', { hasText: 'Elsewhere too' }).waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await close();
