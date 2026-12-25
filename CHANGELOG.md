@@ -5,7 +5,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ## 3.14.5 · 2026-12-25
 
 ### Changed
-- The server runs on the current version of the library that talks to Anthropic's models.
+- The server uses a newer version of the library that talks to Anthropic's models.
 
 ## 3.14.3 · 2026-12-25
 
