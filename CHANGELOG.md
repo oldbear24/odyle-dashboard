@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.6 · 2026-12-25
+
+### Changed
+- For those who run a server: the server's ZIPs and the container image now have a signed record that this project's own build on GitHub made them. **Releases** in the deployment guide shows the command that checks it. Nothing changes in how you update.
+- The container image is built from exactly named versions of its base images, so a build cannot pick up another one unnoticed.
+
 ## 3.14.5 · 2026-12-25
 
 ### Changed

@@ -95,6 +95,17 @@ Merging to `main` publishes nothing. A maintainer runs the **Dashboard release**
 - the image `ghcr.io/oldbear24/odyle-dashboard` for `linux/amd64` and `linux/arm64`, tagged `latest`, its semantic version (for example `0.6.0`; releases before 0.6.0 were `<version>.<run number>`, up to `0.5.0.24`) and `sha-<commit>`. It is built without `VITE_POCKETBASE_URL`, so the UI talks to the instance that serves it;
 - the GitHub release `v<version>` with `odyle-dashboard-<version>-<os>-<arch>.zip` for `linux-amd64`, `linux-arm64` and `windows-amd64` and their checksums. Each ZIP holds the server `odyle` (`odyle.exe` on Windows) with the dashboard and the migrations built in; run `odyle serve --http=127.0.0.1:8090`. Data is kept in `pb_data` next to it unless `--dir` says otherwise. The built-in dashboard answers with an ETag per file: the page, `sw.js`, the manifest and the icons are revalidated on each load, and the content-hashed files under `assets/` are cached for a year, so a new release reaches browsers at once. `--publicDir=<folder>` serves a dashboard folder instead, for example one built with `VITE_POCKETBASE_URL`. Releases before the built-in dashboard shipped it in `pb_public`; an upgraded installation can delete that folder.
 
+From 3.14.6 on, the ZIPs and the image have a signed build record (an artifact attestation) on GitHub. With the [GitHub CLI](https://cli.github.com) installed and signed in (`gh auth login`), check what you downloaded or are about to run:
+
+```sh
+gh attestation verify odyle-dashboard-<version>-linux-amd64.zip --repo oldbear24/odyle-dashboard
+gh attestation verify oci://ghcr.io/oldbear24/odyle-dashboard:<version> --repo oldbear24/odyle-dashboard
+```
+
+It succeeds only when a workflow of this repository on GitHub built exactly that file or image, and fails for one that was changed or replaced afterwards. It does not show that the code is safe or free of mistakes. Nothing checks it for you: neither Docker nor the server looks at it. The command checks the image the tag names at that moment; to run exactly that one, pin the digest it prints (`ghcr.io/oldbear24/odyle-dashboard@sha256:…`). The Windows app has its own records in its repository, and its updater does not check them.
+
+The base images in the `Dockerfile` are pinned by digest. A fixed base image therefore reaches a release only once the digest is raised, which Dependabot proposes every week.
+
 The version comes from `package.json`; bump it to start a new line. Release archives and the image carry it in the server (with the image's commit), and the **Server status** page shows it. To run the published image instead of building locally, replace `build: .` in `compose.yaml` with:
 
 ```yaml
