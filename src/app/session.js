@@ -27,13 +27,19 @@ import { show, go, dropNavigation, refreshPage, renderPage, loadingShell, curren
 // asked first; only its refusal signs out, and an unreachable server keeps the sign-in.
 const renewEvery = 6 * 3600000;
 let renewedAt = 0;
-// Another tab may sign out or switch accounts before the answer to a renewal comes. The SDK's own
-// authRefresh would then write the old sign-in back for every tab of the browser, so the answer
-// counts only while the browser still keeps the token it was asked with (#198).
+// Another tab may sign out, switch accounts or sign out everywhere before the answer to a renewal
+// comes. The SDK's own authRefresh would then write the old sign-in back for every tab of the
+// browser, so an answer counts only while the browser still keeps the token it was asked with, and
+// so does a refusal, unless no token is left (#198).
 async function renewToken() {
-  const asked = pb.authStore.token,
-    answer = await pb.send('/api/collections/users/auth-refresh', { method: 'POST' });
-  if (pb.authStore.token === asked) pb.authStore.save(answer.token, answer.record);
+  const asked = pb.authStore.token;
+  try {
+    const answer = await pb.send('/api/collections/users/auth-refresh', { method: 'POST' });
+    if (pb.authStore.token === asked) pb.authStore.save(answer.token, answer.record);
+  } catch (error) {
+    const replaced = pb.authStore.token && pb.authStore.token !== asked;
+    if (!replaced || ![401, 403].includes(error?.status)) throw error;
+  }
 }
 export async function expired() {
   try {
@@ -52,13 +58,15 @@ export function failure(error) {
 }
 // Only a refused token ends the sign-in. An unreachable server (a deploy, a restart,
 // a network drop) keeps it: the page says so and tries again by itself.
-let retryTimer,
+let retryTimer = 0,
   timer = 0,
   lastPulse = 0,
   lastCheck = 0;
-// The account this tab runs as once its sign-in was renewed, and whether that is under way (#198).
+// The account this tab runs as once its sign-in was renewed, whether that is under way, and which
+// attempt at it counts: a newer one or a sign-out leaves the earlier ones behind (#198).
 let signedInAs = '',
-  signingIn = false;
+  signingIn = false,
+  attempt = 0;
 // The sign-in renewed: null, or the error that refused it.
 export const renewal = () =>
   renewToken().then(
@@ -68,7 +76,9 @@ export const renewal = () =>
 // The page draws at once (#186): its frame from the sign-in this browser keeps, with a loading
 // state, then its data, fetched while the sign-in is renewed (renewing, when it already started).
 export async function authenticated(renewing = null) {
+  const mine = ++attempt;
   clearTimeout(retryTimer);
+  retryTimer = 0;
   signingIn = true;
   try {
     // A visit without a page in its URL resumes the last page of this browser.
@@ -82,16 +92,13 @@ export async function authenticated(renewing = null) {
       ),
       ticket = state.navigation,
       refused = await renewing;
+    if (mine !== attempt) return;
+    // Another tab signed out or switched accounts meanwhile, and its storage event is still on its way.
+    if (pb.authStore.record?.id !== user) return pb.authStore.token ? location.reload() : signedOutElsewhere();
     if (refused) {
       // The page's own answers go nowhere: a newer navigation leaves them behind.
       dropNavigation();
       return [401, 403].includes(refused?.status) ? logout() : unreachable();
-    }
-    // Another tab switched accounts or signed out meanwhile; the storage event may still be on its
-    // way, or it came first and has signed out here already (logout).
-    if (pb.authStore.record?.id !== user) {
-      if (pb.authStore.token) return location.reload();
-      return signingIn ? signedOutElsewhere() : undefined;
     }
     renewedAt = Date.now();
     state.online = true;
@@ -101,10 +108,11 @@ export async function authenticated(renewing = null) {
     timer = setInterval(tick, 5000);
     // A page refused with the token from before the renewal loads again with the new one.
     const trouble = await page;
+    if (mine !== attempt) return;
     if (trouble?.status === 401 && ticket === state.navigation) await show(true).catch(failure);
     else if (trouble) failure(trouble);
   } finally {
-    signingIn = false;
+    if (mine === attempt) signingIn = false;
   }
   if (!state.roomsKnown)
     loadRoomList().catch(() => {
@@ -143,6 +151,7 @@ async function tick() {
     if (Date.now() - renewedAt >= renewEvery) {
       renewedAt = Date.now();
       await renewToken();
+      if (!pb.authStore.token) return; // signed out in another tab meanwhile
     }
     if (document.hidden) return;
     if (Date.now() - lastPulse >= (state.live ? 300000 : 15000)) {
@@ -251,11 +260,13 @@ export async function logout() {
   // Invite codes stay usable for up to a week and pairing codes for five minutes; a shared computer must not keep them.
   signedInAs = '';
   signingIn = false;
+  attempt++;
   await leaveRoomTopic();
   await unwatchOwnTopic();
   clearInterval(timer);
   timer = 0;
   clearTimeout(retryTimer);
+  retryTimer = 0;
   pairingPart.loaded()?.stopPairing();
   pb.authStore.clear();
   forget();
@@ -460,7 +471,7 @@ window.addEventListener('storage', e => {
   if (e.key !== 'odyle.account' && e.key !== null) return;
   const user = pb.authStore.isValid ? pb.authStore.record?.id || '' : '';
   if (!user) {
-    if (signedInAs || timer || signingIn) signedOutElsewhere();
+    if (signedInAs || timer || signingIn || retryTimer) signedOutElsewhere();
     return;
   }
   if (signedInAs && signedInAs !== user) return location.reload(); // another account took over

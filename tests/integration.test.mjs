@@ -133,7 +133,8 @@ async function start() {
   let log = '';
   child.stdout.on('data', v => (log += v));
   child.stderr.on('data', v => (log += v));
-  for (let i = 0; i < 50; i++) {
+  // Up to 30 seconds: a busy machine takes a while to start the backend with all its migrations.
+  for (let i = 0; i < 300; i++) {
     try {
       if ((await fetch(url + '/api/health')).ok) {
         const configured = await request('/__test__/oauth-provider', { url: oauthUrl });
