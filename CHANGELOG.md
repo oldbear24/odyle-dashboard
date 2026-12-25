@@ -2,6 +2,12 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.15.3 · 2026-12-25
+
+### Changed
+- The warning for operators that most apps read nothing now also fits apps that read Odyle but were not told by the game whose it is (Odyle for Windows 1.11.0 and later).
+- The server uses a newer version of the library that talks to Anthropic's models.
+
 ## 3.15.2 · 2026-12-25
 
 ### Changed

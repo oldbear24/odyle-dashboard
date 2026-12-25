@@ -421,7 +421,7 @@ export function statusPage() {
                 ' of ' +
                 number(readers().connected) +
                 (readers().connected === 1 ? ' app' : ' apps') +
-                ' connected to the game have read no Odyle for 10 minutes' +
+                ' connected to the game have read no Odyle they could save for 10 minutes' +
                 (readers().games.length
                   ? ' (' +
                     readers()

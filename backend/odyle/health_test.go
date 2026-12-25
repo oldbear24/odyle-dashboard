@@ -53,7 +53,7 @@ func TestReadersThatListenWithoutReadingAlertTheOperatorOnceUntilTheyReadAgain(t
 	if _, ok := readerOf(app, "e", now); ok {
 		t.Fatal("an unknown status is ignored")
 	}
-	if !strings.Contains(problems["stuck"], "2 of 4 apps connected to the game have read no Odyle for 10 minutes (Steam build 25800038)") {
+	if !strings.Contains(problems["stuck"], "2 of 4 apps connected to the game have read no Odyle they could save for 10 minutes (Steam build 25800038)") {
 		t.Fatalf("problems %v", problems)
 	}
 
