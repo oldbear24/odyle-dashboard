@@ -153,8 +153,8 @@ test('the Notifications card offers the alerts, all off until turned on', async 
   assert.match(on, /<option value="6" selected>/, 'a time saved elsewhere is offered too');
   assert.equal(on.match(/class="afford-chip"/g).length, 1, 'a deleted character is not listed');
   assert.match(on, /Lumina · Fire Temple · 40/);
-  // Said once that the Windows app does not show them yet.
-  assert.equal(on.match(/It does not show the alerts of/g).length, 1);
+  // Said once from which version on the Windows app shows them.
+  assert.equal(on.match(/need Odyle for Windows 1\.11\.0 or later/g).length, 1);
   // While a change is saved, neither another one nor the form goes out.
   assert.match(on, /<fieldset class="afford" >/);
   const saving = view({ alertChoices, notifications, affordSaving: true });

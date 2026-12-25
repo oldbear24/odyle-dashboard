@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.15.2 · 2026-12-25
+
+### Changed
+- **Account & data → Notifications** names the version of Odyle for Windows that shows the three new alerts in its tray: 1.11.0 or later. With an older one they come to open dashboards and by push only.
+
 ## 3.15.1 · 2026-12-25
 
 ### Changed

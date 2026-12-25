@@ -2821,8 +2821,8 @@ export default {
   'no longer in the list': 'už není v seznamu',
   'That is all {n} there can be. Remove one to add another.':
     'Víc než {n} jich být nemůže. Když jednu odebereš, můžeš přidat další.',
-  'It does not show the alerts of a run you may be short for, of Odyle for a dungeon and of unused entries yet; browsers and push do.':
-    'Upozornění na málo Odyle na run, na Odyle na dungeon a na nevyužité vstupy zatím neukazuje; ukážou je prohlížeče a push.',
+  'The alerts of a run you may be short for, of Odyle for a dungeon and of unused entries need Odyle for Windows 1.11.0 or later.':
+    'Upozornění na málo Odyle na run, na Odyle na dungeon a na nevyužité vstupy ukazuje Odyle pro Windows od verze 1.11.0.',
   'Weekly entries': 'Týdenní vstupy',
   'Tell me about unused entries before the weekly reset': 'Upozorni mě před týdenním resetem na nevyužité vstupy',
   '{n} h before the reset': '{n} h před resetem',
