@@ -51,7 +51,7 @@ const jobInfo = {
     schedule: () => 'Every 5 minutes',
     unit: 'alerts posted',
     about:
-      "Posts to the Discord webhook in ODYLE_ALERT_WEBHOOK when most apps connected to the game have read no Odyle for 10 minutes (a game patch, most likely) or readings arrive under a refused adapter, once when it starts and once when it clears. Without the variable it only keeps the readers' reports, which Server status shows.",
+      "Posts to the Discord webhook in ODYLE_ALERT_WEBHOOK when most apps connected to the game have read no Odyle they could save for 10 minutes (a game patch, most likely) or readings arrive under a refused adapter, once when it starts and once when it clears. Without the variable it only keeps the readers' reports, which Server status shows.",
   },
   'odyle-cap-alerts': {
     label: 'Cap alerts',

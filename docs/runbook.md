@@ -70,7 +70,7 @@ Apps from before 0.18.0, and apps that are not paired, only follow GitHub: marki
 
 After the game's Wednesday maintenance the decoder may stop matching the game's packets.
 
-1. **Server status → Readers** warns when apps connected to the game read no Odyle for 10 minutes; **Apps & packets** shows what the apps send.
+1. **Server status → Readers** warns when apps connected to the game read no Odyle they could save for 10 minutes; **Apps & packets** shows what the apps send.
 2. If wrong values are being saved, switch the adapter off: **Apps & adapters → Packet adapters → Built-in adapters** (its readings are refused from then on), or turn on **Pause packet readers** under **Announcement & switches**: the apps stop reading and say so, and resume by themselves when you switch it off.
 3. Tell players: **Announcement & switches → Announcement** (one line, *info* or *warning*): dashboards show it at once and the Windows app on its next contact.
 4. Once a fixed Windows release is out, players' apps update themselves; switch readers back on and clear the announcement.

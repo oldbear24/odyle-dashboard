@@ -421,7 +421,7 @@ export function statusPage() {
                 ' of ' +
                 number(readers().connected) +
                 (readers().connected === 1 ? ' app' : ' apps') +
-                ' connected to the game have read no Odyle for 10 minutes' +
+                ' connected to the game have read no Odyle they could save for 10 minutes' +
                 (readers().games.length
                   ? ' (' +
                     readers()
@@ -595,7 +595,7 @@ export function statusPage() {
               .join(' · ') || 'no reports yet; apps send them from the next Windows release on',
         ),
         stat(
-          'Listening without Odyle',
+          'Listening, nothing saved',
           () => number(readers().stuck),
           () => 'for 10 minutes, of ' + number(readers().connected) + ' connected to the game',
         ),

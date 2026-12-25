@@ -16,20 +16,21 @@ import (
 // latest of each reader session in server memory only, like heartbeats, and shows it on the
 // superuser Apps page and Server status. The odyle-health job tells the operator when the
 // decoder looks broken: most apps connected to the game have listened for ten minutes
-// without reading any Odyle (a game patch, most likely), or readings arrive under an adapter
+// without any Odyle they could save (a game patch, most likely), or readings arrive under an adapter
 // name this backend refuses (a Windows release that shipped before its backend). The alert
 // goes to the Discord webhook in ODYLE_ALERT_WEBHOOK, once when a problem starts and once
 // when it clears.
 
 // What a reader can report: no game connection, connected but no Odyle read on this
-// connection yet, started after login (or resyncing), Odyle read, a capture problem, Npcap
+// connection yet (from Windows 1.11.0 also Odyle read, but the game has not named its
+// character for two minutes, so it is saved to nobody), started after login (or resyncing), Odyle read, a capture problem, Npcap
 // missing or restricted, two game clients on the PC, paused by the server, stopped by hand.
 var readerStatuses = map[string]bool{"waiting": true, "listening": true, "midstream": true, "reading": true, "problem": true, "npcap": true, "two-clients": true, "paused": true, "stopped": true}
 
 // A game build as the app reports it, for example "Steam build 25800038".
 var gameBuildText = regexp.MustCompile(`^[A-Za-z0-9 ._-]{1,40}$`)
 
-// silentFor is how long a reader may listen to the game without reading Odyle before it
+// silentFor is how long a reader may listen to the game without Odyle it can save before it
 // counts as stuck: a login snapshot comes within seconds, and the game names the character
 // within a few minutes even when the reader started after login.
 const silentFor = 10 * time.Minute
@@ -92,7 +93,7 @@ func (h *health) forget(session string) {
 }
 
 // readerHealth sums up the current reports: how many readers report, by status and by game
-// build, how many are stuck (listening for silentFor without reading Odyle), and the
+// build, how many are stuck (listening for silentFor without Odyle to save), and the
 // problems worth an alert, keyed so each is told once.
 func readerHealth(app core.App, at time.Time) (*object, map[string]string) {
 	h := healthOf(app)
@@ -120,7 +121,7 @@ func readerHealth(app core.App, at time.Time) (*object, map[string]string) {
 	h.mu.Unlock()
 	problems := map[string]string{}
 	if stuck >= 2 && stuck*2 >= connected {
-		problems["stuck"] = fmt.Sprintf("Odyle alert: %d of %d apps connected to the game have read no Odyle for %d minutes%s. A game patch may have changed the packets: pause the readers (Odyle → Announcement & switches) or switch the adapter off (Odyle → Apps & adapters), then follow \"When a game patch breaks reading\" in the Windows app's docs/packet-reader.md.", stuck, connected, int(silentFor.Minutes()), buildsNote(games))
+		problems["stuck"] = fmt.Sprintf("Odyle alert: %d of %d apps connected to the game have read no Odyle they could save for %d minutes%s. A game patch may have changed the packets: pause the readers (Odyle → Announcement & switches) or switch the adapter off (Odyle → Apps & adapters), then follow \"When a game patch breaks reading\" in the Windows app's docs/packet-reader.md.", stuck, connected, int(silentFor.Minutes()), buildsNote(games))
 	}
 	accepted := map[string]bool{}
 	for _, name := range acceptedAdapters(app) {
