@@ -2370,21 +2370,25 @@ test('owners save a full dungeon catalog and closed rooms answer plainly', async
     assert.equal(again.data.message, 'This room no longer exists.');
   }
 });
-// The Windows app's party rules run the same cases as src/readiness.js: its copy of the
-// vectors must be this one.
-test(
-  'the Windows app checks its party rules against these readiness vectors',
-  { skip: !process.env.ODYLE_WINDOWS_CHECKS },
-  async () => {
-    const { readFile } = await import('node:fs/promises'),
-      read = async file => JSON.parse(await readFile(file, 'utf8'));
-    assert.deepEqual(
-      await read(join(process.env.ODYLE_WINDOWS_CHECKS, 'readiness-vectors.json')),
-      await read(resolve('tests', 'readiness-vectors.json')),
-      'copy tests/readiness-vectors.json to odyle-windows/tests/Odyle.Core.Checks',
-    );
-  },
-);
+// The Windows app runs the same cases as the dashboard's rules (docs/api.md, Shared test cases):
+// its copy of the files must be this one.
+for (const file of ['readiness-vectors.json', 'run-vectors.json'])
+  test(
+    `the Windows app checks its rules against this ${file}`,
+    { skip: !process.env.ODYLE_WINDOWS_CHECKS },
+    async () => {
+      const { readFile } = await import('node:fs/promises'),
+        read = async path => JSON.parse(await readFile(path, 'utf8')),
+        copy = `copy tests/${file} to odyle-windows/tests/Odyle.Core.Checks`;
+      assert.deepEqual(
+        await read(join(process.env.ODYLE_WINDOWS_CHECKS, file)).catch(error =>
+          assert.fail(`${copy}: ${error.message}`),
+        ),
+        await read(resolve('tests', file)),
+        copy,
+      );
+    },
+  );
 test(
   'Windows UI follows the game character, sends only changes and follows dashboard sharing',
   { skip: !process.env.ODYLE_WINDOWS_UI_CHECKS },
