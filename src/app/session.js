@@ -27,9 +27,17 @@ import { show, go, dropNavigation, refreshPage, renderPage, loadingShell, curren
 // asked first; only its refusal signs out, and an unreachable server keeps the sign-in.
 const renewEvery = 6 * 3600000;
 let renewedAt = 0;
+// Another tab may sign out or switch accounts before the answer to a renewal comes. The SDK's own
+// authRefresh would then write the old sign-in back for every tab of the browser, so the answer
+// counts only while the browser still keeps the token it was asked with (#198).
+async function renewToken() {
+  const asked = pb.authStore.token,
+    answer = await pb.send('/api/collections/users/auth-refresh', { method: 'POST' });
+  if (pb.authStore.token === asked) pb.authStore.save(answer.token, answer.record);
+}
 export async function expired() {
   try {
-    await pb.collection('users').authRefresh();
+    await renewToken();
     renewedAt = Date.now();
     return;
   } catch (error) {
@@ -53,13 +61,10 @@ let signedInAs = '',
   signingIn = false;
 // The sign-in renewed: null, or the error that refused it.
 export const renewal = () =>
-  pb
-    .collection('users')
-    .authRefresh()
-    .then(
-      () => null,
-      error => error,
-    );
+  renewToken().then(
+    () => null,
+    error => error,
+  );
 // The page draws at once (#186): its frame from the sign-in this browser keeps, with a loading
 // state, then its data, fetched while the sign-in is renewed (renewing, when it already started).
 export async function authenticated(renewing = null) {
@@ -70,7 +75,8 @@ export async function authenticated(renewing = null) {
     if (bare()) visit(remembered().path || '/', true);
     if (!app.childElementCount) loadingShell();
     renewing ||= renewal();
-    const page = show(true).then(
+    const user = pb.authStore.record?.id,
+      page = show(true).then(
         () => null,
         error => error,
       ),
@@ -80,6 +86,12 @@ export async function authenticated(renewing = null) {
       // The page's own answers go nowhere: a newer navigation leaves them behind.
       dropNavigation();
       return [401, 403].includes(refused?.status) ? logout() : unreachable();
+    }
+    // Another tab switched accounts or signed out meanwhile; the storage event may still be on its
+    // way, or it came first and has signed out here already (logout).
+    if (pb.authStore.record?.id !== user) {
+      if (pb.authStore.token) return location.reload();
+      return signingIn ? signedOutElsewhere() : undefined;
     }
     renewedAt = Date.now();
     state.online = true;
@@ -130,7 +142,7 @@ async function tick() {
   try {
     if (Date.now() - renewedAt >= renewEvery) {
       renewedAt = Date.now();
-      await pb.collection('users').authRefresh();
+      await renewToken();
     }
     if (document.hidden) return;
     if (Date.now() - lastPulse >= (state.live ? 300000 : 15000)) {
@@ -238,6 +250,7 @@ async function discordLogin() {
 export async function logout() {
   // Invite codes stay usable for up to a week and pairing codes for five minutes; a shared computer must not keep them.
   signedInAs = '';
+  signingIn = false;
   await leaveRoomTopic();
   await unwatchOwnTopic();
   clearInterval(timer);
@@ -442,11 +455,12 @@ async function notify(data) {
 // Signing out or in another tab of this browser (#198). The SDK's auth store has already taken
 // the change from localStorage (its own storage listener came first); its onChange also fires for
 // this tab's renewals and sign-ins, so the storage event, which only other tabs cause, decides.
+const signedOutElsewhere = () => logout().then(() => toast(t('You signed out in another tab.')), failure);
 window.addEventListener('storage', e => {
   if (e.key !== 'odyle.account' && e.key !== null) return;
   const user = pb.authStore.isValid ? pb.authStore.record?.id || '' : '';
   if (!user) {
-    if (signedInAs || timer) logout().then(() => toast(t('You signed out in another tab.')), failure);
+    if (signedInAs || timer || signingIn) signedOutElsewhere();
     return;
   }
   if (signedInAs && signedInAs !== user) return location.reload(); // another account took over

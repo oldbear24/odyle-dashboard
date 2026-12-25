@@ -70,6 +70,15 @@ async function request(path, body, auth, method = 'POST') {
   });
   return { status: res.status, data: await res.json() };
 }
+// Runs a job by hand. The scheduler starts the minute's jobs at :00 and the server refuses a second
+// run of one that is still going, so only that refusal is asked again; every other answer is the test's.
+async function runJob(name, auth) {
+  for (let tries = 40; ; tries--) {
+    const answer = await request('/api/odyle/admin/jobs/' + name, {}, auth);
+    if (!tries || answer.status !== 400 || !/^This job is running right now/.test(answer.data?.message)) return answer;
+    await delay(250);
+  }
+}
 const action = (name, body, auth) => request('/api/odyle/' + name, body, auth);
 // The Windows app of a PC paired with the account, as the pair route pairs it (without its rate
 // limit): its app token, its account and its device key; name names the PC. Since 1.0.0 the reader
@@ -366,16 +375,12 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
       ).status,
       200,
     );
-    const reminded = await request('/api/odyle/admin/jobs/odyle-push', {}, operator);
+    const reminded = await runJob('odyle-push', operator);
     assert.equal(reminded.status, 200, JSON.stringify(reminded.data));
     assert.equal(reminded.data.result.done, 1);
     assert.match(service.received.at(-1).message.title, /^Fire Temple začíná za (9|10) min$/);
     assert.equal(service.received.at(-1).message.page, '#/room/' + roomId);
-    assert.equal(
-      (await request('/api/odyle/admin/jobs/odyle-push', {}, operator)).data.result.done,
-      0,
-      'reminded once',
-    );
+    assert.equal((await runJob('odyle-push', operator)).data.result.done, 0, 'reminded once');
     // A cap alert: cap alerts on, a character 15 Odyle below the cap.
     assert.equal(
       (
@@ -418,7 +423,7 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
       ).status,
       200,
     );
-    assert.equal((await request('/api/odyle/admin/jobs/odyle-cap-alerts', {}, operator)).data.result.done, 1);
+    assert.equal((await runJob('odyle-cap-alerts', operator)).data.result.done, 1);
     assert.equal(service.received.at(-1).message.title, 'Pushcap brzy dosáhne stropu');
     // The export lists the device; a push service that forgot it removes it.
     assert.equal(
@@ -1210,7 +1215,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
   const operator = (await request('/__test__/superuser', {})).data,
     member = await pairedApp((await request('/__test__/account', { name: 'Controlled member' })).data);
   const jobs = auth => request('/api/odyle/admin/jobs', undefined, auth, 'GET'),
-    run = (name, auth = operator) => request('/api/odyle/admin/jobs/' + name, {}, auth);
+    run = (name, auth = operator) => runJob(name, auth);
   const settings = body => request('/api/odyle/admin/settings', body, operator, body === undefined ? 'GET' : 'POST');
   assert.equal((await jobs(null)).status, 401);
   assert.equal((await jobs(member)).status, 403);
@@ -1581,7 +1586,7 @@ test('superusers read the server status: stored data, connected app versions, th
       reached.readingAccounts >= 1,
   );
   assert.equal(reached.appVersions.find(v => v.version === '0.6.0.13')?.apps, 1);
-  const stored = await request('/api/odyle/admin/jobs/odyle-stats', {}, operator);
+  const stored = await runJob('odyle-stats', operator);
   assert.equal(stored.status, 200, JSON.stringify(stored.data));
   assert.equal(stored.data.result.done, 1);
   const recorded = (await status(operator)).data.activation;
