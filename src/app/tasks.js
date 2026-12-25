@@ -141,16 +141,26 @@ function renderTaskBadge() {
     el.insertAdjacentHTML('beforeend', taskBadge());
   });
 }
+// A save answers with the whole list, so a list asked for before that answer may be older than it
+// and would bring back what was just changed: it is asked for again.
+let saves = 0;
+async function fetchTasks(options) {
+  for (;;) {
+    const before = saves,
+      data = await pb.send('/api/odyle/tasks', options);
+    if (before === saves) return data;
+  }
+}
 // Fetched once a session, for the badge, without opening the page.
 export async function primeTasks() {
   try {
-    applyTasks(await pb.send('/api/odyle/tasks', { requestKey: 'prime-tasks' }));
+    applyTasks(await fetchTasks({ requestKey: 'prime-tasks' }));
   } catch {
     /* the badge waits */
   }
 }
 export async function refreshTasks() {
-  const data = await pb.send('/api/odyle/tasks');
+  const data = await fetchTasks();
   if (state.shown !== '/tasks') return; // navigated elsewhere while loading
   applyTasks(data);
   if (data.serverNow) state.serverOffset = Date.parse(data.serverNow) - Date.now();
@@ -170,7 +180,9 @@ export function forgetTasks() {
 }
 // A task's answer: the account's tasks again, drawn at once.
 async function saveTask(body) {
-  applyTasks(await send('task', body));
+  const data = await send('task', body);
+  saves++;
+  applyTasks(data);
 }
 
 onData(

@@ -3635,6 +3635,50 @@ test('the daily and weekly checklist adds, ticks, renames, orders and removes ta
     await close();
   }
 });
+test('a list fetched before a task was saved does not bring the old one back', async () => {
+  const user = await account('Checklist racer');
+  await request('/api/odyle/task', { title: 'Arena', cadence: 'daily' }, user);
+  const { page, errors, close } = await open(user, '#/tasks');
+  try {
+    await page.locator('.task-row', { hasText: 'Arena' }).waitFor();
+    // Every first title of the daily list from here on, also one shown for a moment only.
+    await page.evaluate(() => {
+      window.titlesShown = [];
+      new MutationObserver(() => {
+        const title = document.querySelector('.task-panel .task-text strong')?.textContent;
+        if (title && title !== window.titlesShown.at(-1)) window.titlesShown.push(title);
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    let release, sent;
+    const gate = new Promise(resolve => (release = resolve)),
+      asked = new Promise(resolve => (sent = resolve));
+    await page.route(
+      '**/api/odyle/tasks',
+      async route => {
+        const response = await route.fetch();
+        sent();
+        await gate;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    // News of a task added elsewhere fetches the list; meanwhile a task is renamed here.
+    await request('/api/odyle/task', { title: 'Elsewhere', cadence: 'weekly' }, user);
+    await asked;
+    await page.locator('[data-edit-task]').first().click();
+    await page.locator('#task-edit-form [name=title]').fill('Arena x3');
+    await page.locator('#task-edit-form [type=submit]').click();
+    await page.locator('.task-row', { hasText: 'Arena x3' }).waitFor();
+    release();
+    await page.locator('.task-row', { hasText: 'Elsewhere' }).waitFor();
+    await delay(500);
+    const shown = await page.evaluate(() => window.titlesShown);
+    assert.deepEqual(shown.slice(shown.indexOf('Arena x3')), ['Arena x3']);
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
 test('each character keeps its own checklist, filled from the Global list, and the navigation says what is left (#38)', async () => {
   const operator = (await request('/__test__/superuser', {})).data,
     user = await account('Alt keeper');
