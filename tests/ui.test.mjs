@@ -5110,7 +5110,7 @@ test('superusers set up the armory AI and let accounts use it on the Armory AI p
     assert.equal(await page.locator('#odyle-ai-key').inputValue(), '');
     assert.match(await page.locator('#odyle-ai-key').getAttribute('placeholder'), /^Saved: sk-ant-…WXYZ/);
     const saved = (await request('/api/odyle/admin/settings', undefined, operator, 'GET')).data.settings;
-    assert.deepEqual([saved.aiKeyHint, saved.aiQuestions, saved.aiModel], ['sk-ant-…WXYZ', 5, 'claude-opus-5-5']);
+    assert.deepEqual([saved.aiKeyHint, saved.aiQuestions, saved.aiModel], ['sk-ant-…WXYZ', 5, 'claude-opus-5-6']);
     assert.equal(JSON.stringify(saved).includes('0123456789'), false);
     // An account found by its name may use the AI at once, and then knows it.
     await page.getByPlaceholder('Find an account by its display name').fill('aiko');

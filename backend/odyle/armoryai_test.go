@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -19,8 +20,8 @@ const testAiKey = "sk-ant-api03-" + "abcdefghijklmnopqrstuvwxyz0123456789-_AB12"
 
 // claudeStand stands in for Anthropic's Messages API: each request is answered with the next of
 // its turns, streamed as server-sent events, and kept for the test to read. A turn is the blocks
-// of an answer (text, or a tool call with its input) and why it stopped; status, when set, fails
-// every request with it.
+// of an answer (text, or a tool call with its input), why it stopped and the container its web tools
+// ran in, if any; status, when set, fails every request with it.
 type claudeStand struct {
 	mu       sync.Mutex
 	turns    []claudeTurn
@@ -30,8 +31,9 @@ type claudeStand struct {
 }
 
 type claudeTurn struct {
-	blocks []map[string]any
-	stop   string
+	blocks    []map[string]any
+	stop      string
+	container string
 }
 
 func (s *claudeStand) serve(t *testing.T) {
@@ -80,7 +82,11 @@ func (s *claudeStand) serve(t *testing.T) {
 			}
 			event("content_block_stop", map[string]any{"type": "content_block_stop", "index": i})
 		}
-		event("message_delta", map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": turn.stop}, "usage": map[string]any{"output_tokens": 30}})
+		delta := map[string]any{"stop_reason": turn.stop}
+		if turn.container != "" {
+			delta["container"] = map[string]any{"id": turn.container, "expires_at": "2026-12-31T00:00:00Z", "skills": []any{}}
+		}
+		event("message_delta", map[string]any{"type": "message_delta", "delta": delta, "usage": map[string]any{"output_tokens": 30}})
 		event("message_stop", map[string]any{"type": "message_stop"})
 	}))
 	t.Cleanup(server.Close)
@@ -147,12 +153,12 @@ func TestTheAiKeyIsKeptOutOfEveryAnswer(t *testing.T) {
 		t.Fatal(err)
 	}
 	auth := map[string]string{"Authorization": token}
-	if s := readSettings(app); s.AiModel != "claude-opus-5-5" || s.AiQuestions != 20 || !s.AiWeb || s.AiPaused || s.AiKeyHint != "" {
+	if s := readSettings(app); s.AiModel != "claude-opus-5-6" || s.AiQuestions != 20 || !s.AiWeb || s.AiPaused || s.AiKeyHint != "" {
 		t.Fatalf("defaults %+v", s)
 	}
-	out := ask(t, app, "POST", "/api/odyle/admin/settings", auth, `{"aiKey":"`+testAiKey+`","aiModel":"claude-sonnet-5-5","aiQuestions":5}`, 200)
+	out := ask(t, app, "POST", "/api/odyle/admin/settings", auth, `{"aiKey":"`+testAiKey+`","aiModel":"claude-sonnet-5-6","aiQuestions":5}`, 200)
 	settings := out["settings"].(map[string]any)
-	if settings["aiKeyHint"] != "sk-ant-…AB12" || settings["aiModel"] != "claude-sonnet-5-5" || settings["aiQuestions"].(float64) != 5 {
+	if settings["aiKeyHint"] != "sk-ant-…AB12" || settings["aiModel"] != "claude-sonnet-5-6" || settings["aiQuestions"].(float64) != 5 {
 		t.Fatalf("settings %v", settings)
 	}
 	for _, page := range []string{"/api/odyle/admin/settings", "/api/odyle/admin/audit"} {
@@ -210,7 +216,7 @@ func TestOnlyAllowedAccountsMayAskTheAi(t *testing.T) {
 	aiReady(t, app, body{"aiPaused": true})
 	ask(t, app, "POST", "/api/odyle/armory/ai", auth, question, 503)
 	aiReady(t, app, body{"aiPaused": false})
-	if out := ask(t, app, "GET", "/api/odyle/armory/ai", auth, "", 200); out["ready"] != true || out["remaining"].(float64) != 20 || out["model"] != "Claude Opus 5.5" {
+	if out := ask(t, app, "GET", "/api/odyle/armory/ai", auth, "", 200); out["ready"] != true || out["remaining"].(float64) != 20 || out["model"] != "Claude Opus 5.6" {
 		t.Fatalf("status %v", out)
 	}
 	if text, _ := aiAnswerOf(askAI(t, app, auth, question, 200)); text != "Nothing more." {
@@ -267,7 +273,7 @@ func TestTheAiAnswersWithTheArmorysTools(t *testing.T) {
 		t.Fatalf("%d requests", len(stand.requests))
 	}
 	first, headers := stand.requests[0], stand.headers[0]
-	if headers.Get("Authorization") != "Bearer "+testAiKey || first["model"] != "claude-opus-5-5" || first["fallbacks"] != "default" || first["stream"] != true {
+	if headers.Get("Authorization") != "Bearer "+testAiKey || first["model"] != "claude-opus-5-6" || first["fallbacks"] != "default" || first["stream"] != true {
 		t.Fatalf("request %v %v", first, headers)
 	}
 	if !strings.Contains(strings.Join(headers.Values("Anthropic-Beta"), ","), "server-side-fallback-2026-07-01") {
@@ -308,7 +314,7 @@ func TestTheAiAnswersWithTheArmorysTools(t *testing.T) {
 		t.Fatalf("tools answered %s", read)
 	}
 	question, err := app.FindFirstRecordByFilter("armory_ai_questions", "user = {:user}", map[string]any{"user": player.Id})
-	if err != nil || question.GetInt("inputTokens") != 3*170 || question.GetInt("cachedTokens") != 150 || question.GetInt("outputTokens") != 90 || !question.GetBool("ok") || question.GetString("model") != "claude-opus-5-5" {
+	if err != nil || question.GetInt("inputTokens") != 3*170 || question.GetInt("cachedTokens") != 150 || question.GetInt("outputTokens") != 90 || !question.GetBool("ok") || question.GetString("model") != "claude-opus-5-6" {
 		t.Fatalf("question %v %v", question, err)
 	}
 	// The second question is the last one of the 24 hours.
@@ -322,6 +328,26 @@ func TestTheAiAnswersWithTheArmorysTools(t *testing.T) {
 	raw, _ := json.Marshal(export)
 	if export["allowed"] != true || len(export["questions"].([]any)) != 2 || strings.Contains(string(raw), "Kai") || !strings.Contains(string(raw), `"inputTokens":510`) {
 		t.Fatalf("export %s", raw)
+	}
+}
+
+// Anthropic's web tools work in a container: once an answer names one, every later request of the
+// question names it too, also after an answer without one.
+func TestTheAiGoesOnInTheWebToolsContainer(t *testing.T) {
+	call := []map[string]any{{"type": "tool_use", "id": "toolu_1", "name": "my_characters", "input": map[string]any{}}}
+	stand := &claudeStand{turns: []claudeTurn{{blocks: call, stop: "tool_use"}, {blocks: call, stop: "tool_use", container: "container_1"}, {blocks: call, stop: "tool_use"}}}
+	stand.serve(t)
+	app := newTestApp(t)
+	player := newUser(t, app, "Player")
+	allowAi(t, app, player)
+	aiReady(t, app, nil)
+	askAI(t, app, tokenOf(t, player), `{"messages":[{"role":"user","text":"What changed in the last patch?"}]}`, 200)
+	sent := []any{}
+	for _, request := range stand.requests {
+		sent = append(sent, request["container"])
+	}
+	if !slices.Equal(sent, []any{nil, nil, "container_1", "container_1"}) {
+		t.Fatalf("containers %v", sent)
 	}
 }
 

@@ -2,6 +2,14 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.14.3 · 2026-12-25
+
+### Changed
+- **The armory's AI runs on Anthropic's newest models.** Claude Opus 5.6 and Claude Sonnet 5.6 take the place of Opus 5.5 and Sonnet 5.5, at the same price. A server keeps the kind of model it chose.
+
+### Fixed
+- The AI keeps what its web searches worked out for the rest of its answer.
+
 ## 3.14.2 · 2026-12-24
 
 ### Fixed

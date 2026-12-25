@@ -155,7 +155,7 @@ test('the page says why an account cannot ask, or shows the conversation and the
     remaining: 17,
     used: 3,
     web: true,
-    model: 'Claude Opus 5.5',
+    model: 'Claude Opus 5.6',
   };
   const empty = aiPage({
     status,
@@ -173,7 +173,7 @@ test('the page says why an account cannot ask, or shows the conversation and the
     /<textarea id="ai-question" name="question"[^>]*required placeholder="Ask about your gear or a character…" ><\/textarea>/,
   );
   assert.match(empty, /17 of 20 questions left in 24 hours\./);
-  assert.match(empty, /Claude Opus 5\.5 by Anthropic answers with the armory’s data and the web\./);
+  assert.match(empty, /Claude Opus 5\.6 by Anthropic answers with the armory’s data and the web\./);
   // Upgrades first, about the profile when there is one; the web's example only with the web on.
   assert.deepEqual(examples(null, false), [
     'What should my character upgrade first?',
