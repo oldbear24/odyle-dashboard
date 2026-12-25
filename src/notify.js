@@ -100,7 +100,7 @@ export function affordAlertText(alert) {
       : t('{value} Odyle now, enough for: {dungeons}.', values),
   };
 }
-// The character picked for a run is forecast to be short at its start.
+// The player's character for a run is forecast to be short at its start.
 export function shortAlertText(alert) {
   const values = { ...alert, name: alert.characterName, when: membershipWhen(timestamp(alert.startsAt)) };
   return {

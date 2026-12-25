@@ -326,15 +326,13 @@ func TestARunThePickedCharacterIsShortForIsToldOncePerSituation(t *testing.T) {
 	p.silent("2026-12-01T10:32:00Z", "it started")
 }
 
-func TestRunsWaitedForOrWithoutAPickedCharacterAreLeftAlone(t *testing.T) {
+func TestRunsWaitedForAreLeftAlone(t *testing.T) {
 	app := newTestApp(t)
 	dungeonsListed(t, app)
 	p := watchPlayer(t, app, "Waiter")
 	id := p.character("Lumina", 0, 0, "2026-12-01T08:00:00Z")
 	p.settings(shortOn)
-	run := planRun(p, "Fire Temple", "2026-12-01T10:00:00Z", "")
-	p.silent("2026-12-01T08:02:00Z", "no character picked")
-	p.run(run, func(r *core.Record, me string) { r.Set("picks", map[string]string{me: id}) })
+	run := planRun(p, "Fire Temple", "2026-12-01T10:00:00Z", id)
 	// Four places, all taken by others: the player waits.
 	member, _ := app.FindRecordById("room_members", mustRun(t, app, run).Attendees()[0])
 	seats := []string{}
@@ -350,6 +348,68 @@ func TestRunsWaitedForOrWithoutAPickedCharacterAreLeftAlone(t *testing.T) {
 	p.silent("2026-12-01T08:17:00Z", "waiting again")
 	p.run(run, func(r *core.Record, me string) { r.Set("attendees", append(slices.Clone(seats[1:]), me)) })
 	p.silent("2026-12-01T08:22:00Z", "nothing new")
+}
+
+// moved gives the run a new start, which would tell of a shortfall again.
+func (p *watchedPlayer) moved(run, startsAt string) {
+	p.t.Helper()
+	p.run(run, func(r *core.Record, _ string) { r.Set("startsAt", startsAt) })
+}
+
+// hidden stops sharing a character in the player's room.
+func (p *watchedPlayer) hidden(character string) {
+	p.t.Helper()
+	if _, err := p.app.DB().NewQuery("DELETE FROM room_shares WHERE character = {:id}").Bind(dbx.Params{"id": character}).Execute(); err != nil {
+		p.t.Fatal(err)
+	}
+}
+
+// A player with one character in the room is asked for no pick, and none is needed: it is that one.
+func TestTheOnlySharedCharacterNeedsNoPick(t *testing.T) {
+	app := newTestApp(t)
+	dungeonsListed(t, app)
+	p := watchPlayer(t, app, "Single")
+	id := p.character("Lumina", 0, 0, "2026-12-01T08:00:00Z")
+	p.settings(shortOn)
+	run := planRun(p, "Fire Temple", "2026-12-01T10:00:00Z", "")
+	p.heard("2026-12-01T08:02:00Z", "one shared", `"characterName":"Lumina"`, `"missing":25`)
+	// Picking it changes nothing.
+	p.run(run, func(r *core.Record, me string) { r.Set("picks", map[string]string{me: id}) })
+	p.silent("2026-12-01T08:07:00Z", "the same character")
+}
+
+func TestSeveralSharedCharactersWithoutAPickSayNothing(t *testing.T) {
+	app := newTestApp(t)
+	dungeonsListed(t, app)
+	p := watchPlayer(t, app, "Several")
+	p.character("Lumina", 0, 0, "2026-12-01T08:00:00Z")
+	p.settings(shortOn)
+	run := planRun(p, "Fire Temple", "2026-12-01T10:00:00Z", "")
+	p.heard("2026-12-01T08:02:00Z", "one shared")
+	alt := p.character("Kaelen", 0, 0, "2026-12-01T08:00:00Z")
+	member, err := app.FindFirstRecordByData("room_members", "user", p.user.Id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	share(t, app, member, alt)
+	p.moved(run, "2026-12-01T10:15:00Z")
+	p.silent("2026-12-01T08:07:00Z", "two shared, none picked")
+	p.run(run, func(r *core.Record, me string) { r.Set("picks", map[string]string{me: alt}) })
+	p.heard("2026-12-01T08:12:00Z", "picked", `"characterName":"Kaelen"`)
+}
+
+func TestACharacterHiddenFromTheRoomIsNotCounted(t *testing.T) {
+	app := newTestApp(t)
+	dungeonsListed(t, app)
+	p := watchPlayer(t, app, "Hidden")
+	id := p.character("Lumina", 0, 0, "2026-12-01T08:00:00Z")
+	p.settings(shortOn)
+	run := planRun(p, "Fire Temple", "2026-12-01T10:00:00Z", "")
+	p.hidden(id)
+	p.silent("2026-12-01T08:02:00Z", "none shared")
+	// Not even as a pick from before it was hidden.
+	p.run(run, func(r *core.Record, me string) { r.Set("picks", map[string]string{me: id}) })
+	p.silent("2026-12-01T08:07:00Z", "picked once, hidden now")
 }
 
 func mustRun(t *testing.T, app core.App, id string) *Run {
@@ -391,6 +451,20 @@ func TestEarlierRunsCountAgainstALaterOne(t *testing.T) {
 	p.silent("2026-12-01T08:32:00Z", "covered")
 	p.read(id, 0, 30, "2026-12-01T08:40:00Z")
 	p.heard("2026-12-01T08:42:00Z", "short of one cube", `"expected":30,"missing":10`)
+}
+
+// A cube takes natural Odyle first, which regenerates again under the cap; items' would be gone.
+func TestARunTakesNaturalOdyleFirst(t *testing.T) {
+	app := newTestApp(t)
+	dungeonsListed(t, app)
+	p := watchPlayer(t, app, "Natural")
+	id := p.character("Lumina", 560, 40, "2026-12-01T08:00:00Z")
+	p.settings(shortOn)
+	planRun(p, "Fire Temple", "2026-12-01T08:30:00Z", id)
+	later := planRun(p, "Grand Raid", "2026-12-01T16:30:00Z", id)
+	p.silent("2026-12-01T08:02:00Z", "520 and three ticks are full again, with 40 from items")
+	p.moved(later, "2026-12-01T15:30:00Z")
+	p.heard("2026-12-01T08:07:00Z", "two ticks only", `"expected":590,"missing":10`)
 }
 
 // The cap falls with the membership: 600 fit under 840, not under 560.

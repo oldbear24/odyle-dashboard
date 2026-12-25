@@ -2813,8 +2813,8 @@ export default {
   'Left as the game last showed them: {entries}. They are lost at the weekly reset; tickets from items stay.':
     'Podle hry naposledy zbývá: {entries}. Týdenním resetem propadnou, tickety z předmětů ti zůstanou.',
   'Tell me when my character may be short for a run': 'Dej mi vědět, když moje postava možná nebude mít dost na run',
-  'An estimate of its Odyle at the start, for runs I have a place in and picked a character for.':
-    'Odhad Odyle na začátku runu, ve kterém máš místo a vybranou postavu.',
+  'An estimate of its Odyle at the start, for runs I have a place in. With several characters in the room, pick the one you bring.':
+    'Odhad Odyle na začátku runu, ve kterém máš místo. Když v místnosti sdílíš víc postav, vyber tu, kterou bereš.',
   'Odyle for a dungeon': 'Odyle na dungeon',
   'Tell me when a character gets enough Odyle for a dungeon, as read from the game or estimated by the Odyle clock.':
     'Dej mi vědět, až bude mít postava dost Odyle na dungeon, podle hry nebo podle odhadu Odyle hodin.',

@@ -40,7 +40,7 @@ type notificationKinds struct {
 	// Membership: warnings before and when the game's membership ends (membership.go); on until
 	// turned off, like tasks.
 	Membership *bool `json:"membership"`
-	// Short: a character picked for a run is forecast to be short of its cost. Entries: weekly
+	// Short: the player's character for a run is forecast to be short of its cost. Entries: weekly
 	// entries are left EntryHours before the reset. Both off until turned on (#277).
 	Short   *bool `json:"short"`
 	Entries *bool `json:"entries"`

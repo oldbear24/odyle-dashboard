@@ -70,6 +70,15 @@ async function request(path, body, auth, method = 'POST') {
   });
   return { status: res.status, data: await res.json() };
 }
+// Runs a job by hand. The scheduler starts the minute's jobs at :00 and the server refuses a second
+// run of one that is still going, so only that refusal is asked again; every other answer is the test's.
+async function runJob(name, auth) {
+  for (let tries = 40; ; tries--) {
+    const answer = await request('/api/odyle/admin/jobs/' + name, {}, auth);
+    if (!tries || answer.status !== 400 || !/^This job is running right now/.test(answer.data?.message)) return answer;
+    await delay(250);
+  }
+}
 const action = (name, body, auth) => request('/api/odyle/' + name, body, auth);
 // The Windows app of a PC paired with the account, as the pair route pairs it (without its rate
 // limit): its app token, its account and its device key; name names the PC. Since 1.0.0 the reader
@@ -124,7 +133,8 @@ async function start() {
   let log = '';
   child.stdout.on('data', v => (log += v));
   child.stderr.on('data', v => (log += v));
-  for (let i = 0; i < 50; i++) {
+  // Up to 30 seconds: a busy machine takes a while to start the backend with all its migrations.
+  for (let i = 0; i < 300; i++) {
     try {
       if ((await fetch(url + '/api/health')).ok) {
         const configured = await request('/__test__/oauth-provider', { url: oauthUrl });
@@ -366,16 +376,12 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
       ).status,
       200,
     );
-    const reminded = await request('/api/odyle/admin/jobs/odyle-push', {}, operator);
+    const reminded = await runJob('odyle-push', operator);
     assert.equal(reminded.status, 200, JSON.stringify(reminded.data));
     assert.equal(reminded.data.result.done, 1);
     assert.match(service.received.at(-1).message.title, /^Fire Temple začíná za (9|10) min$/);
     assert.equal(service.received.at(-1).message.page, '#/room/' + roomId);
-    assert.equal(
-      (await request('/api/odyle/admin/jobs/odyle-push', {}, operator)).data.result.done,
-      0,
-      'reminded once',
-    );
+    assert.equal((await runJob('odyle-push', operator)).data.result.done, 0, 'reminded once');
     // A cap alert: cap alerts on, a character 15 Odyle below the cap.
     assert.equal(
       (
@@ -418,7 +424,7 @@ test('Web Push sends a test, run reminders and cap alerts that only the browser 
       ).status,
       200,
     );
-    assert.equal((await request('/api/odyle/admin/jobs/odyle-cap-alerts', {}, operator)).data.result.done, 1);
+    assert.equal((await runJob('odyle-cap-alerts', operator)).data.result.done, 1);
     assert.equal(service.received.at(-1).message.title, 'Pushcap brzy dosáhne stropu');
     // The export lists the device; a push service that forgot it removes it.
     assert.equal(
@@ -515,7 +521,7 @@ test('the alerts a player chose reach their devices by push and their own topic,
     assert.deepEqual([kept.data.notifications.affordable, kept.data.notifications.capTicks], [chosen, 2]);
     // The job may also run on its schedule meanwhile, so what arrived counts, not what a run did.
     const run = async () => {
-      const ran = await request('/api/odyle/admin/jobs/odyle-player-alerts', {}, operator);
+      const ran = await runJob('odyle-player-alerts', operator);
       assert.deepEqual([ran.status, ran.data.result.failed], [200, 0], JSON.stringify(ran.data));
     };
     const arrived = () => service.received.filter(r => r.message.tag === 'afford-' + character);
@@ -1299,7 +1305,7 @@ test('superusers follow background jobs, run them by hand and pause parts of Ody
   const operator = (await request('/__test__/superuser', {})).data,
     member = await pairedApp((await request('/__test__/account', { name: 'Controlled member' })).data);
   const jobs = auth => request('/api/odyle/admin/jobs', undefined, auth, 'GET'),
-    run = (name, auth = operator) => request('/api/odyle/admin/jobs/' + name, {}, auth);
+    run = (name, auth = operator) => runJob(name, auth);
   const settings = body => request('/api/odyle/admin/settings', body, operator, body === undefined ? 'GET' : 'POST');
   assert.equal((await jobs(null)).status, 401);
   assert.equal((await jobs(member)).status, 403);
@@ -1672,7 +1678,7 @@ test('superusers read the server status: stored data, connected app versions, th
       reached.readingAccounts >= 1,
   );
   assert.equal(reached.appVersions.find(v => v.version === '0.6.0.13')?.apps, 1);
-  const stored = await request('/api/odyle/admin/jobs/odyle-stats', {}, operator);
+  const stored = await runJob('odyle-stats', operator);
   assert.equal(stored.status, 200, JSON.stringify(stored.data));
   assert.equal(stored.data.result.done, 1);
   const recorded = (await status(operator)).data.activation;
@@ -2455,21 +2461,25 @@ test('owners save a full dungeon catalog and closed rooms answer plainly', async
     assert.equal(again.data.message, 'This room no longer exists.');
   }
 });
-// The Windows app's party rules run the same cases as src/readiness.js: its copy of the
-// vectors must be this one.
-test(
-  'the Windows app checks its party rules against these readiness vectors',
-  { skip: !process.env.ODYLE_WINDOWS_CHECKS },
-  async () => {
-    const { readFile } = await import('node:fs/promises'),
-      read = async file => JSON.parse(await readFile(file, 'utf8'));
-    assert.deepEqual(
-      await read(join(process.env.ODYLE_WINDOWS_CHECKS, 'readiness-vectors.json')),
-      await read(resolve('tests', 'readiness-vectors.json')),
-      'copy tests/readiness-vectors.json to odyle-windows/tests/Odyle.Core.Checks',
-    );
-  },
-);
+// The Windows app runs the same cases as the dashboard's rules (docs/api.md, Shared test cases):
+// its copy of the files must be this one.
+for (const file of ['readiness-vectors.json', 'run-vectors.json'])
+  test(
+    `the Windows app checks its rules against this ${file}`,
+    { skip: !process.env.ODYLE_WINDOWS_CHECKS },
+    async () => {
+      const { readFile } = await import('node:fs/promises'),
+        read = async path => JSON.parse(await readFile(path, 'utf8')),
+        copy = `copy tests/${file} to odyle-windows/tests/Odyle.Core.Checks`;
+      assert.deepEqual(
+        await read(join(process.env.ODYLE_WINDOWS_CHECKS, file)).catch(error =>
+          assert.fail(`${copy}: ${error.message}`),
+        ),
+        await read(resolve('tests', file)),
+        copy,
+      );
+    },
+  );
 test(
   'Windows UI follows the game character, sends only changes and follows dashboard sharing',
   { skip: !process.env.ODYLE_WINDOWS_UI_CHECKS },

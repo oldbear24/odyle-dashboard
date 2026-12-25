@@ -14,7 +14,7 @@ import (
 // The alerts a player chooses under Account & data → Notifications (#277), all off until turned on:
 //
 //   - affordable: one of its characters has enough Odyle for a dungeon it picked for it;
-//   - kinds.short: a character picked for a run is forecast to be short of its cost at the start;
+//   - kinds.short: its character for a run is forecast to be short of the run's cost at the start;
 //   - kinds.entries: weekly entries are left entryHours before the weekly reset.
 //
 // The odyle-player-alerts job (every five minutes, two minutes and more away from the hour's
@@ -56,7 +56,7 @@ type affordDungeon struct {
 	Cost int64  `json:"cost"`
 }
 
-// shortAlert: the character picked for the run is forecast to hold expected of its cost at the
+// shortAlert: the player's character for the run is forecast to hold expected of its cost at the
 // start, missing short of it. With membershipUntil and cap, the membership ends before the start
 // and the forecast counts with that smaller cap from then on.
 type shortAlert struct {
@@ -164,6 +164,19 @@ func openRuns(runs []plannerRun, spends []plannerSpend, at time.Time) []plannerR
 		}
 	}
 	return out
+}
+
+// certainRuns are the runs that surely take a character of the account, by character, in the order
+// given: the account has a place, and picked the character or shares no other in the room (as
+// src/planner.js runsOf counts them). Several shared and none picked say nothing of which one comes.
+func certainRuns(runs []plannerRun) map[string][]plannerRun {
+	taking := map[string][]plannerRun{}
+	for _, r := range runs {
+		if !r.Waiting && len(r.Characters) == 1 {
+			taking[r.Characters[0]] = append(taking[r.Characters[0]], r)
+		}
+	}
+	return taking
 }
 
 // runForecast is what a character is expected to hold before a run, after its earlier ones.
@@ -345,10 +358,9 @@ func (a *alerting) affordable() {
 	}
 }
 
-// short tells of the runs a picked character is forecast to be short for: once for a start, dungeon
-// and character, and again after the shortfall went away and came back. Every run that surely takes
-// the character counts against it, as in the planner: the one picked, or the only one shared in the
-// room; only those with a picked character and a place are told of.
+// short tells of the runs a character surely taken (certainRuns) is forecast to be short for: once
+// for a start, dungeon and character, and again after the shortfall went away and came back. The
+// character's earlier runs count against a later one, as in the planner.
 func (a *alerting) short() error {
 	if !*a.n.Kinds.Short {
 		return nil
@@ -366,12 +378,7 @@ func (a *alerting) short() error {
 		id, isRun := strings.CutPrefix(key, runKey)
 		return isRun && !slices.ContainsFunc(runs, func(r plannerRun) bool { return r.Id == id })
 	})
-	taking := map[string][]plannerRun{}
-	for _, r := range openRuns(runs, spends, a.at) {
-		if !r.Waiting && len(r.Characters) == 1 {
-			taking[r.Characters[0]] = append(taking[r.Characters[0]], r)
-		}
-	}
+	taking := certainRuns(openRuns(runs, spends, a.at))
 	for _, c := range a.characters {
 		pool, known := a.pools[c.Id]
 		if !known {
@@ -379,7 +386,7 @@ func (a *alerting) short() error {
 		}
 		for _, f := range forecastRuns(pool, taking[c.Id], a.rules.Clock.TickHours) {
 			r := f.run
-			if !r.Picked || !timeOf(r.StartsAt).After(a.at) {
+			if !timeOf(r.StartsAt).After(a.at) {
 				continue
 			}
 			key, situation := runKey+r.Id, r.StartsAt+"|"+c.Id+"|"+dungeonKey(r.Dungeon)

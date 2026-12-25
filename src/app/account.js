@@ -70,6 +70,7 @@ async function saveAffordable(affordable) {
     ...(state.account.notifications || defaultNotifications),
     affordable,
   });
+  if (!state.account) return; // signed out meanwhile, maybe in another tab
   state.account.notifications = result.notifications;
   accountRender();
   toast(t('Notifications saved.'));

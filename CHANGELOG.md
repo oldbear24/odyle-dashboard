@@ -7,7 +7,7 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 ### New
 - **Three alerts you can turn on** under **Account & data → Notifications**. All are off until you turn them on, go only to you, wait for the end of your quiet hours, and come where your other notifications do: open dashboards and push now, the Windows app's tray in one of its next versions.
   - **Odyle for a dungeon.** Choose a character and a dungeon, and you hear once when the character has enough Odyle for it. You hear again only after it had less.
-  - **Short for a run.** If the character you picked for a planned run may not have enough Odyle by its start, you hear how much is missing and when. It counts the runs before it too, and it is an estimate, so it says so. You hear again only when something changes: the run moves, you pick another character, or the shortfall goes away and comes back.
+  - **Short for a run.** If your character may not have enough Odyle by the start of a planned run you have a place in, you hear how much is missing and when. It counts the runs before it too, and it is an estimate, so it says so. You hear again only when something changes: the run moves, you pick another character, or the shortfall goes away and comes back. If you share several characters in the room, pick the one you bring; without a pick you hear nothing.
   - **Unused weekly entries.** 3 to 48 hours before the weekly reset, you hear how many Daily Dungeon and Ascension Trial entries and Ludra rewards are left. Tickets from items stay after the reset, so they do not count, and an entry the game has not shown since the last reset is left out.
 
 ### Changed
@@ -15,6 +15,17 @@ What changed in each release of the Odyle dashboard and server, newest first, wr
 
 ### Fixed
 - A box you ticked under **Account & data** no longer goes back before you save when the page redraws, for example because your Windows app went offline.
+
+## 3.14.5 · 2026-12-25
+
+### Changed
+- The server uses a newer version of the library that talks to Anthropic's models.
+
+## 3.14.4 · 2026-12-25
+
+### Fixed
+- Signing out, or signing in with another account, in one tab now also reaches a tab that is still loading or waiting for the server. Such a tab could miss it and sign the whole browser back in to the earlier account.
+- **Sign out everywhere** keeps this browser signed in, as it says, also when another of its tabs is just loading.
 
 ## 3.14.3 · 2026-12-25
 
