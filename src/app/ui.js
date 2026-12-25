@@ -135,7 +135,9 @@ export function keepingDrafts(render) {
   const drafts = formFields()
     .filter(i => changedField(i) || i === document.activeElement)
     .map(i => ({
-      selector: `#${i.form.id} [name="${i.name}"]` + (ticked(i) ? `[value="${CSS.escape(i.value)}"]` : ''),
+      selector:
+        `#${i.form.id} [name="${i.name}"]` +
+        (ticked(i) && i.hasAttribute('value') ? `[value="${CSS.escape(i.value)}"]` : ''),
       ticked: ticked(i),
       checked: i.checked,
       value: i.value,

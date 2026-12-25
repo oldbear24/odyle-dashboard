@@ -450,17 +450,23 @@ async function ownNews(data) {
     renderConnection();
   }
 }
-// Cap alerts of the account's characters (the job checked the quiet hours), parties ready and
-// run invitations, as notifications of this browser (notifications.js).
+// Cap alerts of the account's characters, the alerts its player chose (the jobs checked the quiet
+// hours), parties ready and run invitations, as notifications of this browser (notifications.js);
+// none once the tab signed out or changed accounts while that part loaded.
 async function notify(data) {
   const kinds = [
     ['capAlerts', 'showCapAlerts'],
+    ['affordAlerts', 'showAffordAlerts'],
+    ['shortAlerts', 'showShortAlerts'],
+    ['entryAlerts', 'showEntryAlerts'],
     ['membershipAlerts', 'showMembershipAlerts'],
     ['partyReady', 'showPartyReady'],
     ['invites', 'showInvites'],
   ].filter(([key]) => Array.isArray(data[key]));
   if (!kinds.length) return;
-  const notices = await quietly(notificationsPart);
+  const user = ownTopicUser,
+    notices = await quietly(notificationsPart);
+  if (ownTopicUser !== user) return;
   for (const [key, call] of kinds) await notices?.[call](data[key]);
 }
 // Signing out or in another tab of this browser (#198). The SDK's auth store has already taken

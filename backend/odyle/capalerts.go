@@ -26,13 +26,17 @@ type capAlert struct {
 	Settled       bool   `json:"settled"` // false: the cap may be a larger one
 	Tick          int64  `json:"tick"`
 	At            string `json:"at,omitempty"` // when the pool is full (soon)
+	// The membership's end, when it comes before the pool is full: Cap is then the one after it.
+	MembershipUntil string `json:"membershipUntil,omitempty"`
 }
 
 const capAlertsFor = 30 * 24 * time.Hour
 
 // capState projects a character's natural pool to the moment and says whether it is full
-// ("full"), within capTicks ticks of its cap ("soon") or neither ("").
-func capState(c *Character, rules clockRules, capTicks int64, at time.Time) (string, capAlert) {
+// ("full"), within capTicks ticks of its cap ("soon") or neither (""). When the membership ends
+// (membershipUntil, zero for no end known) before the pool is full, it is full at the smaller cap; once
+// it ended, that cap counts at once, before the odyle-membership job switches the account.
+func capState(c *Character, rules clockRules, capTicks int64, membershipUntil, at time.Time) (string, capAlert) {
 	base, _, ok := c.naturalParts()
 	from := c.GetDateTime("lastReadingAt").Time()
 	if !ok || from.IsZero() || at.Sub(from) > capAlertsFor || len(rules.TickHours) == 0 {
@@ -43,6 +47,9 @@ func capState(c *Character, rules clockRules, capTicks int64, at time.Time) (str
 		return "", capAlert{}
 	}
 	limit, tick := caps[0], tickFor(c.GetInt64("regenTick"), rules)
+	if !membershipUntil.IsZero() && !membershipUntil.After(at) {
+		limit = min(limit, rules.Caps[0])
+	}
 	now := projectBase(base, int64(len(clockTicks(from, at, rules.TickHours, 60*8))), tick, limit)
 	alert := capAlert{CharacterId: c.Id, CharacterName: c.Name(), Base: now, Cap: limit, Settled: len(caps) == 1, Tick: tick}
 	if now >= limit {
@@ -50,19 +57,32 @@ func capState(c *Character, rules clockRules, capTicks int64, at time.Time) (str
 		return "full", alert
 	}
 	left := (limit - now + tick - 1) / tick
-	if left > capTicks {
-		return "", capAlert{}
-	}
 	due := clockTicks(at, at.Add(120*24*time.Hour), rules.TickHours, int(left))
 	if len(due) == 0 {
 		return "", capAlert{}
 	}
-	alert.State, alert.At = "soon", iso(due[len(due)-1])
+	full := due[len(due)-1]
+	if least := rules.Caps[0]; least < limit && membershipUntil.After(at) && !membershipUntil.After(full) {
+		alert.Cap, alert.MembershipUntil = least, iso(membershipUntil)
+		// The first moment from the end on at which the pool holds the smaller cap or more.
+		left = max(0, (least-now+tick-1)/tick)
+		if before := int64(len(clockTicks(at, membershipUntil, rules.TickHours, len(due)))); left <= before {
+			left, full = max(1, before), membershipUntil
+		} else {
+			full = due[left-1]
+		}
+	}
+	if left > capTicks {
+		return "", capAlert{}
+	}
+	alert.State, alert.At = "soon", iso(full)
 	return "soon", alert
 }
 
 // capAlerts is the odyle-cap-alerts job.
-func capAlerts(app core.App) (result, error) {
+func capAlerts(app core.App) (result, error) { return capAlertsAt(app, time.Now()) }
+
+func capAlertsAt(app core.App, at time.Time) (result, error) {
 	rules := loadSettings(app).Clock
 	if rules.Paused {
 		return result{Skipped: "clock"}, nil
@@ -73,7 +93,7 @@ func capAlerts(app core.App) (result, error) {
 	if err := app.DB().NewQuery("SELECT id FROM users WHERE json_extract(notifications, '$.kinds.cap') = 1").All(&accounts); err != nil {
 		return result{}, err
 	}
-	at, out := time.Now(), result{}
+	out := result{}
 	for _, row := range accounts {
 		user, err := app.FindRecordById("users", row.Id)
 		if err != nil {
@@ -94,7 +114,7 @@ func capAlerts(app core.App) (result, error) {
 			continue
 		}
 		for _, c := range views[Character](found) {
-			state, alert := capState(c, rules, *n.CapTicks, at)
+			state, alert := capState(c, rules, *n.CapTicks, user.GetDateTime("membershipUntil").Time(), at)
 			before := told[c.Id].CapAlert
 			if state == before {
 				continue

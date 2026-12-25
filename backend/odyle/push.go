@@ -333,6 +333,24 @@ func init() {
 			warn(app, "Odyle membership alert push failed", "user", user.Id, "error", message(err))
 		}
 	}
+	pushAffordAlert = func(app core.App, user *core.Record, n notificationSettings, alert affordAlert) {
+		if _, err := pushToAccount(app, user.Id, n, func(language string) pushMessage { return affordAlertPush(language, alert) }, 3*time.Hour, false); err != nil {
+			warn(app, "Odyle dungeon alert push failed", "user", user.Id, "error", message(err))
+		}
+	}
+	pushShortAlert = func(app core.App, user *core.Record, n notificationSettings, alert shortAlert) {
+		// Of no use once the run started; a day at most.
+		ttl := max(time.Minute, min(24*time.Hour, time.Until(timeOf(alert.StartsAt))))
+		if _, err := pushToAccount(app, user.Id, n, func(language string) pushMessage { return shortAlertPush(language, alert, time.Now()) }, ttl, false); err != nil {
+			warn(app, "Odyle run shortfall push failed", "user", user.Id, "error", message(err))
+		}
+	}
+	pushEntryAlert = func(app core.App, user *core.Record, n notificationSettings, alert entryAlert) {
+		reset, _ := parseDate(alert.ResetAt)
+		if _, err := pushToAccount(app, user.Id, n, func(language string) pushMessage { return entryAlertPush(language, alert, time.Now()) }, max(time.Minute, min(12*time.Hour, time.Until(reset))), false); err != nil {
+			warn(app, "Odyle unused entries push failed", "user", user.Id, "error", message(err))
+		}
+	}
 	pushCapAlert = func(app core.App, user *core.Record, n notificationSettings, alert capAlert) {
 		if _, err := pushToAccount(app, user.Id, n, func(language string) pushMessage { return capAlertPush(language, alert, time.Now()) }, 3*time.Hour, false); err != nil {
 			warn(app, "Odyle cap alert push failed", "user", user.Id, "error", message(err))

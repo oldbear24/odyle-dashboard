@@ -12,8 +12,9 @@ import (
 
 // The server runs the cases of tests/run-vectors.json it has the rules for, like the dashboard
 // (tests/unit/runvectors.test.mjs) and the Windows app (tests/Odyle.Core.Checks/SharedCaseChecks.cs):
-// what a run costs, the Odyle clock as cap alerts and run readiness use it, who can claim a cube
-// and who waits for a place. The planner's forecasts are made on the page only (planner.go).
+// what a run costs, the Odyle clock as cap alerts and run readiness use it, who can claim a cube,
+// who waits for a place, and the planner's forecasts as the alert of a shortfall makes them
+// (playeralerts.go): which runs count, what the character holds before each and what is missing.
 
 type vectorCharacter struct {
 	readyEntry
@@ -136,6 +137,41 @@ type runVectors struct {
 		Before vectorPlaces `json:"before"`
 		After  vectorPlaces `json:"after"`
 	} `json:"promotions"`
+	Forecasts []struct {
+		vectorCase
+		Now             string          `json:"now"`
+		Target          string          `json:"target"`
+		Clock           clockRules      `json:"clock"`
+		MembershipUntil string          `json:"membershipUntil"`
+		Reserve         int64           `json:"reserve"`
+		Runs            []plannerRun    `json:"runs"`
+		Character       vectorCharacter `json:"character"`
+		Expect          struct {
+			Counted   []string `json:"counted"`
+			Estimated struct {
+				Total   int64   `json:"total"`
+				Usable  int64   `json:"usable"`
+				Limit   *string `json:"limit"`
+				Unspent struct {
+					vectorEnd
+					Shortfall *vectorShort `json:"shortfall"`
+				} `json:"unspent"`
+				Spent vectorEnd `json:"spent"`
+			} `json:"estimated"`
+		} `json:"expect"`
+	} `json:"forecasts"`
+}
+
+// vectorEnd is where a forecast stands at its target: the balance, and what a full pool lost.
+type vectorEnd struct {
+	Balance int64 `json:"balance"`
+	Lost    int64 `json:"lost"`
+}
+
+// vectorShort is the first run, or the reserve, a forecast does not cover.
+type vectorShort struct {
+	By      string `json:"by"`
+	Missing int64  `json:"missing"`
 }
 
 func TestRunsAndTheClockRunTheSharedCases(t *testing.T) {
@@ -147,8 +183,8 @@ func TestRunsAndTheClockRunTheSharedCases(t *testing.T) {
 	if err := json.Unmarshal(raw, &vectors); err != nil {
 		t.Fatal(err)
 	}
-	if len(vectors.Costs) == 0 || len(vectors.Clock) == 0 || len(vectors.Runs) == 0 || len(vectors.Promotions) == 0 {
-		t.Fatalf("%d costs, %d clock, %d runs, %d promotions", len(vectors.Costs), len(vectors.Clock), len(vectors.Runs), len(vectors.Promotions))
+	if len(vectors.Costs) == 0 || len(vectors.Clock) == 0 || len(vectors.Runs) == 0 || len(vectors.Promotions) == 0 || len(vectors.Forecasts) == 0 {
+		t.Fatalf("%d costs, %d clock, %d runs, %d promotions, %d forecasts", len(vectors.Costs), len(vectors.Clock), len(vectors.Runs), len(vectors.Promotions), len(vectors.Forecasts))
 	}
 	app := newTestApp(t)
 	// A run as the server keeps it: attendees and picks by membership ("m-" and the account).
@@ -217,7 +253,7 @@ func TestRunsAndTheClockRunTheSharedCases(t *testing.T) {
 			ch.Set("regenTick", c.Character.RegenTick)
 			ch.Set("naturalMax", c.Character.NaturalMax)
 			ch.Set("answeredCap", c.Character.AnsweredCap)
-			state, got := capState(ch, c.Clock, math.MaxInt64, now)
+			state, got := capState(ch, c.Clock, math.MaxInt64, time.Time{}, now)
 			if c.Expect == nil {
 				if state != "" {
 					t.Errorf("cap state %q without an estimate", state)
@@ -285,6 +321,65 @@ func TestRunsAndTheClockRunTheSharedCases(t *testing.T) {
 				if got := seats(rules, planned(t, p.Dungeon, "", p.Attendees, nil)); !reflect.DeepEqual(got, p.Expect) {
 					t.Errorf("seats of %v: %v, want %v", p.Attendees, got, p.Expect)
 				}
+			}
+		})
+	}
+
+	for _, c := range vectors.Forecasts {
+		c.run(t, func(t *testing.T) {
+			now, target := mustTime(t, c.Now), mustTime(t, c.Target)
+			until, _ := parseDate(c.MembershipUntil)
+			pool, ok := poolNow(c.Character.entry("anna", "reporter"), c.Clock, until, now)
+			if !ok {
+				t.Fatal("no forecast")
+			}
+			runs, counted := certainRuns(openRuns(c.Runs, nil, now))[c.Character.ID], []string{}
+			for _, r := range runs {
+				counted = append(counted, r.Id)
+			}
+			if !slices.Equal(counted, c.Expect.Counted) {
+				t.Errorf("counted %v, want %v", counted, c.Expect.Counted)
+			}
+			want := c.Expect.Estimated
+			if pool.total() != want.Total {
+				t.Errorf("total %d, want %d", pool.total(), want.Total)
+			}
+			// The forecast after spending some now, natural Odyle first; the target is a last run
+			// that needs the reserve. What was lost is what the ticks brought and did not stay.
+			after := func(spend int64) (vectorEnd, *vectorShort) {
+				p := pool
+				natural := min(p.base, spend)
+				p.base -= natural
+				p.bonus -= spend - natural
+				var short *vectorShort
+				taken, end := int64(0), vectorEnd{}
+				for _, f := range forecastRuns(p, append(slices.Clone(runs), plannerRun{Id: "reserve", StartsAt: c.Target, Cost: c.Reserve}), c.Clock.TickHours) {
+					end.Balance = f.pool.total()
+					if missing := f.run.Cost - end.Balance; missing > 0 {
+						if short == nil {
+							short = &vectorShort{f.run.Id, missing}
+						}
+					} else if f.run.Id != "reserve" {
+						taken += f.run.Cost
+					}
+				}
+				ticks := int64(len(clockTicks(now, target, c.Clock.TickHours, 60*8)))
+				end.Lost = ticks*p.tick - (end.Balance + taken - p.total())
+				return end, short
+			}
+			if end, short := after(0); end != want.Unspent.vectorEnd || asJSON(t, short) != asJSON(t, want.Unspent.Shortfall) {
+				t.Errorf("nothing spent: %+v short %s, want %+v", end, asJSON(t, short), want.Unspent)
+			}
+			if end, short := after(want.Usable); end != want.Spent || (short != nil) != (want.Unspent.Shortfall != nil) {
+				t.Errorf("%d spent: %+v short %s, want %+v", want.Usable, end, asJSON(t, short), want.Spent)
+			}
+			// One more leaves the limit short.
+			if want.Limit != nil {
+				if _, short := after(want.Usable + 1); short == nil || short.By != *want.Limit {
+					t.Errorf("%d spent: short %s, want %s", want.Usable+1, asJSON(t, short), *want.Limit)
+				}
+			} else if want.Usable != want.Total {
+				t.Errorf("no limit at %d of %d", want.Usable, want.Total)
 			}
 		})
 	}

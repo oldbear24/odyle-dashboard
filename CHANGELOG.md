@@ -2,6 +2,20 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.15.0 · 2026-12-25
+
+### New
+- **Three alerts you can turn on** under **Account & data → Notifications**. All are off until you turn them on, go only to you, wait for the end of your quiet hours, and come to open dashboards and by push. The Windows app does not show them yet.
+  - **Odyle for a dungeon.** Choose a character and a dungeon, and you hear once when the character has enough Odyle for it. You hear again only after it had less.
+  - **Short for a run.** If your character may not have enough Odyle by the start of a planned run you have a place in, you hear how much is missing and when. It counts the runs before it too, and it is an estimate, so it says so. You hear again only when something changes: the run moves, you pick another character, or the shortfall goes away and comes back. If you share several characters in the room, pick the one you bring; without a pick you hear nothing.
+  - **Unused weekly entries.** 3 to 48 hours before the weekly reset, you hear once for each server how many Daily Dungeon and Ascension Trial entries and Ludra rewards are left. Tickets from items stay after the reset, so they do not count, and an entry the game has not shown since the last reset is left out. If your quiet hours last until the reset, you hear before they begin.
+
+### Changed
+- **Cap alerts know when your membership ends.** If it ends before the natural pool is full, the alert counts with the cap of 560 from then on and says so.
+
+### Fixed
+- A box you ticked under **Account & data** no longer goes back before you save when the page redraws, for example because your Windows app went offline.
+
 ## 3.14.7 · 2026-12-25
 
 ### Fixed
