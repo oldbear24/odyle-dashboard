@@ -5144,7 +5144,7 @@ test('superusers keep the data retention, the dungeon catalog, the game rules an
     await map(rows + 2, 'Name').focus();
     await page.getByRole('button', { name: 'Remove map 600103' }).click();
     assert.equal(await first.evaluate(input => input.isConnected), true, 'the other rows were not drawn again');
-    assert.equal(await page.locator('#odyle-thgl-maps option').count(), 151);
+    assert.equal(await page.locator('#odyle-thgl-maps option').count(), 153);
     await save('Saved the class roles and maps.');
     await shot(page, 'admin-classes');
     // Saved one page after the other, each kept what the others had saved.

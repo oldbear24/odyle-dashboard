@@ -1349,8 +1349,24 @@ export default {
   'Scales and Marchutan': 'Scales a Marchutan',
   'a sixth arcana and a new Daevanion board': 'šestá arkána a nová deska Daevanionu',
   'Middle Abyss': 'Middle Abyss',
-  'about {n} combat power': 'bojová síla kolem {n}',
-  'a battle royale for level 45 and up, where gear does not count': 'battle royale od úrovně 45, na výbavě nezáleží',
+  'an hour a week, more with Middle Abyss Rift Stones': 'hodina týdně, víc s Middle Abyss Rift Stones',
+  'a battle royale for about 100 players, from level 45 and item level {n}':
+    'battle royale asi pro 100 hráčů, od úrovně 45 a úrovně předmětů {n}',
+  'Six Stigma skills': 'Šest stigmat',
+  'one more than before; PvP damage is about half': 'o jedno víc než dřív; poškození v PvP je asi poloviční',
+  'up to {n} a character in the Outland shop, 20 on 30 December':
+    'až {n} na postavu v obchodě Outlandu, 30. prosince to bylo 20',
+  'more Kina and Abyss Points in the Lower and Middle Abyss': 'víc Kina a Abyss Points v Lower a Middle Abyssu',
+  'two in the shop for {n} Kina each, once per server': 'dvě v obchodě, každá za {n} Kina, jednou na server',
+  'the attendance event of 28 days': 'docházková událost na 28 dní',
+  'The Abyss every week': 'Abyss každý týden',
+  'Every day': 'Každý den',
+  'a match every 30 minutes until {time}': 'zápas každých 30 minut do {time}',
+  'Artifact Siege': 'Artifact Siege',
+  'Middle Abyss bosses': 'bossové Middle Abyssu',
+  'Middle Abyss boss': 'boss Middle Abyssu',
+  'In the time of your server’s region: the patch notes give the Middle Abyss in CET for Europe and PST for North America, and name no time zone for Outland.':
+    'V čase regionu tvého serveru: poznámky k aktualizaci uvádějí Middle Abyss v SEČ pro Evropu a PST pro Severní Ameriku, u Outlandu žádné pásmo nejmenují.',
   'Winter events': 'Zimní události',
   'attendance and the Winter Festival in Atreia': 'docházka a Winter Festival in Atreia',
   Brooch: 'Brož',
@@ -3783,6 +3799,7 @@ export default {
     'Zásahy zezadu se nikdy nevykrývají, takže tam Accuracy nic nepřidá. Pro její hodnotu nastavte pozici zepředu.',
   // Damage calculator: Season 2 (2026-12-16)
   'Share dealt in PvP': 'Podíl v PvP',
+  'PvP damage': 'Poškození v PvP',
   '% of both values above': '% obou hodnot výše',
   'entry Combat Power {n}': 'vstupní Combat Power {n}',
   'Class skills, buffs and entry gates follow Season {n} (patch of {date}).':

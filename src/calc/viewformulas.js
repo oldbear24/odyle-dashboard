@@ -25,6 +25,7 @@ const paramName = name =>
     ratio: t('Share'),
     pve: t('PvE'),
     pvp: t('PvP'),
+    share: t('Share dealt in PvP'),
     continuation: t('Chance of each further extra hit'),
     extra1: t('1 extra hit adds'),
     extra2: t('2 extra hits add'),

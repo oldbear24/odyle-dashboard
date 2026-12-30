@@ -31,7 +31,7 @@ test('the calendar lists what comes by day, with what is planned and what runs o
   assert.equal(inDays('2026-12-30', now), 'in 8 days');
   assert.match(
     text(coming),
-    /Season 2 day 7 of 84 .*78 days left Abyss ranking: first half until .*27.* tomorrow Planned Dying Dramata’s Nest Expedition · combat power Normal 180,000, Hard 220,000/,
+    /Season 2 day 7 of 84 .*78 days left Abyss ranking: first half until .*27.* tomorrow New Dying Dramata’s Nest Expedition · combat power Normal 180,000, Hard 220,000/,
   );
   // What the patch notes name is no plan: what runs out, the ranking's second half and the end.
   assert.match(text(coming), /Ends Odyle Energy and Abyss Rift Stones/);
@@ -47,14 +47,43 @@ test('the calendar lists what comes by day, with what is planned and what runs o
   assert.match(text(later), /second half until/);
   assert.match(text(later), /Ended Winter events/);
   // What NC only planned is not called new once its day is past.
-  assert.match(text(later), /Planned Middle Abyss/);
+  assert.match(text(later), /Planned Hall of Illusion/);
   // Before the day's maintenance what ends then still counts, and says today.
   const morning = seasonSection(at('2027-01-13T00:30:00Z')).split('<details')[0];
-  assert.match(text(morning), /today Planned Hall of Illusion .*Ends Odyle Energy/);
+  assert.match(text(morning), /today New Stigma Shards .*Planned Hall of Illusion .*Ends Odyle Energy/);
   assert.match(text(seasonSection(at('2027-03-10T00:30:00Z'))), /1 day left .*today Ends Season 2/);
   try {
     await useLanguage('cs');
-    assert.match(text(seasonSection(now)), /Sezóna 2 7\. den z 84 .*zbývá 78 dnů .*zítra V plánu Dying Dramata’s Nest/);
+    assert.match(text(seasonSection(now)), /Sezóna 2 7\. den z 84 .*zbývá 78 dnů .*zítra Nové Dying Dramata’s Nest/);
+  } finally {
+    await useLanguage('en');
+  }
+});
+
+test('the Abyss’s week shows from its patch on, in the time of the server’s region', async () => {
+  await useLanguage('en');
+  assert.doesNotMatch(seasonSection(at('2026-12-30T06:59:00Z')), /The Abyss every week/);
+  const now = at('2026-12-30T12:00:00Z'),
+    [coming, here] = seasonSection(now).split('<details');
+  assert.match(
+    text(coming),
+    /The Abyss every week Every day 11:10 Abyss Outland a match every 30 minutes until 13:40 20:10 Abyss Outland a match every 30 minutes until 23:40 Thu, Sat 21:00 Artifact Siege Middle Abyss 21:30 Turncoat Ducal, Executioner Dramos, Ravager Marakha Middle Abyss bosses Fri, Sun 21:00 Enraged Guardian Lord Nahma/,
+  );
+  // The day of the patch counts as here, and what it opened is no plan.
+  assert.match(text(here), /New Middle Abyss an hour a week, more with Middle Abyss Rift Stones New Abyss Outland/);
+  assert.doesNotMatch(here, /is-planned/);
+  // What the patches gave an end.
+  assert.match(
+    text(coming),
+    /Ends Abyss Boosting Event .*Ends Happy New Year Support Chests two in the shop for 2,027 Kina each/,
+  );
+  assert.match(text(coming), /Ends 2027: A New Journey of Light/);
+  try {
+    await useLanguage('cs');
+    assert.match(
+      text(seasonSection(now)),
+      /Abyss každý týden Každý den 11:10 Abyss Outland .*čt, so 21:00 Artifact Siege .*pá, ne 21:00/,
+    );
   } finally {
     await useLanguage('en');
   }

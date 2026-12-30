@@ -410,6 +410,12 @@ test('H: a 180-second fight with cooldowns, combat speed and buff uptime', () =>
     skills: [{ ...skills[0], buff: 'shout' }, skills[1]],
   });
   assert.ok(own.total > runRotation({ ...input, party: [] }).total);
+  // Against a player the whole rotation keeps the share of the pvp-damage formula, against a boss all.
+  const whole = plainConfig();
+  whole.params['pvp-damage'] = { share: 1 };
+  const total = (pvp, config) => runRotation({ ...input, situation: { pvp }, config }).total;
+  assert.ok(Math.abs(total(true, plainConfig()) / total(true, whole) - 0.5) < 1e-9);
+  assert.equal(total(false, plainConfig()), total(false, whole));
   assert.ok(Math.abs(own.uptimes.find(u => u.id === 'shout').uptime - (18 * 5) / 180) < 1e-9);
 });
 
@@ -772,6 +778,46 @@ test('a patch that changes PvE damage alone moves PvE and not PvP', () => {
   c.sheet.skillEdits = { [keen.id]: { pvpScale: 0.5 } };
   const kept = cleanStore({ characters: { 'own/mabc12': c.sheet } }).characters['own/mabc12'];
   assert.deepEqual(kept.skillEdits, { [keen.id]: { pvpScale: 0.5 } });
+});
+
+test('a hit on a player keeps about half since 23 December 2026, at the end of the hit', () => {
+  const stats = { weaponMin: 500, weaponMax: 600, attack: 1000 };
+  const of = (pvp, config = plainConfig()) => context({ stats, situation: { pvp }, config });
+  const all = plainConfig();
+  all.params['pvp-damage'] = { share: 1 };
+  assert.ok(Math.abs(expectedHit(of(true)) / expectedHit(of(true, all)) - 0.5) < 1e-9);
+  assert.equal(expectedHit(of(false)), expectedHit(of(false, all)), 'PvE is left alone');
+  const stages = pvp => breakdown(of(pvp)).stages.map(s => s.id);
+  assert.equal(stages(true).at(-1), 'pvp');
+  assert.ok(!stages(false).includes('pvp'));
+  // The simulation takes the same stages.
+  const halved = simulate(of(true), 2000, 7).mean,
+    whole = simulate(of(true, all), 2000, 7).mean;
+  assert.ok(Math.abs(halved / whole - 0.5) < 1e-9);
+});
+
+test('the skills the patch of 23 December changed moved in PvE by its percentages, not in PvP', () => {
+  // The tooltips before it (coefficient, flat damage, flat damage at the highest level), the share of
+  // them dealt in PvP then, and what the patch made of the PvE damage.
+  const before = {
+    'sorcerer.hellfire': [4.411, 1898, 10558, 1, 0.8],
+    'sorcerer.bittercold-wind': [12.94, 1329, 28726, 1, 0.8],
+    'sorcerer.frost': [0.94, 178, undefined, 1, 1.2],
+    'sorcerer.delayed-explosion': [1.89, 1116, 3538, 1, 1.1],
+    'sorcerer.flame-arrow': [0.63, 62, undefined, 1, 1.05],
+    'cleric.noble-aura': [0.97, 520, undefined, 0.9072, 1.5],
+    'brawler.full-force': [3.75, 2283, 9765, 1, 0.85],
+    'brawler.ground-smash': [1.5, 294, undefined, 1, 1.2],
+    'brawler.roundhouse': [0.75, 71, undefined, 1, 1.1],
+  };
+  for (const [id, [coefficient, flat, flatMax, share, factor]] of Object.entries(before)) {
+    const s = skillData.find(x => x.id === id);
+    assert.ok(Math.abs(s.coefficient / coefficient - factor) < 1e-4, id);
+    assert.ok(Math.abs(s.flat - flat * factor) <= 0.5, `${id}: flat ${s.flat}`);
+    if (flatMax === undefined) assert.equal(s.flatMax, undefined, id);
+    else assert.ok(Math.abs(s.flatMax - flatMax * factor) <= 0.5, `${id}: flatMax ${s.flatMax}`);
+    assert.ok(Math.abs((s.coefficient * s.pvpScale) / (coefficient * share) - 1) < 1e-3, id);
+  }
 });
 
 test('the party buffs of Season 2: the values of each level, the caster apart from the party', () => {

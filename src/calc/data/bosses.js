@@ -183,6 +183,18 @@ export const bossSources = [
     region: 'Global',
     date: '2026-12-12',
   },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1',
+    title: 'AION 2 Global update notes, December 23, 2026 – official',
+    region: 'Global',
+    date: '2026-12-23',
+  },
+  {
+    url: 'https://metabot.gg/en/aion-2/dungeons/dying-dramatas-nest',
+    title: "MetaBot dungeon page: Dying Dramata's Nest",
+    region: 'Global',
+    date: '2026-12-23',
+  },
 ];
 
 export const bosses = [
@@ -722,21 +734,42 @@ export const bosses = [
     type: 'dungeon',
     partySize: 5,
     onGlobal: true,
-    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opens on 23 Dec 2026 with these gates, as NC’s season preview plans them (they may change). gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
-    sources: [18, 19, 24, 28],
+    note: 'No stats are published. Expeditions are entered by Combat Power since 16 Dec 2026; this dungeon opened on 23 Dec 2026 with these gates (MetaBot, as NC’s season preview planned them). Hard mode allows 3 revives a player in this fight. The Exploration mode is from the client data; its Frenzy timer is not stated. gameplay.tips (KR S1): bosses from Dying Dramata onward have 30% Double Resist.',
+    sources: [18, 19, 24, 28, 29, 30],
     difficulties: [
+      {
+        id: 'exploration',
+        name: 'Exploration',
+        combatPower: 180000,
+        stats: {},
+        mechanics: [],
+      },
       {
         id: 'normal',
         name: 'Normal',
         combatPower: 180000,
-        stats: {},
+        stats: {
+          enrageSeconds: {
+            value: 300,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-23: the Frenzy timer is 5 minutes.',
+            sources: [29],
+          },
+        },
         mechanics: [],
       },
       {
         id: 'hard',
         name: 'Hard',
         combatPower: 220000,
-        stats: {},
+        stats: {
+          enrageSeconds: {
+            value: 240,
+            confidence: 'VERIFIED',
+            note: 'Official note of 2026-12-23: the Frenzy timer is 4 minutes.',
+            sources: [29],
+          },
+        },
         mechanics: [],
       },
     ],

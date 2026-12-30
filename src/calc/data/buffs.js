@@ -774,6 +774,12 @@ export const skillSources = [
     region: 'Global',
     date: '2026-12-09 data, read 2026-12-16',
   },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1',
+    title: 'AION 2 Global update notes, December 23, 2026 – official',
+    region: 'Global',
+    date: '2026-12-23',
+  },
 ];
 
 export const stackingRules = [
@@ -850,10 +856,10 @@ export const stackingRules = [
     sources: [10],
   },
   {
-    rule: "Skill levels: active and passive skills reach level 40 with skill points (four Daevanion nodes per skill add +1 each above that, up to 44); stigmas reach 20 with stigma points and 25 in total (a few stigma pages show 40). Up to 5 stigmas can be equipped on Global since 2026-11-25. Passive and buff values are linear in the level (confirmed for Fury, Experienced Counterstrike and Earth's Promise at levels 10/20/30 by the KR patch note). Real Global level-45 characters read on 2026-12-05 (one per class, EU) had actives mostly at 8–21, passives 1–22 (Cleric 1–3, others 4–22), equipped stigmas 5–20.",
+    rule: "Skill levels: active and passive skills reach level 40 with skill points (four Daevanion nodes per skill add +1 each above that, up to 44); stigmas reach 20 with stigma points and 25 in total (a few stigma pages show 40). Up to 6 stigmas can be equipped on Global since 2026-12-23 (5 before). Passive and buff values are linear in the level (confirmed for Fury, Experienced Counterstrike and Earth's Promise at levels 10/20/30 by the KR patch note). Real Global level-45 characters read on 2026-12-05 (one per class, EU) had actives mostly at 8–21, passives 1–22 (Cleric 1–3, others 4–22), equipped stigmas 5–20.",
     appliesTo: [],
     confidence: 'OBSERVED',
-    sources: [11, 34, 2, 29],
+    sources: [11, 34, 2, 29, 111],
   },
   {
     rule: 'Defense reductions (Blade Toss -30%, Executing Blade -30%, Fracturing Blow -30%, Debilitate -25%, Debilitating Mark spec -15%, Defense Break -12% and up): no source says whether different ones stack, add, or only the strongest applies.',
@@ -2256,10 +2262,7 @@ export const buffs = [
     cooldownSeconds: 45,
     stackCategory: null,
     replaces: [],
-    conditions: [
-      'At skill level 25: 10 s at level 1 and 0.5 s more a level',
-      "The caster's Heal Boost becomes 0% meanwhile",
-    ],
+    conditions: ['At skill level 25: 10 s at level 1 and 0.5 s more a level'],
     confidence: 'VERIFIED',
     sources: [93, 36],
   },

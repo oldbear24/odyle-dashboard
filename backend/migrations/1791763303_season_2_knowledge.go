@@ -29,20 +29,16 @@ func seasonTwoEntries() ([]knowledgeEntry, error) {
 }
 
 func seasonTwoKnowledgeUp(app core.App) error {
-	return turnKnowledge(app, true)
+	return turnSeasonTwo(app, true)
 }
 
 // Going down gives the seeded entries their first text back and deletes the season's own, those a
 // superuser changed meanwhile excepted.
 func seasonTwoKnowledgeDown(app core.App) error {
-	return turnKnowledge(app, false)
+	return turnSeasonTwo(app, false)
 }
 
-func turnKnowledge(app core.App, up bool) error {
-	knowledge, err := app.FindCollectionByNameOrId("armory_ai_knowledge")
-	if err != nil {
-		return err
-	}
+func turnSeasonTwo(app core.App, up bool) error {
 	seed, err := knowledgeSeed()
 	if err != nil {
 		return err
@@ -51,12 +47,22 @@ func turnKnowledge(app core.App, up bool) error {
 	if err != nil {
 		return err
 	}
-	seeded := map[string]knowledgeEntry{}
-	for _, entry := range seed {
-		seeded[entry.Name] = entry
+	return turnKnowledge(app, seed, season, up)
+}
+
+// turnKnowledge brings the entries from their texts before to those after, or back again (up false);
+// one that before does not list is new. An entry that no longer reads as it was left stays.
+func turnKnowledge(app core.App, before, after []knowledgeEntry, up bool) error {
+	knowledge, err := app.FindCollectionByNameOrId("armory_ai_knowledge")
+	if err != nil {
+		return err
 	}
-	for _, entry := range season {
-		first, old := seeded[entry.Name]
+	earlier := map[string]knowledgeEntry{}
+	for _, entry := range before {
+		earlier[entry.Name] = entry
+	}
+	for _, entry := range after {
+		first, old := earlier[entry.Name]
 		record, _ := app.FindFirstRecordByFilter("armory_ai_knowledge", "name = {:name}", dbx.Params{"name": entry.Name})
 		from, to := first, entry
 		if !up {
@@ -75,7 +81,12 @@ func turnKnowledge(app core.App, up bool) error {
 		case up && !old:
 			continue // a superuser already keeps an entry of that name
 		}
+		// One a superuser moved among the others keeps its place.
+		place, moved := record.GetInt("position"), !record.IsNew() && record.GetInt("position") != from.Position
 		to.write(record)
+		if moved {
+			record.Set("position", place)
+		}
 		if err := app.Save(record); err != nil {
 			return err
 		}

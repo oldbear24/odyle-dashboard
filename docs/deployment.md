@@ -157,11 +157,13 @@ The server needs to reach `api.anthropic.com` over HTTPS (with a proxy that limi
 
 ## Dungeon catalog
 
-A deploy leaves the catalog as it is (3.4.0 is the exception below), and a new server starts with none, so wishlists and runs take any name until a superuser fills it under **Odyle → Dungeons**. Each dungeon has its own Odyle per cube (empty uses the server-wide Odyle per cube), party size, category and an **Unconfirmed** mark that rooms show next to the cost. A catalog of names from before these entries keeps its names, each at Odyle per cube with nothing else set.
+A deploy leaves the catalog as it is (3.4.0 and 3.16.0 are the exceptions below), and a new server starts with none, so wishlists and runs take any name until a superuser fills it under **Odyle → Dungeons**. Each dungeon has its own Odyle per cube (empty uses the server-wide Odyle per cube), party size, category and an **Unconfirmed** mark that rooms show next to the cost. A catalog of names from before these entries keeps its names, each at Odyle per cube with nothing else set.
 
 **Combat power** (dashboard 3.4.0) is what each mode of the dungeon asks for since Season 2, typed as `Normal 180000, Hard 220000` (`180k`, `180,000` and `180 000` work too; a lone number for a dungeon with one mode). Rooms show which characters meet it, and the timers page lists it.
 
 The update to 3.4.0 (migration 1791763302) changes a catalog that is not empty once, from the Season 2 patch notes of 16 December 2026: it fills in the combat power of the dungeons the notes name (Krao Cave, Draupnir, Urugugu Canyon, Vakron Sky Island, Fire Temple, Ferocious Horn Den, Deus Research Base and Shattered Arkanis) and adds the season's two new dungeons, Cradle of Nihility and Submerged Life Temple, at Odyle per cube and marked unconfirmed. Names, costs, party sizes and categories of the dungeons already there stay. It also adds the Brawler as a damage class to saved class roles.
+
+The update to 3.16.0 (migration 1791763312) adds Dying Dramata's Nest, open since 23 December 2026, to a catalog that is not empty and does not list it, after its last Expedition, at Odyle per cube and marked unconfirmed; one listed already gets the combat power it asks for when it names none. It corrects the category `Sancturary` to `Sanctuary`, and links maps of TH.GL's *Chaotic Upper Reshanta*, a page that no longer exists, to *Chaotic Outer Reshanta*.
 
 Odyle ships no costs: NCSOFT publishes no table of cube costs for Global and the guides disagree. The list below is a starting point taken from public guides (MetaBot's Global dungeon list and daily and weekly checklist, and the 1 July 2026 patch notes on aion2hub, which may describe the Korean service), so every line is marked unconfirmed. Check the costs in game, paste the lines into **Add several from a list**, adjust the table and untick **Unconfirmed** for each cost you checked:
 

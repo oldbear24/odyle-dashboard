@@ -80,15 +80,20 @@ func catalogKey(d m) string {
 	return strings.ToLower(strings.Join(strings.Fields(name), " "))
 }
 
-// changeGameRules rewrites the dungeon catalog and the class roles of the kept settings; a field
-// that holds no list of objects stays as it is.
+// changeGameRules rewrites the dungeon catalog and the class roles of the kept settings.
 func changeGameRules(app core.App, catalog, roles func([]m) []m) error {
+	return changeSettingsLists(app, map[string]func([]m) []m{"dungeons": catalog, "classRoles": roles})
+}
+
+// changeSettingsLists rewrites lists of the kept settings, each by its field; a field that holds no
+// list of objects stays as it is.
+func changeSettingsLists(app core.App, changes map[string]func([]m) []m) error {
 	records, err := app.FindAllRecords("odyle_settings")
 	if err != nil {
 		return err
 	}
 	for _, r := range records {
-		for field, change := range map[string]func([]m) []m{"dungeons": catalog, "classRoles": roles} {
+		for field, change := range changes {
 			var items []m
 			if json.Unmarshal([]byte(r.GetString(field)), &items) == nil && len(items) > 0 {
 				r.Set(field, change(items))

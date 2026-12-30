@@ -2,6 +2,22 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.16.0 · 2026-12-30
+
+### New
+- **The game's patches of 23 and 30 December.** The season calendar on **Timers** shows what they opened (Dying Dramata's Nest, a sixth Stigma, the Middle Abyss and Abyss Outland) and when their events end, on 20 January and 3 February.
+- **The Abyss every week.** Below the calendar's days you see when Abyss Outland matches start and when the Middle Abyss has its Artifact Siege and its bosses, in the time of your server's region.
+- **Dying Dramata's Nest** joins the dungeons of a server that keeps a list of them, with the combat power it asks for: 180,000 on Normal and 220,000 on Hard. Its Odyle per cube is marked unconfirmed.
+
+### Changed
+- **The calculator halves PvP damage**, as the game does since 23 December. It is a step of its own at the end of a hit, and you can change the share on the **Formulas** tab: the patch notes say only "about 50%".
+- The calculator follows that patch's changes to the PvE damage of Sorcerer, Cleric and Brawler skills. The new values are worked out from the percentages in the patch notes, and the skills say so.
+- The armory's AI knows both patches: the Celestial and Demonic Dragon Lord crafting step, six Stigmas, the lower PvP damage, the Middle Abyss and Outland.
+- For those who run a server: **Classes & maps** offers TH.GL's maps of Abyss Outland, the Outer Abyss and On Thin Ice.
+
+### Fixed
+- A map linked to TH.GL's Outer Abyss opens again. TH.GL renamed that map, so the old link led nowhere.
+
 ## 3.15.3 · 2026-12-25
 
 ### Changed

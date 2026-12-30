@@ -67,6 +67,7 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
     double: f('double'),
     multi: f('multi-hit'),
     modifiers: f('damage-modifiers'),
+    pvp: f('pvp-damage'),
     procs: f('procs'),
   };
   const accuracy = rating(s, sit, config, 'accuracy', {
@@ -168,6 +169,7 @@ export function context({ stats = {}, enemy = {}, skill = {}, situation = {}, co
     multiBonus,
     critMultiplier,
     doubleMultiplier,
+    pvpMultiplier: formulas.pvp.variant.fn({ pvp: sit.pvp }, formulas.pvp.params),
     modifiers: { groups: Object.fromEntries(groups), parts: modifierParts, multiplier },
     blockKept: formulas.block.params.kept,
     defenseAfter: formulas.defense.params.after === 1,
@@ -244,6 +246,7 @@ export function hit(ctx, w, outcome = {}, trace = false) {
   if (outcome.double) damage = step('double', F.double, damage * ctx.doubleMultiplier);
   if (outcome.extra) damage = step('multihit', F.multi, damage * (1 + ctx.multiBonus[outcome.extra]));
   if (outcome.blocked) damage = step('block', F.block, damage * ctx.blockKept);
+  if (ctx.situation.pvp) damage = step('pvp', F.pvp, damage * ctx.pvpMultiplier);
   damage = Math.max(0, damage);
   return trace ? { damage, stages } : damage;
 }
@@ -332,6 +335,7 @@ export function expected(ctx) {
     multiProbs: ctx.multiProbs,
     critMultiplier: ctx.critMultiplier,
     doubleMultiplier: ctx.doubleMultiplier,
+    pvpMultiplier: ctx.pvpMultiplier,
     multiplier: ctx.modifiers.multiplier,
   };
 }

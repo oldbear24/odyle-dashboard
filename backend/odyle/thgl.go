@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// TH.GL's AION 2 maps as its map list (aion2.th.gl/maps) names them on 2026-10-27, in its order
+// TH.GL's AION 2 maps as its map list (aion2.th.gl/maps) names them on 2026-12-30, in its order
 // (data/thgl-maps.json): the names its map pages and embeds take (aion2.th.gl/embed/maps/<name>,
 // www.th.gl/developers). A name that lists several places is one map they share: "Herb Cave /
 // Valka's Nest (+3)" shows Herb Cave, Valka's Nest and three more. Classes & maps offers these maps
