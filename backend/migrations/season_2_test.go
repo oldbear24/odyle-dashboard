@@ -111,6 +111,10 @@ func TestTheKnowledgeBaseGetsSeasonTwo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The later texts (1791763313_december_patches_knowledge.go) taken back first.
+	if err := decemberKnowledgeDown(app); err != nil {
+		t.Fatal(err)
+	}
 	for _, e := range season {
 		if body(e.Name) != e.Body {
 			t.Fatalf("%s is not brought up to Season 2", e.Name)

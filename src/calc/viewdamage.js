@@ -43,6 +43,7 @@ const stageName = id =>
     double: t('Double'),
     multihit: t('Multi-hit'),
     block: t('Parried'),
+    pvp: t('PvP damage'),
   })[id] || id;
 
 function skillPanel(vm) {
@@ -180,6 +181,7 @@ function expectedPanel(vm) {
     [t('Damage modifiers'), `×${fmt(d.multiplier, 3)}`],
     [t('Critical hit'), `×${fmt(d.critMultiplier, 3)}`],
     [t('Double'), `×${fmt(d.doubleMultiplier, 2)}`],
+    ...(vm.ev.ctx.situation.pvp ? [[t('PvP damage'), `×${fmt(d.pvpMultiplier, 2)}`]] : []),
     [t('Accuracy in total'), fmt(vm.ev.ctx.accuracy.value)],
     [t('Critical Hit in total'), fmt(vm.ev.ctx.critical.value)],
   ];

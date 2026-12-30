@@ -774,6 +774,12 @@ export const skillSources = [
     region: 'Global',
     date: '2026-12-09 data, read 2026-12-16',
   },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1',
+    title: 'AION 2 Global update notes, December 23, 2026 – official',
+    region: 'Global',
+    date: '2026-12-23',
+  },
 ];
 
 export const stackingRules = [
@@ -2256,10 +2262,7 @@ export const buffs = [
     cooldownSeconds: 45,
     stackCategory: null,
     replaces: [],
-    conditions: [
-      'At skill level 25: 10 s at level 1 and 0.5 s more a level',
-      "The caster's Heal Boost becomes 0% meanwhile",
-    ],
+    conditions: ['At skill level 25: 10 s at level 1 and 0.5 s more a level'],
     confidence: 'VERIFIED',
     sources: [93, 36],
   },

@@ -774,6 +774,45 @@ test('a patch that changes PvE damage alone moves PvE and not PvP', () => {
   assert.deepEqual(kept.skillEdits, { [keen.id]: { pvpScale: 0.5 } });
 });
 
+test('a hit on a player keeps about half since 23 December 2026, at the end of the hit', () => {
+  const stats = { weaponMin: 500, weaponMax: 600, attack: 1000 };
+  const of = (pvp, config = plainConfig()) => context({ stats, situation: { pvp }, config });
+  const all = plainConfig();
+  all.params['pvp-damage'] = { share: 1 };
+  assert.ok(Math.abs(expectedHit(of(true)) / expectedHit(of(true, all)) - 0.5) < 1e-9);
+  assert.equal(expectedHit(of(false)), expectedHit(of(false, all)), 'PvE is left alone');
+  const stages = pvp => breakdown(of(pvp)).stages.map(s => s.id);
+  assert.equal(stages(true).at(-1), 'pvp');
+  assert.ok(!stages(false).includes('pvp'));
+  // The simulation takes the same stages.
+  const halved = simulate(of(true), 2000, 7).mean,
+    whole = simulate(of(true, all), 2000, 7).mean;
+  assert.ok(Math.abs(halved / whole - 0.5) < 1e-9);
+});
+
+test('the skills the patch of 23 December changed moved in PvE by its percentages, not in PvP', () => {
+  // Coefficients of the tooltips before it, and the share of them dealt in PvP then.
+  const before = {
+    'sorcerer.hellfire': [4.411, 1, 0.8],
+    'sorcerer.bittercold-wind': [12.94, 1, 0.8],
+    'sorcerer.frost': [0.94, 1, 1.2],
+    'sorcerer.delayed-explosion': [1.89, 1, 1.1],
+    'sorcerer.flame-arrow': [0.63, 1, 1.05],
+    'cleric.noble-aura': [0.97, 0.9072, 1.5],
+    'brawler.full-force': [3.75, 1, 0.85],
+    'brawler.ground-smash': [1.5, 1, 1.2],
+    'brawler.roundhouse': [0.75, 1, 1.1],
+  };
+  for (const [id, [coefficient, share, factor]] of Object.entries(before)) {
+    const s = skillData.find(x => x.id === id);
+    assert.ok(Math.abs(s.coefficient / coefficient - factor) < 1e-4, id);
+    assert.ok(Math.abs((s.coefficient * s.pvpScale) / (coefficient * share) - 1) < 1e-3, id);
+  }
+  const aura = skillData.find(s => s.id === 'cleric.noble-aura');
+  assert.equal(aura.flat, 780);
+  assert.equal(skillData.find(s => s.id === 'brawler.full-force').flatMax, 8300);
+});
+
 test('the party buffs of Season 2: the values of each level, the caster apart from the party', () => {
   const at = (id, level) =>
     buffAt(

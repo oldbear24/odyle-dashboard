@@ -341,6 +341,20 @@ const modifiers = {
   fallback: 'groups',
 };
 
+// What a hit on another player keeps of its damage: the patch of 23 December 2026 took about half of all
+// PvP damage. PvE is left alone.
+const pvpDamage = {
+  id: 'pvp-damage',
+  stage: 'pvp',
+  variants: {
+    share: {
+      fn: (i, p) => (i.pvp ? p.share : 1),
+      params: { share: { value: 0.5, min: 0, max: 2, step: 0.01, percent: true } },
+    },
+  },
+  fallback: 'share',
+};
+
 // How the special hits interact (spec 24: where not understood, configurable rather than assumed).
 const procs = {
   id: 'procs',
@@ -413,6 +427,7 @@ export const formulaList = [
   double,
   multiHit,
   modifiers,
+  pvpDamage,
   procs,
   combatSpeed,
   cooldown,

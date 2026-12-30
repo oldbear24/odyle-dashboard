@@ -414,6 +414,12 @@ export const referenceSources = [
     region: 'KR',
     date: '2026-07-15',
   },
+  {
+    url: 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1',
+    title: 'AION 2 Global update notes, December 23, 2026 – official',
+    region: 'Global',
+    date: '2026-12-23',
+  },
 ];
 
 export const references = {
@@ -812,6 +818,27 @@ export const references = {
       },
     },
     sources: [5, 52, 17, 6, 49, 18, 19, 41],
+  },
+  'pvp-damage': {
+    name: {
+      en: 'PvP damage',
+      cs: 'Poškození v PvP',
+    },
+    expression: '× 0.5 (PvP only)',
+    confidence: 'VERIFIED',
+    note: {
+      en: 'The patch of 23 December 2026 lowered all PvP damage by “~50 %” (official Global notes). NC gives no exact number and does not say at which stage: it is counted at the end of the hit. Set it to 100 to see the values from before.',
+      cs: 'Aktualizace z 23. prosince 2026 snížila veškeré poškození v PvP o „~50 %“ (oficiální poznámky pro Global). NC neuvádí přesné číslo ani krok, ve kterém se počítá: tady je až na konci zásahu. Nastavte 100, chcete-li vidět hodnoty z doby předtím.',
+    },
+    variants: {
+      share: {
+        name: {
+          en: 'Share',
+          cs: 'Podíl',
+        },
+      },
+    },
+    sources: [68],
   },
   procs: {
     name: {
