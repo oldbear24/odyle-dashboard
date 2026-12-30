@@ -81,7 +81,12 @@ func turnKnowledge(app core.App, before, after []knowledgeEntry, up bool) error 
 		case up && !old:
 			continue // a superuser already keeps an entry of that name
 		}
+		// One a superuser moved among the others keeps its place.
+		place, moved := record.GetInt("position"), !record.IsNew() && record.GetInt("position") != from.Position
 		to.write(record)
+		if moved {
+			record.Set("position", place)
+		}
 		if err := app.Save(record); err != nil {
 			return err
 		}

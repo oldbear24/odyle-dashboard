@@ -1872,7 +1872,7 @@ export const skills = [
     cooldownSeconds: 45,
     cost: 200,
     confidence: 'OBSERVED',
-    note: 'Level 1 deals 915 (+273.1% Attack); the values count from level 2. Charges in 3 steps, up to 3 times the uncharged hit, which is counted. Grants Heat for 7 s; cast while Heat is active it deals +150%, PvE and PvP alike, and ends Heat: not counted. The patch of 23 Dec 2026 lowered the PvE damage by 20%: these values and the share dealt in PvP are derived from that and the tooltip before it.',
+    note: 'Level 1 deals 732 (+218.5% Attack); the values count from level 2. Charges in 3 steps, up to 3 times the uncharged hit, which is counted. Grants Heat for 7 s; cast while Heat is active it deals +150%, PvE and PvP alike, and ends Heat: not counted. The patch of 23 Dec 2026 lowered the PvE damage by 20%: these values and the share dealt in PvP are derived from that and the tooltip before it.',
     sources: [85, 97, 93, 111],
     flatMax: 8446,
     maxLevel: 40,

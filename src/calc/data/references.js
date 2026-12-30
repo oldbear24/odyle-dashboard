@@ -825,7 +825,7 @@ export const references = {
       cs: 'Poškození v PvP',
     },
     expression: '× 0.5 (PvP only)',
-    confidence: 'VERIFIED',
+    confidence: 'OBSERVED',
     note: {
       en: 'The patch of 23 December 2026 lowered all PvP damage by “~50 %” (official Global notes). NC gives no exact number and does not say at which stage: it is counted at the end of the hit. Set it to 100 to see the values from before.',
       cs: 'Aktualizace z 23. prosince 2026 snížila veškeré poškození v PvP o „~50 %“ (oficiální poznámky pro Global). NC neuvádí přesné číslo ani krok, ve kterém se počítá: tady je až na konci zásahu. Nastavte 100, chcete-li vidět hodnoty z doby předtím.',

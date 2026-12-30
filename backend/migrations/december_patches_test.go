@@ -100,6 +100,11 @@ func TestTheKnowledgeBaseGetsTheDecemberPatches(t *testing.T) {
 			t.Fatalf("%s did not get its Season 2 text back", e.Name)
 		}
 	}
+	moved := find("season-2")
+	moved.Set("position", 7777)
+	if err := app.Save(moved); err != nil {
+		t.Fatal(err)
+	}
 	mine := find("item-level-gates")
 	mine.Set("body", "My own words")
 	if err := app.Save(mine); err != nil {
@@ -114,6 +119,9 @@ func TestTheKnowledgeBaseGetsTheDecemberPatches(t *testing.T) {
 	if body("item-level-gates") != "My own words" || body("transfer-before-replacing") != "" || !strings.Contains(body("season-2"), "Abyss Outland") {
 		t.Fatal("a superuser's entries did not stay")
 	}
+	if place, other := find("season-2").GetInt("position"), find("season-2-rules").GetInt("position"); place != 7777 || other != earlier["season-2-rules"].Position {
+		t.Fatalf("a moved entry is at %d, one left alone at %d", place, other)
+	}
 }
 
 // The entries fit the knowledge base as the seed does.
@@ -123,10 +131,12 @@ func TestTheDecemberKnowledgeIsSound(t *testing.T) {
 		t.Fatal(err)
 	}
 	names, seen := regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`), map[string]bool{}
+	// The notes of 23 or 30 December, or MetaBot's page of the dungeon for its gates.
+	fresh := regexp.MustCompile(`6b2b7f80792f576aeb6565a1|6b34a86c792f576aeb656741|dungeons/dying-dramatas-nest`)
 	for _, e := range december {
 		sources, limit := strings.Join(e.Sources, "\n"), map[string]int{"rule": 600, "guide": 20000}[e.Kind]
 		if !names.MatchString(e.Name) || seen[e.Name] || e.Title == "" || utf8.RuneCountInString(e.Title) > 120 || utf8.RuneCountInString(e.Summary) > 300 || (e.Kind == "guide") != (e.Summary != "") ||
-			e.Body == "" || utf8.RuneCountInString(e.Body) > limit || utf8.RuneCountInString(sources) > 4000 || !strings.Contains(sources, "Dec 2026") {
+			e.Body == "" || utf8.RuneCountInString(e.Body) > limit || utf8.RuneCountInString(sources) > 4000 || !fresh.MatchString(sources) {
 			t.Fatalf("entry %s: %d characters", e.Name, utf8.RuneCountInString(e.Body))
 		}
 		seen[e.Name] = true
