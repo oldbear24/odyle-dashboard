@@ -22,7 +22,7 @@
     "format:check": "prettier --check src public backend/admin tests"
   },
   "dependencies": {
-    "@fontsource-variable/cinzel": "^5.3.1",
+    "@fontsource-variable/cinzel": "^6.0.0",
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "pocketbase": "^0.29.0"
