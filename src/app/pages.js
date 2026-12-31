@@ -6,8 +6,8 @@ import { link, address } from '../routes.js';
 import { windowsApp } from '../release.js';
 import { state, storage, leaveRoomTopic, clearRoom } from './state.js';
 import { pb, send } from './server.js';
-import { toast, saveBlob, copyText, badge, keepingDrafts } from './ui.js';
-import { onData, onAction } from './actions.js';
+import { toast, saveBlob, copyText, badge, keepingDrafts, modal, closeModal, ask } from './ui.js';
+import { onData, onAction, onSubmit } from './actions.js';
 import { whatsnewPart, privacyPart, timersPart, achievementsPart, weekPart, fortunePart } from './parts.js';
 import { shell, loadWindowsRelease, renderConnection } from './shell.js';
 import { appVersion, seenVersion } from './notes.js';
@@ -432,6 +432,31 @@ async function wearFortune(body) {
   fortuneRedraw();
   return true;
 }
+// A change of the deck's presets (deckpresets.go); the answer is the page's state. One asked for
+// while a reading plays waits for it to end. The dialog and the button used are gone with the
+// redraw, so the focus goes to the preset (the new one is the last), else to the place for one.
+async function changePreset(body) {
+  await fortunePlayed;
+  fortuneState = await send('fortune-preset', body);
+  fortuneRedraw();
+  const at = body.remove ? '' : body.id || fortuneState.presets.at(-1)?.id;
+  const next =
+    document.querySelector(`[data-preset-edit="${CSS.escape(at || '')}"]`) ||
+    document.querySelector('.preset-add:not(:disabled), [data-preset-edit]');
+  next?.focus({ preventScroll: true });
+}
+const presetOf = id => fortuneState?.presets?.find(p => p.id === id);
+function presetDialog(preset = null) {
+  const page = fortunePart.loaded();
+  if (!page || !fortuneState || fortuneBusy) return;
+  modal(
+    preset ? esc(preset.name) : t('Save this look'),
+    page.presetForm(fortuneState, preset, pb.authStore.record?.displayName || ''),
+  );
+  const field = document.querySelector('#preset-form [name="name"]');
+  field?.focus();
+  if (!preset) field?.select();
+}
 document.addEventListener('click', e => {
   if (!e.target.closest?.('a.brand') || !pb.authStore.isValid || state.demo) return;
   const now = Date.now();
@@ -470,6 +495,33 @@ onData(
       if (await wearFortune({ kind: el.dataset.kind, id: el.dataset.fortuneWear }))
         toast(t('Your deck wears it in your rooms now.'));
     },
+    presetWear: async el => {
+      const preset = presetOf(el.dataset.presetWear);
+      if (!preset || fortuneBusy) return;
+      await changePreset({ id: preset.id, wear: true });
+      toast(t('Your deck wears {name} in your rooms now.', { name: preset.name }));
+    },
+    presetEdit: el => {
+      const preset = presetOf(el.dataset.presetEdit);
+      if (preset) presetDialog(preset);
+    },
+    presetDelete: el => {
+      const preset = presetOf(el.dataset.presetDelete);
+      if (preset)
+        ask(
+          t('Delete the preset?'),
+          t('{name} goes for good. Your deck keeps what it wears, and you keep every colour.', {
+            name: esc(preset.name),
+          }),
+          t('Delete'),
+          { 'preset-remove': preset.id },
+        );
+    },
+    presetRemove: async el => {
+      await changePreset({ id: el.dataset.presetRemove, remove: true });
+      closeModal();
+      toast(t('Preset deleted.'));
+    },
     // A strip of the preview deck brings its card to the front, as in rooms: only the cards are
     // drawn again (a reading playing goes on), and the new front card takes the focus.
     previewPick: el => {
@@ -496,8 +548,17 @@ onData(
   },
   true,
 );
+onSubmit({
+  'preset-form': async (form, data) => {
+    const id = form.dataset.preset;
+    await changePreset(id ? { id, name: data.name, update: data.update === 'on' } : { name: data.name });
+    closeModal();
+    toast(id ? t('Preset saved.') : t('Preset saved. Wear it again with one click.'));
+  },
+});
 onAction({
   'fortune-read': () => readFortune(),
+  'preset-new': () => presetDialog(),
   // In-page links would follow the page's <base href> to the home page: scroll instead.
   'fortune-collection': () =>
     document.getElementById('fortune-collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),

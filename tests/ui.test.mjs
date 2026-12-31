@@ -5005,6 +5005,43 @@ test('the logo clicked seven times opens the card reading, whose readings win de
     await page.locator('[data-fortune-colour="accent"]').fill('#e0569b');
     await page.locator('.colour-own.is-worn [data-fortune-colour="accent"]').waitFor();
     assert.equal(await preview('--deck-accent'), '#e0569b');
+    // The look is saved as a preset, by its name; it is worn, so there is nothing new to save.
+    const presets = page.locator('.preset-group'),
+      dialog = page.locator('#modal[open]');
+    await presets.locator('.preset-add').click();
+    assert.equal(await dialog.locator('[name="name"]').inputValue(), 'Preset 1');
+    await dialog.locator('[name="name"]').fill('Teal raid');
+    await dialog.locator('[type="submit"]').click();
+    await presets.locator('.preset.is-worn', { hasText: 'Teal raid' }).waitFor();
+    assert.equal(await dialog.count(), 0);
+    assert.equal(await presets.locator('.preset-add').isDisabled(), true);
+    // The deck changes and a click on the small card brings the whole look back.
+    await page.locator('.colour-chip[data-kind="line"][data-fortune-wear="line-ink"]').click();
+    await presets.locator('.preset:not(.is-worn) [data-preset-wear]').waitFor();
+    assert.equal(await presets.locator('.preset-add').isDisabled(), false);
+    await shot(page, 'fortune-presets');
+    const small = await presets.locator('.preset .deck-thumb').first().boundingBox();
+    await page.mouse.click(small.x + small.width / 2, small.y + small.height / 2);
+    await presets.locator('.preset.is-worn', { hasText: 'Teal raid' }).waitFor();
+    assert.equal(await preview('--deck-line'), '#1D6B6A');
+    assert.equal(await preview('--deck-accent'), '#e0569b');
+    await page.locator('[data-preset-edit]:focus').waitFor();
+    // Changed to what the deck wears now, under another name.
+    await page.locator('.colour-chip[data-kind="line"][data-fortune-wear="line-ink"]').click();
+    await presets.locator('.preset:not(.is-worn) [data-preset-edit]').click();
+    await dialog.locator('[name="name"]').fill('Ink raid');
+    await dialog.locator('[name="update"]').check();
+    await shot(page, 'fortune-preset-dialog');
+    await dialog.locator('[type="submit"]').click();
+    await presets.locator('.preset.is-worn', { hasText: 'Ink raid' }).waitFor();
+    assert.equal(await presets.locator('.preset:not(.is-new)').count(), 1);
+    // Deleted after a question; the deck keeps what it wears.
+    await presets.locator('[data-preset-edit]').click();
+    await dialog.locator('[data-preset-delete]').click();
+    await dialog.locator('[data-preset-remove]').click();
+    await presets.locator('.preset-add:not([disabled])').waitFor();
+    assert.equal(await presets.locator('.preset:not(.is-new)').count(), 0);
+    assert.equal(await preview('--deck-accent'), '#e0569b');
     assert.deepEqual(errors, []);
   } finally {
     await close();

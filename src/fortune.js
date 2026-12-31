@@ -12,6 +12,8 @@ import {
   deckSwatch,
   deckStyle,
   deckPreview,
+  deckThumb,
+  sameLook,
   deckDefaults,
   lineColours,
   accentColours,
@@ -260,8 +262,59 @@ function colourPicker(kind, ids, value) {
   const field = `<li><label class="colour-own${own ? ' is-worn' : ''}" title="${esc(t('Your own colour'))}"><input type="color" data-fortune-colour="${kind}" value="${esc(start)}"><span>${t('Own')}</span></label></li>`;
   return `<div class="colour-picker"><h4>${esc(kindName(kind))}</h4><ul class="colour-list">${chips}${field}</ul></div>`;
 }
-// The collection: the free line and accent colours, then every part the Wheel gives, the ones
-// owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always owned.
+// The presets (3.17): the looks the player saved, each as a small card worn with a click, then the
+// place for the next one, which waits while the deck wears a saved look or no more fit.
+function presets(state, name) {
+  const list = state?.presets || [],
+    limit = state?.presetLimit || 12,
+    worn = state?.deck?.worn,
+    saved = list.some(p => sameLook(p.worn, worn));
+  const cells = list
+    .map(p => {
+      const on = sameLook(p.worn, worn);
+      const wear = on
+        ? `<span class="swatch-note is-worn">${t('Worn')}</span>`
+        : `<button type="button" class="text-button preset-wear" data-preset-wear="${esc(p.id)}" aria-label="${esc(t('Wear {name}', { name: p.name }))}">${t('Wear')}</button>`;
+      return `<li class="preset${on ? ' is-worn' : ''}">${deckThumb(p.worn, name)}<span class="preset-name" title="${esc(p.name)}">${esc(p.name)}</span><span class="preset-tools">${wear}<button type="button" class="text-button" data-preset-edit="${esc(p.id)}" aria-haspopup="dialog" aria-label="${esc(t('Edit {name}', { name: p.name }))}">${t('Edit')}</button></span></li>`;
+    })
+    .join('');
+  const why =
+    list.length >= limit
+      ? tn(
+          limit,
+          'You have {n} preset, the most there can be. Delete one to save another.',
+          'You have {n} presets, the most there can be. Delete one to save another.',
+        )
+      : saved
+        ? t('Your deck wears a saved look. Change it to save another.')
+        : '';
+  const add = `<li class="preset is-new"><button type="button" class="preset-add" data-action="preset-new" aria-haspopup="dialog"${why ? ' disabled aria-describedby="preset-why"' : ''}><span aria-hidden="true">+</span>${t('Save this look')}</button></li>`;
+  return `<div class="swatch-group preset-group"><h3>${t('Presets')}${list.length ? ` <span class="preset-count">${number(list.length)} / ${number(limit)}</span>` : ''}</h3><p class="colour-note" id="preset-why">${esc(why || t('Save what your deck wears now and switch between your looks with one click.'))}</p><ul class="preset-list">${cells}${add}</ul></div>`;
+}
+// The dialog of a new preset (no preset) or of one: its name and, while the deck wears something
+// else, whether it takes that look over.
+export function presetForm(state, preset = null, name = '') {
+  const worn = state?.deck?.worn,
+    differs = preset && !sameLook(preset.worn, worn),
+    value = preset?.name || nextPresetName(state?.presets || []);
+  const now = differs
+    ? `<label class="check-row"><input type="checkbox" name="update"> <span>${t('Change it to what your deck wears now')}</span></label>`
+    : '';
+  const looks = differs
+    ? `<figure>${deckThumb(preset.worn, name)}<figcaption>${t('Saved')}</figcaption></figure><figure>${deckThumb(worn, name)}<figcaption>${t('Your deck now')}</figcaption></figure>`
+    : `<figure>${deckThumb(preset?.worn || worn, name)}</figure>`;
+  return `<form id="preset-form" class="preset-form"${preset ? ` data-preset="${esc(preset.id)}"` : ''}><div class="preset-looks">${looks}</div><label>${t('Name')}<input name="name" maxlength="30" autocomplete="off" required value="${esc(value)}"></label>${now}<div class="preset-actions"><button class="button primary" type="submit">${t('Save')}</button>${preset ? `<button class="button secondary" type="button" data-preset-delete="${esc(preset.id)}">${icon('trash')} ${t('Delete')}</button>` : `<button class="button secondary" type="button" data-action="close-dialog">${t('Cancel')}</button>`}</div></form>`;
+}
+// The first "Preset N" no preset is called yet, from how many there are.
+function nextPresetName(list) {
+  const taken = new Set(list.map(p => p.name));
+  let n = list.length + 1;
+  while (taken.has(t('Preset {n}', { n }))) n++;
+  return t('Preset {n}', { n });
+}
+// The collection: the presets, the free line and accent colours, then every part the Wheel gives,
+// the ones owned to wear, the rest to win; the deck as rooms show it beside. Defaults are always
+// owned.
 function collection(state, name, front) {
   const catalog = (state?.catalog || []).filter(item => wonKinds.includes(item.kind)),
     owned = new Set(state?.deck?.owned || []),
@@ -289,7 +342,7 @@ function collection(state, name, front) {
     .join('');
   const have = catalog.filter(item => owned.has(item.id) || item.rarity === 'default').length;
   const preview = deckPreview(worn, { name, front });
-  return `<section class="party-section fortune-collection" id="fortune-collection"><div class="section-heading"><h2>${t('Deck colours')} <span>${number(have)} / ${number(catalog.length)}</span></h2></div><div class="collection-layout"><div class="info-panel">${free}${groups}</div><figure class="deck-preview" style="${deckStyle(worn)}">${preview}<figcaption>${t('Your deck as rooms show it')}</figcaption></figure></div></section>`;
+  return `<section class="party-section fortune-collection" id="fortune-collection"><div class="section-heading"><h2>${t('Deck colours')} <span>${number(have)} / ${number(catalog.length)}</span></h2></div><div class="collection-layout"><div class="info-panel">${presets(state, name)}${free}${groups}</div><figure class="deck-preview" style="${deckStyle(worn)}">${preview}<figcaption>${t('Your deck as rooms show it')}</figcaption></figure></div></section>`;
 }
 
 // The page. state: the answer of POST /api/odyle/fortune (or null while it loads); reading: the

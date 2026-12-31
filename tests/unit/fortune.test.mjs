@@ -8,6 +8,7 @@ import {
   tierOdds,
   wheelTurn,
   fortuneView,
+  presetForm,
   defaultRules,
   cardName,
 } from '../../src/fortune.js';
@@ -145,6 +146,52 @@ test('the page lays out the cards, the odds, the wheel and what was won', async 
   );
   // Signed out: what it is and how to start.
   assert.match(fortuneView({ state: null, signedIn: false }), /data-action="discord"/);
+});
+
+// The presets (3.17): saved looks as small cards, the worn one marked, and a place for the next.
+test('the presets show each saved look, mark the one worn and offer to save another', async () => {
+  await useLanguage('en');
+  const night = { id: 'NIGHT', name: 'Night <raid>', worn: { face: 'face-night', line: '#1d6b8a' } },
+    plain = { id: 'PLAIN', name: 'Plain', worn: { face: 'face-ivory', accent: 'accent-gold' } };
+  const view = (worn, presets, presetLimit = 12) =>
+    fortuneView({ state: state({ deck: { owned: ['face-ivory'], worn }, presets, presetLimit }) });
+  const none = view({}, []);
+  assert.match(none, /<h3>Presets<\/h3>/);
+  assert.match(none, /class="preset-add" data-action="preset-new" aria-haspopup="dialog">/);
+  assert.doesNotMatch(none, /data-preset-/);
+  // Wearing a saved look (a part it leaves out is the default): nothing new to save.
+  const worn = view({ face: 'face-ivory', line: 'line-ink' }, [night, plain]);
+  assert.match(worn, /<h3>Presets <span class="preset-count">2 \/ 12<\/span><\/h3>/);
+  assert.match(worn, /data-preset-wear="NIGHT" aria-label="Wear Night &lt;raid&gt;"/);
+  assert.doesNotMatch(worn, /data-preset-wear="PLAIN"|Night <raid>/);
+  assert.equal((worn.match(/class="preset is-worn"/g) || []).length, 1);
+  assert.match(worn, /class="preset-add"[^>]* disabled aria-describedby="preset-why"/);
+  assert.match(worn, /Your deck wears a saved look\. Change it to save another\./);
+  // Each small card is drawn in its own look, for the eye only.
+  assert.equal((worn.match(/class="deck-thumb" style="[^"]*" aria-hidden="true" inert>/g) || []).length, 2);
+  assert.match(worn, /class="deck-thumb" style="[^"]*--deck-line:#1d6b8a/);
+  // Another look can be saved until the list is full.
+  assert.doesNotMatch(view({ face: 'face-parchment' }, [night, plain]), /class="preset-add"[^>]* disabled/);
+  const full = view({ face: 'face-parchment' }, [night, plain], 2);
+  assert.match(full, /class="preset-add"[^>]* disabled/);
+  assert.match(full, /You have 2 presets, the most there can be\. Delete one to save another\./);
+});
+
+test("a preset's dialog names it, takes the deck's look over only when it differs, and deletes it", async () => {
+  await useLanguage('en');
+  const saved = { id: 'A', name: 'Preset 2', worn: { face: 'face-night' } },
+    now = state({ deck: { owned: [], worn: { face: 'face-ivory' } }, presets: [saved] });
+  const fresh = presetForm(now);
+  assert.match(fresh, /<form id="preset-form" class="preset-form"><div/);
+  assert.match(fresh, /name="name" maxlength="30" autocomplete="off" required value="Preset 3"/, 'a name not taken');
+  assert.doesNotMatch(fresh, /name="update"|data-preset-delete/);
+  const other = presetForm(now, saved);
+  assert.match(other, /data-preset="A"/);
+  assert.match(other, /value="Preset 2"/);
+  assert.match(other, /type="checkbox" name="update"/);
+  assert.match(other, /data-preset-delete="A"/);
+  const same = presetForm(state({ deck: { owned: [], worn: saved.worn }, presets: [saved] }), saved);
+  assert.doesNotMatch(same, /name="update"/);
 });
 
 // The odds table has headings of its own: in Czech, "Share" and "Left" elsewhere are a button
