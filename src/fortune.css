@@ -849,6 +849,138 @@ button.fortune-tile:hover {
     transform: none;
   }
 }
+/* The presets (3.17): the saved looks as small cards, a click on one wears it, and the place for
+   the next one as a dashed card. A small card is a room's own (deck.css) at half its size. */
+.preset-count {
+  margin-left: 4px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.preset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 14px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.preset {
+  --worn-ring: var(--ink);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+}
+.deck-thumb {
+  zoom: 0.5;
+  width: 180px;
+}
+.preset .deck-thumb {
+  transition: transform 0.15s ease;
+}
+.preset:has(.preset-wear:hover) .deck-thumb {
+  transform: translateY(-6px);
+}
+.preset.is-worn .deck-thumb .deck-stack > .member-card.deck-card {
+  box-shadow:
+    0 0 0 4px var(--surface-solid),
+    0 0 0 8px var(--worn-ring);
+}
+.preset-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preset-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.preset-tools .text-button {
+  margin-top: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+/* The small card itself wears the look too: the button reaches over it. */
+.preset-wear::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 140px;
+}
+.preset-add {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  width: 90px;
+  height: 140px;
+  padding: 8px;
+  border: 1.5px dashed color-mix(in srgb, var(--gold) 65%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  cursor: pointer;
+}
+.preset-add span {
+  font-family: var(--font-head);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--gold);
+}
+.preset-add:not(:disabled):hover {
+  border-style: solid;
+}
+.preset-form {
+  display: grid;
+  gap: 12px;
+}
+.preset-looks {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  /* Room for the cards' shadow, which the dialog's scrolling body would cut. */
+  padding-top: 10px;
+}
+.preset-looks figure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.preset-looks .deck-thumb {
+  zoom: 0.75;
+}
+.preset-looks figcaption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+dialog .preset-actions .button + .button {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preset:has(.preset-wear:hover) .deck-thumb {
+    transform: none;
+  }
+}
 /* The preview deck is a room's deck (deck.css) a fifth larger, and stays in sight beside the
    collection while it scrolls by. */
 .deck-preview {

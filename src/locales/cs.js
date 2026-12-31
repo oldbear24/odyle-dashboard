@@ -2975,6 +2975,31 @@ export default {
     ],
   'Your deck wears your own colours now.': 'Tvůj balíček teď nosí tvoje vlastní barvy.',
   'The colours could not be saved. Try again in a moment.': 'Barvy se nepodařilo uložit. Zkus to za chvíli znovu.',
+  // Deck presets (3.17)
+  Presets: 'Uložené vzhledy',
+  'Save what your deck wears now and switch between your looks with one click.':
+    'Ulož si, co tvůj balíček právě nosí, a přepínej mezi vzhledy jedním kliknutím.',
+  'Your deck wears a saved look. Change it to save another.':
+    'Tvůj balíček nosí uložený vzhled. Až ho změníš, můžeš uložit další.',
+  'You have {n} preset, the most there can be. Delete one to save another.|You have {n} presets, the most there can be. Delete one to save another.':
+    [
+      'Máš {n} uložený vzhled a víc se jich nevejde. Smaž ho a můžeš uložit další.',
+      'Máš {n} uložené vzhledy a víc se jich nevejde. Některý smaž a můžeš uložit další.',
+      'Máš {n} uložených vzhledů a víc se jich nevejde. Některý smaž a můžeš uložit další.',
+    ],
+  'Save this look': 'Uložit tento vzhled',
+  'Wear {name}': 'Nosit {name}',
+  'Edit {name}': 'Upravit {name}',
+  'Preset {n}': 'Vzhled {n}',
+  'Your deck now': 'Tvůj balíček teď',
+  'Change it to what your deck wears now': 'Změnit ho na to, co tvůj balíček nosí teď',
+  'Your deck wears {name} in your rooms now.': 'Tvůj balíček teď ve tvých místnostech nosí {name}.',
+  'Preset saved.': 'Vzhled uložen.',
+  'Preset saved. Wear it again with one click.': 'Vzhled uložen. Nasadíš ho znovu jedním kliknutím.',
+  'Delete the preset?': 'Smazat uložený vzhled?',
+  '{name} goes for good. Your deck keeps what it wears, and you keep every colour.':
+    '{name} zmizí nadobro. Balíček dál nosí, co má na sobě, a všechny barvy ti zůstanou.',
+  'Preset deleted.': 'Vzhled smazán.',
   'Your deck wears it in your rooms now.': 'Tvůj balíček ji teď nosí ve tvých místnostech.',
   'Win a legendary deck colour in a card reading.': 'Vyhraj ve výkladu karet legendární barvu balíčku.',
   'Reached by playing with Odyle. Nobody else sees them. No rankings.':
@@ -3192,6 +3217,11 @@ export default {
     'Už pro tebe nezbývá žádná barva balíčku k výhře. Tvoje výklady počkají na nové.',
   'Choose a part of the deck: the face, texture, pattern, frame, main band, line or accent.':
     'Vyber část balíčku: líc, texturu, vzor, rám, pás hlavní postavy, linku, nebo akcent.',
+  'Preset name is required (max 30 characters).': 'Název vzhledu je povinný (nejvýš 30 znaků).',
+  'You can keep up to 12 presets. Delete one first.': 'Můžeš mít nejvýš 12 uložených vzhledů. Nejdřív nějaký smaž.',
+  'This preset no longer exists.': 'Tento uložený vzhled už neexistuje.',
+  'Send a new name, update: true, wear: true or remove: true.':
+    'Pošli nový název, update: true, wear: true nebo remove: true.',
   'That colour is not in your deck.': 'Tuhle barvu ve svém balíčku nemáš.',
   "Pick one of the deck's colours or your own as #rrggbb.":
     'Vyber jednu z barev balíčku, nebo vlastní ve tvaru #rrggbb.',

@@ -2,6 +2,11 @@
 
 What changed in each release of the Odyle dashboard and server, newest first, written for players. Every pull request that changes the version adds its section here (AGENTS.md, Versioning). The release notes and the dashboard's **What's new** page (`#/changelog`) show it; a release made after several of these versions lists them together.
 
+## 3.17.0 · 2026-12-31
+
+### New
+- **Presets for your deck.** On **Card reading**, under **Deck colours**, save what your deck wears now under a name and switch between up to 12 looks with one click: the face, texture, pattern, frame, main band, line and accent all change together, and your rooms see the new look at once. Each preset shows as a small card. **Edit** renames it, changes it to what your deck wears now, or deletes it.
+
 ## 3.16.0 · 2026-12-30
 
 ### New

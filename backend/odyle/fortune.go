@@ -297,8 +297,8 @@ func statsOf(app core.App, userId string) (fortuneStats, error) {
 	return s, err
 }
 
-// fortuneState is what the card reading page shows: the account's readings and deck, the
-// catalog, the rules, its stats and its last readings.
+// fortuneState is what the card reading page shows: the account's readings, deck and presets
+// (deckpresets.go), the catalog, the rules, its stats and its last readings.
 func fortuneState(app core.App, userId string) (map[string]any, error) {
 	user, err := app.FindRecordById("users", userId)
 	if err != nil {
@@ -316,7 +316,9 @@ func fortuneState(app core.App, userId string) (map[string]any, error) {
 	for i := range history {
 		history[i] = history[i].shown()
 	}
-	return map[string]any{"readings": user.GetInt("spins"), "perCharacter": rules.PerDay, "deck": deckOf(user), "catalog": deckColors,
+	d := deckOf(user)
+	return map[string]any{"readings": user.GetInt("spins"), "perCharacter": rules.PerDay, "deck": d, "catalog": deckColors,
+		"presets": presetsOf(user, d), "presetLimit": presetLimit,
 		"rules": map[string]any{"weights": rules.Weights, "multiplier": rules.Multiplier, "loot": rules.Loot}, "stats": stats, "history": history}, nil
 }
 

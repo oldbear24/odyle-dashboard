@@ -291,9 +291,8 @@ type deck struct {
 	Worn  map[string]string `json:"worn"` // part → colour (line and accent: an id or #rrggbb)
 }
 
-// deckOf is the account's deck as it may be worn: the defaults always owned, every won part
-// wearing an owned colour of its kind (else the default) and every free part a colour it may
-// wear (else the default). Whatever the stored JSON holds, nobody wears what they do not own.
+// deckOf is the account's deck as it may be worn: the defaults always owned and the parts wearing
+// what wornOf lets them. Whatever the stored JSON holds, nobody wears what they do not own.
 func deckOf(user *core.Record) deck {
 	d := deck{}
 	_ = json.Unmarshal([]byte(user.GetString("deck")), &d)
@@ -303,19 +302,25 @@ func deckOf(user *core.Record) deck {
 			owned = append(owned, id)
 		}
 	}
+	d.Owned, d.Worn = owned, wornOf(owned, d.Worn)
+	return d
+}
+
+// wornOf is what a deck that owns owned may wear of kept, for every part: an owned colour of its
+// kind on a won part and a colour it may wear on a free one, else the default.
+func wornOf(owned []string, kept map[string]string) map[string]string {
 	worn := map[string]string{}
 	for _, part := range deckParts {
 		worn[part] = defaultColor(part)
 		if slices.Contains(freeParts, part) {
-			if v, ok := freeColor(part, d.Worn[part]); ok {
+			if v, ok := freeColor(part, kept[part]); ok {
 				worn[part] = v
 			}
-		} else if c, ok := deckColorById(d.Worn[part]); ok && c.Kind == part && slices.Contains(owned, c.Id) {
+		} else if c, ok := deckColorById(kept[part]); ok && c.Kind == part && slices.Contains(owned, c.Id) {
 			worn[part] = c.Id
 		}
 	}
-	d.Owned, d.Worn = owned, worn
-	return d
+	return worn
 }
 
 // saveDeck writes only the account's deck, so a save of the account elsewhere keeps it and it

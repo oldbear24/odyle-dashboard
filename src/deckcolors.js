@@ -2435,6 +2435,16 @@ export function previewStack(name, front = '', now = Date.now()) {
   });
   return strips + card;
 }
+// A look in small (3.17, the card reading's presets): the main character's card and the strip of
+// another over it, drawn as rooms draw them and scaled by its place's CSS. A picture only: nothing
+// in it is read out or takes a click.
+export function deckThumb(deck, name = '', now = Date.now()) {
+  const [main, other] = previewCharacters(name, now);
+  return `<div class="deck-thumb" style="${deckStyle(deck)}" aria-hidden="true" inert><div class="deck-stack">${deckStrip(other, { position: 2, now, cost: previewCost, user: 'preview', pick: 'thumb' })}${deckCard(main, { position: 1, now, cost: previewCost, rules: defaultClock, stamp: '', mains: true })}</div></div>`;
+}
+// Whether two looks are the same: every part wears the same, a missing one its default.
+export const sameLook = (a, b) =>
+  deckKinds.every(kind => (a?.[kind] || deckDefaults[kind]) === (b?.[kind] || deckDefaults[kind]));
 // The whole deck under the player's name, with its count, as a room's deck section.
 export function deckPreview(deck, { name = '', front = '' } = {}, now = Date.now()) {
   const group = previewCharacters(name, now),
